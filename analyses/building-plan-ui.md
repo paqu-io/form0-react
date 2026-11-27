@@ -5201,6 +5201,14 @@ door, or at the end of a wall, is refused for a rounding difference.
 
 ## Data proposals (step 6, to agree before any core work)
 
+**Keep the wall-beam band kind on submit and reload** (added 2026-11-27). The editor's
+`wall_beam_band` identifies ring, lintel and sill bands; the structured serializer strips it as
+derived, even on the canonical `wall_beams` row. The beam's dimensions and identifier survive but
+not its kind. Preserve the hidden, machine-readable kind once on the owning wall's beam row; keep
+omitting the room-side `face_beams` copies. Do not infer the kind from the displayed name. Verify
+submit → saved structured record → reload for all three band kinds and for an ordinary beam with
+no band kind. Choose the storage approach during Step 6 alignment; no general serializer change.
+
 **Door swing.** Two system fields on Door: `door_hinge_side` (left, right) and `door_swing`
 (inward, outward), both as seen from the room that holds the row; missing values read as right
 and inward. A door on a shared wall has a row in each room; core keeps the twin mirrored.
