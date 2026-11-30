@@ -14,8 +14,8 @@ import { PILL_HEIGHT } from './draw/dimension-layout.js';
 
 /** How far a side's length stands into the room, as a drag's lengths do (so S10 keeps them in place). */
 export const SIDE_OFFSET = 26;
-// How much further in the whole side stands when its chain shows.
-const WHOLE_STEP = 30;
+/** How much further in the whole side stands when its chain shows (a free wall's too, 4d-3). */
+export const WHOLE_STEP = 30;
 /** A room narrower than this on screen, either way, shows no lengths (S12). */
 export const ROOM_MIN_PIXELS = 100;
 

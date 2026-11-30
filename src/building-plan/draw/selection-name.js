@@ -45,3 +45,19 @@ export function nameAboveLine(start, end, options) {
   const up = end.x < start.x || (end.x === start.x && end.y > start.y);
   return up ? nameBeside(start, end, options) : nameBeside(end, start, options);
 }
+
+/**
+ * A selected free wall's or beam's name on the side its own lengths stand (4d-3, F4: away from the
+ * nearer face across, with its clearance alone on the other), past them by `clearance`; the other
+ * side when that one is outside its room.
+ * @param {{ x: number, y: number }} start
+ * @param {{ x: number, y: number }} end
+ * @param {{ x: number, y: number }} side the lengths' normal
+ * @param {Parameters<typeof nameBeside>[2]} options
+ * @returns {{ x: number, y: number }} the name's centre
+ */
+export function nameToward(start, end, side, options) {
+  // `nameBeside` tries the left of start→end first.
+  const first = -(end.y - start.y) * side.x + (end.x - start.x) * side.y;
+  return first >= 0 ? nameBeside(start, end, options) : nameBeside(end, start, options);
+}

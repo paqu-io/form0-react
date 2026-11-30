@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nameAboveLine, nameBeside } from '../src/building-plan/draw/selection-name.js';
+import { nameAboveLine, nameBeside, nameToward } from '../src/building-plan/draw/selection-name.js';
 import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
 import { DEFAULT_PLAN_THEME } from '../src/building-plan/draw/plan-theme.js';
 
@@ -287,4 +287,25 @@ it('draws a selected room wall up to its room’s corner, over the caps next to 
   c.selectedWallId = null;
   c.drawWall(wall);
   expect(strokes.every((stroke) => stroke.color !== DEFAULT_PLAN_THEME.accent)).toBe(true);
+});
+
+describe("a selected free wall's or beam's name with its lengths (4d-3, F4)", () => {
+  const size = { width: 40, height: 10 };
+  const anywhere = () => true;
+
+  it('stands on the side its lengths stand, drawn either way', () => {
+    const [left, right] = [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+    ];
+    const down = { x: 0, y: 1 };
+    const up = { x: 0, y: -1 };
+    const options = { size, clearance: 6, isInside: anywhere };
+    expect(nameToward(left, right, down, options)).toEqual({ x: 50, y: 11 });
+    expect(nameToward(right, left, down, options)).toEqual({ x: 50, y: 11 });
+    expect(nameToward(left, right, up, options)).toEqual({ x: 50, y: -11 });
+    // That side outside its room: the other.
+    const below = (point) => point.y > 0;
+    expect(nameToward(left, right, up, { ...options, isInside: below })).toEqual({ x: 50, y: 11 });
+  });
 });

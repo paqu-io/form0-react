@@ -21,7 +21,7 @@ import {
   wallBeamNameAt,
 } from '../draw/wall-beams.js';
 import { drawWallFootprints } from '../draw/walls.js';
-import { nameAboveLine, nameBeside } from '../draw/selection-name.js';
+import { nameAboveLine, nameBeside, nameToward } from '../draw/selection-name.js';
 import { OPENING_STEP_M, snapOpeningRatios } from '../opening-snap.js';
 import { columnRatios, columnWallValues, snapColumnCentre } from '../column-placement.js';
 import {
@@ -47,6 +47,8 @@ import { roomLengths, roomTooSmall } from '../room-lengths.js';
 import {
   columnDragClearances,
   columnRestLengths,
+  freeWallChainLengths,
+  freeWallOpeningDragChain,
   linearDragClearances,
   linearRestLengths,
 } from '../element-lengths.js';
@@ -3757,7 +3759,9 @@ export class BuildingPlanCanvas {
     // the selected element's name can stand past them; drawn last.
     const draftRoom = this.draftRoomRect();
     const lengths = this.planLengths(draftRoom);
-    this.nameReach = lengths.reach ? { roomId: lengths.roomId, pixels: lengths.reach } : null;
+    this.nameReach = lengths.reach
+      ? { roomId: lengths.roomId, pixels: lengths.reach, side: lengths.side || null }
+      : null;
 
     this.drawPhysicalWalls();
     this.drawSelectedOutline();
@@ -3854,16 +3858,19 @@ export class BuildingPlanCanvas {
     const side = (point) =>
       Math.sign((end.x - start.x) * (point.y - start.y) - (end.y - start.y) * (point.x - start.x));
     // Past the lengths on its side, in the room they're about (step 2, S9); a gesture's, any room.
-    const reach =
-      this.nameReach && (!this.nameReach.roomId || this.nameReach.roomId === roomId)
-        ? this.px(this.nameReach.pixels)
-        : 0;
-    const centre = nameBeside(start, end, {
+    const here = this.nameReach && (!this.nameReach.roomId || this.nameReach.roomId === roomId);
+    const reach = here ? this.px(this.nameReach.pixels) : 0;
+    const options = {
       size: block,
       clearance: clearance + reach + this.px(6),
       isInside: (point) =>
         Boolean(room && pointInRoom(point, room)) && (!away || side(point) !== side(away)),
-    });
+    };
+    // A selected free wall's own lengths' side (4d-3), unless its own entry names "This side".
+    const toward = here && !away ? this.nameReach.side : null;
+    const centre = toward
+      ? nameToward(start, end, toward, options)
+      : nameBeside(start, end, options);
     let top = centre.y - block.height / 2;
     const rect = this.drawLabelBadge(
       text,
@@ -4234,11 +4241,16 @@ export class BuildingPlanCanvas {
       (!this.nameReach.roomId || this.nameReach.roomId === beam.roomId)
         ? this.px(this.nameReach.pixels)
         : 0;
-    return nameAboveLine(info.startPoint, info.endPoint, {
+    const options = {
       size: size || { width: 0, height: 0 },
       clearance: info.widthPx / 2 + reach + this.px(6),
       isInside: (point) => Boolean(room && pointInRoom(point, room)),
-    });
+    };
+    // Selected at rest: the side its own lengths stand (4d-3, F4).
+    const toward = isSelected && reach ? this.nameReach.side : null;
+    return toward
+      ? nameToward(info.startPoint, info.endPoint, toward, options)
+      : nameAboveLine(info.startPoint, info.endPoint, options);
   }
 
   drawDraftBeam(draft) {
@@ -4632,7 +4644,16 @@ export class BuildingPlanCanvas {
             )
             .flatMap((entry) => linearRestLengths(entry, pixel))
         : linearRestLengths(target.roomBeam, pixel);
-    if (own.length) return { ...none, room: own, roomId: target.room.id, note: 'shown' };
+    if (own.length) {
+      // A free wall's or beam's name stands past its own lengths, on their side (4d-3, F4).
+      const deepest = target.column
+        ? null
+        : own.reduce((best, dim) => (dim.offset > (best?.offset ?? 0) ? dim : best), null);
+      const name = deepest ? { reach: deepest.offset + PILL_HEIGHT / 2, side: deepest.normal } : {};
+      return { ...none, room: own, roomId: target.room.id, note: 'shown', ...name };
+    }
+    // A door or window on a free wall: the room's sides and that free wall's chain (4d-3, F1).
+    const chain = freeWallChainLengths(target.openingWall, pixel);
     const { dimensions, reach } = roomLengths(target.room, {
       faceId: target.faceId,
       openingId: target.openingId,
@@ -4641,7 +4662,13 @@ export class BuildingPlanCanvas {
       // A corner whose side beyond is pinned stays when a length is typed (step 4, 4b).
       pinnedFaceIds: (this.walls || []).filter((wall) => wall.pinned).map((wall) => wall.id),
     });
-    return { ...none, room: dimensions, roomId: target.room.id, reach, note: 'shown' };
+    return {
+      ...none,
+      room: [...dimensions, ...chain],
+      roomId: target.room.id,
+      reach,
+      note: 'shown',
+    };
   }
 
   /**
@@ -4692,14 +4719,16 @@ export class BuildingPlanCanvas {
       this.selectedRoomId;
     const room = (this.rooms || []).find((entry) => entry.id === roomId);
     if (!room?.sides || room.previewRect) return null;
+    const host = opening ? find('walls', opening.wallId) : null;
     return {
       room,
       faceId: wall && !wall.sidePoints ? wall.id : null,
       openingId: opening ? opening.subjectId || opening.id : null,
       beamId: beam ? beam.subjectId : null,
       column: column || null,
-      // A free wall (4d-2): selected, or the entry's own.
+      // A free wall (4d-2): selected, or the entry's own; the one a door or window stands on (4d-3).
       freeWall: wall?.sidePoints ? wall : null,
+      openingWall: host?.sidePoints ? host : null,
       roomBeam: roomBeam || null,
     };
   }
@@ -4788,7 +4817,9 @@ export class BuildingPlanCanvas {
         { start: points[0], end: points.at(-1), half: halfWidth },
         limits
       );
-    return [runLength(points, { ...limits, halfWidth })].filter(Boolean);
+    // On the side its length stood at rest (4d-3, F4: away from the nearer face).
+    const away = wall?.lengths?.find((entry) => entry.kind === 'length')?.normal || null;
+    return [runLength(points, { ...limits, halfWidth, away })].filter(Boolean);
   }
 
   /**
@@ -4844,6 +4875,23 @@ export class BuildingPlanCanvas {
     const room = (this.rooms || []).find((entry) => entry.id === roomId);
     // The other doors and windows break the chain where they stand on the same side (3c-2b).
     const subject = opening.subjectId || opening.id;
+    // Along a free wall: its chain, from core (4d-3, F7).
+    const wall = geometry.wall;
+    if (wall?.sidePoints)
+      return freeWallOpeningDragChain(
+        (this.rooms || []).find((entry) => entry.id === wall.roomId),
+        { id: wall.id, points: wall.points, half: freeWallHalfWidth(wall) },
+        [...(this.doors || []), ...(this.windows || [])]
+          .filter((entry) => entry.wallId === wall.id)
+          .map((entry) => {
+            const id = entry.subjectId || entry.id;
+            const drawn = id === subject ? geometry : this.getOpeningGeometry(entry);
+            return drawn && { id, start: drawn.startPoint, end: drawn.endPoint };
+          })
+          .filter(Boolean),
+        { id: subject, handle: state.handle },
+        { pixel: this.px(1), minLength: this.gridSize / 200 }
+      );
     const others = [...(this.doors || []), ...(this.windows || [])]
       .filter((entry) => (entry.subjectId || entry.id) !== subject)
       .map((entry) => this.getOpeningGeometry(entry))
