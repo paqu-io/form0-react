@@ -2729,3 +2729,14 @@ dialogs too ("Floors › this entry"); rows in the title's colour, lists muted; 
 collapse to the last two; the "…" opens a menu of the hidden parts that step up as the parts do.
 Fixed on the way: a window narrowed while the path fitted didn't collapse it. Web 534 of 540 (the
 6 known worker failures). Details in `building-plan-ui.md`. Committed: web `512db4d`.
+
+### Step 4: typed lengths decided (2026-11-30)
+
+A second mockups page for step 4 (https://claude.ai/artifact/X9A87vQC1bHMq9Pnw5u79U) settled
+T1 to T14, all as recommended: a length is typed in its pill on web and phone (the panel set
+aside; a Bluetooth laser meter can feed the pill later); one end stays, the start by default; a
+split point's stretch read-only for now; a split side moves whole; selected contents show their
+lengths; Split becomes place, then type; feet and inches on the canvas; mobile with step 5. Core
+owns what a typed length does, as a named `set_length` command by ids, a step towards commands an
+AI can run. Units 4a to 4g; 4a (the pill field, openings first) next. Details in
+`building-plan-ui.md`, "Step 4: decisions".

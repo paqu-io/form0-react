@@ -43,8 +43,9 @@ this file is the plan and the current state.
 | Commits | One per unit, so each can be reverted on its own | 2026-11-18 |
 | Step 2 layers | A Show menu (Lengths, Plaster, Floor below), the plaster's real thickness to scale, the selected room's lengths: S1 to S12, see "Step 2: decisions" | 2026-11-22 |
 
-Still open (mockups page, "Open decisions"): D3, D5 to D7, D9 to D15, D17, D18, D21 (D8 settled
-by step 2's S2 and S8), and the questions at the end.
+Still open (mockups page, "Open decisions"): D3, D5 to D7, D11 to D15, D17, D18, D21 (D8 settled
+by step 2's S2 and S8; D9 and D10 by step 4's T1 and T3, 2026-11-30; D11 is step 6's, D12 later),
+and the questions at the end.
 
 ## Approach
 
@@ -53,7 +54,7 @@ by step 2's S2 and S8), and the questions at the end.
 | 1 | Look only, web: chrome and canvas on the theme tokens, grid, symbols, the list panel, one tooltip, shortcut matching | None | Done, **to test by hand** |
 | 2 | Read-only layers, web: plaster band, the selected room's lengths, a Show menu | None in records (reads resolved values through `fieldState()`); a core controller setting turns the floor below's pulls off | Done (2026-11-23): 2a, 2a-2, 2b, 2c committed |
 | 3 | Handles and live lengths, web: handles and cursors for today's drags, lengths while dragging, Pin in the rail, hints in a status line, fit on open | None (same calls) | Done (2026-11-22): see "Step 3: wrap-up" |
-| 4 | Typed values, web: click a length to type it (openings, columns, beams, wall lengths) | None (existing update calls; a wall length is the existing parallel move of the neighbouring wall) | To do |
+| 4 | Typed values, web: click a length to type it (openings, columns, beams, wall lengths) | Core: a `set_length` command by ids, translated to existing operations; a whole side moved in line (4b); typed lengths' text (see "Step 4: decisions") | Decided 2026-11-30 (T1 to T14); 4a in progress |
 | 5 | Mobile: steps 1 to 4 on react-native-svg (handles replace the Resize mode), then the full-screen editor with the bottom sheet (step 10) | None in core | To do |
 | 6 | New data: door swing, wall beams and beam height, wall front view, run and rise | Core fields and operations, after agreement | Proposals |
 
@@ -4973,6 +4974,70 @@ canvas; Esc closes it (4 dialogs stay); Bedroom lands on the Bedroom's page.
 
 Hand-tested (2026-11-26, "it works well") and committed: web `512db4d`.
 
+### Step 4: decisions (2026-11-30)
+
+Decided with a second mockups page, made after steps 2 and 3
+(https://claude.ai/artifact/X9A87vQC1bHMq9Pnw5u79U, "Typed Lengths": the Bedroom's lengths typed
+live, what each length does, contents, Split, units, phones). Round 1's page is superseded for
+step 4. All the page's recommendations were taken:
+
+| # | Decision |
+|---|---|
+| T1 | A length is typed **in its pill**: the pill becomes the field; which end stays is marked on the plan (the kept end a dot, a square when it can't move; the moving end a ring with an arrow, clicked to keep it instead); messages in the status line. Web and phone alike (on a phone a bar over the keyboard holds Keep, the preview line and Done). Settles D9. |
+| T2 | Typeable: every length of the room in scope and of the selected element, in room and element entries. Not on the plan page or a Floor canvas, not on view-only canvases, not a wall beam's or band's lengths (their fields, WB10), not in Front. A hover ring marks the ones you can type. |
+| T3 | One end stays, the other moves what is there: a corner slides its other wall parallel; an opening's edge slides the opening; a width's edge grows it. The start (the "0" end) stays unless the far end can't move (a pinned wall can't). Settles D10. |
+| T4 | A row's own stretch (from a split point) is **read-only** in step 4. Sliding split points is a core design round after step 4 (it would also let a split be corrected after it is made). |
+| T5 | A side whose moving wall is split into rows moves **whole, every row in line**, one undo step. Checked 2026-11-30: `resize_face` moves one row's edge, so a jog; the whole side needs a new core operation (4b). |
+| T6 | A selected column, free wall or room beam shows at rest the lengths its drag shows (a column its size too), so they can be typed. Changes 2c's "a selected free wall or column adds nothing" for the selected element only. |
+| T7 | Column size: typed on its size lengths (the side towards the shown clearance stays); corner handles to resize (3-H4, the opposite corner kept, whole centimetres, shown from 40 px on screen) as their own unit. |
+| T8 | Split at a distance: **place, then type** (a click places the mark with the distance from the 0 end ready to type; Tab measures from the other end; Enter splits); a double-click splits at once. The top-left "Split distance" box goes. |
+| T9 | Every keystroke previews through core, as a drag. A refused value: the field red, core's message in the status line, what is in the way outlined; Enter does nothing. Not a length: the field red with an example. No hints of our own ("at most …"). |
+| T10 | Typed values round to the centimetre (metres) or the ⅛ inch (imperial). A typed edge within half a millimetre of what it meets lands on it ("Typed values and rounding"). |
+| T11 | Feet and inches on the canvas: pills show 12' 6½" to the ⅛ inch; a field takes 12' 6", 12'-6", 12 6, 12' 6 1/2", 150", 12.5 (feet) and metres with "m". The form's length fields keep decimal feet (a separate question). |
+| T12 | Enter applies, Esc cancels, Tab applies and moves to the next length in the chain (Shift+Tab back); each applied value is one undo step; a click elsewhere on the canvas cancels. |
+| T13 | Mobile: the same rule and control (the field opens at the length, the plan scrolls it above the keyboard; touch areas 44 pt, the nearer pill wins), built with step 5. |
+| T14 | Drawing by typing (a room's width, then depth; a free wall's or beam's length after its first end): a unit after the typed edits. |
+
+Not in step 4: run and rise on a diagonal (step 6, D11), locks on typed lengths (D12, later),
+typing in Front, a wall beam's or band's lengths on the plan, angles, moving split points (T4).
+
+**How it is built** (agreed 2026-11-30):
+
+- **Core owns what a typed length does.** A typed length is a named command, `set_length`, by ids:
+  the room, its two ends (a corner, an opening's edge, a split point) and which end stays, the
+  value in metres. Core finds the side both ends lie on, works out what moves and translates the
+  command to its existing operations (an opening's `update_opening` in 4a); the session previews
+  and applies it as any other operation, so it is one undo step and refusals are core's. Hosts
+  read each side's stations (where the chain breaks, with what is there and whether it can move)
+  from the canvas snapshot and build the command; they compute no geometry. Mobile then gets the
+  same rules in step 5.
+- **Commands an AI can run.** Each kind of geometry edit should be a specific command an AI can
+  run on the plan without a canvas (raised 2026-11-30, a reminder for the coming units).
+- **A laser meter later.** Bluetooth laser meters may feed lengths later. In keyboard mode a meter
+  types into the open pill (Enter or Tab ends it), so the field's parser accepts what a meter
+  types; through a meter's own protocol the app gets a number, so the field only calls an edit
+  API that a meter can call too; on a phone the field must be able to open without the keyboard.
+  A meter measures to the millimetre while typed values round to the centimetre: to revisit then.
+- **Typed text** is parsed in core (beside the presentation's units), shared with mobile.
+
+**Units** (each aligned, one commit each; several may be hand-tested together):
+
+1. **4a, the pill field, openings first** (core and web): stations on each side; `set_length` for
+   an opening's edges (its width, the gaps on either side); the typed text parsed in core
+   (metres, and feet and inches); the half-millimetre landing (T10); the field over the pill, the
+   end marks, keys, a preview per keystroke, refusals, undo. A split point's stretch read-only
+   (T4); a corner can't move yet, so a gap whose far end is a corner keeps the corner and moves
+   the opening (4b makes corners move).
+2. **4b, side lengths** (core and web): a whole side moved in line (T5), a corner's other wall
+   sliding; pinned walls keep their end.
+3. **4c, feet and inches** (T11): pills in feet and inches to the ⅛ inch; imperial grid, snap and
+   nudge steps (1 ft or 1 in by zoom, nudges 1 in), so drags and typed values agree.
+4. **4d, contents** (T6, T7 typed): a selected column's, free wall's and room beam's lengths at
+   rest, typed (clearances, a column's size).
+5. **4e, Split, place then type** (T8).
+6. **4f, column corner handles** (T7).
+7. **4g, drawing by typing** (T14).
+
 ### Next (queue, updated 2026-11-26)
 
 Done since the queue of 2026-11-23: wall beams and bands (WB1 to WB10, bands units 1 to 5, D1a to
@@ -4982,7 +5047,8 @@ walls in Front), then the header path ending where the dialog is. See each secti
 
 Order proposed 2026-11-26 (to confirm at the start of the next round; each unit aligned first):
 
-1. **Step 4: lengths typed on the canvas** (clicking a length to type it) for openings, columns,
+1. **Step 4: lengths typed on the canvas**: decided 2026-11-30, units 4a to 4g (see "Step 4:
+   decisions"). Was: clicking a length to type it for openings, columns,
    room beams and wall lengths; starting point the mockups page's "Handles · lengths (3)"
    (https://claude.ai/artifact/GPW3m7Tiq9XvEERPMoxYVB). Its first part, refused typed values as
    field errors, is done. With it: typed values round as the snapping does and core's contact
@@ -5198,6 +5264,10 @@ dragging, step 3): grid and snap steps per system. 1e shows no lengths.
 When lengths are typed (step 4), typed values must round the way the snapping does, and core's
 contact and overlap checks must allow a small tolerance. Otherwise a column placed flush beside a
 door, or at the end of a wall, is refused for a rounding difference.
+
+Decided 2026-11-30 (T10, "Step 4: decisions"): typed values round to the centimetre, or the ⅛ inch
+in imperial (what the pills show); a typed edge within half a millimetre of what it meets lands on
+it. Imperial grid and snap steps come with 4c.
 
 ## Data proposals (step 6, to agree before any core work)
 
