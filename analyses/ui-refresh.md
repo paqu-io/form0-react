@@ -2813,3 +2813,15 @@ known worker failures, a known flake). Hand-tested: works. Committed: core `bae5
 chain and its free wall's length doesn't break at it; 4d-3 proposed. Details in
 `building-plan-ui.md`, "4d-1b" and "4d-2".
 
+### 4d-3 and 4d-3b: openings on free walls (2026-11-30, hand-tested, committed)
+
+4d-3 (F1 to F7): a straight free wall's lengths break at its doors and windows, as a room side's
+chain, its whole length outermost; shown on a selected free wall and on a selected door or window
+on it (beside the room's sides), typed as on a side (an opening slides or widens; a free end moves
+the end, its openings kept), dragged too. Core gives the chain with its ends (`free-wall-chain.js`)
+and turns `set_length` into `update_opening` or `update_wall`. A free wall's and a room beam's
+lengths stand away from the nearer face across, their name past them. 4d-3b (F6): a typed value
+core would ask about (it cuts through an opening) isn't red; Enter asks as after a drag. Core 911
+of 911, web 576 of 582 (the 6 known worker failures). Hand-tested: works. Committed: core
+`d5ec222`, web `cc67491` (4d-3), `ebc7d76` (4d-3b). Raised: read-only lengths look like typeable
+ones; a look for them proposed. Details in `building-plan-ui.md`, "4d-3".
