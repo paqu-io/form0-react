@@ -44,9 +44,9 @@ import { DIMENSION_OFFSET, drawDimensions, formatLength } from '../draw/dimensio
 import { PILL_HEIGHT } from '../draw/dimension-layout.js';
 import { changedSides, draftRoomLengths, openingChain } from '../drag-lengths.js';
 import { roomLengths, roomTooSmall } from '../room-lengths.js';
+import { columnDragClearances, columnRestLengths } from '../element-lengths.js';
 import { afterLengthsDrawn, cancelLengthEdit, lengthHover, lengthPress } from '../length-typing.js';
 import {
-  columnClearances,
   freeWallClearances,
   freeWallHalfWidth,
   runLength,
@@ -4619,7 +4619,7 @@ export class BuildingPlanCanvas {
     const target = this.lengthsTarget();
     if (!target) return none;
     if (roomTooSmall(target.room.vertices, this.zoomLevel)) return { ...none, note: 'hidden' };
-    const { dimensions, reach } = roomLengths(target.room, {
+    const { dimensions: sides, reach } = roomLengths(target.room, {
       faceId: target.faceId,
       openingId: target.openingId,
       beamId: target.beamId,
@@ -4627,6 +4627,8 @@ export class BuildingPlanCanvas {
       // A corner whose side beyond is pinned stays when a length is typed (step 4, 4b).
       pinnedFaceIds: (this.walls || []).filter((wall) => wall.pinned).map((wall) => wall.id),
     });
+    // A selected column's lengths too (step 4, 4d-1, T6), after the room's.
+    const dimensions = [...sides, ...columnRestLengths(target.column)];
     return { ...none, room: dimensions, roomId: target.room.id, reach, note: 'shown' };
   }
 
@@ -4648,6 +4650,14 @@ export class BuildingPlanCanvas {
       !opening && !wall
         ? find('wallBeams', this.selectedWallBeamId || this.focusedWallBeamId())
         : null;
+    // A column (step 4, 4d-1): selected, else the entry's own.
+    const column =
+      !opening && !wall && !beam
+        ? find(
+            'columns',
+            this.selectedColumnId || (this.focus?.collection === 'columns' ? this.focus.id : null)
+          )
+        : null;
     const focus = !opening && !wall && !beam ? this.focus : null;
     if (focus?.collection === 'walls') wall = find('walls', focus.id);
     else if (focus?.collection === 'doors' || focus?.collection === 'windows')
@@ -4657,6 +4667,7 @@ export class BuildingPlanCanvas {
       opening?.roomId ||
       wall?.roomId ||
       beam?.roomId ||
+      column?.roomId ||
       this.selectedRoomId;
     const room = (this.rooms || []).find((entry) => entry.id === roomId);
     if (!room?.sides || room.previewRect) return null;
@@ -4665,6 +4676,7 @@ export class BuildingPlanCanvas {
       faceId: wall && !wall.sidePoints ? wall.id : null,
       openingId: opening ? opening.subjectId || opening.id : null,
       beamId: beam ? beam.subjectId : null,
+      column: column || null,
     };
   }
 
@@ -4728,7 +4740,8 @@ export class BuildingPlanCanvas {
     if (column) {
       const entry = column.moved && this.columns.find((c) => c.id === column.columnId);
       const info = entry && this.getColumnRenderInfo(entry);
-      return info ? columnClearances(roomOf(entry.roomId), info.rect, limits) : [];
+      const room = entry && (this.rooms || []).find((each) => each.id === entry.roomId);
+      return info ? columnDragClearances(room, info.rect, limits) : [];
     }
     const corner = this.cornerDragState;
     if (corner?.freeWall) {

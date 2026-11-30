@@ -1,8 +1,9 @@
 /**
  * Lengths while a room's contents are dragged (step 3, 3-L1, unit 3c-4), as dimensions for
  * `draw/dimensions.js` (canvas units): a free wall's runs when an end or a split point is
- * dragged, along the centreline; the clearances when a free wall or a column moves, one per axis,
- * the nearer side, to the room's inside face. Pure geometry, no canvas.
+ * dragged, along the centreline; the clearances when a free wall moves, one per axis, the nearer
+ * side, to the room's inside face (a column's come from core since 4d-1, `element-lengths.js`).
+ * Pure geometry, no canvas.
  */
 
 /** @typedef {{ x: number, y: number }} Point */
@@ -142,31 +143,6 @@ export function clearances(vertices, axes, { minLength }) {
     });
   }
   return result;
-}
-
-/**
- * A column moved: its clearances across x and y, from the middle of each side.
- * @param {Point[]} vertices the room's inside polygon
- * @param {{ x: number, y: number, width: number, height: number }} rect the column as drawn
- * @param {{ minLength: number }} options
- * @returns {Dimension[]}
- */
-export function columnClearances(vertices, rect, options) {
-  const middle = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
-  return clearances(
-    vertices,
-    [
-      [
-        { origin: { x: rect.x, y: middle.y }, direction: { x: -1, y: 0 } },
-        { origin: { x: rect.x + rect.width, y: middle.y }, direction: { x: 1, y: 0 } },
-      ],
-      [
-        { origin: { x: middle.x, y: rect.y }, direction: { x: 0, y: -1 } },
-        { origin: { x: middle.x, y: rect.y + rect.height }, direction: { x: 0, y: 1 } },
-      ],
-    ],
-    options
-  );
 }
 
 /**

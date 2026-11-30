@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   clearances,
-  columnClearances,
   freeWallClearances,
   freeWallHalfWidth,
   runLength,
@@ -111,39 +110,6 @@ describe('a free wall’s runs (3c-4)', () => {
 });
 
 describe('clearances while moving (3c-4)', () => {
-  it('a column: one per axis, the nearer side, along the gap from the middle of its side', () => {
-    const dims = columnClearances(room, { x: 80, y: 250, width: 30, height: 30 }, limits);
-    expect(dims.map(length)).toEqual([80, 80]);
-    expect(round(dims[0].from)).toEqual({ x: 80, y: 265 });
-    expect(round(dims[0].to)).toEqual({ x: 0, y: 265 });
-    expect(round(dims[1].from)).toEqual({ x: 95, y: 280 });
-    expect(round(dims[1].to)).toEqual({ x: 95, y: 360 });
-    expect(dims.every((d) => d.changing && d.offset === 0)).toBe(true);
-  });
-
-  it('a side on a wall: 0, so that axis shows nothing', () => {
-    const dims = columnClearances(room, { x: 0, y: 100, width: 30, height: 30 }, limits);
-    expect(dims).toHaveLength(1);
-    expect(round(dims[0].to)).toEqual({ x: 15, y: 0 });
-  });
-
-  it('meets the nearest face the way it looks, in a room with a notch', () => {
-    // An L: the top right corner cut away to x 300, y 150.
-    const notched = [
-      { x: 0, y: 0 },
-      { x: 300, y: 0 },
-      { x: 300, y: 150 },
-      { x: 500, y: 150 },
-      { x: 500, y: 360 },
-      { x: 0, y: 360 },
-    ];
-    const dims = columnClearances(notched, { x: 400, y: 300, width: 20, height: 20 }, limits);
-    // Right 80 to x 500 (left 400); down 40 to y 360 (up 150 to the notch's side at y 150).
-    expect(dims.map(length)).toEqual([80, 40]);
-    const high = columnClearances(notched, { x: 400, y: 170, width: 20, height: 20 }, limits);
-    expect(round(high[1].to)).toEqual({ x: 410, y: 150 });
-  });
-
   it('a free wall: across from its faces and along from its ends', () => {
     const dims = freeWallClearances(
       room,
