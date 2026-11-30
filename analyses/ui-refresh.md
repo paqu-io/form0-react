@@ -2800,3 +2800,16 @@ keeps the other). Core gives the lengths with their ends and turns the command i
 572 (the 6 known worker failures). Hand-tested: works; a column against a wall is cluttered (to
 discuss). Committed: core `7341ef5`, web `c1dc1dc`. Details in `building-plan-ui.md`, "4d-1".
 
+### 4d-1b and 4d-2: contents' lengths (2026-11-30, hand-tested, committed)
+
+4d-1b: a selected column shows only its own lengths (E1 changed: the room's ran through a column
+against a wall), and its size never stands off the side on the wall. 4d-2: a selected free wall
+or room beam shows only its own lengths: its length (an end on a wall or another free wall stays)
+and its clearances across and along; typing them changes its length or moves it, through
+`set_length` with its ends (core's `linear-lengths.js`); a bent or split free wall's runs are
+read-only. Their drags' clearances come from core too. Core 905 of 905, web 566 of 573 (the 6
+known worker failures, a known flake). Hand-tested: works. Committed: core `bae5a09` (4d-1b),
+`b93580c` (4d-2), web `7ce1681` (4d-1b), `55ef80a` (4d-2). Found: a door on a free wall gets no
+chain and its free wall's length doesn't break at it; 4d-3 proposed. Details in
+`building-plan-ui.md`, "4d-1b" and "4d-2".
+

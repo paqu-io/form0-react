@@ -5399,6 +5399,88 @@ against a wall is cluttered: the room's side length runs through it (both at the
 the clearance up runs beside that line, and its depth stands off the side on the wall, over the
 wall. Committed: core `7341ef5`, web `c1dc1dc`.
 
+### 4d-1b: a column against a wall, decluttered (2026-11-30, hand-tested, committed)
+
+Agreed after the 4d-1 hand test (A and B of the options; C, a pill layout avoiding other pills
+and the selected element, queued if clutter shows elsewhere):
+
+- **A** (core, `column-lengths.js`): a size never stands off a side on a face when the other side
+  is free: against the left wall, the depth stands off its right side.
+- **B** (web, legacy canvas `planLengths`, wiring): **E1 changed**: a selected column (and in 4d-2
+  a free wall or a room beam) shows only its own lengths; the room's come back when it isn't
+  selected. A door's or window's chain still shows beside the room's sides (along a side, it
+  doesn't collide).
+
+Tests: core 898 of 898 (the against-a-wall case extended: its depth on the free side, a column on
+the top wall its width below; failing on HEAD's code). Web 565 of 572 (the 6 known worker
+failures, the known flake passing alone); the canvas case changed to "only its own", failing on
+HEAD's code. Headless (imperial, the left wall selected, Add column flush against it): only the
+column's lengths: `3' 3 5/16"` down to the bottom wall, its width above it, its depth beside its
+right side. Hand-tested 2026-11-30 with 4d-2. Committed: core `bae5a09`, web `7ce1681`.
+
+### 4d-2: a free wall's and a room beam's lengths, typed (2026-11-30, hand-tested, committed)
+
+Built as decided (E4, E5, E6), with 4d-1b's rule (a selected one shows only its own lengths).
+
+**Core** (form0-core):
+
+- `linear-lengths.js`: `buildingPlanLinearLengths(sides, { kind, id, start, end, half },
+  { minLength, lines, fixed })`, pure: a straight element with a width, by its centreline: its
+  length (an end within `minLength` of a room's side or of `lines`, the other free walls' and
+  beams' sides, stays; both: read-only; neither: the start by default, either can move) and its
+  clearances across (from the middle of each side) and along (from each end), the nearer of
+  each, none when it is on a face. Ends: `{ kind: 'free_wall', faceId, end | side }`,
+  `{ kind: 'beam', beamId, end | side }`, the room's `{ kind: 'face', faceId }`; sides named as
+  seen walking from the start. `buildingPlanRoomLinearLengths`: each free wall row's and beam's,
+  for the snapshot; a free wall that bends, is split or is a return: its length only, read-only.
+- `linear-length-commands.js`: `set_length` with their ends: a length from the kept end; a
+  clearance moves it (across, an end resting on a line slides along that line; along with the
+  other end resting on one, only the free end moves); a free wall becomes `update_wall` (its face
+  from the new centreline, at its side distance), a beam `update_element` (its ends).
+  Refusals as a column's, and a bent or split free wall's (`length_end_fixed`).
+- `length-commands.js` hands their ends over (one line); the snapshot's free wall rows and beams
+  carry `lengths` (wiring).
+
+**Web** (form0-react):
+
+- `element-lengths.js`: `linearRestLengths` (the length beside it, half its width and 12 px clear
+  of its side, as its drag; clearances along the gap) and `linearDragClearances` (a moved free
+  wall's or beam's clearances, from core). `room-lengths.js`'s keys take a beam's id and an end.
+- Web's own clearance geometry (`clearances`, `freeWallClearances` in `content-lengths.js`) went,
+  with its three tests (moved to core); the beam drag uses core's (`beam-placement.js`).
+- Legacy canvas wiring: `lengthsTarget` takes a selected (or the entry's own) free wall and room
+  beam; a free wall shows all its runs' lengths (it is selected whole, by its physical wall).
+
+Tests: core 905 of 905 (7 new: `building-plan-linear-lengths`, failing on HEAD's code, which has
+none). Web 566 of 573 (the 6 known worker failures, the known flake); 4 new
+(`building-plan-element-lengths`, `-content-typing`, renamed from `-column-typing` with a beam
+case), 3 moved to core; the beam drag test's room got its sides.
+
+Headless (the Bedroom's entry, metric; no page errors): a free wall drawn at y 1.2 from x 1 to 3,
+selected: only its lengths, 2.00 above it, 1.09 up to the top wall, 1.00 along to the left wall;
+2.5 typed for its length (its end at x 1 kept), 0.8 for the clearance (it moves up). A room beam
+drawn at y 2.2, selected: 2.98, 0.735 down, 1.00 along; 0.5 typed moves it down.
+
+Hand-tested 2026-11-30 ("everything else works as intended"). Committed: core `b93580c`, web
+`55ef80a`. Asked at the hand test: are a free wall's lengths broken at an opening on it? No.
+Checked in node: a door can stand on a free wall (core applies `create_opening` there, the
+snapshot carries it), but a room's sides skip free walls, so a selected door on a free wall shows
+no chain, and a selected free wall's length doesn't break at its openings: neither can be typed.
+Interior doors usually stand in partitions, so a unit is proposed, 4d-3 (to align at the start of
+the next chat):
+
+- F1: a straight free wall's chain along its centreline: its ends and its openings' edges, the
+  gaps and widths, its whole length outermost (as a room side's); shown when the free wall is
+  selected (with its clearances) and when an opening on it is (the chain).
+- F2: typed as on a room side: an opening's gap or width slides it or changes its width (4a); a
+  gap from the free wall's end keeps that end, its arrow moving the end instead when it can move
+  (as 4b's corner gap); the whole length as 4d-2 (openings keep their place from the end that
+  stays).
+- F3: core gives a free wall's stations (its ends, its openings' edges) and turns `set_length`
+  with `{ kind: 'opening', openingId, edge }` and `{ kind: 'free_wall', faceId, end }` on that
+  chain into `update_opening` or 4d-2's edit; a bent or split free wall's chain read-only.
+- To check then: what a door dragged along a free wall shows (the drag's chain is per room side).
+
 ### Next (queue, updated 2026-11-26)
 
 Done since the queue of 2026-11-23: wall beams and bands (WB1 to WB10, bands units 1 to 5, D1a to
@@ -5411,8 +5493,9 @@ Order proposed 2026-11-26 (to confirm at the start of the next round; each unit 
 1. **Step 4: lengths typed on the canvas**: decided 2026-11-30, units 4a to 4g (see "Step 4:
    decisions"). 4a, 4b, 4c, 4c-2 (room walls, corners and room moves on the step) and 4c-3
    (plain fractions, typed values to the millimetre) committed; 4d decided (E1 to E8), 4d-1
-   (columns) committed; discussing a column's clutter against a wall; then 4d-2 (free walls,
-   room beams).
+   (columns), 4d-1b (a column against a wall, E1 changed) and 4d-2 (free walls, room beams)
+   committed; next 4d-3 (openings on free walls, proposed in "4d-2", to align), then 4e.
+   Queued: a pill layout avoiding other pills (4d-1b's C); arrow-key nudges (C7).
    Queued: arrow-key nudges (C7, a nice-to-have). Was: clicking a length to type it for openings, columns,
    room beams and wall lengths; starting point the mockups page's "Handles · lengths (3)"
    (https://claude.ai/artifact/GPW3m7Tiq9XvEERPMoxYVB). Its first part, refused typed values as
