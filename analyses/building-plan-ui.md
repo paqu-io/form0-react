@@ -5200,6 +5200,78 @@ typed value changes is easy to miss (faded, off to the side); the status line co
 
 Committed: core `9aeb0b3`, web `51e2a33`.
 
+### 4c: feet and inches (2026-11-30, hand-tested, committed)
+
+Aligned 2026-11-30. Found while aligning: the queue's "imperial grid, snap and nudge steps (1 ft or
+1 in by zoom, nudges 1 in)" came from the 1e plan and described today's engine
+(`getEffectiveSnapSize`: 5 m, 1 m or 10 cm by zoom; 10 cm nudges). The derived engine has no zoom
+step and no nudges (no arrow keys move geometry anywhere): what nothing pulls lands on a 1 cm step
+at every zoom (free walls, bends, beams, columns, placement in core; openings, Split's mark and a
+drawn room's corners in web), and a room's wall drag, corner drag and room move take no step at
+all (pulls only, kept to 0.01 mm: a dragged side can be 3.4683 m, shown 3.47).
+
+| # | Decision |
+|---|---|
+| C1 | Pills in imperial: `12' 6½"` to the ⅛ inch, the fraction as one glyph (⅛ ¼ ⅜ ½ ⅝ ¾ ⅞); whole feet `12' 0"`; with feet the inches always written (`12' 0½"`); under a foot `6½"`; `0"`; carried (11 15/16" is `1' 0"`). |
+| C2 | Formatting in core (`formatBuildingPlanLength`, metric too, as before); the presentation's `formatLength`; web's `formatLength` calls it. The parser takes the glyphs, so a pill opens in its field and parses as it reads. |
+| C3 | "lengths in feet and inches" in the status line; a beam's height without "ft" in imperial (the marks carry the unit), "2.70 m" kept. |
+| C4 | One step per system from core: 1 cm, or **1 inch**, at every zoom, wherever the 1 cm step was. The controller takes `measurementSystem` (`setMeasurementSystem`), the snapshot carries `lengthStep`. |
+| C5 | Room walls, corners and room moves on the step (the distance moved, when nothing pulls; Alt keeps the step): a separate unit **4c-2** (core). Agreed after the hand test, with a question: typed values to the millimetre (see the hand test below). |
+| C6 | Imperial grid: crosses every foot, dots every 6" or 1" when far enough apart. Added while building: crosses every 5 ft when a foot is under 18 px (below 60%; without it the crosses faded out at 25%, where metric's are full), and dots on the feet between them. |
+| C7 | No nudges in 4c (none exist; arrow-key nudges would be a new feature, core commands like the other edits). After the hand test: a nice-to-have, queued. |
+
+**Core** (form0-core):
+
+- `length-text.js`: `formatBuildingPlanLength(metres, { measurementSystem, locale, unit })`
+  (metric rounded as a typed value is first, so 1.855 shows 1.86 both ways),
+  `buildingPlanLengthStep(measurementSystem)` (0.01 or 0.0254 m), the parser taking the fraction
+  glyphs and the fraction slash. Exported from the index and the browser entry.
+- The presentation has `formatLength(metres, options)` and `lengthStep`.
+- The canvas controller takes `measurementSystem` (constructor, `setMeasurementSystem`); its
+  snapshot carries `lengthStep` (wiring). The interaction passes it to the free wall, beam and
+  column snapping (`stepM`, default the 1 cm); `placeBuildingPlanOpening` and
+  `placeBuildingPlanColumn` read the snapshot's.
+
+**Web** (form0-react):
+
+- `draw/dimensions.js`: `formatLength(metres, presentation, { unit })` calls core's.
+- `draw/grid.js`: `gridLevels(pxPerMetre, measurementSystem)` gives the cross step too; positions
+  by index, so they don't drift.
+- The step from the snapshot (`lengthStep`, kept by the legacy canvas): a moved, resized or placed
+  opening (`opening-snap.js`), the clear-space step back (`opening-clear.js`), the insertion mark,
+  a drawn room's corners.
+- Found headless and fixed: a moved opening's width was rounded to the step, so in imperial a 0.9 m
+  door (35⅜") became 35" just by moving it, and a typed 2' 11⅜" would too. A move now keeps the
+  width as it is (to the micron); only the start goes on the step. Metric unchanged for whole
+  centimetres (a width typed as 0.905 m in the form is no longer changed by a move).
+- Legacy canvas wiring: the controller told the units (constructor, `setPresentation`), the
+  snapshot's step kept, the grid's system, the beam height's unit.
+- `plan-text.js`: "lengths in feet and inches" (both status texts).
+- The test page has a "Units" switch (`&units=imperial`, a copy of the form's schema).
+
+Not changed: the form's length fields keep decimal feet (T11); the "Split distance" box keeps
+decimal feet until 4e replaces it; the controller still keeps a dragged opening's stored values to
+the millimetre (an inch step stored within 0.5 mm, less than a sixteenth: the pills are right);
+mobile catches up in step 5.
+
+Tests: core 886 of 886 (12 new: `building-plan-length-format`, `-length-step`; all failing with
+HEAD's code). Web 563 of 569 (the 6 known worker failures); 6 new, and the opening snap's and
+grid's cases changed, all failing with HEAD's code.
+
+Headless (test page, `?form=plan&units=imperial`, the Bedroom's entry; no page errors): pills
+`16' 4⅞"` and `9' 10⅛"`; the status line "lengths in feet and inches"; the width's field opens
+with `16' 4⅞"`, `16' 6"` and Enter applies it; at 97% a cross every foot and 6" dots, the ⅛ glyph
+legible in the pill; D#1 dragged: its gap from the corner `2' 11"` (whole inches), its width
+`2' 11⅜"` kept; Front shows `9' 10⅛"` and `16' 4⅞"`. Metric (`?form=plan`): `5.00`, the field
+`5.00`, 5.5 applied; D#1 dragged: 0.88, width 0.90.
+
+Hand-tested 2026-11-30 ("everything else works very well"). Raised, to align: ⅛ and ⅞ are hard
+to tell apart in the pills (the glyph's digits are tiny in the 11 px semi-bold face); and whether
+typed values should go to the millimetre, with the same accuracy in inches, since today the canvas
+can't give a millimetre (typed values round to the centimetre, drags land on it).
+
+Committed: core `2cae8d3`, web `5b8a084`.
+
 ### Next (queue, updated 2026-11-26)
 
 Done since the queue of 2026-11-23: wall beams and bands (WB1 to WB10, bands units 1 to 5, D1a to
@@ -5210,7 +5282,9 @@ walls in Front), then the header path ending where the dialog is. See each secti
 Order proposed 2026-11-26 (to confirm at the start of the next round; each unit aligned first):
 
 1. **Step 4: lengths typed on the canvas**: decided 2026-11-30, units 4a to 4g (see "Step 4:
-   decisions"). 4a and 4b committed; next 4c, feet and inches. Was: clicking a length to type it for openings, columns,
+   decisions"). 4a, 4b and 4c committed. Aligning: the fractions' legibility and typed values to
+   the millimetre (raised in 4c's hand test); then 4c-2 (room walls, corners and room moves on
+   the step, C5). Queued: arrow-key nudges (C7, a nice-to-have). Was: clicking a length to type it for openings, columns,
    room beams and wall lengths; starting point the mockups page's "Handles · lengths (3)"
    (https://claude.ai/artifact/GPW3m7Tiq9XvEERPMoxYVB). Its first part, refused typed values as
    field errors, is done. With it: typed values round as the snapping does and core's contact
@@ -5420,7 +5494,8 @@ Revises the 2026-11-21 direction.
 one. Values are always stored in metres; core's presentation converts the form fields (m and mm,
 or ft and in) and puts the unit in their labels. On the canvas only the split distance uses it.
 Grid, snapping (5 m, 1 m or 10 cm by zoom) and nudges (10 cm) are metric only, so in imperial a
-room can't snap to exactly 12 ft. To handle with the first lengths on the canvas (lengths while
+room can't snap to exactly 12 ft. (2026-11-30: that was today's engine; see "4c" for the derived
+engine's steps, now per system.) To handle with the first lengths on the canvas (lengths while
 dragging, step 3): grid and snap steps per system. 1e shows no lengths.
 
 ### Typed values and rounding (noted for step 4, 2026-11-20)
@@ -5431,7 +5506,8 @@ door, or at the end of a wall, is refused for a rounding difference.
 
 Decided 2026-11-30 (T10, "Step 4: decisions"): typed values round to the centimetre, or the ⅛ inch
 in imperial (what the pills show); a typed edge within half a millimetre of what it meets lands on
-it. Imperial grid and snap steps come with 4c.
+it. Imperial grid and snap steps came with 4c (see "4c": one step per system, 1 cm or 1 inch,
+at every zoom; the derived engine has no zoom step and no nudges).
 
 ## Data proposals (step 6, to agree before any core work)
 

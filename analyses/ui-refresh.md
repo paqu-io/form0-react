@@ -2764,3 +2764,16 @@ into it. A pinned wall keeps its corner, and a row's own stretch stays read-only
 of 874, web 557 of 563 (the 6 known worker failures). A room sharing the moved wall loses the
 strip behind the shared stretch (a notch), as a drag does; kept. Committed: core `9aeb0b3`,
 web `51e2a33`. Details in `building-plan-ui.md`, "4b".
+
+### 4c: feet and inches (2026-11-30, hand-tested, committed)
+
+In imperial the canvas's lengths read `12' 6½"`, to the eighth of an inch, the fraction as one
+glyph; a pill's field opens with that text and parses it. The formatting moved to core (metric
+too), so mobile shares it. What a drag lands on when nothing pulls it is one step per system from
+core, the centimetre or the inch, at every zoom; the grid crosses every foot (every 5 ft when
+zoomed out), with 6" or 1" dots. Found while aligning: the derived engine never had zoom steps or
+nudges (that note was today's engine's). Found headless and fixed: moving a door rounded its
+width to the step (in imperial 35⅜" became 35"); a move now keeps the width. Core 886 of 886, web
+563 of 569 (the 6 known worker failures). Hand-tested: works; ⅛ and ⅞ are hard to tell apart,
+and typed values to the millimetre were asked about (both aligning). Committed: core `2cae8d3`,
+web `5b8a084`. Details in `building-plan-ui.md`, "4c".
