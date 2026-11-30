@@ -5143,6 +5143,63 @@ at a time; no page errors.
 
 Committed: core `d2417a1`, web `3225ab4`.
 
+### 4b: side lengths, a corner moving its wall (2026-11-30, hand-tested, committed)
+
+A length one of whose ends is a corner can now be typed with the corner moving: every side's
+length (corner to corner, nothing selected too), the whole side under a chain, and the gaps
+between a corner and an opening. The corner moves the side beyond it, parallel, the whole side
+with every row in line (T5), as one undo step; the start stays by default (T3), so a side's
+length moves the side at its end. A gap from a corner keeps the corner by default; its arrow
+keeps the opening instead and moves the wall.
+
+**Core** (form0-core):
+
+- `resize_face` takes `wholeLine: true` on the derived engine: the dragged stretch is the whole
+  room line, every row in line with the row named (`derive/face-plans.js`, `locateFace`; the
+  line's edges keep their ids, `face-commands.js`). Rooms sharing any part of it follow as in a
+  drag (a shared wall moved towards its neighbour moves it; away from it, the drag's
+  `sharedWallDrag` policy); its ends slide at the corners. An AI can run it directly. Today's
+  engine ignores it (a jog), as it isn't the engine that stays.
+- `set_length` with a corner as the moving end becomes that `resize_face` of the side beyond the
+  corner (the previous side at a side's start, the next at its end), by the distance that brings
+  the corner to the typed length: the length's change times the cosine between the side and the
+  outward normal of the side beyond, so a corner that isn't square works too (refused below about
+  3°). Refusals: a split point never moves; a row's own length (split point to corner) can't be
+  typed (T4); a corner whose side beyond has no row; a pinned wall is core's own
+  ("This edit would move a pinned wall…").
+- A corner's station lists `moves`: the rows of the side beyond it. `buildingPlanLengthEnds(a, b,
+  { pinnedFaceIds })`: a corner can move when the side beyond has rows, none pinned, and the
+  length's other end isn't a split point.
+
+**Web** (form0-react): `room-lengths.js` keeps a corner's `moves` through merged
+stations and passes the pinned rows; the legacy canvas gives it the pinned walls (wiring). Every
+side's pill is now typeable; a row's own stretch stays read-only.
+
+Example: the Bedroom's right side typed 3.5 m moves its whole bottom side down 0.5 m, W3 and
+W3.2 in line (a drag of W3.2 alone leaves W3 behind, a jog). Room 2 shares W3: its top follows
+for x 3..5 (a notch), and the right wall grows past Room 2's wall with a new row there (W2.1,
+beside the notch), as a drag of W3 does today.
+
+Tests: core 874 of 874 (6 new: `building-plan-set-length-sides`; the stations test and two 4a
+cases changed for movable corners; all failing on HEAD's code). Web 557 of 563 (the 6 known
+worker failures); the room lengths' cases failing with HEAD's `room-lengths.js`; 2 new typing
+cases (a whole side, a corner gap with the door kept).
+
+Headless on the test page (the Bedroom's entry, D#1 selected; no page errors): the bottom side's
+5.00 typed 5.5 moves the left wall out (top and bottom 5.50, W3.2's stretch 3.50); the left
+side's 3.00 typed 3.5 moves the top up (both sides 3.50); the gap 0.50 from the right corner,
+its arrow clicked (a pointer), 0.8 moves the right wall out 0.3 m (5.80); three undos bring the
+plan back.
+
+Hand-tested 2026-11-30 ("everything passes"). Asked: is Room 2's notch right? Kept: it is what a
+drag of W3 does (a typed length is a precise drag); rooms can't overlap, so the Bedroom's gain is
+the strip of Room 2 behind the stretch they share, the least change; moving Room 2's whole top
+instead would move W3.1, an exterior wall unrelated to the Bedroom; W2.1 faces the outside and
+the notch, so its answers differ from W2's. Weak point, queued: in a room's entry, another room a
+typed value changes is easy to miss (faded, off to the side); the status line could name it.
+
+Committed: core `9aeb0b3`, web `51e2a33`.
+
 ### Next (queue, updated 2026-11-26)
 
 Done since the queue of 2026-11-23: wall beams and bands (WB1 to WB10, bands units 1 to 5, D1a to
@@ -5153,7 +5210,7 @@ walls in Front), then the header path ending where the dialog is. See each secti
 Order proposed 2026-11-26 (to confirm at the start of the next round; each unit aligned first):
 
 1. **Step 4: lengths typed on the canvas**: decided 2026-11-30, units 4a to 4g (see "Step 4:
-   decisions"). Was: clicking a length to type it for openings, columns,
+   decisions"). 4a and 4b committed; next 4c, feet and inches. Was: clicking a length to type it for openings, columns,
    room beams and wall lengths; starting point the mockups page's "Handles · lengths (3)"
    (https://claude.ai/artifact/GPW3m7Tiq9XvEERPMoxYVB). Its first part, refused typed values as
    field errors, is done. With it: typed values round as the snapping does and core's contact
@@ -5166,7 +5223,9 @@ Order proposed 2026-11-26 (to confirm at the start of the next round; each unit 
 4. **Step 6 proposals**; the plan system fields reviewed with
    `reform-backend-nestjs/docs/building-plan-v2-system-fields.md`.
 
-Small, any time: the surfaces' invariants over the F4 corpus; surfaces in the derive output; Esc in
+Small, any time: an edit that changes another room names it in the status line ("Room 2
+changes too"; raised with 4b, a typed side length cutting a notch into a room sharing the wall);
+the surfaces' invariants over the F4 corpus; surfaces in the derive output; Esc in
 the "n issues" list inside a dialog; the mobile fixture "Native titles a room screen with its
 position on the floor" (failing on HEAD too); an untouched new row's Cancel still asking (kept
 unless decided). Deferred: the adopt-on-publish typing race; rows applied whole ("Note for later,

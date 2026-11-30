@@ -2754,3 +2754,13 @@ settled). Core gained the typed text in both unit systems, each side's stations 
 `set_length` command; web the field, the end marks and the hints. Core 868 of 868, web 553 of
 561 (the 6 known worker failures, 2 known flakes). Committed: core `d2417a1`, web `3225ab4`.
 Details in `building-plan-ui.md`, "4a".
+
+### 4b: side lengths, a corner moving its wall (2026-11-30, hand-tested, committed)
+
+Every side's length can now be typed, and so can a gap from a corner. The corner moves the side
+beyond it parallel, the whole side with every row in line (T5), as one undo step. Core:
+`resize_face` with `wholeLine` on the derived engine, and `set_length` turning a moving corner
+into it. A pinned wall keeps its corner, and a row's own stretch stays read-only (T4). Core 874
+of 874, web 557 of 563 (the 6 known worker failures). A room sharing the moved wall loses the
+strip behind the shared stretch (a notch), as a drag does; kept. Committed: core `9aeb0b3`,
+web `51e2a33`. Details in `building-plan-ui.md`, "4b".
