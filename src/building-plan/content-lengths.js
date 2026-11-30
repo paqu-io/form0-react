@@ -1,9 +1,8 @@
 /**
  * Lengths while a room's contents are dragged (step 3, 3-L1, unit 3c-4), as dimensions for
  * `draw/dimensions.js` (canvas units): a free wall's runs when an end or a split point is
- * dragged, along the centreline; the clearances when a free wall moves, one per axis, the nearer
- * side, to the room's inside face (a column's come from core since 4d-1, `element-lengths.js`).
- * Pure geometry, no canvas.
+ * dragged, along the centreline. The clearances when a column, a free wall or a beam moves come
+ * from core since 4d-1 and 4d-2 (`element-lengths.js`). Pure geometry, no canvas.
  */
 
 /** @typedef {{ x: number, y: number }} Point */
@@ -15,7 +14,6 @@ const RUN_GAP = 12;
 const PARALLEL = 1e-9;
 
 const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
-const add = (a, b, by = 1) => ({ x: a.x + b.x * by, y: a.y + b.y * by });
 const dot = (a, b) => a.x * b.x + a.y * b.y;
 const cross = (a, b) => a.x * b.y - a.y * b.x;
 const unit = (v) => {
@@ -85,95 +83,4 @@ export function splitPointLengths(runs, point, options) {
       return runLength(run, { ...options, away: bent ? away : null });
     })
     .filter(Boolean);
-}
-
-/**
- * Where a ray first meets the room's inside face, as its distance from `origin` (null: none). A
- * ray starting on the face, or just past it, meets it at 0.
- * @param {Point[]} vertices the room's inside polygon
- * @param {{ origin: Point, direction: Point }} ray `direction` a unit vector
- * @param {number} tolerance canvas units
- */
-function hit(vertices, { origin, direction }, tolerance) {
-  let nearest = null;
-  for (let index = 0; index < vertices.length; index += 1) {
-    const p = vertices[index];
-    const edge = sub(vertices[(index + 1) % vertices.length], p);
-    const denominator = cross(direction, edge);
-    if (Math.abs(denominator) <= PARALLEL) continue;
-    const toStart = sub(p, origin);
-    const along = cross(toStart, edge) / denominator;
-    const onEdge = cross(toStart, direction) / denominator;
-    const slack = tolerance / Math.hypot(edge.x, edge.y);
-    if (along < -tolerance || onEdge < -slack || onEdge > 1 + slack) continue;
-    const distance = Math.max(0, along);
-    if (nearest == null || distance < nearest) nearest = distance;
-  }
-  return nearest;
-}
-
-/**
- * One clearance per axis (3-L1): along each axis, from the element's side to the room's inside
- * face, the nearer of its two sides; none when that is under `minLength` (a side on a wall) or
- * no face lies that way. Drawn along the gap itself.
- * @param {Point[]} vertices the room's inside polygon
- * @param {Array<Array<{ origin: Point, direction: Point }>>} axes for each axis, a ray from each
- *   side of the element, outward
- * @param {{ minLength: number }} options canvas units
- * @returns {Dimension[]}
- */
-export function clearances(vertices, axes, { minLength }) {
-  if ((vertices?.length || 0) < 3) return [];
-  const result = [];
-  for (const rays of axes) {
-    let nearest = null;
-    for (const ray of rays) {
-      const distance = hit(vertices, ray, minLength);
-      if (distance != null && (!nearest || distance < nearest.distance))
-        nearest = { ray, distance };
-    }
-    if (!nearest || nearest.distance < minLength) continue;
-    const { origin, direction } = nearest.ray;
-    result.push({
-      from: origin,
-      to: add(origin, direction, nearest.distance),
-      normal: perpendicular(direction),
-      changing: true,
-      offset: 0,
-    });
-  }
-  return result;
-}
-
-/**
- * A free wall moved: its clearances along its own axes, across it from the middle of each face
- * and along it from each end (a slanted wall measured the way it runs).
- * @param {Point[]} vertices the room's inside polygon
- * @param {Point[]} points the wall's centreline, as drawn
- * @param {number} halfWidth
- * @param {{ minLength: number }} options
- * @returns {Dimension[]}
- */
-export function freeWallClearances(vertices, points, halfWidth, options) {
-  const start = points?.[0];
-  const end = points?.at(-1);
-  const along = start && end ? unit(sub(end, start)) : null;
-  if (!along) return [];
-  const across = perpendicular(along);
-  const back = { x: -along.x, y: -along.y };
-  const middle = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
-  return clearances(
-    vertices,
-    [
-      [
-        { origin: add(middle, across, halfWidth), direction: across },
-        { origin: add(middle, across, -halfWidth), direction: { x: -across.x, y: -across.y } },
-      ],
-      [
-        { origin: end, direction: along },
-        { origin: start, direction: back },
-      ],
-    ],
-    options
-  );
 }

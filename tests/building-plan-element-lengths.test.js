@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildingPlanColumnLengths } from 'form0-core';
-import { columnDragClearances, columnRestLengths } from '../src/building-plan/element-lengths.js';
+import { buildingPlanColumnLengths, buildingPlanLinearLengths } from 'form0-core';
+import {
+  columnDragClearances,
+  columnRestLengths,
+  linearDragClearances,
+  linearRestLengths,
+} from '../src/building-plan/element-lengths.js';
 import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
 
 // Step 4, 4d-1 (T6, E1 to E8, 2026-11-30): a selected column shows at rest the lengths its drag
@@ -67,5 +72,85 @@ describe("a column's lengths at rest (4d-1)", () => {
     const room = canvas.planLengths(null).room;
     expect(room.length).toBeGreaterThan(0);
     expect(room.some((d) => d.key?.startsWith('column'))).toBe(false);
+  });
+});
+
+// 4d-2 (E4, E5): a free wall's and a room beam's lengths, from core.
+const run = (id, start, end, options = {}) => ({
+  id,
+  roomId: 'a',
+  physicalWallId: options.physicalWallId || `p-${id}`,
+  points: [start, end],
+  sidePoints: [start, end],
+  lengths: buildingPlanLinearLengths(
+    sides,
+    { kind: options.kind || 'free_wall', id, start, end, half: 10 },
+    { minLength: 0.5, fixed: options.fixed }
+  ),
+});
+
+describe("a free wall's and a room beam's lengths at rest (4d-2)", () => {
+  it('its length stood off clear of its side, its clearances along the gap', () => {
+    const wall = run('w', { x: 100, y: 200 }, { x: 300, y: 200 });
+    const dims = linearRestLengths(wall, { pixel: 1 });
+    expect(dims.map((d) => d.offset)).toEqual([22, 0, 0]);
+    expect(dims[0].key).toBe('free_wall:w:start>free_wall:w:end');
+    expect(dims.every((d) => d.ends && d.key && d.changing === false)).toBe(true);
+    // At 200% a pixel is half a canvas unit: its side is 20 px out.
+    expect(linearRestLengths(wall, { pixel: 0.5 })[0].offset).toBe(32);
+  });
+
+  it('while dragged: its clearances only, changing, from core', () => {
+    const dims = linearDragClearances(
+      { sides },
+      { start: { x: 100, y: 200 }, end: { x: 300, y: 200 }, half: 5 },
+      { minLength: 0.5 }
+    );
+    expect(dims).toHaveLength(2);
+    expect(dims.every((d) => d.changing && d.offset === 0 && !d.ends)).toBe(true);
+  });
+
+  it('a selected free wall shows its runs’ lengths only; a selected beam its own', () => {
+    const first = run(
+      'w1',
+      { x: 100, y: 200 },
+      { x: 200, y: 200 },
+      {
+        physicalWallId: 'p',
+        fixed: true,
+      }
+    );
+    const second = run(
+      'w2',
+      { x: 200, y: 200 },
+      { x: 200, y: 300 },
+      {
+        physicalWallId: 'p',
+        fixed: true,
+      }
+    );
+    const beam = run('b', { x: 100, y: 100 }, { x: 400, y: 100 }, { kind: 'beam' });
+    const canvas = Object.assign(Object.create(BuildingPlanCanvas.prototype), {
+      rooms: [{ id: 'a', vertices, sides }],
+      walls: [first, second],
+      doors: [],
+      windows: [],
+      wallBeams: [],
+      beams: [beam],
+      columns: [],
+      zoomLevel: 1,
+      gridSize: 100,
+      selectedWallId: 'w1',
+      controller: { scope: { roomId: 'a' } },
+    });
+    // A bent wall: each run's length, read-only.
+    const bent = canvas.planLengths(null).room;
+    expect(bent).toHaveLength(2);
+    expect(bent.every((d) => d.ends === null)).toBe(true);
+    canvas.selectedWallId = null;
+    canvas.selectedBeamId = 'b';
+    expect(canvas.planLengths(null).room.map((d) => d.key)).toEqual(
+      linearRestLengths(beam, { pixel: 1 }).map((d) => d.key)
+    );
   });
 });

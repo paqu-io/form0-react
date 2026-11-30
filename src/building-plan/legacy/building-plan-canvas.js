@@ -44,14 +44,14 @@ import { DIMENSION_OFFSET, drawDimensions, formatLength } from '../draw/dimensio
 import { PILL_HEIGHT } from '../draw/dimension-layout.js';
 import { changedSides, draftRoomLengths, openingChain } from '../drag-lengths.js';
 import { roomLengths, roomTooSmall } from '../room-lengths.js';
-import { columnDragClearances, columnRestLengths } from '../element-lengths.js';
-import { afterLengthsDrawn, cancelLengthEdit, lengthHover, lengthPress } from '../length-typing.js';
 import {
-  freeWallClearances,
-  freeWallHalfWidth,
-  runLength,
-  splitPointLengths,
-} from '../content-lengths.js';
+  columnDragClearances,
+  columnRestLengths,
+  linearDragClearances,
+  linearRestLengths,
+} from '../element-lengths.js';
+import { afterLengthsDrawn, cancelLengthEdit, lengthHover, lengthPress } from '../length-typing.js';
+import { freeWallHalfWidth, runLength, splitPointLengths } from '../content-lengths.js';
 import { drawFloorBelow } from '../draw/floor-below.js';
 import { drawGuides } from '../draw/guides.js';
 import {
@@ -4619,9 +4619,19 @@ export class BuildingPlanCanvas {
     const target = this.lengthsTarget();
     if (!target) return none;
     if (roomTooSmall(target.room.vertices, this.zoomLevel)) return { ...none, note: 'hidden' };
-    // A selected column shows only its own lengths (4d-1b: E1 changed after the 4d-1 hand test,
-    // the room's ran through a column against a wall); the room's come back when it isn't.
-    const own = columnRestLengths(target.column);
+    // A selected column, free wall or room beam shows only its own lengths (4d-1b: E1 changed
+    // after the 4d-1 hand test, the room's ran through a column against a wall; 4d-2); the
+    // room's come back when it isn't. A free wall's runs together (it is selected whole).
+    const pixel = { pixel: this.px(1) };
+    const own = target.column
+      ? columnRestLengths(target.column)
+      : target.freeWall
+        ? (this.walls || [])
+            .filter(
+              (entry) => entry.sidePoints && entry.physicalWallId === target.freeWall.physicalWallId
+            )
+            .flatMap((entry) => linearRestLengths(entry, pixel))
+        : linearRestLengths(target.roomBeam, pixel);
     if (own.length) return { ...none, room: own, roomId: target.room.id, note: 'shown' };
     const { dimensions, reach } = roomLengths(target.room, {
       faceId: target.faceId,
@@ -4660,6 +4670,14 @@ export class BuildingPlanCanvas {
             this.selectedColumnId || (this.focus?.collection === 'columns' ? this.focus.id : null)
           )
         : null;
+    // A room beam (4d-2): selected, else the entry's own.
+    const roomBeam =
+      !opening && !wall && !beam && !column
+        ? find(
+            'beams',
+            this.selectedBeamId || (this.focus?.collection === 'beams' ? this.focus.id : null)
+          )
+        : null;
     const focus = !opening && !wall && !beam ? this.focus : null;
     if (focus?.collection === 'walls') wall = find('walls', focus.id);
     else if (focus?.collection === 'doors' || focus?.collection === 'windows')
@@ -4670,6 +4688,7 @@ export class BuildingPlanCanvas {
       wall?.roomId ||
       beam?.roomId ||
       column?.roomId ||
+      roomBeam?.roomId ||
       this.selectedRoomId;
     const room = (this.rooms || []).find((entry) => entry.id === roomId);
     if (!room?.sides || room.previewRect) return null;
@@ -4679,6 +4698,9 @@ export class BuildingPlanCanvas {
       openingId: opening ? opening.subjectId || opening.id : null,
       beamId: beam ? beam.subjectId : null,
       column: column || null,
+      // A free wall (4d-2): selected, or the entry's own.
+      freeWall: wall?.sidePoints ? wall : null,
+      roomBeam: roomBeam || null,
     };
   }
 
@@ -4737,13 +4759,12 @@ export class BuildingPlanCanvas {
     // A beam drawn or dragged (3a): its length, or its clearances.
     const beam = beamDragLengths(this, { ...limits, newWidth: DEFAULT_BEAM_WIDTH_M });
     if (beam) return beam;
-    const roomOf = (roomId) => (this.rooms || []).find((room) => room.id === roomId)?.vertices;
+    const roomOf = (roomId) => (this.rooms || []).find((room) => room.id === roomId);
     const column = this.columnDragState;
     if (column) {
       const entry = column.moved && this.columns.find((c) => c.id === column.columnId);
       const info = entry && this.getColumnRenderInfo(entry);
-      const room = entry && (this.rooms || []).find((each) => each.id === entry.roomId);
-      return info ? columnDragClearances(room, info.rect, limits) : [];
+      return info ? columnDragClearances(roomOf(entry.roomId), info.rect, limits) : [];
     }
     const corner = this.cornerDragState;
     if (corner?.freeWall) {
@@ -4762,7 +4783,11 @@ export class BuildingPlanCanvas {
     const points = wall ? this.getRenderedWallPoints(wall) : drag.previewPoints;
     const halfWidth = freeWallHalfWidth(wall);
     if (drag.type === 'move')
-      return freeWallClearances(roomOf(wall?.roomId ?? drag.roomId), points, halfWidth, limits);
+      return linearDragClearances(
+        roomOf(wall?.roomId ?? drag.roomId),
+        { start: points[0], end: points.at(-1), half: halfWidth },
+        limits
+      );
     return [runLength(points, { ...limits, halfWidth })].filter(Boolean);
   }
 

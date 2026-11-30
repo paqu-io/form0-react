@@ -37,12 +37,13 @@ export const ROOM_MIN_PIXELS = 100;
 
 const gap = (p, q) => Math.hypot(q.x - p.x, q.y - p.y);
 // A length end as text, and a length's key from its ends: the same length after an edit (step 4;
-// a column's sides and the faces they face since 4d-1).
+// a column's sides and the faces they face since 4d-1; a free wall's or beam's ends and sides,
+// 4d-2).
 const refKey = (ref) =>
   [
     ref.kind,
-    ref.vertexId ?? ref.openingId ?? ref.columnId ?? ref.faceId,
-    ref.edge ?? ref.side ?? '',
+    ref.vertexId ?? ref.openingId ?? ref.columnId ?? ref.faceId ?? ref.beamId,
+    ref.edge ?? ref.side ?? ref.end ?? '',
   ].join(':');
 export const lengthKey = (ends) => `${refKey(ends.from)}>${refKey(ends.to)}`;
 

@@ -9,7 +9,8 @@
  */
 
 import * as core from 'form0-core';
-import { freeWallClearances, runLength } from './content-lengths.js';
+import { runLength } from './content-lengths.js';
+import { linearDragClearances } from './element-lengths.js';
 
 /** Closer than this to a wall's face (a millimetre), a beam's end counts as on it. */
 const ON_FACE_M = 0.001;
@@ -162,7 +163,11 @@ export function beamDragLengths(plan, { minLength, pixel, newWidth }) {
   const halfWidth = halfOf(draft ? newWidth : beam.width);
   if (state?.mode === 'move') {
     const room = (plan.rooms || []).find((entry) => entry.id === beam.roomId);
-    return freeWallClearances(room?.vertices, points, halfWidth, { minLength });
+    return linearDragClearances(
+      room,
+      { start: points[0], end: points[1], half: halfWidth },
+      { minLength }
+    );
   }
   return [runLength(points, { halfWidth, pixel, minLength })].filter(Boolean);
 }

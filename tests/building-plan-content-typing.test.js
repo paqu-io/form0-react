@@ -6,7 +6,7 @@ import {
   expandBuildingPlanSchema,
   writeBuildingPlanRecord,
 } from 'form0-core';
-import { columnRestLengths } from '../src/building-plan/element-lengths.js';
+import { columnRestLengths, linearRestLengths } from '../src/building-plan/element-lengths.js';
 import {
   LENGTH_EDIT_EVENT,
   LENGTH_PREVIEW_DELAY,
@@ -17,10 +17,11 @@ import {
   typeLength,
 } from '../src/building-plan/length-typing.js';
 
-// Step 4, 4d-1 (2026-11-30): a selected column's lengths typed, through core's canvas controller
-// (`set_length` with the column's ends), with a stand-in for the legacy canvas that draws the
-// column's pills where its lengths put them. A 5 × 3.6 m room; column C at (1.2, 0.8), 0.3 wide
-// and 0.4 deep (x 1.05..1.35, y 0.6..1.0).
+// Step 4, 4d-1 and 4d-2 (2026-11-30): a selected column's or room beam's lengths typed, through
+// core's canvas controller (`set_length` with the element's ends), with a stand-in for the legacy
+// canvas that draws the selected element's pills where its lengths put them. A 5 × 3.6 m room;
+// column C at (1.2, 0.8), 0.3 wide and 0.4 deep (x 1.05..1.35, y 0.6..1.0); beam B from (1, 2.5)
+// to (4, 2.5), 0.25 wide.
 
 const SCHEMA = {
   form: {
@@ -43,7 +44,7 @@ const SCHEMA = {
   },
 };
 
-function setup() {
+function setup({ selected = 'column' } = {}) {
   const meta = expandBuildingPlanSchema(SCHEMA).buildingPlanMeta[0];
   const session = createBuildingPlanSession({ derivedCommands: true });
   const floorId = session.apply({
@@ -65,6 +66,13 @@ function setup() {
     roomId,
     collection: 'columns',
     element: { position: { x: 1.2, y: 0.8 }, width: 0.3, height: 0.4 },
+  }).created.id;
+  const beamId = session.apply({
+    type: 'create_element',
+    floorId,
+    roomId,
+    collection: 'beams',
+    element: { start: { x: 1, y: 2.5 }, end: { x: 4, y: 2.5 }, width: 0.25, height: 0.3 },
   }).created.id;
   let record = writeBuildingPlanRecord({ meta, plan: session.getSnapshot() });
   const controller = new BuildingPlanCanvasController({
@@ -96,8 +104,11 @@ function setup() {
   };
   const column = () => controller.getSnapshot().columns.find((entry) => entry.id === columnId);
   // What the canvas draws for the selected column: its lengths' pills, 40 × 18 px.
+  const beam = () => controller.getSnapshot().beams.find((entry) => entry.id === beamId);
   function draw() {
-    canvas.lengthPills = columnRestLengths(column()).map((dimension) => ({
+    const lengths =
+      selected === 'beam' ? linearRestLengths(beam(), { pixel: 1 }) : columnRestLengths(column());
+    canvas.lengthPills = lengths.map((dimension) => ({
       centre: {
         x: (dimension.from.x + dimension.to.x) / 2 + dimension.normal.x * dimension.offset,
         y: (dimension.from.y + dimension.to.y) / 2 + dimension.normal.y * dimension.offset,
@@ -123,7 +134,7 @@ function setup() {
     const x = Math.min(...size.flatMap((entry) => [entry.from.x, entry.to.x])) / 100;
     return { x: Math.round(x * 1000) / 1000, width, depth };
   };
-  return { canvas, controller, events, pill, box, columnId };
+  return { canvas, controller, events, pill, box, columnId, beam, beamId };
 }
 
 const type = (t, text) => {
@@ -162,5 +173,21 @@ describe("typing a column's lengths (4d-1)", () => {
     await applyLengthEdit(t.canvas);
     // Its right side (1.55) kept.
     expect(t.box()).toEqual({ x: 1.15, width: 0.4, depth: 0.4 });
+  });
+
+  it('a room beam: its clearance across moves it (4d-2)', async () => {
+    const t = setup({ selected: 'beam' });
+    // Down from its bottom side, 0.975 to the face at 3.6 (up 2.375).
+    const across = t.canvas.lengthPills.find(
+      (entry) =>
+        entry.dimension.key.startsWith(`beam:${t.beamId}:`) && entry.dimension.key.includes('face')
+    );
+    lengthPress(t.canvas, across.centre);
+    expect(t.events.at(-1)).toMatchObject({ text: '0.975' });
+    type(t, '0.5');
+    await applyLengthEdit(t.canvas);
+    expect(t.canvas.lengthEdit).toBeNull();
+    // Its centreline 0.625 above the face: y 2.975 (100 canvas units a metre).
+    expect(t.beam().startV * 3.6).toBeCloseTo(2.975, 6);
   });
 });

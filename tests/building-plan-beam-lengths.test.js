@@ -1,15 +1,20 @@
 import { expect, it } from 'vitest';
 import { beamDragLengths } from '../src/building-plan/beam-placement.js';
 
-// A 10 m square room at 100 canvas units a metre; beam B, 25 cm wide (half 12.5 units).
+// A 10 m square room at 100 canvas units a metre, with its sides as the snapshot gives them (a
+// moved beam's clearances come from core since 4d-2); beam B, 25 cm wide (half 12.5 units).
+const vertices = [
+  { x: 0, y: 0 },
+  { x: 1000, y: 0 },
+  { x: 1000, y: 1000 },
+  { x: 0, y: 1000 },
+];
 const room = {
   id: 'a',
-  vertices: [
-    { x: 0, y: 0 },
-    { x: 1000, y: 0 },
-    { x: 1000, y: 1000 },
-    { x: 0, y: 1000 },
-  ],
+  vertices,
+  sides: vertices.map((from, index) => ({
+    pieces: [{ from, to: vertices[(index + 1) % vertices.length], faceId: `f${index}` }],
+  })),
 };
 const limits = { minLength: 0.5, pixel: 1, newWidth: 0.25 };
 const plan = (extra) => ({ gridSize: 100, rooms: [room], beams: [], ...extra });

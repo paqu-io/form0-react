@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  clearances,
-  freeWallClearances,
   freeWallHalfWidth,
   runLength,
   splitPointLengths,
@@ -106,48 +104,5 @@ describe('a free wall’s runs (3c-4)', () => {
     );
     expect(round(first.normal)).toEqual({ x: 0, y: -1 });
     expect(round(second.normal)).toEqual({ x: 0, y: -1 });
-  });
-});
-
-describe('clearances while moving (3c-4)', () => {
-  it('a free wall: across from its faces and along from its ends', () => {
-    const dims = freeWallClearances(
-      room,
-      [
-        { x: 100, y: 200 },
-        { x: 300, y: 200 },
-      ],
-      5,
-      limits
-    );
-    // Across: 195 up from its top face, 155 down from its bottom face; along: 200 right, 100 left.
-    expect(dims.map(length)).toEqual([155, 100]);
-    expect(round(dims[0].from)).toEqual({ x: 200, y: 205 });
-    expect(round(dims[1].from)).toEqual({ x: 100, y: 200 });
-    expect(round(dims[1].to)).toEqual({ x: 0, y: 200 });
-  });
-
-  it('a slanted free wall is measured the way it runs', () => {
-    const dims = freeWallClearances(
-      room,
-      [
-        { x: 200, y: 200 },
-        { x: 300, y: 100 },
-      ],
-      0,
-      limits
-    );
-    const along = dims[1];
-    const direction = { x: along.to.x - along.from.x, y: along.to.y - along.from.y };
-    // Along its own line, from an end, not along x or y.
-    expect(Math.abs(Math.abs(direction.x) - Math.abs(direction.y))).toBeLessThan(1e-9);
-  });
-
-  it('nothing outside a room, or with no face that way', () => {
-    expect(
-      clearances([], [[{ origin: { x: 0, y: 0 }, direction: { x: 1, y: 0 } }]], limits)
-    ).toEqual([]);
-    const outside = [[{ origin: { x: 600, y: 100 }, direction: { x: 1, y: 0 } }]];
-    expect(clearances(room, outside, limits)).toEqual([]);
   });
 });
