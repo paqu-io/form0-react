@@ -117,6 +117,16 @@ it('a click leaves the insertion mark: on the selected wall, else in the room', 
   expect(markFromClick(c, { x: 300, y: 300 })).toBeNull();
 });
 
+it('in imperial the insertion mark takes whole inches (the snapshot’s step, 4c)', () => {
+  const c = Object.assign(canvas(), { lengthStep: 0.0254, selectedWallId: 'bottom' });
+  // 549.6 units along the bottom face from x 1000: 216 inches.
+  expect(markFromClick(c, { x: 450.4, y: 1008 }).point.x).toBeCloseTo(1000 - 216 * 2.54, 9);
+  c.selectedWallId = null;
+  const { point } = markFromClick(c, { x: 300.4, y: 299.6 });
+  expect(point.x).toBeCloseTo(118 * 2.54, 9);
+  expect(point.y).toBeCloseTo(118 * 2.54, 9);
+});
+
 it('"Add door" without a wall says what to select; with one, adds at the mark', async () => {
   const c = canvas();
   await c.addElement('door');
@@ -185,4 +195,14 @@ it('a dragged opening rounded past a column goes back by whole steps', () => {
   const resized = keepInStretch({ startRatio: 0.2, endRatio: 0.5004 }, [0.1, 0.5], binding, false);
   expect(resized).toMatchObject({ startRatio: 0.2 });
   expect(resized.endRatio).toBeCloseTo(0.4994, 9);
+  // In imperial, by whole inches (4c).
+  const inches = keepInStretch(
+    { startRatio: 0.0996, endRatio: 0.1896 },
+    [0.1, 0.5],
+    binding,
+    true,
+    0.0254
+  );
+  expect(inches.startRatio).toBeCloseTo(0.10214, 9);
+  expect(inches.endRatio).toBeCloseTo(0.19214, 9);
 });

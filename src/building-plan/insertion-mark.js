@@ -5,7 +5,7 @@
  * or adding clears it.
  */
 
-/** The mark's step along a wall and in the room: a centimetre. */
+/** The mark's step along a wall and in the room: a centimetre, or the snapshot's (an inch, 4c). */
 const STEP_M = 0.01;
 
 /**
@@ -61,7 +61,7 @@ function onLine(points, point, step) {
 export function markFromClick(plan, point) {
   const roomId = plan.controller?.scope?.roomId;
   if (!roomId || !point || plan.mode !== 'select' || plan.readOnly) return null;
-  const step = STEP_M * plan.gridSize;
+  const step = (plan.lengthStep || STEP_M) * plan.gridSize;
   if (plan.selectedDoorId || plan.selectedWindowId || plan.selectedColumnId || plan.selectedBeamId)
     return null;
   if (plan.selectedWallId) {

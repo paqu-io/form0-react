@@ -31,18 +31,20 @@ export function columnStretch(plan, wall, segmentIndex, startRatio, endRatio) {
 }
 
 /**
- * An opening's ratios after the 1 cm step, moved back inside `stretch` by whole steps when the
- * rounding took it past a column: both ends together for a move, the end past it for a resize.
+ * An opening's ratios after the step (a centimetre, or an inch in imperial, 4c), moved back
+ * inside `stretch` by whole steps when the rounding took it past a column: both ends together for
+ * a move, the end past it for a resize.
  * @param {{ startRatio: number, endRatio: number }} snapped
  * @param {[number, number] | null} stretch
  * @param {{ interval?: [number, number] } | undefined} binding the segment's portion of the
  *   physical wall, for the step's size in ratios
  * @param {boolean} keepWidth a move
+ * @param {number} [stepM] the step in metres
  */
-export function keepInStretch(snapped, stretch, binding, keepWidth) {
+export function keepInStretch(snapped, stretch, binding, keepWidth, stepM = 0.01) {
   if (!stretch) return snapped;
   const [from, to] = binding?.interval || [];
-  const step = to - from > 0 ? 0.01 / (to - from) : 0;
+  const step = to - from > 0 ? stepM / (to - from) : 0;
   let { startRatio, endRatio } = snapped;
   for (let i = 0; i < 3 && step && startRatio < stretch[0] - EPS; i += 1) {
     startRatio += step;

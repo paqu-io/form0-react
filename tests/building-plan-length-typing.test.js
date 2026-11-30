@@ -361,7 +361,8 @@ describe('typing a length on the plan (step 4, 4a and 4b)', () => {
   it('feet and inches: typed as people write them', () => {
     const t = setup({ measurementSystem: 'imperial' });
     lengthPress(t.canvas, t.chain()[0].centre);
-    expect(t.events.at(-1)).toMatchObject({ imperial: true });
+    // The field opens with the pill's text: 1 m is 39⅜" to the eighth (4c).
+    expect(t.events.at(-1)).toMatchObject({ imperial: true, text: `3' 3⅜"` });
     type(t, `3' 7 3/8"`);
     // 43.375 in = 1.101725 m.
     expect(t.controller.getSnapshot().doors[0].startRatio * 3).toBeCloseTo(1.101725, 6);

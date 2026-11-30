@@ -1,3 +1,4 @@
+import { formatBuildingPlanLength } from 'form0-core';
 import { PILL_HEIGHT, layoutPills } from './dimension-layout.js';
 
 /**
@@ -22,30 +23,26 @@ const HOT_RING = 2.5;
 const EXTENSION_GAP = 3;
 // Angles this close to vertical count as vertical.
 const UPRIGHT = 1e-6;
-const formats = new Map();
 
 /** @typedef {{ x: number, y: number }} Point */
 
 /**
- * A length in the plan's unit and the locale's decimal sign, with two decimals and no unit (the
- * status line names it, 3-L4).
+ * A length as the canvas shows it, written by core (4c): metres with two decimals in the locale's
+ * decimal sign and no unit (the status line names it, 3-L4), or feet and inches to the eighth of
+ * an inch (12' 6½").
  * @param {number} metres
- * @param {{ toDisplayLength: (metres: number) => number, locale?: string }} presentation
+ * @param {{ measurementSystem?: 'si' | 'imperial', locale?: string } | null | undefined}
+ *   presentation
+ * @param {{ unit?: boolean }} [options] `unit`: metres followed by " m" (feet and inches carry
+ *   their marks)
  * @returns {string}
  */
-export function formatLength(metres, presentation) {
-  const locale = presentation?.locale || 'en';
-  if (!formats.has(locale))
-    formats.set(
-      locale,
-      new Intl.NumberFormat(locale, {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-        useGrouping: false,
-      })
-    );
-  const value = presentation ? presentation.toDisplayLength(metres) : metres;
-  return formats.get(locale).format(value);
+export function formatLength(metres, presentation, options = {}) {
+  return formatBuildingPlanLength(metres, {
+    measurementSystem: presentation?.measurementSystem || 'si',
+    locale: presentation?.locale || 'en',
+    ...options,
+  });
 }
 
 /**

@@ -22,7 +22,7 @@ import {
 } from '../draw/wall-beams.js';
 import { drawWallFootprints } from '../draw/walls.js';
 import { nameAboveLine, nameBeside } from '../draw/selection-name.js';
-import { snapOpeningRatios } from '../opening-snap.js';
+import { OPENING_STEP_M, snapOpeningRatios } from '../opening-snap.js';
 import { columnRatios, columnWallValues, snapColumnCentre } from '../column-placement.js';
 import {
   beamDragLengths,
@@ -44,12 +44,7 @@ import { DIMENSION_OFFSET, drawDimensions, formatLength } from '../draw/dimensio
 import { PILL_HEIGHT } from '../draw/dimension-layout.js';
 import { changedSides, draftRoomLengths, openingChain } from '../drag-lengths.js';
 import { roomLengths, roomTooSmall } from '../room-lengths.js';
-import {
-  afterLengthsDrawn,
-  cancelLengthEdit,
-  lengthHover,
-  lengthPress,
-} from '../length-typing.js';
+import { afterLengthsDrawn, cancelLengthEdit, lengthHover, lengthPress } from '../length-typing.js';
 import {
   columnClearances,
   freeWallClearances,
@@ -379,6 +374,8 @@ export class BuildingPlanCanvas {
     this.findingMarkers = [];
     this.controller = controller;
     this.presentation = presentation || createBuildingPlanPresentation();
+    // The step drags land on, from the plan's units (4c).
+    this.controller?.setMeasurementSystem?.(this.presentation.measurementSystem);
     this.labelSettings = { ...DEFAULT_LABEL_SETTINGS, ...labelSettings };
     this.externalToolbar = externalToolbar;
     this.readOnly = readOnly;
@@ -1092,6 +1089,7 @@ export class BuildingPlanCanvas {
 
   setPresentation(presentation) {
     this.presentation = presentation;
+    this.controller?.setMeasurementSystem?.(presentation?.measurementSystem);
     if (!this.cutDistanceLabel) return;
     const text = `${presentation.t('Split distance')} [${presentation.unitFor()}]`;
     this.cutDistanceLabel.firstChild.textContent = `${text} `;
@@ -1424,6 +1422,7 @@ export class BuildingPlanCanvas {
 
       this.rooms = snapshot.rooms || [];
       this.walls = snapshot.walls || [];
+      this.lengthStep = snapshot.lengthStep || OPENING_STEP_M;
       this.wallFootprints = snapshot.wallFootprints;
       this.editingCuts = snapshot.editingCuts || [];
       this.columns = snapshot.columns || [];
@@ -2600,10 +2599,12 @@ export class BuildingPlanCanvas {
         const snapped = keepInStretch(
           snapOpeningRatios(wall.bindings?.[segmentIndex], startRatio, endRatio, {
             keepWidth: true,
+            step: this.lengthStep,
           }),
           between && stretch,
           wall.bindings?.[segmentIndex],
-          true
+          true,
+          this.lengthStep
         );
         state.preview = {
           startRatio: snapped.startRatio,
@@ -2644,10 +2645,13 @@ export class BuildingPlanCanvas {
         const spanRatio = clamp(endRatio - startRatio, MIN_OPENING_RATIO, 1);
         // Both ends on whole centimetres.
         const snapped = keepInStretch(
-          snapOpeningRatios(wall.bindings?.[state.originalSegmentIndex], startRatio, endRatio),
+          snapOpeningRatios(wall.bindings?.[state.originalSegmentIndex], startRatio, endRatio, {
+            step: this.lengthStep,
+          }),
           stretch,
           wall.bindings?.[state.originalSegmentIndex],
-          false
+          false,
+          this.lengthStep
         );
         state.preview = {
           startRatio: snapped.startRatio,
@@ -4142,7 +4146,7 @@ export class BuildingPlanCanvas {
       const { entry, face } = selected;
       const [p0, , , p3] = entry.points;
       const height = Number.isFinite(entry.underside)
-        ? `${formatLength(entry.underside, this.presentation)} ${this.presentation?.unitFor?.() || 'm'}`
+        ? formatLength(entry.underside, this.presentation, { unit: true })
         : null;
       const text = height
         ? planText('plan.beam.height', { name: entry.displayLabel, height })
@@ -4436,6 +4440,7 @@ export class BuildingPlanCanvas {
       zoom: this.zoomLevel,
       pixelRatio: this.pixelRatio || 1,
       theme: this.planTheme,
+      measurementSystem: this.presentation?.measurementSystem,
     });
   }
 
@@ -4779,7 +4784,7 @@ export class BuildingPlanCanvas {
       zoom: this.zoomLevel,
       bypass: Boolean(this.lastPointerEvent?.altKey),
     });
-    const step = this.gridSize / 100;
+    const step = this.gridSize * (this.lengthStep || OPENING_STEP_M);
     const onStep = (axis) =>
       pulled[axis] !== point[axis] ? pulled[axis] : Math.round(point[axis] / step) * step;
     return { x: onStep('x'), y: onStep('y') };
@@ -5344,7 +5349,7 @@ export class BuildingPlanCanvas {
       wall.bindings?.[wallHit.segmentIndex || 0],
       clamp(centerRatio - spanRatio / 2, 0, 1 - spanRatio),
       clamp(centerRatio + spanRatio / 2, spanRatio, 1),
-      { keepWidth: true }
+      { keepWidth: true, step: this.lengthStep }
     );
     const { startRatio, endRatio } = placed;
     const width = placed.width ?? appliedWidthMeters;

@@ -79,10 +79,10 @@ const TEXT = {
   'plan.status.openElsewhere': "{name} belongs to {owner}: open it from {owner}'s entry",
   // While a drag shows lengths (step 3): their unit, and which of them the drag changes.
   'plan.status.lengths.m': 'Lengths in metres · the highlighted ones are changing',
-  'plan.status.lengths.ft': 'Lengths in feet · the highlighted ones are changing',
+  'plan.status.lengths.ft': 'Lengths in feet and inches · the highlighted ones are changing',
   // After the hint while a room's lengths show (step 2, S9), or are hidden zoomed out (S12).
   'plan.status.lengthsNote.m': 'lengths in metres',
-  'plan.status.lengthsNote.ft': 'lengths in feet',
+  'plan.status.lengthsNote.ft': 'lengths in feet and inches',
   'plan.status.lengthsHidden': 'zoom in to see the lengths',
   // While a length is typed (step 4, 4a): the keys, as key caps; the arrow at the end that moves
   // keeps it instead, when the other end can move; what a length looks like, when what is typed

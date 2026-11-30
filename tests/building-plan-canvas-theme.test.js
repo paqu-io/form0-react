@@ -29,19 +29,38 @@ function recordingContext() {
 
 describe('grid', () => {
   it('keeps a cross on every metre and adds dots only when they are far enough apart', () => {
-    // 20 px per metre (100% on web): crosses only.
-    expect(gridLevels(20)).toEqual({ dotStep: null, crossAlpha: 1 });
+    // 20 px per metre: crosses only.
+    expect(gridLevels(20)).toEqual({ crossStep: 1, dotStep: null, crossAlpha: 1 });
     // 40 px per metre: dots every 50 cm (20 px).
-    expect(gridLevels(40)).toEqual({ dotStep: 0.5, crossAlpha: 1 });
+    expect(gridLevels(40)).toEqual({ crossStep: 1, dotStep: 0.5, crossAlpha: 1 });
     // 150 px per metre: dots every 10 cm (15 px).
-    expect(gridLevels(150)).toEqual({ dotStep: 0.1, crossAlpha: 1 });
+    expect(gridLevels(150)).toEqual({ crossStep: 1, dotStep: 0.1, crossAlpha: 1 });
     // 12 px per metre: no dots, crosses fading.
     const far = gridLevels(12);
     expect(far.dotStep).toBeNull();
     expect(far.crossAlpha).toBeGreaterThan(0);
     expect(far.crossAlpha).toBeLessThan(1);
-    // 5 px per metre (25% on web): nothing.
-    expect(gridLevels(5)).toEqual({ dotStep: null, crossAlpha: 0 });
+    // 5 px per metre: nothing.
+    expect(gridLevels(5)).toEqual({ crossStep: 1, dotStep: null, crossAlpha: 0 });
+  });
+
+  it('in imperial: a cross every foot when 18 px apart, else every 5 ft; dots 1", 6" or 1 ft (4c)', () => {
+    const FOOT = 0.3048;
+    const levels = (px) => gridLevels(px, 'imperial');
+    // Web at 25% (25 px per metre): a foot is 7.6 px, too close: crosses every 5 ft (38 px).
+    expect(levels(25)).toEqual({ crossStep: 5 * FOOT, dotStep: null, crossAlpha: 1 });
+    // 50%: a foot is 15 px: dots on the feet between the 5 ft crosses.
+    expect(levels(50)).toEqual({ crossStep: 5 * FOOT, dotStep: FOOT, crossAlpha: 1 });
+    // 60%: a cross every foot (18.3 px); 6" (9 px) too close.
+    expect(levels(60)).toEqual({ crossStep: FOOT, dotStep: null, crossAlpha: 1 });
+    // 100%: dots every 6" (15 px).
+    expect(levels(100)).toEqual({ crossStep: FOOT, dotStep: FOOT / 2, crossAlpha: 1 });
+    // 600%: dots every inch (15 px).
+    expect(levels(600)).toEqual({ crossStep: FOOT, dotStep: FOOT / 12, crossAlpha: 1 });
+    // Further out than web goes, the 5 ft crosses fade, then go.
+    expect(levels(5).crossAlpha).toBeGreaterThan(0);
+    expect(levels(5).crossAlpha).toBeLessThan(1);
+    expect(levels(3).crossAlpha).toBe(0);
   });
 
   it('draws one cross per metre and no dot where a cross is', () => {
@@ -60,6 +79,22 @@ describe('grid', () => {
     expect(ctx.lineWidth).toBe(0.5);
     // Dots every 20 units (50 cm): 11 x 7 points, minus the 6 x 4 that carry a cross.
     expect(ctx.calls.fillRect).toBe(11 * 7 - 6 * 4);
+  });
+
+  it('in imperial: one cross per foot, dots every 6" off the crosses', () => {
+    const ctx = recordingContext();
+    // 100 units a metre at zoom 1 (100 px a metre): a foot is 30.48 units; 10 x 5 ft shown.
+    drawGrid(ctx, {
+      bounds: { minX: 0, minY: 0, maxX: 304.8, maxY: 152.4 },
+      metre: 100,
+      zoom: 1,
+      theme: DEFAULT_PLAN_THEME,
+      measurementSystem: 'imperial',
+    });
+    // Crosses: 0 to 11 ft across, 0 to 6 ft down (a foot of margin).
+    expect(ctx.calls.moveTo).toBe(12 * 7 * 2);
+    // Dots every 6": 21 x 11 points, minus the 11 x 6 on a foot.
+    expect(ctx.calls.fillRect).toBe(21 * 11 - 11 * 6);
   });
 });
 

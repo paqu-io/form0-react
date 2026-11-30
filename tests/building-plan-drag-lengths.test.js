@@ -93,7 +93,15 @@ describe('a length’s text (3-L4)', () => {
     expect(formatLength(3.6, metres)).toBe('3.60');
     expect(formatLength(3.6, { ...metres, locale: 'it' })).toBe('3,60');
     expect(formatLength(1234.5, metres)).toBe('1234.50');
-    expect(formatLength(3.048, { locale: 'en', toDisplayLength: (m) => m / 0.3048 })).toBe('10.00');
+    expect(formatLength(2.7, metres, { unit: true })).toBe('2.70 m');
+  });
+
+  it('in imperial: feet and inches to the eighth of an inch, from core (4c, C1)', () => {
+    const feet = { locale: 'en', measurementSystem: 'imperial' };
+    expect(formatLength(3.048, feet)).toBe(`10' 0"`);
+    expect(formatLength(150.5 * 0.0254, feet)).toBe(`12' 6½"`);
+    expect(formatLength(6.5 * 0.0254, feet)).toBe(`6½"`);
+    expect(formatLength(2.7, feet, { unit: true })).toBe(`8' 10¼"`);
   });
 });
 
@@ -112,6 +120,17 @@ describe('a room being drawn snaps (3c-2b)', () => {
     expect(c.snapDraftCorner({ x: 120.2, y: 56.7 })).toEqual({ x: 123.4, y: 57 });
     const free = canvas((point) => ({ ...point }));
     expect(free.snapDraftCorner({ x: 120.2, y: 56.49 })).toEqual({ x: 120, y: 56 });
+  });
+
+  it('in imperial, whole inches (the snapshot’s step, 4c)', () => {
+    const free = Object.assign(
+      canvas((point) => ({ ...point })),
+      { lengthStep: 0.0254 }
+    );
+    const corner = free.snapDraftCorner({ x: 120.2, y: 56.49 });
+    // 47 and 22 inches at 100 units a metre.
+    expect(corner.x).toBeCloseTo(47 * 2.54, 9);
+    expect(corner.y).toBeCloseTo(22 * 2.54, 9);
   });
 
   it('asks for no pull with Alt', () => {
