@@ -5435,13 +5435,24 @@ it. Imperial grid and snap steps come with 4c.
 
 ## Data proposals (step 6, to agree before any core work)
 
+**Keep sill-band material clear of doors and windows.** Core already flags a sill band that
+overlaps a window on the same wall segment and at the same height. Doors have an explicit
+exception today. Review that exception and make the resulting geometry rule consistent for
+both opening types. The clear aperture must stay open, and contact at the sill or jamb is
+allowed. Decide whether a generated band should remain one full-span row whose solid is cut
+at the opening, as in the IFC export, or whether the editor needs separate band extents. Cover
+a door crossing the band, a window overlapping it, and a window resting on its top. Use the
+same rule for core validation, the editor preview and exchange geometry.
+
 **Keep the wall-beam band kind on submit and reload** (added 2026-11-27). The editor's
 `wall_beam_band` identifies ring, lintel and sill bands; the structured serializer strips it as
 derived, even on the canonical `wall_beams` row. The beam's dimensions and identifier survive but
 not its kind. Preserve the hidden, machine-readable kind once on the owning wall's beam row; keep
 omitting the room-side `face_beams` copies. Do not infer the kind from the displayed name. Verify
 submit → saved structured record → reload for all three band kinds and for an ordinary beam with
-no band kind. Choose the storage approach during Step 6 alignment; no general serializer change.
+no band kind. This is needed wherever validation or downstream consumers use the typed kind after
+reload. Check existing records whose kind is absent and choose a targeted storage approach during
+Step 6 alignment.
 
 **Door swing.** Two system fields on Door: `door_hinge_side` (left, right) and `door_swing`
 (inward, outward), both as seen from the room that holds the row; missing values read as right
