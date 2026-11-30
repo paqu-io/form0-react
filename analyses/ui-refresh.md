@@ -2740,3 +2740,17 @@ lengths; Split becomes place, then type; feet and inches on the canvas; mobile w
 owns what a typed length does, as a named `set_length` command by ids, a step towards commands an
 AI can run. Units 4a to 4g; 4a (the pill field, openings first) next. Details in
 `building-plan-ui.md`, "Step 4: decisions".
+
+### 4a: lengths typed in their pill, openings first (2026-11-30, hand-tested, committed)
+
+A click on an opening's width, or on a gap beside it, in the selected wall's or opening's chain
+turns the pill into a field. Typing previews the change through core when it pauses. Enter
+applies it as one undo step, Esc cancels, Tab applies and opens the next length, and a press
+elsewhere applies too. A refusal is core's, shown in the status line with the field red. After
+the hand test: bolder ends (a square that stays, a solid arrow that moves and swaps when
+clicked), key caps in the status line, a pointer on the arrow, the preview waiting for a pause,
+"0." read as 0, a press elsewhere applying (T12 changed). Element entries stay view-only (T2
+settled). Core gained the typed text in both unit systems, each side's stations and the
+`set_length` command; web the field, the end marks and the hints. Core 868 of 868, web 553 of
+561 (the 6 known worker failures, 2 known flakes). Committed: core `d2417a1`, web `3225ab4`.
+Details in `building-plan-ui.md`, "4a".

@@ -4994,7 +4994,7 @@ step 4. All the page's recommendations were taken:
 | T9 | Every keystroke previews through core, as a drag. A refused value: the field red, core's message in the status line, what is in the way outlined; Enter does nothing. Not a length: the field red with an example. No hints of our own ("at most …"). |
 | T10 | Typed values round to the centimetre (metres) or the ⅛ inch (imperial). A typed edge within half a millimetre of what it meets lands on it ("Typed values and rounding"). |
 | T11 | Feet and inches on the canvas: pills show 12' 6½" to the ⅛ inch; a field takes 12' 6", 12'-6", 12 6, 12' 6 1/2", 150", 12.5 (feet) and metres with "m". The form's length fields keep decimal feet (a separate question). |
-| T12 | Enter applies, Esc cancels, Tab applies and moves to the next length in the chain (Shift+Tab back); each applied value is one undo step; a click elsewhere on the canvas cancels. |
+| T12 | Enter applies, Esc cancels, Tab applies and moves to the next length in the chain (Shift+Tab back); each applied value is one undo step; a click elsewhere on the canvas cancels. Changed after the 4a hand test: a press elsewhere applies (a refused value is dropped), Esc is the only cancel. |
 | T13 | Mobile: the same rule and control (the field opens at the length, the plan scrolls it above the keyboard; touch areas 44 pt, the nearer pill wins), built with step 5. |
 | T14 | Drawing by typing (a room's width, then depth; a free wall's or beam's length after its first end): a unit after the typed edits. |
 
@@ -5037,6 +5037,111 @@ typing in Front, a wall beam's or band's lengths on the plan, angles, moving spl
 5. **4e, Split, place then type** (T8).
 6. **4f, column corner handles** (T7).
 7. **4g, drawing by typing** (T14).
+
+### 4a: the pill field, openings first (2026-11-30, hand-tested, committed)
+
+A length one of whose ends can move is typed in its pill: in 4a an opening's width and the gaps
+beside it, on the chain the selected wall row, door or window shows. Built as decided in "Step 4:
+decisions".
+
+**Core** (form0-core):
+
+- `length-text.js`: `parseBuildingPlanLength(text, { measurementSystem, locale })` and
+  `roundBuildingPlanLength` (T10, T11). Metres with a point or a comma, m, cm or mm; feet and
+  inches as `12' 6"`, `12'-6"`, `12' 6`, `12 6`, `12' 6 1/2"`, `150"`, `6 1/2"`, `1/2"`, `12.5`
+  (feet), typographic quotes, metres with a unit. Rounded to the centimetre or the eighth of an
+  inch; otherwise `{ error: 'not_a_length', example }` (4.20, 4,20 or 12' 6"). The presentation
+  has `parseLength(text)` in the form's units and locale.
+- `side-stations.js`: each room side in the canvas snapshot lists its `stations`, in order: its
+  corners (`{ kind: 'corner', vertexId }`), its rows' split points (`{ kind: 'split', vertexId }`)
+  and its openings' edges (`{ kind: 'opening', openingId, edge: 'start' | 'end' }`, the start
+  nearer the side's start). Things at one point share a station.
+- `length-commands.js`: `buildingPlanLengthEnds(a, b)` gives a length's ends between two
+  stations and the one that stays (the start, unless the far end can't move; an opening's two
+  edges are its width; a gap's end at a split point is the split point's, the opening there
+  being another row's), or null when neither moves. The `set_length` command
+  (`{ type: 'set_length', floorId, roomId, from, to, keep, length }`) is translated by the
+  session (one line in `session.js`) into `update_opening`: the opening slides, or its width
+  changes. An opening named without its edge means the edge nearer the other end, for commands
+  written by hand or by an AI. A moved edge within half a millimetre of the segment's ends, a
+  row's ends or another opening's edges lands on it (T10); values are kept to the micron (an
+  eighth of an inch is 3.175 mm). Refusals: `invalid_length`, `length_ends_apart`,
+  `length_end_fixed` (a split point, T4; a corner until 4b); everything else is core's own
+  (a door past its row: "… does not fit").
+- The canvas controller has `previewLength(command)` and `applyLength(command)` (wiring); the
+  browser entry exports the helpers for mobile.
+
+**Web** (form0-react):
+
+- `room-lengths.js` reads the chain from core's stations; each length carries its `ends` and a
+  `key` from them, when one of its ends can move. A wall beam's chain stays read-only (WB10).
+- `length-pills.js` (which canvases take typing, T2: an entry's canvas that edits, the Select tool;
+  the typeable pill under the pointer; the next one for Tab), `length-edit.js` (one edit: what is
+  typed, which end stays, each keystroke previewed through `previewLength`, applied as one undo
+  step; nothing of the DOM, so a laser meter could call it), `length-typing.js` (the canvas side:
+  hover, press, Tab, the status hint, the end marks), `length-field.jsx` and its `.css.js` (the
+  input over the pill, in `plan-stage.jsx`), `draw/length-ends.js` (the kept end a dot, or a
+  square when it can't move; the moving end a ring with an arrow).
+- The legacy canvas gets wiring only: a press on a pill, its hover (a ring, the text cursor), the
+  pills it drew, its Esc left to the field, an edit ended on a tool change or when the canvas
+  goes.
+- The field takes Enter, Esc and Tab on `window`'s capture phase, before the dialog's own Esc
+  (a document listener) and its focus trap. It takes the focus back after the canvas press that
+  opened it (a canvas can't hold focus). A press outside the plan cancels.
+- New texts in `plan-text.js`: the typing hints (with and without the ring) and "Not a length:
+  type it like {example}".
+
+Tests: core 868 of 868 (22 new: `building-plan-length-text`, `-side-stations`, `-set-length`;
+the set_length ones failing on HEAD with "Unsupported building-plan operation: set_length").
+Web 552 of 558 (the 6 known worker failures; 18 new: room lengths' ends, failing with HEAD's
+`room-lengths.js`; `building-plan-length-pills`, `-length-typing` (the real controller),
+`-length-field`).
+
+Headless on the test page (the Bedroom's entry, D#1 selected; no page errors): the text cursor
+on 0.50; the field opens focused with "0.50" selected; 0.8 previews (the gap to the split point
+reads 0.30) and Enter applies; 1.5 is refused ("Shared door does not fit. Move it or reduce its
+width.", the field red, Enter keeps it open), Esc closes it and not the dialog; "abc": "Not a
+length: type it like 4.20"; the width (either end can move) shows the ring hint, 1 then Tab
+opens the next length (0.20); a click elsewhere cancels; Alt+Shift+Z undoes one value at a time;
+the dark theme reads.
+
+Found: element entries' canvases (a wall row's, a door's) are view-only (decided with A), so
+their lengths can't be typed; T2 said "in room and element entries". Settled 2026-11-30: they stay
+view-only; lengths are typed on the room entry's canvas (a door's entry has its width and
+distance fields). Not done in 4a: a refused typed value shows no red ghost (a drag's comes from
+its gesture; core refuses before there is a geometry); the lengths a typed value changes aren't
+highlighted yet.
+
+Hand test (2026-11-30, "works well"), changed after it:
+
+- The ends stand out and no longer look like the plan's white handles: the kept end a 10 px
+  filled square (whether or not it could move), the moving end a solid arrowhead pointing away
+  from it, both outlined in the room's colour; the typed length's line 2 px. The arrow gets a
+  pointer cursor and a halo when it can be clicked (the kept end could move); a press on the
+  square changes nothing (it ended the edit before).
+- The status line shows the keys as key caps, as its other hints do: "Enter applies · Tab next
+  length · Esc cancels", with "· click the arrow to keep that end" when it can be clicked.
+- Asked: does a door's width typed in its own entry keep its left edge? Yes: its distance is from
+  the wall's start as that room sees it (its left end from inside, WB3), and the width grows from
+  there, as on the canvas (the start stays, T3); from the other room of a shared wall it grows
+  the other way, as that room's entry shows it.
+- Only a length whose kept end could move has a clickable arrow (its hint says so): in 4a an
+  opening's width; a gap at a corner from 4b; never one at a split point (T4).
+- Decided and done: typing previews when it pauses (250 ms), so "0.85" typed at speed doesn't
+  move the door to 0 and 0.8 on the way; Enter, Tab and a click don't wait; a trailing point or
+  comma is the number before it ("0." is 0, in core's parser). A press elsewhere, on the canvas
+  or outside the plan, applies what was typed, as the form's fields keep a value when left (T12
+  changed); a value that is refused or isn't a length is dropped; a press on another length's
+  pill applies, then opens that one. Esc is the only cancel.
+
+Tests after the changes: core 868 of 868; web 553 of 561 (the 6 known worker failures, and the
+two known flakes, "keeps numeric setters numeric" and the reset test, both passing alone); 21
+new web tests. Headless again: the arrow's pointer cursor and swap, a press on the square keeping
+the edit, a click elsewhere applying (0.40), a click on the width's pill applying 0.50 and opening
+the width, "0" not previewed at 100 ms and previewed after the pause, "0." not red, Undo one value
+at a time; no page errors.
+
+Committed: core `d2417a1`, web `3225ab4`.
 
 ### Next (queue, updated 2026-11-26)
 
