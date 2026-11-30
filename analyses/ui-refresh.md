@@ -2789,3 +2789,14 @@ on the test page (`/pills`). Core 891 of 891, web 563 of 570 (the 6 known worker
 flake). Hand-tested: works. Committed: core `35ffc98` (4c-2), `aba7e4c` (4c-3), web `171d233`.
 Details in `building-plan-ui.md`, "4c-2" and "4c-3".
 
+### 4d decided; 4d-1: a column's lengths, typed (2026-11-30, hand-tested, committed)
+
+4d decided (E1 to E8, see `building-plan-ui.md`): a selected column, free wall or room beam shows
+its lengths at rest beside the room's, from core, typed as `set_length` with the element's ends.
+4d-1: a selected column shows its clearances (one per axis, the nearer side) and its width and
+depth; typing a clearance moves it, typing a size keeps the side towards the clearance (the arrow
+keeps the other). Core gives the lengths with their ends and turns the command into an
+`update_element`; a dragged column's clearances come from core too. Core 898 of 898, web 566 of
+572 (the 6 known worker failures). Hand-tested: works; a column against a wall is cluttered (to
+discuss). Committed: core `7341ef5`, web `c1dc1dc`. Details in `building-plan-ui.md`, "4d-1".
+

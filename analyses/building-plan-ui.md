@@ -5334,6 +5334,71 @@ width 0.90.
 Hand-tested 2026-11-30 ("everything works very well"); the `/pills` page stays on the test page.
 Committed: core `aba7e4c`, web (tests) `171d233`.
 
+### 4d: contents' lengths, decisions (2026-11-30)
+
+Aligned 2026-11-30, all as recommended. Found while aligning: a content's lengths showed only
+while it was dragged, from web's own geometry (`content-lengths.js`); at rest a selected column,
+free wall or beam added nothing (2c). Core already had the edits (`update_element`, the record
+working out a column's or beam's fractions of the room's box; `update_wall` for a free wall).
+
+| # | Decision |
+|---|---|
+| E1 | At rest, the selected element's lengths are added to the room's sides (as a selected door adds its chain); the entry's own element shows them too. Typeable only where T2 allows (the room entry, Select, an editing canvas). |
+| E2 | A column: its clearances, one per axis, the nearer side (as its drag), and its size: the width along the side away from the up-and-down clearance, the depth along the side away from the left-and-right one. |
+| E3 | Typing a column's clearance moves the column on that axis (the face stays, no swap). Its size keeps the side towards the shown clearance (T7), or the side standing on a face; the arrow swaps when both sides could move. |
+| E4 | A straight free wall: its length (an end on the outline or another free wall stays; both free, the start, the arrow swaps; both attached, read-only); across, the whole wall moves, attached ends sliding along their faces; along, the wall moves along, or its free end moves when one end is attached. A bent free wall's runs read-only (typing them moves bends: later). |
+| E5 | A room beam as a free wall; an end on a face counts as attached (a beam from wall to wall: its length read-only, its clearance across moves it). |
+| E6 | Core owns it: `set_length` takes content ends by id (`column`, `free_wall`, `beam`, `face`) and becomes `update_element` or `update_wall`; core gives each element's lengths with their ends (the face a clearance reaches, by id); the canvas draws them and builds the command. Web's drag clearances use the same core function. New core files (`length-commands.js` was at 243 lines). |
+| E7 | The record's "wall it stands against" fields (`column_wall_segment_index`, `_ratio`, a beam's end ratios), written by the canvas, not read by core: a typed move leaves them, as core's attached-follow does today. Queued for the step 6 review of the plan's system fields. |
+| E8 | 4d-1 columns, then 4d-2 free walls and room beams; corner handles stay 4f. |
+
+### 4d-1: a column's lengths, typed (2026-11-30, hand-tested, committed)
+
+**Core** (form0-core):
+
+- `column-lengths.js`: `buildingPlanColumnLengths(sides, { id, rect }, { minLength })`, pure, in
+  the sides' units: the clearances (x, then y; a ray from the middle of each side to the room's
+  sides' rows, the nearer kept, none when that side stands on a face, under `minLength`; the row
+  reached by id) and the sizes (from the left or top side to the other, along the side away from
+  the other axis' clearance), each with its ends (`{ kind: 'column', columnId, side }`,
+  `{ kind: 'face', faceId }`), the one kept by default and which can move. Sides are named as
+  drawn: left, right, top, bottom. `resolveColumnLength`: the `set_length` with a column's ends,
+  matched against those lengths either way round, becomes an `update_element` (a clearance moves
+  the column by the difference; a size puts the moving side at the length from the kept one).
+  Refusals: `length_ends_apart` (no such length: another face, sides of two axes),
+  `length_end_fixed` (the face kept the other way; a side on a face), `invalid_length` (no width),
+  and core's own for where the column lands. A turned column has none.
+- `length-commands.js` hands a column's ends to it (one line); the canvas snapshot carries each
+  column's `lengths` in canvas units (wiring, the room's sides computed once); exported from the
+  index and the browser entry.
+
+**Web** (form0-react):
+
+- `element-lengths.js` (new): `columnRestLengths` (core's lengths as dimensions: clearances along
+  the gap, sizes 12 px off the side, `ends` and `key`) and `columnDragClearances` (a dragged
+  column's clearances from core, from the room's sides). `room-lengths.js` exports `lengthKey`
+  (refs keyed by column and side, and face, too).
+- Legacy canvas wiring: `lengthsTarget` takes the selected column, else the entry's own; its
+  lengths follow the room's; a column's drag uses core's clearances. Web's `columnClearances` and
+  its three tests went; the cases moved to core.
+
+Tests: core 898 of 898 (7 new: `building-plan-column-lengths`, failing on HEAD's code, which has
+no column lengths). Web 566 of 572 (the 6 known worker failures); 5 new
+(`building-plan-element-lengths`, `-column-typing`, failing without `element-lengths.js`); 3 moved
+to core.
+
+Headless (the Bedroom's entry, Add column at its centre, selected; no page errors): pills 2.35
+(to the left wall), 1.35 (up), 0.30 and 0.30 (beside its bottom and right sides); the clearance's
+field opens with 2.35, the square on the wall, the arrow on the column's side; 1 applied (1.00);
+the depth's field opens with 0.30, its top kept (square), "click the arrow to keep that end";
+0.5 applied, the shown clearance then the bottom's (1.15, now the nearer). Imperial: `11 13/16"`
+opens, `1' 8"` applied.
+
+Hand-tested 2026-11-30 ("everything works very well"). Raised, to discuss (not blocking): a column
+against a wall is cluttered: the room's side length runs through it (both at the side's middle),
+the clearance up runs beside that line, and its depth stands off the side on the wall, over the
+wall. Committed: core `7341ef5`, web `c1dc1dc`.
+
 ### Next (queue, updated 2026-11-26)
 
 Done since the queue of 2026-11-23: wall beams and bands (WB1 to WB10, bands units 1 to 5, D1a to
@@ -5345,7 +5410,9 @@ Order proposed 2026-11-26 (to confirm at the start of the next round; each unit 
 
 1. **Step 4: lengths typed on the canvas**: decided 2026-11-30, units 4a to 4g (see "Step 4:
    decisions"). 4a, 4b, 4c, 4c-2 (room walls, corners and room moves on the step) and 4c-3
-   (plain fractions, typed values to the millimetre) committed; next 4d.
+   (plain fractions, typed values to the millimetre) committed; 4d decided (E1 to E8), 4d-1
+   (columns) committed; discussing a column's clutter against a wall; then 4d-2 (free walls,
+   room beams).
    Queued: arrow-key nudges (C7, a nice-to-have). Was: clicking a length to type it for openings, columns,
    room beams and wall lengths; starting point the mockups page's "Handles · lengths (3)"
    (https://claude.ai/artifact/GPW3m7Tiq9XvEERPMoxYVB). Its first part, refused typed values as
