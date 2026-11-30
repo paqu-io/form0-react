@@ -45,6 +45,12 @@ import { PILL_HEIGHT } from '../draw/dimension-layout.js';
 import { changedSides, draftRoomLengths, openingChain } from '../drag-lengths.js';
 import { roomLengths, roomTooSmall } from '../room-lengths.js';
 import {
+  afterLengthsDrawn,
+  cancelLengthEdit,
+  lengthHover,
+  lengthPress,
+} from '../length-typing.js';
+import {
   columnClearances,
   freeWallClearances,
   freeWallHalfWidth,
@@ -93,6 +99,8 @@ const MODE_DRAW_BEAM = 'draw-beam';
 const FADED_HOVER = Object.freeze({ type: 'faded' });
 // Hovers that draw what is under the pointer hot: handles fill, grips tint (3-H1).
 const HOT_HOVERS = new Set([
+  'length',
+  'length-end',
   'corner',
   'wall-handle',
   'wall-grip',
@@ -437,6 +445,7 @@ export class BuildingPlanCanvas {
   }
 
   destroy() {
+    cancelLengthEdit(this);
     this.stopEdgePan();
     if (this.moveFrame != null) cancelAnimationFrame(this.moveFrame);
     this.canvas?.removeEventListener('pointercancel', this.boundPointerCancel);
@@ -696,6 +705,7 @@ export class BuildingPlanCanvas {
   }
 
   setMode(mode) {
+    cancelLengthEdit(this);
     this.insertionMark = null;
     this.hintOverride = null;
     if (this.draftStart) this.controller?.interaction?.reset?.();
@@ -1233,6 +1243,9 @@ export class BuildingPlanCanvas {
     this.canvas.style.touchAction = 'none';
     this.boundMouseDown = (event) => {
       if (this.activePointerId != null) return;
+      // A length typed on the canvas takes the press (step 4, `length-typing.js`).
+      if (event.button === 0 && !event.shiftKey && lengthPress(this, this.getCanvasPoint(event)))
+        return;
       this.activePointerId = event.pointerId;
       this.lastPointerEvent = event;
       this.gestureRooms = new Map(
@@ -1370,6 +1383,8 @@ export class BuildingPlanCanvas {
     this.boundGestureKey = (event) => {
       // Only the top dialog's plan: Esc in a Rooms entry is not the Floor entry's under it.
       if (!ownsPlanKeyboard(this.canvas)) return;
+      // The length field takes its own Esc (step 4).
+      if (this.lengthEdit) return;
       if (
         event.key === 'Escape' &&
         (this.activePointerId != null || ['split', 'rejoin', 'pin'].includes(this.mode))
@@ -1672,6 +1687,9 @@ export class BuildingPlanCanvas {
    * cursor follows the element, its `direction` (`canvas-cursors.js`).
    */
   hoverAt(point) {
+    // A length you can type (step 4): its pill lies over the rest.
+    const length = lengthHover(this, point);
+    if (length) return length;
     const corner = this.cornerAt(point);
     if (corner)
       return { type: 'corner', roomId: corner.roomId, key: cornerKey(corner), point: corner.point };
@@ -4653,7 +4671,8 @@ export class BuildingPlanCanvas {
     const fallback = lengths.draft ? DIMENSION_OFFSET : OPENING_CHAIN_OFFSET;
     const roomId = lengths.roomId || this.controller?.scope?.roomId;
     const inside = (this.rooms || []).find((room) => room.id === roomId);
-    drawDimensions(
+    const hot = this.hoverState?.type === 'length' ? this.hoverState.key : null;
+    const pills = drawDimensions(
       this.ctx,
       dimensions.map((dimension) => ({
         ...dimension,
@@ -4662,6 +4681,9 @@ export class BuildingPlanCanvas {
           this.presentation
         ),
         offset: dimension.offset ?? fallback,
+        // Step 4: the length you can type under the pointer, and the one being typed.
+        hot: Boolean(dimension.key) && hot === `length:${dimension.key}`,
+        editing: Boolean(dimension.key) && this.lengthEdit?.key === dimension.key,
       })),
       {
         theme: this.planTheme,
@@ -4674,6 +4696,12 @@ export class BuildingPlanCanvas {
     );
     this.lengthsShown = lengths.drag.length > 0;
     this.lengthsNote = lengths.note;
+    // What a press on a pill types (step 4, `length-typing.js`): the room's lengths only.
+    this.lengthPills = this.lengthsShown
+      ? []
+      : pills.map((pill, index) => ({ ...pill, dimension: dimensions[index] }));
+    this.lengthPillsRoomId = lengths.roomId;
+    afterLengthsDrawn(this);
     this.updateStatusLine();
   }
 

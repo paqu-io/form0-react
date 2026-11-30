@@ -16,6 +16,8 @@ const FONT = '600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
 const PILL_PADDING = 5;
 const PILL_RADIUS = 4;
 const TICK = 4.5;
+// The ring round a pill you can type, under the pointer (step 4).
+const HOT_RING = 2.5;
 // Extension lines start this far from the element and run this far past the line.
 const EXTENSION_GAP = 3;
 // Angles this close to vertical count as vertical.
@@ -51,8 +53,10 @@ export function formatLength(metres, presentation) {
  * or, when it doesn't fit there, past an end or stepped out (S11, `dimension-layout.js`).
  * @param {CanvasRenderingContext2D} ctx
  * @param {Array<{ from: Point, to: Point, normal: Point, text: string, changing?: boolean,
- *   offset?: number }>} dimensions `normal`: the unit vector the line stands off along;
- *   `offset` in screen pixels
+ *   offset?: number, hot?: boolean, editing?: boolean }>} dimensions `normal`: the unit vector
+ *   the line stands off along; `offset` in screen pixels; `hot`: a length you can type under the
+ *   pointer, ringed (step 4, T2); `editing`: the length being typed, its line in the accent and
+ *   no pill (its field stands there)
  * @param {{ theme: Readonly<Record<string, string>>, pixel: number,
  *   isInside?: ((point: Point) => boolean) | null }} style `isInside`: whether a point is in the
  *   room the lengths are about, for the pills that don't fit
@@ -81,6 +85,7 @@ export function drawDimensions(ctx, dimensions, { theme, pixel, isInside = null 
 // A length's line, standing off what it measures, and its pill's angle (upright).
 function lineOf(dimension, pixel) {
   const { from, to, normal: n, text, changing = false, offset = DIMENSION_OFFSET } = dimension;
+  const { hot = false, editing = false } = dimension;
   const length = Math.hypot(to.x - from.x, to.y - from.y);
   if (!length) return null;
   const u = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
@@ -99,13 +104,15 @@ function lineOf(dimension, pixel) {
     offset,
     angle,
     text,
-    changing,
+    changing: changing || editing,
+    hot,
+    editing,
   };
 }
 
 // The line with its ticks, its extension lines back to what it measures, and a pill's leader.
 function strokeLine(ctx, line, spot, { theme, pixel }) {
-  const { from, to, n, u, a, b, offset, changing } = line;
+  const { from, to, n, u, a, b, offset, changing, editing } = line;
   const shift = (point, by) => ({ x: point.x + n.x * by * pixel, y: point.y + n.y * by * pixel });
   const segment = (p, q) => {
     ctx.moveTo(p.x, p.y);
@@ -113,7 +120,8 @@ function strokeLine(ctx, line, spot, { theme, pixel }) {
   };
   ctx.save();
   ctx.strokeStyle = changing ? theme.accent : theme.labelMuted;
-  ctx.lineWidth = pixel;
+  // The length being typed stands out from the rest (4a hand test).
+  ctx.lineWidth = editing ? 2 * pixel : pixel;
   ctx.beginPath();
   if (offset > EXTENSION_GAP + 1) {
     segment(shift(from, EXTENSION_GAP), shift(from, offset + EXTENSION_GAP));
@@ -136,7 +144,8 @@ function strokeLine(ctx, line, spot, { theme, pixel }) {
 
 // The pill, upright, in screen pixels.
 function drawPill(ctx, line, centre, { theme, pixel }) {
-  const { text, changing, angle, width } = line;
+  const { text, changing, angle, width, hot, editing } = line;
+  if (editing) return;
   ctx.save();
   ctx.translate(centre.x, centre.y);
   ctx.rotate(angle);
@@ -151,6 +160,19 @@ function drawPill(ctx, line, centre, { theme, pixel }) {
     ctx.lineWidth = 0.75;
     ctx.stroke();
     ctx.globalAlpha = 1;
+  }
+  if (hot) {
+    roundedRect(
+      ctx,
+      -width / 2 - HOT_RING,
+      -PILL_HEIGHT / 2 - HOT_RING,
+      width + 2 * HOT_RING,
+      PILL_HEIGHT + 2 * HOT_RING,
+      PILL_RADIUS + HOT_RING
+    );
+    ctx.strokeStyle = theme.accent;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
   }
   ctx.fillStyle = changing ? theme.handle : theme.label;
   ctx.textAlign = 'center';

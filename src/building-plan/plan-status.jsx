@@ -78,7 +78,13 @@ export function PlanStatus({
     );
   } else if (hintKey || noteKey) {
     const mac = isMacPlatform();
-    const caps = { alt: mac ? '⌥' : 'Alt', shift: mac ? '⇧' : 'Shift' };
+    const caps = {
+      alt: mac ? '⌥' : 'Alt',
+      shift: mac ? '⇧' : 'Shift',
+      enter: 'Enter',
+      tab: 'Tab',
+      esc: 'Esc',
+    };
     const note = noteKey ? planText(noteKey) : '';
     content = (
       <>

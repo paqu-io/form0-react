@@ -1,3 +1,4 @@
+import { buildingPlanLengthEnds } from 'form0-core';
 import { PILL_HEIGHT } from './draw/dimension-layout.js';
 
 /**
@@ -7,7 +8,8 @@ import { PILL_HEIGHT } from './draw/dimension-layout.js';
  * the selected door or window, adds its chain (each row's stretch, each opening, the gaps
  * between) and the whole side steps further in. A selected wall beam or band's side (D1c) has
  * each row's stretch and the beam's own ends, not the openings', so its distance from the wall's
- * start and its length read as its fields. Pure geometry: canvas units, offsets in screen pixels.
+ * start and its length read as its fields. Lengths one of whose ends can move can be typed (step
+ * 4, 4a): they carry their ends by id. Pure geometry: canvas units, offsets in screen pixels.
  */
 
 /** How far a side's length stands into the room, as a drag's lengths do (so S10 keeps them in place). */
@@ -22,11 +24,19 @@ export const ROOM_MIN_PIXELS = 100;
  * @typedef {{ start: Point, end: Point, normal: Point,
  *   pieces: Array<{ from: Point, to: Point, faceId: string | null }>,
  *   openings: Array<{ subjectId: string, from: Point, to: Point }>,
- *   beams?: Array<{ subjectId: string, from: Point, to: Point }> }} RoomSide
+ *   beams?: Array<{ subjectId: string, from: Point, to: Point }>,
+ *   stations?: Array<{ at: Point, refs: object[] }> }} RoomSide `stations`: where its chain
+ *   breaks, with what is there (core, step 4)
  */
-/** @typedef {{ from: Point, to: Point, normal: Point, offset: number, changing: boolean }} Dimension */
+/**
+ * @typedef {{ from: Point, to: Point, normal: Point, offset: number, changing: boolean,
+ *   ends: ReturnType<typeof buildingPlanLengthEnds>, key: string | null }} Dimension `ends`: a
+ *   length that can be typed, its ends by id and the one that stays (core's
+ *   `buildingPlanLengthEnds`), else null; `key`: the same length after an edit, from its ends
+ */
 
 const gap = (p, q) => Math.hypot(q.x - p.x, q.y - p.y);
+const refKey = (ref) => [ref.kind, ref.vertexId ?? ref.openingId, ref.edge ?? ''].join(':');
 
 /**
  * @param {{ sides?: RoomSide[] } | null | undefined} room
@@ -48,30 +58,43 @@ export function roomLengths(room, { faceId = null, openingId = null, beamId = nu
     if (length < minLength) continue;
     const u = { x: (side.end.x - side.start.x) / length, y: (side.end.y - side.start.y) / length };
     const along = (point) => (point.x - side.start.x) * u.x + (point.y - side.start.y) * u.y;
-    const at = (value) => ({ x: side.start.x + u.x * value, y: side.start.y + u.y * value });
-    const base = { normal: side.normal, changing: false };
+    const at = (value) =>
+      value === 0
+        ? side.start
+        : value === length
+          ? side.end
+          : { x: side.start.x + u.x * value, y: side.start.y + u.y * value };
     const beam =
       beamId != null ? (side.beams || []).find((entry) => entry.subjectId === beamId) : null;
     const selected =
       (faceId != null && side.pieces.some((piece) => piece.faceId === faceId)) ||
       (openingId != null && side.openings.some((opening) => opening.subjectId === openingId)) ||
       Boolean(beam);
-    const stations = selected ? chainStations(side, along, length, minLength, beam) : [0, length];
+    const stations = selected
+      ? chainStations(side, along, length, minLength, beam)
+      : [
+          { value: 0, refs: side.stations?.[0]?.refs || [] },
+          { value: length, refs: side.stations?.at(-1)?.refs || [] },
+        ];
+    // A length between two stations; typed (step 4) where one of its ends can move, never on a
+    // beam's chain (its lengths are its fields, WB10).
+    const dimension = (a, b, offset) => {
+      const ends = !beam && a.refs.length && b.refs.length ? buildingPlanLengthEnds(a, b) : null;
+      return {
+        from: at(a.value),
+        to: at(b.value),
+        normal: side.normal,
+        changing: false,
+        offset,
+        ends,
+        key: ends ? `${refKey(ends.from)}>${refKey(ends.to)}` : null,
+      };
+    };
     if (stations.length > 2) {
       for (let index = 1; index < stations.length; index += 1)
-        dimensions.push({
-          ...base,
-          from: at(stations[index - 1]),
-          to: at(stations[index]),
-          offset: SIDE_OFFSET,
-        });
-      dimensions.push({
-        ...base,
-        from: side.start,
-        to: side.end,
-        offset: SIDE_OFFSET + WHOLE_STEP,
-      });
-    } else dimensions.push({ ...base, from: side.start, to: side.end, offset: SIDE_OFFSET });
+        dimensions.push(dimension(stations[index - 1], stations[index], SIDE_OFFSET));
+      dimensions.push(dimension(stations[0], stations.at(-1), SIDE_OFFSET + WHOLE_STEP));
+    } else dimensions.push(dimension(stations[0], stations.at(-1), SIDE_OFFSET));
     if (selected)
       reach = Math.max(
         reach,
@@ -81,20 +104,32 @@ export function roomLengths(room, { faceId = null, openingId = null, beamId = nu
   return { dimensions, reach };
 }
 
-// Where the chain breaks along a side: its ends, where one row's stretch meets the next, and each
-// opening's ends, or a selected beam's own; two closer than `minLength` count once.
+// Where the chain breaks along a side, with what is there: core's stations (its corners, split
+// points and openings' edges), or for a selected beam (D1c) its ends instead of the openings';
+// two closer than `minLength` count once, with what both hold.
 function chainStations(side, along, length, minLength, beam = null) {
-  const values = [0, length];
-  for (const piece of side.pieces) values.push(along(piece.from), along(piece.to));
-  for (const opening of beam ? [beam] : side.openings)
-    values.push(along(opening.from), along(opening.to));
+  const marks =
+    side.stations && !beam
+      ? side.stations.map((station) => ({ value: along(station.at), refs: station.refs }))
+      : [
+          0,
+          length,
+          ...side.pieces.flatMap((piece) => [along(piece.from), along(piece.to)]),
+          ...(beam ? [beam] : side.openings).flatMap((entry) => [
+            along(entry.from),
+            along(entry.to),
+          ]),
+        ].map((value) => ({ value, refs: [] }));
   const stations = [];
-  for (const value of values
-    .map((entry) => Math.min(Math.max(entry, 0), length))
-    .sort((a, b) => a - b))
-    if (!stations.length || value - stations.at(-1) >= minLength) stations.push(value);
+  for (const mark of marks
+    .map((entry) => ({ ...entry, value: Math.min(Math.max(entry.value, 0), length) }))
+    .sort((a, b) => a.value - b.value)) {
+    const last = stations.at(-1);
+    if (last && mark.value - last.value < minLength) last.refs = [...last.refs, ...mark.refs];
+    else stations.push({ value: mark.value, refs: [...mark.refs] });
+  }
   // The side's far end closes the chain, even when a station just before it was kept.
-  if (length - stations.at(-1) < minLength) stations[stations.length - 1] = length;
+  if (length - stations.at(-1).value < minLength) stations.at(-1).value = length;
   return stations;
 }
 

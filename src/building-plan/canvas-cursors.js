@@ -53,6 +53,11 @@ export function hoverCursor(hover, can, { opens = false } = {}) {
   const resize = Boolean(can.canResize);
   const still = opens ? 'pointer' : 'default';
   switch (hover?.type) {
+    // A length you can type, and while it is typed the arrow that keeps its other end (step 4).
+    case 'length':
+      return 'text';
+    case 'length-end':
+      return 'pointer';
     case 'corner':
       return 'move';
     case 'wall-grip':

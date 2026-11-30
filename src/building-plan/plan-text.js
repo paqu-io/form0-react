@@ -1,7 +1,8 @@
 /**
  * New building plan texts in one place, keyed the way the localization phase will key its
  * catalog (analyses/localization.md). English only for now; texts that existed before this
- * work are still where they were. `{alt}` and `{shift}` mark keys, shown as key caps.
+ * work are still where they were. `{alt}`, `{shift}`, `{enter}`, `{tab}` and `{esc}` mark keys,
+ * shown as key caps.
  */
 const TEXT = {
   'plan.zoom.panHint': 'Pan: Shift-drag or the middle mouse button',
@@ -83,6 +84,13 @@ const TEXT = {
   'plan.status.lengthsNote.m': 'lengths in metres',
   'plan.status.lengthsNote.ft': 'lengths in feet',
   'plan.status.lengthsHidden': 'zoom in to see the lengths',
+  // While a length is typed (step 4, 4a): the keys, as key caps; the arrow at the end that moves
+  // keeps it instead, when the other end can move; what a length looks like, when what is typed
+  // isn't one.
+  'plan.status.lengthTyping': '{enter} applies · {tab} next length · {esc} cancels',
+  'plan.status.lengthTypingSwap':
+    '{enter} applies · {tab} next length · {esc} cancels · click the arrow to keep that end',
+  'plan.status.lengthInvalid': 'Not a length: type it like {example}',
   // A pinned wall's badge on the canvas (step 3).
   'plan.wall.pinned': 'Pinned: stays in place while you edit other walls',
   // A refused edit in the status line (1e): "1 of 2" steps through several messages.
