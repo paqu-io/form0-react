@@ -150,7 +150,13 @@ const settle = async () => {
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
-describe('typing a length on the plan (step 4, 4a)', () => {
+const gapLength = (pill) =>
+  Math.hypot(
+    pill.dimension.to.x - pill.dimension.from.x,
+    pill.dimension.to.y - pill.dimension.from.y
+  );
+
+describe('typing a length on the plan (step 4, 4a and 4b)', () => {
   it('a click on the gap before the door opens it; typing previews; Enter applies', async () => {
     const t = setup();
     const [gap] = t.chain();
@@ -304,6 +310,41 @@ describe('typing a length on the plan (step 4, 4a)', () => {
     cancelLengthEdit(t.canvas);
     expect(lengthHover(t.canvas, row.centre)).toBeNull();
     expect(lengthPress(t.canvas, row.centre)).toBe(false);
+  });
+
+  it('the whole side typed: its start stays, the side beyond moves out (4b)', async () => {
+    const t = setup();
+    const whole = t.canvas.lengthPills.find(
+      (pill) => pill.dimension.from.y === 0 && pill.dimension.offset === 56
+    );
+    lengthPress(t.canvas, whole.centre);
+    expect(t.events.at(-1)).toMatchObject({ text: '5.00' });
+    expect(t.canvas.hintOverride).toBe('plan.status.lengthTypingSwap');
+    type(t, '5.5');
+    await applyLengthEdit(t.canvas);
+    const xs = t.controller.getSnapshot().rooms[0].vertices.map((v) => v.x / 100);
+    expect([Math.min(...xs), Math.max(...xs)]).toEqual([0, 5.5]);
+  });
+
+  it('the gap from the corner, the door kept by its arrow: the wall moves (4b)', async () => {
+    const t = setup();
+    const [gap] = t.chain();
+    lengthPress(t.canvas, gap.centre);
+    expect(t.canvas.hintOverride).toBe('plan.status.lengthTypingSwap');
+    // The arrow is at the door's end of the gap, past it to the right.
+    const end = {
+      x: gap.dimension.to.x + gap.dimension.normal.x * 26 + 7,
+      y: gap.dimension.to.y + gap.dimension.normal.y * 26,
+    };
+    expect(lengthPress(t.canvas, end)).toBe(true);
+    expect(t.canvas.lengthEdit.keep).toBe('to');
+    type(t, '1.2');
+    await applyLengthEdit(t.canvas);
+    // The left wall moved out 0.2 m; the door stayed 1 m from x 0.
+    const xs = t.controller.getSnapshot().rooms[0].vertices.map((v) => v.x / 100);
+    expect(Math.min(...xs)).toBeCloseTo(-0.2, 9);
+    t.draw();
+    expect(Math.round(gapLength(t.chain()[0]))).toBe(120);
   });
 
   it('only an entry’s canvas that edits, in the Select tool, takes typing (T2)', () => {

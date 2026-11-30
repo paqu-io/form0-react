@@ -159,7 +159,7 @@ describe('a room’s lengths (S9)', () => {
   });
 });
 
-describe('which lengths can be typed (step 4, 4a)', () => {
+describe('which lengths can be typed (step 4, 4a and 4b)', () => {
   it('the selected door’s chain: its width and the gaps beside it, with their ends by id', () => {
     const { snapshot, room: r } = room();
     const door = snapshot.doors.find((entry) => entry.roomId === r.id);
@@ -171,12 +171,13 @@ describe('which lengths can be typed (step 4, 4a)', () => {
     // Left to right: the corner to the door, the door, the door to the split, the other row.
     const [gap, width, after, row] = chain;
     const ends = (d) => d.ends && { ...d.ends, from: d.ends.from.kind, to: d.ends.to.kind };
-    // The top side runs left to right: the corner stays, the split point stays (T4).
+    // The top side runs left to right: the corner stays (it could move, 4b), the split point
+    // stays (T4).
     expect(ends(gap)).toEqual({
       from: 'corner',
       to: 'opening',
       keep: 'from',
-      movable: { from: false, to: true },
+      movable: { from: true, to: true },
     });
     expect(width.ends.from).toEqual(opening('start'));
     expect(width.ends.to).toEqual(opening('end'));
@@ -192,21 +193,39 @@ describe('which lengths can be typed (step 4, 4a)', () => {
     expect(new Set([gap.key, width.key, after.key]).size).toBe(3);
     expect(row.key).toBeNull();
     expect(gap.key).toContain(door.subjectId);
-    // The whole side and the other sides: nothing moves yet (corners, 4b).
-    expect(dimensions.filter((d) => d.ends).length).toBe(3);
+    // The whole side and the other three: corner to corner, the start kept (4b); the row's own
+    // stretch stays read-only (T4).
+    expect(dimensions.filter((d) => d.ends).length).toBe(3 + 1 + 3);
+    // The left wall pinned: the gap's corner (the top side's start) moves it, so it stays.
+    const left = snapshot.walls.find(
+      (wall) => wall.roomId === r.id && wall.points.every((p) => p.x === 0)
+    );
+    const pinned = roomLengths(r, {
+      openingId: door.subjectId,
+      minLength: 0.5,
+      pinnedFaceIds: [left.id],
+    }).dimensions.find((d) => d.key === gap.key);
+    expect(pinned.ends.movable).toEqual({ from: false, to: true });
   });
 
-  it('nothing selected: no length can be typed', () => {
+  it('nothing selected: each side’s length, its start kept, its end moving the side beyond', () => {
     const { room: r } = room();
     const { dimensions } = roomLengths(r, { minLength: 0.5 });
-    expect(dimensions.every((d) => d.ends === null && d.key === null)).toBe(true);
+    expect(dimensions).toHaveLength(4);
+    for (const d of dimensions) {
+      expect(d.ends).toMatchObject({ keep: 'from', movable: { from: true, to: true } });
+      expect([d.ends.from.kind, d.ends.to.kind]).toEqual(['corner', 'corner']);
+    }
   });
 
-  it('a selected wall beam’s chain is read-only (WB10)', () => {
+  it('a selected wall beam’s chain is read-only (WB10); the other sides can be typed', () => {
     const { snapshot, room: r } = room({ beam: true });
     const beam = snapshot.wallBeams.find((entry) => entry.roomId === r.id);
     const { dimensions } = roomLengths(r, { beamId: beam.subjectId, minLength: 0.5 });
-    expect(dimensions.every((d) => d.ends === null)).toBe(true);
+    const top = dimensions.filter((d) => d.from.y === 0 && d.to.y === 0);
+    expect(top).toHaveLength(5);
+    expect(top.every((d) => d.ends === null)).toBe(true);
+    expect(dimensions.filter((d) => d.ends)).toHaveLength(3);
   });
 });
 

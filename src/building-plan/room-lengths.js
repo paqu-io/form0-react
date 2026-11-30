@@ -45,12 +45,18 @@ const refKey = (ref) => [ref.kind, ref.vertexId ?? ref.openingId, ref.edge ?? ''
  *   openingId?: string | null,
  *   beamId?: string | null,
  *   minLength: number,
+ *   pinnedFaceIds?: Iterable<string>,
  * }} options the selected wall row (its id), door, window or wall beam (its subject id), whose
- *   side shows its chain; the shortest length worth drawing, in canvas units
+ *   side shows its chain; the shortest length worth drawing, in canvas units; the pinned rows (a
+ *   corner whose side beyond has one stays, 4b)
  * @returns {{ dimensions: Dimension[], reach: number }} `reach`: how far into the room, in screen
  *   pixels, the selected element's side has lengths (0 when none), for its name to stand past them
  */
-export function roomLengths(room, { faceId = null, openingId = null, beamId = null, minLength }) {
+export function roomLengths(
+  room,
+  { faceId = null, openingId = null, beamId = null, minLength, pinnedFaceIds = [] }
+) {
+  const pins = { pinnedFaceIds: [...pinnedFaceIds] };
   const dimensions = [];
   let reach = 0;
   for (const side of room?.sides || []) {
@@ -73,13 +79,18 @@ export function roomLengths(room, { faceId = null, openingId = null, beamId = nu
     const stations = selected
       ? chainStations(side, along, length, minLength, beam)
       : [
-          { value: 0, refs: side.stations?.[0]?.refs || [] },
-          { value: length, refs: side.stations?.at(-1)?.refs || [] },
+          { value: 0, refs: side.stations?.[0]?.refs || [], moves: side.stations?.[0]?.moves },
+          {
+            value: length,
+            refs: side.stations?.at(-1)?.refs || [],
+            moves: side.stations?.at(-1)?.moves,
+          },
         ];
     // A length between two stations; typed (step 4) where one of its ends can move, never on a
     // beam's chain (its lengths are its fields, WB10).
     const dimension = (a, b, offset) => {
-      const ends = !beam && a.refs.length && b.refs.length ? buildingPlanLengthEnds(a, b) : null;
+      const ends =
+        !beam && a.refs.length && b.refs.length ? buildingPlanLengthEnds(a, b, pins) : null;
       return {
         from: at(a.value),
         to: at(b.value),
@@ -110,7 +121,11 @@ export function roomLengths(room, { faceId = null, openingId = null, beamId = nu
 function chainStations(side, along, length, minLength, beam = null) {
   const marks =
     side.stations && !beam
-      ? side.stations.map((station) => ({ value: along(station.at), refs: station.refs }))
+      ? side.stations.map((station) => ({
+          value: along(station.at),
+          refs: station.refs,
+          moves: station.moves,
+        }))
       : [
           0,
           length,
@@ -125,8 +140,10 @@ function chainStations(side, along, length, minLength, beam = null) {
     .map((entry) => ({ ...entry, value: Math.min(Math.max(entry.value, 0), length) }))
     .sort((a, b) => a.value - b.value)) {
     const last = stations.at(-1);
-    if (last && mark.value - last.value < minLength) last.refs = [...last.refs, ...mark.refs];
-    else stations.push({ value: mark.value, refs: [...mark.refs] });
+    if (last && mark.value - last.value < minLength) {
+      last.refs = [...last.refs, ...mark.refs];
+      last.moves = last.moves || mark.moves;
+    } else stations.push({ value: mark.value, refs: [...mark.refs], moves: mark.moves });
   }
   // The side's far end closes the chain, even when a station just before it was kept.
   if (length - stations.at(-1).value < minLength) stations.at(-1).value = length;

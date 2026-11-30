@@ -4619,6 +4619,8 @@ export class BuildingPlanCanvas {
       openingId: target.openingId,
       beamId: target.beamId,
       minLength: this.gridSize / 200,
+      // A corner whose side beyond is pinned stays when a length is typed (step 4, 4b).
+      pinnedFaceIds: (this.walls || []).filter((wall) => wall.pinned).map((wall) => wall.id),
     });
     return { ...none, room: dimensions, roomId: target.room.id, reach, note: 'shown' };
   }
