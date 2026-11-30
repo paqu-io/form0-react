@@ -4619,7 +4619,11 @@ export class BuildingPlanCanvas {
     const target = this.lengthsTarget();
     if (!target) return none;
     if (roomTooSmall(target.room.vertices, this.zoomLevel)) return { ...none, note: 'hidden' };
-    const { dimensions: sides, reach } = roomLengths(target.room, {
+    // A selected column shows only its own lengths (4d-1b: E1 changed after the 4d-1 hand test,
+    // the room's ran through a column against a wall); the room's come back when it isn't.
+    const own = columnRestLengths(target.column);
+    if (own.length) return { ...none, room: own, roomId: target.room.id, note: 'shown' };
+    const { dimensions, reach } = roomLengths(target.room, {
       faceId: target.faceId,
       openingId: target.openingId,
       beamId: target.beamId,
@@ -4627,8 +4631,6 @@ export class BuildingPlanCanvas {
       // A corner whose side beyond is pinned stays when a length is typed (step 4, 4b).
       pinnedFaceIds: (this.walls || []).filter((wall) => wall.pinned).map((wall) => wall.id),
     });
-    // A selected column's lengths too (step 4, 4d-1, T6), after the room's.
-    const dimensions = [...sides, ...columnRestLengths(target.column)];
     return { ...none, room: dimensions, roomId: target.room.id, reach, note: 'shown' };
   }
 

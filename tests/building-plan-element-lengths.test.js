@@ -47,7 +47,7 @@ describe("a column's lengths at rest (4d-1)", () => {
     expect(flush).toHaveLength(1);
   });
 
-  it('the canvas adds a selected column’s lengths to the room’s', () => {
+  it('a selected column shows only its own lengths; the room’s come back (4d-1b, E1 changed)', () => {
     const canvas = Object.assign(Object.create(BuildingPlanCanvas.prototype), {
       rooms: [{ id: 'a', vertices, sides }],
       walls: [],
@@ -61,11 +61,11 @@ describe("a column's lengths at rest (4d-1)", () => {
       selectedColumnId: 'c',
       controller: { scope: { roomId: 'a' } },
     });
-    const lengths = canvas.planLengths(null);
-    const keys = lengths.room.map((d) => d.key);
-    expect(keys).toContain('column:c:left>face:f3:');
-    expect(keys).toContain('column:c:top>column:c:bottom');
+    const own = canvas.planLengths(null).room;
+    expect(own.map((d) => d.key)).toEqual(columnRestLengths(column).map((d) => d.key));
     canvas.selectedColumnId = null;
-    expect(canvas.planLengths(null).room.some((d) => d.key?.startsWith('column'))).toBe(false);
+    const room = canvas.planLengths(null).room;
+    expect(room.length).toBeGreaterThan(0);
+    expect(room.some((d) => d.key?.startsWith('column'))).toBe(false);
   });
 });
