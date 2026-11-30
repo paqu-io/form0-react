@@ -5272,6 +5272,68 @@ can't give a millimetre (typed values round to the centimetre, drags land on it)
 
 Committed: core `2cae8d3`, web `5b8a084`.
 
+### 4c-2: room walls, corners and room moves on the step (2026-11-30, hand-tested, committed)
+
+Agreed after 4c's hand test (C5). A room's wall drag, a corner drag and a room move put the
+distance moved on the step when nothing pulls them (the centimetre, or the inch in imperial), so a
+side that was a whole number stays one; a wall or corner already off the step keeps its offset.
+Pulls win; Alt drops the pulls and keeps the step, as for free walls.
+
+**Core** (form0-core): `drag-step.js` (`dragStep(view)` from the scene's `lengthStep` and
+`gridSize`; `stepTranslation`: per axis, only the axes nothing pulled, or for a slanted wall moved
+along its normal that distance along it; `stepCorner`). The interaction calls it where
+`snapTranslation` ends without a pull (Alt and snapping off included) and where a corner's axis
+caught nothing. Unchanged without the drag's start (the distance moved is unknown). No web change.
+
+Tests: core 891 of 891 (5 new: `building-plan-drag-step`; 4 failing on HEAD's code, the fifth
+checks a pull still wins). The existing interaction tests pass unchanged.
+
+Headless (the Bedroom's entry): imperial, the top wall dragged up about 0.38 m moves 15" (both
+sides `11' 1 1/8"`), the bottom-left corner dragged left about 0.24 m moves 9" (`17' 1 7/8"`);
+with Alt the same; metric 3.38 and 5.24. Found on the way: the test page rebuilds only when
+form0-react's source changes, so after a core-only change it must be restarted.
+
+Hand-tested 2026-11-30 with 4c-3 ("everything works very well"). Committed: core `35ffc98`.
+
+### 4c-3: plain fractions; typed values to the millimetre (2026-11-30, hand-tested, committed)
+
+Aligned after 4c's hand test, with a comparison page on the test page (`/pills`, A to E for the
+fractions, M1 and M2 for the millimetre):
+
+- **Fractions in plain text** (D): `12' 6 7/8"`, full-size digits, exactly what is typed and what
+  the field opens with. The glyphs (⅛, ⅞) were hard to tell apart: their digits are 4 to 5 px in
+  the 11 px face. Sixteenths have no glyph anyway.
+- **Typed values to the millimetre**, and to the sixteenth of an inch in imperial (the finest mark
+  on a tape; 1/32" finer than people use). Drags stay on 1 cm or 1 inch (4c-2): a millimetre can't
+  be aimed with a pointer (0.1 px at 100%, 2 px at 2000%). Settles 4a's laser meter note (a meter
+  measures to the millimetre).
+- **The extra digit only when there is one** (M1): `4.20`, `4.205`; `12' 6"`, `12' 6 5/16"`. The
+  form's metric length fields show it too (they showed a typed 0.905 as 0.91). Not a per-form
+  setting. The raised millimetre (`4.20⁵`, M2) not taken.
+
+**Core** (form0-core): `length-text.js` rounds to the millimetre or the sixteenth
+(`roundBuildingPlanLength`, the parser), writes metres with two decimals or three
+(`maximumFractionDigits: 3`) and feet and inches with a plain, reduced fraction; the glyphs still
+parse (typed or pasted). The presentation's metric length fields show three decimals at most
+(`DECIMALS.m`); decimal feet unchanged (T11's separate question).
+
+**Web** (form0-react): no code change; the pill and field tests follow core's text.
+
+Visible on existing plans: a length that isn't whole centimetres now shows its millimetre (a beam
+following a wall, an older free drag, a value typed in a field), where it was rounded.
+
+Tests: core 891 of 891 (the length text, format and measures cases changed to the millimetre and
+the sixteenth, 8 failing on HEAD's code). Web 563 of 570 (the 6 known worker failures and the
+known flake "keeps numeric setters numeric", passing alone); 1 new.
+
+Headless (no page errors): imperial pills `16' 4 7/8"`, `9' 10 1/8"`; the field opens with
+`16' 4 7/8"`, `16' 6 5/16"` applied; D#1's chain `1' 7 11/16"`, `2' 11 7/16"`, `1' 11 5/8"`, its
+width kept through a drag. Metric: 5.505 typed shows `5.505`, the others `3.00`; D#1's drag 0.88,
+width 0.90.
+
+Hand-tested 2026-11-30 ("everything works very well"); the `/pills` page stays on the test page.
+Committed: core `aba7e4c`, web (tests) `171d233`.
+
 ### Next (queue, updated 2026-11-26)
 
 Done since the queue of 2026-11-23: wall beams and bands (WB1 to WB10, bands units 1 to 5, D1a to
@@ -5282,9 +5344,9 @@ walls in Front), then the header path ending where the dialog is. See each secti
 Order proposed 2026-11-26 (to confirm at the start of the next round; each unit aligned first):
 
 1. **Step 4: lengths typed on the canvas**: decided 2026-11-30, units 4a to 4g (see "Step 4:
-   decisions"). 4a, 4b and 4c committed. Aligning: the fractions' legibility and typed values to
-   the millimetre (raised in 4c's hand test); then 4c-2 (room walls, corners and room moves on
-   the step, C5). Queued: arrow-key nudges (C7, a nice-to-have). Was: clicking a length to type it for openings, columns,
+   decisions"). 4a, 4b, 4c, 4c-2 (room walls, corners and room moves on the step) and 4c-3
+   (plain fractions, typed values to the millimetre) committed; next 4d.
+   Queued: arrow-key nudges (C7, a nice-to-have). Was: clicking a length to type it for openings, columns,
    room beams and wall lengths; starting point the mockups page's "Handles · lengths (3)"
    (https://claude.ai/artifact/GPW3m7Tiq9XvEERPMoxYVB). Its first part, refused typed values as
    field errors, is done. With it: typed values round as the snapping does and core's contact

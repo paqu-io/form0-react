@@ -2777,3 +2777,15 @@ width to the step (in imperial 35⅜" became 35"); a move now keeps the width. C
 563 of 569 (the 6 known worker failures). Hand-tested: works; ⅛ and ⅞ are hard to tell apart,
 and typed values to the millimetre were asked about (both aligning). Committed: core `2cae8d3`,
 web `5b8a084`. Details in `building-plan-ui.md`, "4c".
+
+### 4c-2 and 4c-3: drags on the step; plain fractions and millimetres (2026-11-30, hand-tested, committed)
+
+4c-2: a room's wall drag, a corner drag and a room move put the distance moved on the step (1 cm
+or 1 inch) when nothing pulls them; Alt keeps the step (core `drag-step.js`). 4c-3: fractions in
+plain text (`12' 6 7/8"`, the glyphs were hard to read); typed values to the millimetre or the
+sixteenth, drags still on 1 cm or 1 inch; a pill shows the millimetre or the sixteenth only when
+there is one (`4.20`, `4.205`), and so do the metric length fields. Chosen with a comparison page
+on the test page (`/pills`). Core 891 of 891, web 563 of 570 (the 6 known worker failures, a known
+flake). Hand-tested: works. Committed: core `35ffc98` (4c-2), `aba7e4c` (4c-3), web `171d233`.
+Details in `building-plan-ui.md`, "4c-2" and "4c-3".
+
