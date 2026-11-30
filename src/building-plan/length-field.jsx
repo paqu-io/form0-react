@@ -89,7 +89,8 @@ export function LengthField({ containerRef, canvasRef }) {
   }, [key, canvasRef]);
 
   if (!edit) return null;
-  const invalid = edit.status !== 'ready';
+  // Red when not a length or refused; not while core would only ask first (4d-3b).
+  const invalid = edit.status !== 'ready' && edit.status !== 'asks';
   return (
     <input
       ref={inputRef}

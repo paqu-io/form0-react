@@ -68,6 +68,9 @@ it('opens over the pill, its text selected, and follows what the canvas says', (
   expect(typing.typeLength).toHaveBeenCalledWith(expect.anything(), '1.2');
   open({ key: 'a', text: '4', status: 'refused', imperial: false, x: 120, y: 40 });
   expect(field().getAttribute('aria-invalid')).toBe('true');
+  // Core would ask (it cuts through an opening, 4d-3b): not red.
+  open({ key: 'a', text: '0.9', status: 'asks', imperial: false, x: 120, y: 40 });
+  expect(field().getAttribute('aria-invalid')).toBe('false');
   open(null);
   expect(field()).toBeNull();
 });

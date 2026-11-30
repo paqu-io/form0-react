@@ -29,7 +29,10 @@ export class LengthEdit {
     this.metres = metres;
     this.text = text;
     this.keep = dimension.ends.keep;
-    /** 'ready' (unchanged, or a preview core took), 'invalid' (not a length), 'refused' (core). */
+    /**
+     * 'ready' (unchanged, or a preview core took), 'invalid' (not a length), 'refused' (core), or
+     * 'asks' (4d-3b: core would ask first, as after a drag: it cuts through a door or window).
+     */
     this.status = 'ready';
     this.value = null;
     this.example = null;
@@ -70,7 +73,7 @@ export class LengthEdit {
     }
     this.value = parsed.value;
     const result = this.controller.previewLength(this.command());
-    this.status = result?.status === 'ready' ? 'ready' : 'refused';
+    this.status = result?.status === 'ready' ? 'ready' : asksFirst(result) ? 'asks' : 'refused';
     return this;
   }
 
@@ -87,14 +90,15 @@ export class LengthEdit {
    * changed); false when it stays open (not a length, or refused).
    */
   async apply() {
-    if (this.status !== 'ready') return false;
+    if (this.status !== 'ready' && this.status !== 'asks') return false;
     if (this.value == null) {
       this.controller.clearPreview({ clearIssues: true });
       return true;
     }
+    // The controller asks first when core would (4d-3b); declined, the value stays to retype.
     const result = await this.controller.applyLength(this.command());
     if (result) return true;
-    this.status = 'refused';
+    if (this.status !== 'asks') this.status = 'refused';
     return false;
   }
 
@@ -116,4 +120,15 @@ export class LengthEdit {
       locale: this.presentation?.locale,
     });
   }
+}
+
+// A preview core would apply once asked (a door or window cut through), as the controller's apply
+// asks after a drag; any other conflict is a refusal.
+function asksFirst(result) {
+  const issues = result?.issues || [];
+  return (
+    result?.status === 'conflict' &&
+    issues.length > 0 &&
+    issues.every((issue) => issue.code === 'opening_cut_requires_confirmation')
+  );
 }
