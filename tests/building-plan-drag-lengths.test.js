@@ -96,12 +96,18 @@ describe('a length’s text (3-L4)', () => {
     expect(formatLength(2.7, metres, { unit: true })).toBe('2.70 m');
   });
 
-  it('in imperial: feet and inches to the eighth of an inch, from core (4c, C1)', () => {
+  it('in imperial: feet and inches to the sixteenth, a plain fraction, from core (4c, 4c-3)', () => {
     const feet = { locale: 'en', measurementSystem: 'imperial' };
     expect(formatLength(3.048, feet)).toBe(`10' 0"`);
-    expect(formatLength(150.5 * 0.0254, feet)).toBe(`12' 6½"`);
-    expect(formatLength(6.5 * 0.0254, feet)).toBe(`6½"`);
-    expect(formatLength(2.7, feet, { unit: true })).toBe(`8' 10¼"`);
+    expect(formatLength(150.5 * 0.0254, feet)).toBe(`12' 6 1/2"`);
+    expect(formatLength(6.5 * 0.0254, feet)).toBe(`6 1/2"`);
+    expect(formatLength(2.7, feet, { unit: true })).toBe(`8' 10 5/16"`);
+  });
+
+  it('in metres, the millimetre when there is one (4c-3)', () => {
+    expect(formatLength(4.205, metres)).toBe('4.205');
+    expect(formatLength(4.205, { ...metres, locale: 'it' })).toBe('4,205');
+    expect(formatLength(4.2, metres)).toBe('4.20');
   });
 });
 
