@@ -5720,6 +5720,106 @@ HEAD's code. Headless: the column 0.6 × 0.6, its bottom-right dragged mostly si
 Hand-tested 2026-12-01: works. Commits: core `8907281`, web `0f256b6` (4f and 4f-2 together, as
 asked).
 
+### 4g: drawing by typing, decisions (2026-12-01)
+
+Aligned 2026-12-01 (T14). TD1 to TD9 as recommended, and the four open choices as recommended:
+Enter draws what is shown; core gives a verdict only; rooms keep `create_room`; two units.
+
+| # | Decision |
+|---|---|
+| TD1 | Tools: Room (Floor canvas), Wall (free wall, room entry), Beam (room beam, room entry). Not columns or openings (placed by a click, then typed: 4d-1, 4a), not wall beams or bands (their fields, WB10). The room is an exception to T2's "nothing typed on a Floor canvas": rooms are drawn only there. |
+| TD2 | A drag draws as before (free, no field). A click (released within 3 px of the press) places the first corner or end, snapped as today; the draft follows the pointer and the field opens at once on the first length, filled with the pointer's value and selected, following the pointer until typed. A second click finishes as shown (click-click drawing, also without typing). |
+| TD3 | A room: its width (the top pill), Tab its depth (the left pill), Shift+Tab back. A free wall or beam: its length along the centreline from the first end (4d-2's length); Tab does nothing there. A typed length is held; one not typed follows the pointer. |
+| TD4 | The direction always comes from the pointer: a room grows towards the pointer's side of its corner on each axis; a wall or beam points at the pointer after core's end snapping (level or plumb when near; Alt frees it). Typed values are exact (T10), not put on the step; a negative value is not a length. |
+| TD5 | Enter draws what is shown, one undo step; refused, nothing. Esc goes back to pointing, nothing drawn; a second Esc leaves the tool. A press outside the plan drops it. |
+| TD6 | Each typed value (after the 250 ms pause), and each pointer move while a value is held, asks core's verdict on the create command; the draft keeps its look (today's drag draft and lengths). Refused: the field red, core's message, what is in the way outlined; Enter does nothing. |
+| TD7 | Core commands: `create_free_wall { floorId, roomId, start, end, length? }` and `create_beam { floorId, roomId, start, end, length?, width?, depth? }`, centrelines in metres; `length` puts the end that far from `start` towards `end`. The session resolves them into `create_wall` and `create_element` (as `set_length`); the canvas controller's `createWall` and `createBeam` send them too; previews return the verdict and the end core works out. Rooms keep `create_room`; the host builds the rectangle from the corner, the typed width and depth and the pointer's side. |
+| TD8 | Imperial: nothing new (the same parser, ⅛ inch, pills in feet and inches). |
+| TD9 | The new element is selected as today, so its lengths can be typed right after (4d). Mobile with step 5 (T13). |
+
+Asked at the alignment: does 4g help an AI draw? Creating was already a core operation in metres:
+`create_room` takes a rectangle, so an AI makes an exact room in one call. But `create_wall` takes
+the face path (the centreline shifted by half the thickness, done in the canvas controller), and
+a beam is `create_element` with its ends as fractions of the room's box and legacy wall fields the
+web works out (`beamPreview`, `beamWallValues`): an AI would have to redo that geometry. 4g-2's
+`create_free_wall` and `create_beam` close that gap, as `set_length` did for edits. Placing
+relative to other elements ("east of Room 1") stays out: an AI reads coordinates from the snapshot.
+
+Units: **4g-1**, a room (web, and core's verdict call); **4g-2**, free walls and room beams (the
+two core commands, web).
+
+### 4g-1: a room drawn by typing (2026-12-01, hand-tested, committed)
+
+**Core.** The canvas controller's `checkCreateRoom(rect)` (wiring): core's verdict on the
+`create_room` that `createRoom(rect)` sends (both build it in `roomCreation`), through
+`checkOperation`: the session's preview, a refusal reported, the plan not previewed and nothing
+written.
+
+**Web.**
+
+- `room-draw-edit.js` (`RoomDrawEdit`, nothing of the DOM): the corner, the lengths typed (held),
+  the pointer; `far` (each typed length from the corner, the pointer's way), `rect`, `missing` (a
+  length the pointer gives that has nothing to draw yet, under 5 cm, the drag's minimum), `point`,
+  `edit` (typing started: the length stops following the pointer), `type` (held, core asked),
+  `swap`, `apply` (`createRoom`). Core is asked only once a length is held and none is missing.
+- `draw-typing.js` (the canvas side, as `split-typing.js`): `startRoomDraw` on a click,
+  `pointRoomDraw` on a move, `finishRoomDraw` on a second click, `typeDraw` (read when typing
+  pauses), `swapDraw`, `applyDraw`, `cancelDraw`, `afterDrawDrawn` (the field over the length's
+  pill, or at the corner while that length is nothing). The created room is selected.
+- `field-typing.js` routes the field to it; `length-field.jsx` keeps a length that follows the
+  pointer selected (`live`), so the first key replaces it; `drag-lengths.js` keys the draft's
+  width and depth (the pill under the field isn't drawn). Texts: `plan.status.room` (the room tool
+  had no hint), `plan.status.roomTypingWidth`, `plan.status.roomTypingDepth`.
+- Legacy canvas (wiring): a click starts it, a move follows, a second press draws, a release after
+  it does nothing more; the draft stays when the pointer leaves (onto the field too); Esc with no
+  drag running leaves the room tool (TD5; Esc during a drag still only cancels the drag);
+  another tool drops it.
+
+Two details decided while building:
+
+- Enter on a length while the other has nothing to draw yet (the pointer still on the corner's
+  line) moves the field to that length instead of doing nothing. Click, 4, Enter, 3, Enter thus
+  draws a 4 × 3 room from the keyboard alone, to the right and down. With the pointer moved, Enter
+  draws at once with the pointer's depth (TD5).
+- Tab on what isn't a length keeps the field there (Split swaps and keeps the text).
+
+Tests: core 919 of 919 (3 new: `building-plan-room-check`, failing on HEAD's code, which has no
+`checkCreateRoom`). Web 615 of 621 (the 6 known worker failures); 12 new, all failing on HEAD's
+code: `building-plan-room-draw-edit` (5), `-draw-typing` (5, through core's canvas controller),
+`-room-tool` (2: the hint, the draft's keys).
+
+Headless (`?form=plan`, the Floor entry; no page errors):
+
+- **Room tool:** "Drag to draw a room · or click its first corner, then type its width".
+- **First click:** the field opens focused and selected on 0.00; moving the pointer it reads 2.00,
+  still selected.
+- **Typing:** 1.8 typed and held while the pointer moves on.
+- **Tab:** the depth (1.81 from the pointer), "Enter draws · Tab the width · Esc cancels"; 1.2,
+  then Enter draws a 1.80 × 1.20 room, which ends selected.
+- **Keyboard only:** "1, Enter" moves the field to the depth; "0.9, Enter" draws 1.00 × 0.90.
+- **Over the Bedroom:** red field, "The proposed rooms overlap.", the Bedroom outlined; Enter
+  draws nothing; Esc goes back to pointing; a second Esc leaves the tool.
+- **Drag:** still draws a room, no field.
+- **Second click:** draws with the typed 0.80 held and the depth from the click.
+- **Undo:** the room goes in one step.
+- **Imperial:** 1.8 (feet) gives 0.549 m, the field shows 6' 7" while following.
+
+**After the hand test (2026-12-01).** Everything else worked. Found: a second click over a room
+is refused, as it should be, but a click after it on free floor drew nothing and the field stayed
+red. The refused status outlived the room it was about: with nothing typed the pointer asked core
+nothing (TD6), and `apply` doesn't try while refused. Fixed in `RoomDrawEdit.point`: after a
+refusal, a change to the room asks core again, so the red and core's message stay while the draft
+still overlaps and go as soon as it fits; once ready, the pointer alone asks nothing again. Not
+chosen: dropping the refusal on the first move (the message would go at the slightest jitter).
+Typing after a refused click already worked: a typed length asks core, but the room runs towards
+the pointer, so a width typed with the pointer still over the room stays red until it moves away.
+3 more tests, failing without the fix for the click (`-room-draw-edit` 1, `-draw-typing` 2; the
+typing one passed already). The building-plan web tests 334 of 334. Headless: refused over the
+Bedroom, moved clear, the field no longer red, the next click draws; 1.5 typed with the pointer
+still over the Bedroom red, moved below the corner ready, Enter draws.
+
+Hand-tested 2026-12-01 after the fix: works. Commits: core `b339fa8`, web `207d7e5`.
+
 ### Next (queue, updated 2026-11-26)
 
 Done since the queue of 2026-11-23: wall beams and bands (WB1 to WB10, bands units 1 to 5, D1a to
@@ -5737,7 +5837,9 @@ Order proposed 2026-11-26 (to confirm at the start of the next round; each unit 
    about) committed; 4d-4 (read-only lengths without a pill, their tooltip), 4e-0 (what a typed
    value changes; 4a's red ghost dropped) and 4e (Split, place then type) committed 2026-12-01;
    4f (column corner handles, T7, C1 to C6) and 4f-2 (one direction with Shift, L1 to L6)
-   committed 2026-12-01; next 4g (drawing by typing, T14), the last unit of step 4. Queued with them: the same Shift for
+   committed 2026-12-01; 4g decided (TD1 to TD9) and 4g-1 (a room drawn by typing) committed
+   2026-12-01; next 4g-2 (free walls and room beams drawn by typing, `create_free_wall` and
+   `create_beam`), the last unit of step 4. Queued with them: the same Shift for
    moves (columns, free walls, beams).
    Queued: a pill layout avoiding other pills and the room's name (4d-1b's C); arrow-key nudges
    (C7, a nice-to-have); a read-only length's tooltip per reason (core says why it is fixed);

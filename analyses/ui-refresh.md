@@ -2848,3 +2848,17 @@ where the column would; one `resize_column` (core, by ids) on release, one undo 
 during the drag keeps it to one direction (4f-2), the status line naming the keys. Core 916 of 916,
 web 603 of 609 (the 6 known worker failures). Hand-tested; commits core `8907281`, web `0f256b6`.
 Details in `building-plan-ui.md`, "4f and 4f-2".
+
+### 4g-1: a room drawn by typing (2026-12-01, hand-tested, committed)
+
+4g decided (TD1 to TD9, T14): a drag still draws freely; a click places the first corner or end
+and its lengths are typed in the pill field, the pointer giving the direction; Enter draws what is
+shown; core's verdict while a value is held; free walls and beams get core commands an AI can run
+(`create_free_wall`, `create_beam`, 4g-2). 4g-1, the room on a Floor canvas: width, Tab, depth,
+Enter (with no depth to draw yet, Enter goes to the depth); a second click draws as shown;
+refusals red with core's message; Esc back to pointing, again to leave the tool; the room tool's
+status line says both ways. Core: the canvas controller's `checkCreateRoom` (a verdict, nothing
+previewed). Core 919 of 919, web 615 of 621 (the 6 known worker failures). Hand test: a click
+after a refused one drew nothing (the refusal outlived its room); fixed, core asked again once
+the room changes after a refusal. Hand-tested; commits core `b339fa8`, web `207d7e5`. Details in
+`building-plan-ui.md`, "4g" and "4g-1".
