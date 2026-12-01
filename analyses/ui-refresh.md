@@ -2825,3 +2825,17 @@ core would ask about (it cuts through an opening) isn't red; Enter asks as after
 of 911, web 576 of 582 (the 6 known worker failures). Hand-tested: works. Committed: core
 `d5ec222`, web `cc67491` (4d-3), `ebc7d76` (4d-3b). Raised: read-only lengths look like typeable
 ones; a look for them proposed. Details in `building-plan-ui.md`, "4d-3".
+
+### 4d-4, 4e-0 and 4e: read-only lengths, what a typed value changes, Split (2026-11-30, committed 2026-12-01)
+
+4d-4: where lengths can be typed, one that can't is drawn without its pill, its value muted in a
+gap of its line. 4e-0: while a value is typed, the lengths it changes show in the accent, as a
+drag's. 4e: Split places its mark on a click, its distance from the row's 0 end typed in the pill
+field (Tab from the other end), previewed through core (a mark inside a door refused with core's
+message), Enter splitting; a double-click splits at once; the top-left "Split distance" box went.
+After the hand test: a read-only length's value shows the plan's tooltip ("Can't be typed: this
+length follows from the rest of the plan"); choosing Split, Rejoin or Pin takes the selected
+element away (the room stays); the insertion mark no longer floats where a wall typed shorter had
+been (a 3b fix). Core 912 of 912, web 596 of 602 (the 6 known worker failures). Commits: web
+`2ae2993`, `320af5b`, `6613fbf`, `8914199`; core `fc81c65`. Details in `building-plan-ui.md`,
+"4d-4, 4e-0 and 4e".

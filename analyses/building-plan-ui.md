@@ -5570,6 +5570,90 @@ accepted: the door goes, the free wall is 0.50.
 
 Hand-tested 2026-11-30 with 4d-3. Committed: web `ebc7d76`.
 
+### 4d-4, 4e-0 and 4e: read-only lengths, what a typed value changes, Split (2026-11-30, committed 2026-12-01)
+
+Aligned 2026-11-30 after the 4d-3 hand test: the read-only look R4 (from the `/pills` page's
+"Read-only lengths", R1 to R4), then 4e-0, then 4e as proposed (SP1 to SP7); of 4a's two leftovers
+a refused value's red ghost is dropped (core refuses before any geometry exists; the red field,
+core's message and the outline of what is in the way say it) and the lengths a typed value changes
+are marked (4e-0).
+
+**4d-4, read-only lengths without a pill (R4)** (web): on a canvas where lengths can be typed (an
+entry's canvas that edits, whatever the tool, so the look doesn't change with the tool), a length
+that can't be typed is drawn without its pill: its value in the muted colour, in a gap of its line
+(`draw/dimensions.js`, `readOnly`). Elsewhere (the plan page, a Floor canvas, view-only canvases)
+and for a gesture's lengths nothing changes. `length-pills.js`: `editsLengths` (T2's canvas, any
+tool), `canTypeLengths` (that and Select), `shownReadOnly`. Which lengths: a row's own stretch (T4),
+a wall beam's or band's chain (WB10), a bent or split free wall's (F5), a free wall or beam resting
+at both ends, a side whose corners are both pinned. Headless: W3.2 selected, its own 3.00 muted in
+a gap of the chain's line, the others in their pills.
+
+**4e-0, what a typed value changes** (web): every length has an `id` (a side's from what is at its
+stations, read-only ones too; a content's from its ends); when a field opens, the values shown are
+kept by id (`lengthBaseline`), and while a value is typed a length that differs is drawn as
+changing, in the accent, as a drag's (`changedSince`). Headless: W3.2 selected, its side's 5.00
+typed 5.5: the top's 5.50 and W3.2's own 3.50 in the accent, the rest as they were.
+
+**4e, Split, place then type** (T8; core and web):
+
+- Core: the canvas controller's `previewSplit(id, { offset })`, beside `previewLength` (wiring):
+  core's verdict on a split before Enter ("This cut crosses Shared door. Choose an opening edge or
+  another position.", "Choose an interior position on this wall portion.").
+- Web: `split-edit.js` (`SplitEdit`, nothing of the DOM: the distance from the row's 0 end or,
+  after Tab, from the other end; each value previewed through core; `splitWall` on Enter);
+  `split-typing.js` (the canvas side: the mark on the step when nothing pulls it, its two
+  distances as a gesture's lengths into the room, a click placing it and opening the field there,
+  typing after the 250 ms pause, Tab, Enter, Esc back to pointing, a double-click splitting at
+  once); `field-typing.js` (the field's keys to a typed length's edit or Split's: Tab measures from
+  the other end, a press outside drops it). `length-edit.js` shares its parser
+  (`parseTypedLength`). The top-left "Split distance" box and its styles went; the legacy canvas
+  has wiring only (a placed mark stays when the pointer moves or leaves; a press moves it; Esc with
+  nothing placed leaves the tool, as before). Texts in `plan-text.js`. Mobile keeps its own split
+  distance (step 5).
+
+Tests: core 912 of 912 (1 new: `building-plan-split-preview`, failing on HEAD's code without
+`previewSplit`). Web 589 of 595 (the 6 known worker failures); 13 new: `building-plan-read-only-
+lengths` (2), `-room-lengths` and `-length-pills` (1 each, 4e-0), `-split-edit` (4),
+`-split-typing` (5, the real controller), all failing on HEAD's code.
+
+Headless (the Bedroom's entry; no page errors): the box gone; Split's status "Click a wall to
+place a split · double-click splits at once"; pointing at W1 about 2.53 m in: "0" at its start,
+2.53 and 2.47; a click opens the field on 2.53 ("Enter splits · Tab measures from the other end ·
+Esc cancels"); 2 moves the mark (3.00 in the accent), Tab opens 3.00, 1 then Enter splits W1 at
+4 m; W3 placed 0.22 from its 0 end, 0.8 typed: red, "This cut crosses Shared door…", Enter keeps
+it, Esc back to pointing; a double-click on W4 splits it there.
+
+**After the hand test (2026-12-01).** Everything else worked; three things asked, aligned and done
+before the commits:
+
+- *A tooltip on a read-only length* (4d-4, web): with the Select tool, the pointer on a read-only
+  value brings up the plan's tooltip, as a pinned wall's badge does (`length-tip.js`,
+  `readOnlyPillAt`): "Can't be typed: this length follows from the rest of the plan". One text for
+  every reason (a split point, pinned corners, a wall resting at both ends, a bent or split free
+  wall, a wall beam's chain), as asked; a text per reason ("Ends at a split point…") would be
+  nicer but needs core to say why each length is fixed: queued.
+- *Split with a wall selected* (4e, web): choosing Split, Rejoin or Pin (the tools that act on a
+  clicked wall) takes the selected element and the insertion mark away; the room stays, the
+  entry's (clearing it would drop the room's tint, a jump). Kept for later: Split starting on the
+  selected wall, the field open at its middle (select, Split, type, Enter).
+- *The insertion mark left behind* (a 3b bug, its own fix): the mark was kept as a point; a drag
+  took it away, a typed length (or undo, or the form) left it floating where the wall had been
+  until the next click. `currentMark` now gives it only while it lies on its wall (within half a
+  millimetre of the wall as drawn, a preview too) or inside its room; a mark near the end that
+  stays is kept. Not chosen: the mark following the wall (it would slide to a place never picked
+  when the moving end is its own).
+
+Tests: web 596 of 602 (the 6 known worker failures); 7 new, all failing on HEAD's code:
+`building-plan-length-tip` (3), `-split-selection` (1), `-insertion-mark` (3). Each commit checked
+on its own in a worktree (the building-plan tests: 297, 299 and 309 passing; one run of
+`-reset`'s cancel test timed out under load and passed on four reruns). Headless: the tooltip's
+text on W3.2's 3.00, none on 0.60, none after leaving the canvas; Split chosen with W3.2 selected:
+the wall no longer selected, the room's tint kept; the left wall marked near its top, typed 2.4:
+the mark gone in the preview and after Enter; marked near its bottom, typed 2: kept.
+
+Commits: web `2ae2993` (4d-4), `320af5b` (4e-0), `6613fbf` (4e), `8914199` (the mark's fix);
+core `fc81c65` (4e).
+
 ### Next (queue, updated 2026-11-26)
 
 Done since the queue of 2026-11-23: wall beams and bands (WB1 to WB10, bands units 1 to 5, D1a to
@@ -5584,10 +5668,12 @@ Order proposed 2026-11-26 (to confirm at the start of the next round; each unit 
    (plain fractions, typed values to the millimetre) committed; 4d decided (E1 to E8), 4d-1
    (columns), 4d-1b (a column against a wall, E1 changed) and 4d-2 (free walls, room beams)
    committed; 4d-3 (openings on free walls, F1 to F7) and 4d-3b (a typed value core would ask
-   about) committed; next the read-only lengths' look (raised at the 4d-3 hand test), then 4e (with the two left over from 4a, decided there: a refused
-   value's red ghost, the lengths a typed value changes highlighted), 4f, 4g.
-   Queued: a pill layout avoiding other pills (4d-1b's C); arrow-key nudges (C7).
-   Queued: arrow-key nudges (C7, a nice-to-have). Was: clicking a length to type it for openings, columns,
+   about) committed; 4d-4 (read-only lengths without a pill, their tooltip), 4e-0 (what a typed
+   value changes; 4a's red ghost dropped) and 4e (Split, place then type) committed 2026-12-01;
+   next 4f (column corner handles, T7), then 4g (drawing by typing, T14).
+   Queued: a pill layout avoiding other pills and the room's name (4d-1b's C); arrow-key nudges
+   (C7, a nice-to-have); a read-only length's tooltip per reason (core says why it is fixed);
+   Split starting on the selected wall. Was: clicking a length to type it for openings, columns,
    room beams and wall lengths; starting point the mockups page's "Handles · lengths (3)"
    (https://claude.ai/artifact/GPW3m7Tiq9XvEERPMoxYVB). Its first part, refused typed values as
    field errors, is done. With it: typed values round as the snapping does and core's contact
