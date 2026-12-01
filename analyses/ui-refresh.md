@@ -2908,3 +2908,18 @@ column snapping; the free wall and beam translation and its hold); the edge pan 
 the corner's) and `plan.status.moveKeys`. Core 928 of 928; web 642 of 648 (the 6 known worker
 failures). Hand-tested; commits core `e3d0e09`, web `c90ce82`. Details in `building-plan-ui.md`,
 "SM1 to SM5".
+
+### The order after step 4 (2026-12-01, agreed)
+
+1. The switch: the derived engine becomes the only one (the core track's 4f-2). Its manual round
+   is taken as done, since every hand test since 2026-11-19 ran on the derived engine.
+2. Step 6, new data: first the wall-beam band kind lost on submit and reload, and the plan system
+   fields review.
+3. A drag's leftover (a core design round).
+4. The small web items, finished or dropped.
+5. Step 5, mobile.
+6. Merge and release, the AI commands documented.
+
+Before step 6, so step 6's fields and operations are written on one engine, and because
+`buildingPlanDerivedCommands` is still off by default. Details in `building-plan-ui.md`,
+"Next (queue, updated 2026-12-01)".

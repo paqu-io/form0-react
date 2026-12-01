@@ -54,7 +54,7 @@ and the questions at the end.
 | 1 | Look only, web: chrome and canvas on the theme tokens, grid, symbols, the list panel, one tooltip, shortcut matching | None | Done, **to test by hand** |
 | 2 | Read-only layers, web: plaster band, the selected room's lengths, a Show menu | None in records (reads resolved values through `fieldState()`); a core controller setting turns the floor below's pulls off | Done (2026-11-23): 2a, 2a-2, 2b, 2c committed |
 | 3 | Handles and live lengths, web: handles and cursors for today's drags, lengths while dragging, Pin in the rail, hints in a status line, fit on open | None (same calls) | Done (2026-11-22): see "Step 3: wrap-up" |
-| 4 | Typed values, web: click a length to type it (openings, columns, beams, wall lengths) | Core: a `set_length` command by ids, translated to existing operations; a whole side moved in line (4b); typed lengths' text (see "Step 4: decisions") | Decided 2026-11-30 (T1 to T14); 4a in progress |
+| 4 | Typed values, web: click a length to type it (openings, columns, beams, wall lengths) | Core: a `set_length` command by ids, translated to existing operations; a whole side moved in line (4b); typed lengths' text (see "Step 4: decisions") | Done (2026-12-01): 4a to 4g committed |
 | 5 | Mobile: steps 1 to 4 on react-native-svg (handles replace the Resize mode), then the full-screen editor with the bottom sheet (step 10) | None in core | To do |
 | 6 | New data: door swing, wall beams and beam height, wall front view, run and rise | Core fields and operations, after agreement | Proposals |
 
@@ -6046,47 +6046,45 @@ Headless (the Bedroom's entry and the Floor's; no page errors):
 
 Hand-tested 2026-12-01: works. Commits: core `e3d0e09`, web `c90ce82`.
 
-### Next (queue, updated 2026-11-26)
+### Next (queue, updated 2026-12-01)
 
-Done since the queue of 2026-11-23: wall beams and bands (WB1 to WB10, bands units 1 to 5, D1a to
-D1c) and A, the read-only front view (A1 to A4, with the click selection option, the mini-map and
-its side cone, "View only" in the status line, cursors C1 and G1, columns, room beams and free
-walls in Front), then the header path ending where the dialog is. See each section above.
+Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
+and each unit's section), with where closing an entry lands (DL1 to DL5), the dialog's title row
+kept while it shows a list, and Shift for moves (SM1 to SM5).
 
-Order proposed 2026-11-26 (to confirm at the start of the next round; each unit aligned first):
+Order agreed 2026-12-01 (each unit aligned first):
 
-1. **Step 4: lengths typed on the canvas**: decided 2026-11-30, units 4a to 4g (see "Step 4:
-   decisions"). 4a, 4b, 4c, 4c-2 (room walls, corners and room moves on the step) and 4c-3
-   (plain fractions, typed values to the millimetre) committed; 4d decided (E1 to E8), 4d-1
-   (columns), 4d-1b (a column against a wall, E1 changed) and 4d-2 (free walls, room beams)
-   committed; 4d-3 (openings on free walls, F1 to F7) and 4d-3b (a typed value core would ask
-   about) committed; 4d-4 (read-only lengths without a pill, their tooltip), 4e-0 (what a typed
-   value changes; 4a's red ghost dropped) and 4e (Split, place then type) committed 2026-12-01;
-   4f (column corner handles, T7, C1 to C6) and 4f-2 (one direction with Shift, L1 to L6)
-   committed 2026-12-01; 4g decided (TD1 to TD9), 4g-1 (a room drawn by typing) and 4g-2 (free
-   walls and room beams drawn by typing, `create_free_wall` and `create_beam`) committed
-   2026-12-01: step 4 done. The same Shift for moves (SM1 to SM5, rooms too) committed 2026-12-01.
-   Queued after it: Shift on a beam's or free wall's end (left out of SM); `interaction.js` split
-   (524 lines).
-   Queued: a pill layout avoiding other pills and the room's name (4d-1b's C); arrow-key nudges
-   (C7, a nice-to-have); a read-only length's tooltip per reason (core says why it is fixed);
-   Split starting on the selected wall. Was: clicking a length to type it for openings, columns,
-   room beams and wall lengths; starting point the mockups page's "Handles · lengths (3)"
-   (https://claude.ai/artifact/GPW3m7Tiq9XvEERPMoxYVB). Its first part, refused typed values as
-   field errors, is done. With it: typed values round as the snapping does and core's contact
-   checks allow for it ("Typed values and rounding"); Split's typed distance reworked (pick the
-   wall, then type from its 0 end or click a length); column resize on the canvas (3-H4).
-2. **A drag's leftover** (core design round): see item 2 of the queue below; caps must follow
-   their source wall's drags first.
-3. **Step 5, mobile**: catch up everything web-only since the bands (their drawing, Front, the
-   click option, "View only", the header path), and settle "+ Add" (open question 4).
-4. **Step 6 proposals**; the plan system fields reviewed with
-   `reform-backend-nestjs/docs/building-plan-v2-system-fields.md`.
+1. **The switch** (the core track's 4f-2, `reform-backend-nestjs/docs/building-plan-derive-step-3-
+   item-4.md`): the derived engine becomes the only one. Its manual round is taken as done: the
+   test page has run the derived engine by default since 2026-11-19 and every hand test since was
+   on it. Today `buildingPlanDerivedCommands` is still off by default, so a host that doesn't set
+   it gets the old engine without what was built since. Mostly core (the old engine's suites
+   triaged, its geometry retired, A3 grid rounding, before new data lands); then the option goes
+   from CLI, React and React Native.
+2. **Step 6, new data** (see "Data proposals"), starting with the wall-beam band kind lost on
+   submit and reload (a data loss) and the plan system fields reviewed with
+   `reform-backend-nestjs/docs/building-plan-v2-system-fields.md`; then door swing, column
+   placement, run and rise, sill bands clear of openings. Checked against Reform and the IFC
+   export (`form0-exporter-ifc`), whose geometry these change. The open decisions of the mockups
+   page that belong to step 6 (D11 among them) settled there.
+3. **A drag's leftover** (core design round, on one engine): see item 2 of the queue of
+   2026-11-23; caps must follow their source wall's drags first.
+4. **The small web items, finished or dropped before mobile copies them:** a read-only length's
+   tooltip per reason (core says why it is fixed); Split starting on the selected wall; a pill
+   layout avoiding other pills and the room's name (4d-1b's C); arrow-key nudges (C7); an edit that
+   changes another room naming it in the status line ("Room 2 changes too"); Shift on a beam's or
+   free wall's end (left out of SM); `interaction.js` split (524 lines).
+5. **Step 5, mobile**: catch up everything web-only since the bands (their drawing, Front, the
+   click option, "View only", the header path, step 4, the moves' Shift where it applies) on one
+   engine; settle "+ Add" (open question 4).
+6. **Merge and release**: three long-lived branches (core `experiment/building-plan-model`, web
+   and mobile `feat/ui-refresh`), nothing published; web tests run against local core through the
+   harness. When to merge and publish core (after the switch, or after step 5) to decide. With it:
+   the commands an AI can call (`set_length`, `create_free_wall`, `create_beam`, `resize_column`,
+   `split_face`, …) documented (form0-docs-zudoku).
 
-Small, any time: an edit that changes another room names it in the status line ("Room 2
-changes too"; raised with 4b, a typed side length cutting a notch into a room sharing the wall);
-the surfaces' invariants over the F4 corpus; surfaces in the derive output; Esc in
-the "n issues" list inside a dialog; the mobile fixture "Native titles a room screen with its
+Small, any time: the surfaces' invariants over the F4 corpus; surfaces in the derive output; Esc
+in the "n issues" list inside a dialog; the mobile fixture "Native titles a room screen with its
 position on the floor" (failing on HEAD too); an untouched new row's Cancel still asking (kept
 unless decided). Deferred: the adopt-on-publish typing race; rows applied whole ("Note for later,
 rows applied whole"); core's evaluation beside the record; reordering rows; a question's elements
@@ -6407,8 +6405,10 @@ one combined core operation is the clean way.
 | Step 2 (lengths, plaster, Show menu) | Done and committed (2a, 2a-2, 2b, 2c; 2026-11-23) |
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
-| Step 4 (with a typed value's refusal under its field and in the entry's status line), step 5 | To do |
-| Step 6 | Proposals |
+| Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
+| The switch (the derived engine the only one) | Next (order agreed 2026-12-01, see "Next") |
+| Step 6 | Proposals; after the switch |
+| Step 5 | To do; after step 6, the drag's leftover and the small web items |
 
 ## Open questions
 
