@@ -80,6 +80,11 @@ const TEXT = {
   // A room drawn by typing (4g-1): the field on its width, or on its depth.
   'plan.status.roomTypingWidth': '{enter} draws · {tab} the depth · {esc} cancels',
   'plan.status.roomTypingDepth': '{enter} draws · {tab} the width · {esc} cancels',
+  // The Wall and Beam tools (4g-2): a drag draws, as before; a click starts one typed by its
+  // length; while it is typed, the keys.
+  'plan.status.wall': 'Drag to draw a free wall · or click its first end, then type its length',
+  'plan.status.beam': 'Drag to draw a beam · or click its first end, then type its length',
+  'plan.status.lineTyping': '{enter} draws · {esc} cancels',
   'plan.status.rejoin': 'Click an editing node to rejoin aligned portions',
   'plan.status.pin': 'Click a wall to pin or unpin it, then go back to Select',
   // A double-click on what the entry can't open (2026-11-26): where it opens instead.

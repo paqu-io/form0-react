@@ -30,6 +30,7 @@ export class RoomDrawEdit {
    *   pointer places it (both canvas units, snapped)
    */
   constructor({ controller, presentation, gridSize, corner, pointer }) {
+    this.kind = 'room';
     this.controller = controller;
     this.presentation = presentation;
     this.gridSize = gridSize;

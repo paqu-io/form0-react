@@ -1,19 +1,29 @@
 import { RoomDrawEdit } from './room-draw-edit.js';
+import { LineDrawEdit } from './line-draw-edit.js';
+import { lineTarget } from './draw-targets.js';
+import { beamPreview } from './beam-placement.js';
 import { LENGTH_EDIT_EVENT, LENGTH_PREVIEW_DELAY } from './length-typing.js';
 import { DIMENSION_OFFSET } from './draw/dimensions.js';
 
 /**
- * Drawing by typing (step 4, 4g-1, T14, TD1 to TD9), wired into the legacy canvas. A drag draws
- * as before; a click places the first corner instead and the room follows the pointer, the field
- * open on its width (`room-draw-edit.js`), following the pointer until typed. A typed length is
- * held, the pointer still giving which way the room grows; Tab goes to the depth; Enter, or a
- * second click, draws what is shown and selects it (with no depth to draw yet, Enter goes to the
+ * Drawing by typing (step 4, 4g, T14, TD1 to TD9), wired into the legacy canvas. A drag draws as
+ * before; a click places the first corner (a room, 4g-1) or end (a free wall or room beam, 4g-2)
+ * instead, the draft following the pointer and the field open on its first length
+ * (`room-draw-edit.js`, `line-draw-edit.js`), following the pointer until typed. A typed length
+ * is held, the pointer still giving the direction; Tab goes to a room's depth; Enter, or a second
+ * click, draws what is shown and selects it (a room with no depth to draw yet: Enter goes to the
  * depth); Esc goes back to pointing (a second Esc leaves the tool); a press outside the plan
  * drops it. The field is the lengths' (`length-field.jsx`, through `field-typing.js`), told what
  * to show through `LENGTH_EDIT_EVENT`. The canvas holds `drawEdit`.
  */
 
 /** @typedef {{ x: number, y: number }} Point */
+
+const TYPING_HINT = {
+  width: 'plan.status.roomTypingWidth',
+  depth: 'plan.status.roomTypingDepth',
+  length: 'plan.status.lineTyping',
+};
 
 /**
  * A click with the room tool: the first corner placed, the field open on the width.
@@ -22,20 +32,52 @@ import { DIMENSION_OFFSET } from './draw/dimensions.js';
  * @param {Point} pointer where the far corner would be, snapped
  */
 export function startRoomDraw(canvas, corner, pointer) {
-  canvas.drawEdit?.cancel();
-  clearTimeout(canvas.drawPreviewTimer);
-  canvas.drawEdit = new RoomDrawEdit({
-    controller: canvas.controller,
-    presentation: canvas.presentation,
-    gridSize: canvas.gridSize,
-    corner,
-    pointer,
-  });
-  refresh(canvas);
+  begin(
+    canvas,
+    new RoomDrawEdit({
+      controller: canvas.controller,
+      presentation: canvas.presentation,
+      gridSize: canvas.gridSize,
+      corner,
+      pointer,
+    })
+  );
 }
 
-/** The pointer moved (snapped): the room follows it as far as nothing typed holds it. */
-export function pointRoomDraw(canvas, pointer) {
+/**
+ * A click with the Wall or Beam tool: the first end placed, the field open on its length.
+ * @param {object} canvas
+ * @param {{ kind: 'wall' | 'beam', roomId: string, start: Point, pointer: Point,
+ *   width?: number, height?: number }} options the ends snapped; a beam's width and depth, metres
+ */
+export function startLineDraw(canvas, { kind, roomId, start, pointer, width, height }) {
+  begin(
+    canvas,
+    new LineDrawEdit({
+      kind,
+      roomId,
+      target: lineTarget(canvas, { kind, roomId, width, height }),
+      presentation: canvas.presentation,
+      gridSize: canvas.gridSize,
+      start,
+      pointer,
+    })
+  );
+}
+
+/**
+ * A release where its press was (within 3 px on screen): a click, which starts drawing by typing
+ * (TD2), not a drag.
+ * @param {object} canvas the legacy canvas, its `pressPoint`
+ * @param {Point} point the release
+ */
+export function releasedAsClick(canvas, point) {
+  const press = canvas.pressPoint;
+  return Boolean(press) && Math.hypot(point.x - press.x, point.y - press.y) <= canvas.px(3);
+}
+
+/** The pointer moved (snapped, `drawPointer`): the draft follows as far as typing lets it. */
+export function pointDraw(canvas, pointer) {
   const edit = canvas.drawEdit;
   if (!edit) return;
   edit.point(pointer);
@@ -43,7 +85,7 @@ export function pointRoomDraw(canvas, pointer) {
 }
 
 /** A second click (TD2): draws what is shown, the pointer where it was clicked. */
-export function finishRoomDraw(canvas, pointer) {
+export function finishDraw(canvas, pointer) {
   const edit = canvas.drawEdit;
   if (!edit) return undefined;
   previewTyped(canvas, { draw: false });
@@ -61,7 +103,7 @@ export function typeDraw(canvas, text) {
   report(canvas);
 }
 
-/** Tab or Shift+Tab: the other length (not while what is typed isn't a length). */
+/** Tab or Shift+Tab: a room's other length (not while what is typed isn't a length). */
 export function swapDraw(canvas) {
   const edit = canvas.drawEdit;
   if (!edit) return;
@@ -71,21 +113,21 @@ export function swapDraw(canvas) {
 }
 
 /**
- * Enter (TD5): draws what is shown, one undo step, and selects it; with a length that has nothing
- * to draw yet, the field goes there instead; refused or not a length, it stays.
+ * Enter (TD5): draws what is shown, one undo step, and selects it; a room's length that has
+ * nothing to draw yet takes the field instead; refused or not a length, it stays.
  */
 export async function applyDraw(canvas) {
   const edit = canvas.drawEdit;
   if (!edit) return;
   previewTyped(canvas, { draw: false });
-  if (edit.status === 'ready' && edit.missing) {
+  if (edit.kind === 'room' && edit.status === 'ready' && edit.missing) {
     if (edit.missing !== edit.axis) edit.swap(edit.missing);
     return refresh(canvas);
   }
   const created = await edit.apply();
   if (canvas.drawEdit !== edit) return;
   if (!created) return refresh(canvas);
-  if (created.id) canvas.selectedRoomId = created.id;
+  select(canvas, edit.kind, created);
   endDraw(canvas);
   canvas.updateCursor?.();
   canvas.updateButtonStates?.();
@@ -99,7 +141,7 @@ export function cancelDraw(canvas) {
 
 /**
  * After the canvas drew the lengths: the field stands where the typed length's pill would (at
- * the corner while that length is still nothing, as a pill of no length would).
+ * the corner or first end while that length is still nothing, as a pill of no length would).
  * @param {object} canvas
  * @param {Array<{ centre: Point }>} pills as `drawDimensions` placed them
  * @param {Array<{ key?: string | null }>} dimensions the lengths drawn
@@ -108,15 +150,34 @@ export function afterDrawDrawn(canvas, pills, dimensions) {
   const edit = canvas.drawEdit;
   if (!edit) return;
   const index = dimensions.findIndex((dimension) => dimension.key === edit.key);
-  const { corner } = edit;
+  const origin = edit.kind === 'room' ? edit.corner : edit.start;
   const reach = canvas.px(DIMENSION_OFFSET);
   canvas.drawAnchor =
     index >= 0
       ? pills[index].centre
-      : edit.axis === 'width'
-        ? { x: corner.x, y: corner.y - reach }
-        : { x: corner.x - reach, y: corner.y };
+      : edit.axis === 'depth'
+        ? { x: origin.x - reach, y: origin.y }
+        : { x: origin.x, y: origin.y - reach };
   report(canvas);
+}
+
+function begin(canvas, edit) {
+  canvas.drawEdit?.cancel();
+  clearTimeout(canvas.drawPreviewTimer);
+  canvas.drawEdit = edit;
+  refresh(canvas);
+}
+
+// The created element selected, as its drag selects it.
+function select(canvas, kind, created) {
+  if (!created?.id) return;
+  if (kind === 'room') canvas.selectedRoomId = created.id;
+  else if (kind === 'wall') canvas.selectedWallId = created.id;
+  else {
+    canvas.selectedBeamId = created.id;
+    canvas.selectedColumnId = canvas.selectedDoorId = canvas.selectedWindowId = null;
+    canvas.selectedWallId = null;
+  }
 }
 
 function previewTyped(canvas, { draw = true } = {}) {
@@ -129,17 +190,24 @@ function previewTyped(canvas, { draw = true } = {}) {
   if (draw) refresh(canvas);
 }
 
-// The draft the canvas draws, the status line and the plan, after a change.
+// The draft the canvas draws (as its drag's), the status line and the plan, after a change.
 function refresh(canvas) {
   const edit = canvas.drawEdit;
   if (edit) {
-    canvas.roomDraft = { start: { ...edit.corner }, current: edit.far };
+    if (edit.kind === 'room') canvas.roomDraft = { start: { ...edit.corner }, current: edit.far };
+    else if (edit.kind === 'wall')
+      canvas.wallDraft = { roomId: edit.roomId, start: { ...edit.start }, end: edit.end };
+    else
+      canvas.beamDraft = {
+        roomId: edit.roomId,
+        start: { ...edit.start },
+        current: edit.end,
+        preview: beamPreview(canvas, edit.roomId, edit.start, edit.end),
+      };
     const invalid = edit.status === 'invalid';
     canvas.hintOverride = invalid
       ? 'plan.status.lengthInvalid'
-      : edit.axis === 'width'
-        ? 'plan.status.roomTypingWidth'
-        : 'plan.status.roomTypingDepth';
+      : TYPING_HINT[edit.axis ?? 'length'];
     canvas.hintParams = invalid ? { example: edit.example } : null;
   }
   canvas.updateStatusLine();
@@ -152,9 +220,9 @@ function endDraw(canvas) {
   canvas.drawPreviewTimer = null;
   canvas.drawEdit = null;
   canvas.drawAnchor = null;
-  canvas.roomDraft = null;
+  canvas.roomDraft = canvas.wallDraft = canvas.beamDraft = null;
   const hint = String(canvas.hintOverride || '');
-  if (hint.startsWith('plan.status.roomTyping') || hint === 'plan.status.lengthInvalid') {
+  if (Object.values(TYPING_HINT).includes(hint) || hint === 'plan.status.lengthInvalid') {
     canvas.hintOverride = null;
     canvas.hintParams = null;
   }

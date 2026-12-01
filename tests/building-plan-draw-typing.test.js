@@ -13,8 +13,8 @@ import {
   afterDrawDrawn,
   applyDraw,
   cancelDraw,
-  finishRoomDraw,
-  pointRoomDraw,
+  finishDraw,
+  pointDraw,
   startRoomDraw,
 } from '../src/building-plan/draw-typing.js';
 
@@ -130,7 +130,7 @@ describe('a room drawn by typing (4g-1)', () => {
     startRoomDraw(t.canvas, { x: 600, y: 0 }, { x: 600, y: 0 });
     expect(t.events.at(-1)).toMatchObject({ key: 'draw:room:width', text: '0.00', live: true });
     expect(t.canvas.hintOverride).toBe('plan.status.roomTypingWidth');
-    pointRoomDraw(t.canvas, { x: 900, y: 250 });
+    pointDraw(t.canvas, { x: 900, y: 250 });
     expect(t.events.at(-1)).toMatchObject({ text: '3.00', live: true });
     type(t, '4');
     expect(t.events.at(-1)).toMatchObject({ text: '4', live: false, status: 'ready' });
@@ -165,7 +165,7 @@ describe('a room drawn by typing (4g-1)', () => {
     const t = setup();
     startRoomDraw(t.canvas, { x: 800, y: 0 }, { x: 800, y: 0 });
     type(t, '2');
-    await finishRoomDraw(t.canvas, { x: 700, y: 150 });
+    await finishDraw(t.canvas, { x: 700, y: 150 });
     expect(t.rooms()[1]).toEqual([6, 0, 8, 1.5]);
     expect(t.canvas.drawEdit).toBeNull();
   });
@@ -173,7 +173,7 @@ describe('a room drawn by typing (4g-1)', () => {
   it('over the room: refused by core, red, Enter draws nothing; Esc goes back to pointing', async () => {
     const t = setup();
     startRoomDraw(t.canvas, { x: 100, y: 100 }, { x: 100, y: 100 });
-    pointRoomDraw(t.canvas, { x: 300, y: 200 });
+    pointDraw(t.canvas, { x: 300, y: 200 });
     type(t, '2');
     expect(t.events.at(-1)).toMatchObject({ status: 'refused' });
     expect(t.reported.at(-1)[0].code).toBe('overlapping_rooms');
@@ -192,13 +192,13 @@ describe('a room drawn by typing (4g-1)', () => {
   it('a second click refused over a room; moved clear, the red goes and the next click draws', async () => {
     const t = setup();
     startRoomDraw(t.canvas, { x: 600, y: 0 }, { x: 600, y: 0 });
-    await finishRoomDraw(t.canvas, { x: 300, y: 200 });
+    await finishDraw(t.canvas, { x: 300, y: 200 });
     expect(t.events.at(-1)).toMatchObject({ status: 'refused' });
     expect(t.rooms()).toHaveLength(1);
-    pointRoomDraw(t.canvas, { x: 900, y: 200 });
+    pointDraw(t.canvas, { x: 900, y: 200 });
     expect(t.events.at(-1)).toMatchObject({ status: 'ready' });
     expect(t.reported.at(-1)).toEqual([]);
-    await finishRoomDraw(t.canvas, { x: 900, y: 200 });
+    await finishDraw(t.canvas, { x: 900, y: 200 });
     expect(t.rooms()[1]).toEqual([6, 0, 9, 2]);
     expect(t.canvas.drawEdit).toBeNull();
   });
@@ -206,8 +206,8 @@ describe('a room drawn by typing (4g-1)', () => {
   it('a second click refused over a room; a width typed clear of it, Enter draws', async () => {
     const t = setup();
     startRoomDraw(t.canvas, { x: 600, y: 0 }, { x: 600, y: 0 });
-    await finishRoomDraw(t.canvas, { x: 300, y: 200 });
-    pointRoomDraw(t.canvas, { x: 700, y: 200 });
+    await finishDraw(t.canvas, { x: 300, y: 200 });
+    pointDraw(t.canvas, { x: 700, y: 200 });
     type(t, '2.5');
     expect(t.events.at(-1)).toMatchObject({ status: 'ready' });
     await applyDraw(t.canvas);

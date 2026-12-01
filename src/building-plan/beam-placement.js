@@ -169,7 +169,11 @@ export function beamDragLengths(plan, { minLength, pixel, newWidth }) {
       { minLength }
     );
   }
-  return [runLength(points, { halfWidth, pixel, minLength })].filter(Boolean);
+  // A beam being drawn: its length keyed for the field it is typed in (4g-2).
+  const key = draft ? 'draw:beam:length' : undefined;
+  return [runLength(points, { halfWidth, pixel, minLength })]
+    .filter(Boolean)
+    .map((length) => (key ? { ...length, key } : length));
 }
 
 /**
