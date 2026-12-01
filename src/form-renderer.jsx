@@ -5286,7 +5286,7 @@ function RepeatableEntryModal({
               modal.engineOptions?.onMessageBox
             ),
           // `view`: double-clicked in Front, every dialog on the way opens on Front (2026-11-26).
-          focusRow: (indexPath, { validationFocus = null, chained = false, view = null } = {}) => {
+          focusRow: (indexPath, { validationFocus = null, view = null } = {}) => {
             const record = editor.getRecord();
             let row = record;
             const rows = [];
@@ -5313,9 +5313,10 @@ function RepeatableEntryModal({
             const info = entryController.metadata?.byPreferredKey?.get(step.next.key);
             if (!info) return;
             // Every level opens as a real dialog (2026-11-22): the row one level below, which
-            // opens the rest when it mounts. A dialog opened on the way (`chained`) shows the
-            // list towards that row, the row selected; the one double-clicked in stays as it was.
-            if (chained) planChainRef.current?.(step.next, indexPath.slice(0, step.depth + 1));
+            // opens the rest when it mounts. This dialog shows the list towards that row, the
+            // row selected, so closing it lands there: the dialog double-clicked in as well as
+            // each opened on the way (DL1, 2026-12-01; it used to stay as it was).
+            planChainRef.current?.(step.next, indexPath.slice(0, step.depth + 1));
             openNestedModal(
               {
                 repeatableKey: step.next.key,
@@ -5999,8 +6000,9 @@ function RepeatableEntryModal({
     setModalActiveDrilldownPath([]);
   }, [setModalActiveDrilldownPath, setModalHighlightedPath]);
 
-  // On the way to a row (2026-11-22): this dialog shows the list that holds the next row, as a
-  // click on that list would, with the row selected on the canvas and marked in the list.
+  // Opening a row below this dialog (2026-11-22; also from this dialog's canvas since DL1,
+  // 2026-12-01): it shows the list that holds the next row, as a click on that list would, with
+  // the row selected on the canvas and marked in the list.
   // One of this dialog's lists, shown as a click on it in the navigation does.
   const showNestedList = (key) => {
     const info = Object.values(modalSectionMetadata).find(
@@ -6041,7 +6043,6 @@ function RepeatableEntryModal({
     // Opened for a validation issue: the last row focuses the issue's field.
     buildingPlanModalContext.repeatableApi.focusRow?.(modal.buildingPlanFocusPath, {
       validationFocus: modal.buildingPlanFocusIssue || null,
-      chained: true,
       view: modal.buildingPlanView || null,
     });
   }, [
