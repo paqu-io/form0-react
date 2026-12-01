@@ -75,6 +75,11 @@ const TEXT = {
   'plan.status.split': 'Click a wall to place a split · double-click splits at once',
   // Split's mark placed, its distance typed (step 4, 4e).
   'plan.status.splitTyping': '{enter} splits · {tab} measures from the other end · {esc} cancels',
+  // The room tool (4g-1): a drag draws, as before; a click starts a room typed by its lengths.
+  'plan.status.room': 'Drag to draw a room · or click its first corner, then type its width',
+  // A room drawn by typing (4g-1): the field on its width, or on its depth.
+  'plan.status.roomTypingWidth': '{enter} draws · {tab} the depth · {esc} cancels',
+  'plan.status.roomTypingDepth': '{enter} draws · {tab} the width · {esc} cancels',
   'plan.status.rejoin': 'Click an editing node to rejoin aligned portions',
   'plan.status.pin': 'Click a wall to pin or unpin it, then go back to Select',
   // A double-click on what the entry can't open (2026-11-26): where it opens instead.

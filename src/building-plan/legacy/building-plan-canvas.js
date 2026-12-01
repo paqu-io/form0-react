@@ -73,6 +73,13 @@ import {
   splitLengths,
   steppedPlacement,
 } from '../split-typing.js';
+import {
+  afterDrawDrawn,
+  cancelDraw,
+  finishRoomDraw,
+  pointRoomDraw,
+  startRoomDraw,
+} from '../draw-typing.js';
 import { freeWallHalfWidth, runLength, splitPointLengths } from '../content-lengths.js';
 import { drawFloorBelow } from '../draw/floor-below.js';
 import { drawGuides } from '../draw/guides.js';
@@ -729,6 +736,7 @@ export class BuildingPlanCanvas {
     cancelLengthEdit(this);
     cancelColumnCorner(this);
     if (this.splitEdit) cancelSplit(this);
+    if (this.drawEdit) cancelDraw(this);
     updateLengthTip(this, null);
     this.insertionMark = null;
     this.hintOverride = null;
@@ -870,6 +878,8 @@ export class BuildingPlanCanvas {
     if (this.mode === 'split') return 'plan.status.split';
     if (this.mode === 'rejoin') return 'plan.status.rejoin';
     if (this.mode === 'pin') return 'plan.status.pin';
+    // A drag draws a room, or a click starts one typed by its lengths (4g-1).
+    if (this.mode === MODE_DRAW_ROOM) return 'plan.status.room';
     if (this.mode !== MODE_SELECT) return null;
     return this.cutAllowed() ? 'plan.status.select' : 'plan.status.view';
   }
@@ -1356,16 +1366,19 @@ export class BuildingPlanCanvas {
       // Only the top dialog's plan: Esc in a Rooms entry is not the Floor entry's under it.
       if (!ownsPlanKeyboard(this.canvas)) return;
       if (this.columnCornerKey(event)) return;
-      // The length field takes its own Esc (step 4), Split's distance too (4e).
-      if (this.lengthEdit || this.splitEdit) return;
-      if (
-        event.key === 'Escape' &&
-        (this.activePointerId != null || ['split', 'rejoin', 'pin'].includes(this.mode))
-      ) {
+      // The length field takes its own Esc (step 4), Split's distance and a room drawn by
+      // typing too (4e, 4g-1).
+      if (this.lengthEdit || this.splitEdit || this.drawEdit) return;
+      // Esc leaves these tools; the room tool too since 4g-1 (TD5), when no drag runs (a drag's
+      // Esc goes back to pointing, as a typed room's does).
+      const leaves =
+        ['split', 'rejoin', 'pin'].includes(this.mode) ||
+        (this.mode === MODE_DRAW_ROOM && this.activePointerId == null);
+      if (event.key === 'Escape' && (this.activePointerId != null || leaves)) {
         event.preventDefault();
         event.stopPropagation();
         this.boundPointerCancel();
-        if (['split', 'rejoin', 'pin'].includes(this.mode)) this.setMode(MODE_SELECT);
+        if (leaves) this.setMode(MODE_SELECT);
       } else if (event.key === 'Escape' && this.messages.length && activeCanvas === this) {
         event.preventDefault();
         event.stopPropagation();
@@ -2228,6 +2241,8 @@ export class BuildingPlanCanvas {
       if (!this.hasFloors) {
         return;
       }
+      // A room typed (4g-1): a second click draws it as shown.
+      if (this.drawEdit) return void finishRoomDraw(this, this.snapDraftCorner(point));
       const corner = this.snapDraftCorner(point);
       this.draftStart = null;
       this.roomDraft = { start: corner, current: corner };
@@ -2356,6 +2371,11 @@ export class BuildingPlanCanvas {
 
     // The room tool before its press: the corner a press would start at, pulled as the press
     // pulls it (into line with rooms and the floor below), with its guides (2026-11-22).
+    // A room typed (4g-1): it follows the pointer as far as its typed lengths let it.
+    if (this.mode === MODE_DRAW_ROOM && this.drawEdit) {
+      pointRoomDraw(this, this.snapDraftCorner(point));
+      return;
+    }
     if (this.mode === MODE_DRAW_ROOM && !this.roomDraft) {
       this.draftStart = this.hasFloors ? this.snapDraftCorner(point) : null;
       this.render();
@@ -2806,7 +2826,12 @@ export class BuildingPlanCanvas {
       return;
     }
 
+    // A room typed (4g-1): its second click drew it on the press.
+    if (this.mode === MODE_DRAW_ROOM && this.drawEdit) return;
     if (this.mode === MODE_DRAW_ROOM && this.roomDraft) {
+      // A click, not a drag: the first corner placed, its width and depth typed (4g-1, TD2).
+      if (distance(this.pressPoint, point) <= this.px(3))
+        return void startRoomDraw(this, this.roomDraft.start, this.snapDraftCorner(point));
       const rect = this.normalizeRectangle(this.roomDraft.start, this.snapDraftCorner(point));
       this.roomDraft = null;
 
@@ -2999,7 +3024,8 @@ export class BuildingPlanCanvas {
     updateLengthTip(this, null);
     this.cutGesture = false;
     if (!this.splitEdit) this.cutDraft = null;
-    if (this.mode === MODE_DRAW_ROOM) {
+    // A room typed stays when the pointer leaves (onto its field, too).
+    if (this.mode === MODE_DRAW_ROOM && !this.drawEdit) {
       this.roomDraft = null;
       if (this.draftStart) this.controller?.interaction?.reset?.();
       this.draftStart = null;
@@ -4804,7 +4830,9 @@ export class BuildingPlanCanvas {
         hot: Boolean(dimension.key) && hot === `length:${dimension.key}`,
         editing:
           Boolean(dimension.key) &&
-          (this.lengthEdit?.key === dimension.key || this.splitEdit?.key === dimension.key),
+          (this.lengthEdit?.key === dimension.key ||
+            this.splitEdit?.key === dimension.key ||
+            this.drawEdit?.key === dimension.key),
         readOnly: shownReadOnly(this, dimension, { gesture: lengths.drag.length > 0 }),
       })),
       {
@@ -4825,6 +4853,7 @@ export class BuildingPlanCanvas {
     this.lengthPillsRoomId = lengths.roomId;
     afterLengthsDrawn(this);
     afterSplitDrawn(this, pills, dimensions);
+    afterDrawDrawn(this, pills, dimensions);
     this.updateStatusLine();
   }
 

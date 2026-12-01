@@ -223,15 +223,17 @@ export function changedSides(before, after, { minChange, minLength }) {
 }
 
 /**
- * A room being drawn: its width along the top and its depth along the left, both changing.
+ * A room being drawn: its width along the top and its depth along the left, both changing; their
+ * keys are the ones its typed lengths open on (4g-1).
  * @param {{ x: number, y: number, width: number, height: number }} rect normalised
  * @returns {Dimension[]}
  */
 export function draftRoomLengths(rect) {
   if (!rect) return [];
   const { x, y, width, height } = rect;
+  const along = (to, normal, key) => ({ from: { x, y }, to, normal, changing: true, key });
   return [
-    { from: { x, y }, to: { x: x + width, y }, normal: { x: 0, y: -1 }, changing: true },
-    { from: { x, y }, to: { x, y: y + height }, normal: { x: -1, y: 0 }, changing: true },
+    along({ x: x + width, y }, { x: 0, y: -1 }, 'draw:room:width'),
+    along({ x, y: y + height }, { x: -1, y: 0 }, 'draw:room:depth'),
   ].filter((entry) => Math.hypot(entry.to.x - entry.from.x, entry.to.y - entry.from.y) > 0);
 }

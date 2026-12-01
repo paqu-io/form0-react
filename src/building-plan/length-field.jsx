@@ -8,7 +8,8 @@ import { fieldKey, fieldLeft, fieldTyped } from './field-typing.js';
  * it (`length-typing.js` tells it through `LENGTH_EDIT_EVENT`), its text selected first. Enter
  * applies, Esc cancels, Tab and Shift+Tab apply and open the next length (T12); a press outside
  * the plan applies too. Split's distance is typed in it too (4e: Tab measures from the other
- * end, a press outside drops it; `field-typing.js`). Its keys are taken on `window` before the
+ * end, a press outside drops it; `field-typing.js`), and a room being drawn's width and depth
+ * (4g-1: following the pointer until typed). Its keys are taken on `window` before the
  * form's and the dialog's own (Esc would close nothing, Tab would leave the dialog's focus trap).
  * @param {{ containerRef: { current: HTMLElement | null },
  *   canvasRef: { current: object | null } }} props `containerRef`: the canvas's panel
@@ -42,6 +43,12 @@ export function LengthField({ containerRef, canvasRef }) {
     inputRef.current?.focus();
     inputRef.current?.select();
   }, [key]);
+  // A room being drawn: its length follows the pointer until typed (4g-1), kept selected.
+  const live = Boolean(edit?.live);
+  const text = edit?.text;
+  useLayoutEffect(() => {
+    if (live && document.activeElement === inputRef.current) inputRef.current.select();
+  }, [live, text]);
   // Kept focused while the length is typed: the press that opened it, or a click on its end's
   // ring, takes the focus to the page once the canvas has handled it (a canvas can't hold it).
   const typed = useRef(false);
