@@ -32,7 +32,9 @@ export const ROOM_MIN_PIXELS = 100;
  * @typedef {{ from: Point, to: Point, normal: Point, offset: number, changing: boolean,
  *   ends: ReturnType<typeof buildingPlanLengthEnds>, key: string | null }} Dimension `ends`: a
  *   length that can be typed, its ends by id and the one that stays (core's
- *   `buildingPlanLengthEnds`), else null; `key`: the same length after an edit, from its ends
+ *   `buildingPlanLengthEnds`), else null; `key`: the same length after an edit, from its ends;
+ *   `id`: every length's, from what is where it starts and ends, so a typed value's preview can
+ *   mark the lengths it changes (4e-0)
  */
 
 const gap = (p, q) => Math.hypot(q.x - p.x, q.y - p.y);
@@ -68,7 +70,7 @@ export function roomLengths(
   const pins = { pinnedFaceIds: [...pinnedFaceIds] };
   const dimensions = [];
   let reach = 0;
-  for (const side of room?.sides || []) {
+  for (const [sideIndex, side] of (room?.sides || []).entries()) {
     const length = gap(side.start, side.end);
     if (length < minLength) continue;
     const u = { x: (side.end.x - side.start.x) / length, y: (side.end.y - side.start.y) / length };
@@ -97,10 +99,16 @@ export function roomLengths(
         ];
     // A length between two stations; typed (step 4) where one of its ends can move, never on a
     // beam's chain (its lengths are its fields, WB10).
+    // A station by what is there; a beam's chain's (no refs) by its place in the chain.
+    const stationId = (station) =>
+      station.refs.length
+        ? station.refs.map(refKey).sort().join('+')
+        : `side${sideIndex}@${stations.indexOf(station)}`;
     const dimension = (a, b, offset) => {
       const ends =
         !beam && a.refs.length && b.refs.length ? buildingPlanLengthEnds(a, b, pins) : null;
       return {
+        id: `${stationId(a)}>${stationId(b)}`,
         from: at(a.value),
         to: at(b.value),
         normal: side.normal,

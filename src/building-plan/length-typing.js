@@ -1,6 +1,7 @@
 import { LengthEdit } from './length-edit.js';
 import {
   canTypeLengths,
+  lengthBaseline,
   lengthLineEnds,
   nextTypeablePill,
   typeablePillAt,
@@ -86,6 +87,8 @@ export function startLengthEdit(canvas, pill) {
     metres,
   });
   canvas.lengthEditAnchor = pill.centre;
+  // What the lengths show now: those a typed value changes are marked (4e-0).
+  canvas.lengthBaseline = lengthBaseline(canvas.lengthPills, canvas.gridSize);
   canvas.clickFocus = null;
   canvas.setHoverState(null);
   showLengthHint(canvas);
@@ -223,6 +226,7 @@ export function lengthEditMarks(canvas) {
 function endLengthEdit(canvas) {
   canvas.lengthEdit = null;
   canvas.lengthEditAnchor = null;
+  canvas.lengthBaseline = null;
   if (String(canvas.hintOverride || '').startsWith('plan.status.length')) {
     canvas.hintOverride = null;
     canvas.hintParams = null;

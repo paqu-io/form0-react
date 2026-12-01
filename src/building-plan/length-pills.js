@@ -12,6 +12,8 @@
  *   key: string | null } }} Pill
  */
 
+const gap = (p, q) => Math.hypot(q.x - p.x, q.y - p.y);
+
 // A pill takes the pointer this far round it, in screen pixels.
 const HIT_PAD = 3;
 
@@ -120,4 +122,33 @@ export function lengthLineEnds(dimension, pixel) {
     y: point.y + dimension.normal.y * by,
   });
   return { from: shift(dimension.from), to: shift(dimension.to) };
+}
+
+// A shown length that differs from when the field opened by this much (metres) has changed.
+const CHANGED = 0.0005;
+
+/**
+ * What the lengths showed when a field opened (4e-0): each length's value by its id, in metres.
+ * @param {Pill[]} pills
+ * @param {number} gridSize canvas units per metre
+ * @returns {Map<string, number>}
+ */
+export function lengthBaseline(pills, gridSize) {
+  const values = new Map();
+  for (const { dimension } of pills || [])
+    if (dimension?.id) values.set(dimension.id, gap(dimension.from, dimension.to) / gridSize);
+  return values;
+}
+
+/**
+ * Whether a length shown while a value is typed differs from what it showed when the field
+ * opened (drawn as changing, as a drag's lengths are).
+ * @param {Map<string, number> | null | undefined} baseline
+ * @param {{ id?: string | null, from: Point, to: Point }} dimension
+ * @param {number} gridSize
+ */
+export function changedSince(baseline, dimension, gridSize) {
+  const before = dimension?.id ? baseline?.get(dimension.id) : undefined;
+  if (before === undefined) return false;
+  return Math.abs(gap(dimension.from, dimension.to) / gridSize - before) >= CHANGED;
 }

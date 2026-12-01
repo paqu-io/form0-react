@@ -229,6 +229,19 @@ describe('which lengths can be typed (step 4, 4a and 4b)', () => {
   });
 });
 
+describe('what a typed value changes (4e-0)', () => {
+  it('every length has an id from where it starts and ends, read-only ones too', () => {
+    const { snapshot, room: r } = room();
+    const door = snapshot.doors.find((entry) => entry.roomId === r.id);
+    const { dimensions } = roomLengths(r, { openingId: door.subjectId, minLength: 0.5 });
+    expect(dimensions.every((d) => typeof d.id === 'string' && d.id)).toBe(true);
+    expect(new Set(dimensions.map((d) => d.id)).size).toBe(dimensions.length);
+    // The same lengths again: the same ids.
+    const again = roomLengths(r, { openingId: door.subjectId, minLength: 0.5 }).dimensions;
+    expect(again.map((d) => d.id)).toEqual(dimensions.map((d) => d.id));
+  });
+});
+
 describe('a room too small on screen (S12)', () => {
   it('hides its lengths under the smallest size, either way', () => {
     const { room: r } = room();

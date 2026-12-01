@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import {
+  changedSince,
+  lengthBaseline,
   lengthLineEnds,
   nextTypeablePill,
   typeablePillAt,
@@ -60,4 +62,23 @@ it('Tab goes to the next typeable pill, wrapping; a lost key starts from the fir
 it("a length's line ends stand off what it measures by its offset in screen pixels", () => {
   const { dimension } = pill('a', { x: 0, y: 0 });
   expect(lengthLineEnds(dimension, 0.5)).toEqual({ from: { x: 0, y: 13 }, to: { x: 100, y: 13 } });
+});
+
+it('while a length is typed, the others it changes are marked (4e-0)', () => {
+  // 100 canvas units a metre: what the pills showed when the field opened.
+  const shown = (id, length) => ({
+    dimension: { id, from: { x: 0, y: 0 }, to: { x: length, y: 0 } },
+  });
+  const baseline = lengthBaseline([shown('a', 300), shown('b', 50), shown(null, 70)], 100);
+  expect([...baseline.entries()]).toEqual([
+    ['a', 3],
+    ['b', 0.5],
+  ]);
+  const now = (id, length) => ({ id, from: { x: 0, y: 0 }, to: { x: length, y: 0 } });
+  expect(changedSince(baseline, now('a', 300), 100)).toBe(false);
+  expect(changedSince(baseline, now('a', 350), 100)).toBe(true);
+  // Not shown before, or no id: not marked.
+  expect(changedSince(baseline, now('c', 10), 100)).toBe(false);
+  expect(changedSince(baseline, now(null, 10), 100)).toBe(false);
+  expect(changedSince(null, now('a', 350), 100)).toBe(false);
 });

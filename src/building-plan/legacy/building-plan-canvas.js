@@ -54,7 +54,7 @@ import {
 } from '../element-lengths.js';
 import { afterLengthsDrawn, cancelLengthEdit, lengthHover, lengthPress } from '../length-typing.js';
 import { updateLengthTip } from '../length-tip.js';
-import { shownReadOnly } from '../length-pills.js';
+import { changedSince, shownReadOnly } from '../length-pills.js';
 import { freeWallHalfWidth, runLength, splitPointLengths } from '../content-lengths.js';
 import { drawFloorBelow } from '../draw/floor-below.js';
 import { drawGuides } from '../draw/guides.js';
@@ -4759,6 +4759,10 @@ export class BuildingPlanCanvas {
           this.presentation
         ),
         offset: dimension.offset ?? fallback,
+        // While a value is typed, the lengths it changes (4e-0).
+        changing:
+          dimension.changing ||
+          (!lengths.drag.length && changedSince(this.lengthBaseline, dimension, this.gridSize)),
         // Step 4: the length you can type under the pointer, and the one being typed; one that
         // can't be typed, without its pill where others can (4d-4).
         hot: Boolean(dimension.key) && hot === `length:${dimension.key}`,

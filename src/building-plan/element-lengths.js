@@ -29,6 +29,7 @@ const typeable = (length, offset) => ({
   offset,
   ends: length.ends,
   key: length.ends ? lengthKey(length.ends) : null,
+  id: length.ends ? lengthKey(length.ends) : null,
 });
 
 /**
