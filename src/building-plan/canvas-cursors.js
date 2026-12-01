@@ -66,6 +66,9 @@ export function hoverCursor(hover, can, { opens = false } = {}) {
       return resize && structure ? 'move' : still;
     case 'column':
       return structure ? 'move' : still;
+    // A selected column's corner (4f): the diagonal through it.
+    case 'column-corner':
+      return resize && structure ? roomHandleCursor(hover.handle) : still;
     case 'beam-handle':
       return resize && structure ? resizeCursor(hover.direction) : still;
     case 'beam':

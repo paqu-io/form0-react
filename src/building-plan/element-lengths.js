@@ -147,3 +147,26 @@ export function columnDragClearances(room, rect, { minLength }) {
     .filter((length) => length.kind === 'clearance')
     .map(({ from, to, normal }) => ({ from, to, normal, changing: true, offset: 0 }));
 }
+
+/**
+ * A column resized by a corner (4f, C5), from core: its clearances along the gap and its width
+ * and depth stood off its sides, as at rest; the sizes, and a clearance from a side that moves,
+ * marked changing.
+ * @param {{ sides?: Array<object> } | null | undefined} room the canvas snapshot's room
+ * @param {{ x: number, y: number, width: number, height: number }} rect the column as drawn
+ * @param {{ x: 'left' | 'right', y: 'top' | 'bottom' }} keep the corner that stays
+ * @param {{ minLength: number }} options canvas units
+ */
+export function columnResizeLengths(room, rect, keep, { minLength }) {
+  const moving = { x: keep.x === 'left' ? rect.x + rect.width : rect.x };
+  moving.y = keep.y === 'top' ? rect.y + rect.height : rect.y;
+  return buildingPlanColumnLengths(room?.sides || [], { id: null, rect }, { minLength }).map(
+    ({ kind, axis, from, to, normal }) => ({
+      from,
+      to,
+      normal,
+      changing: kind === 'size' || Math.abs(from[axis] - moving[axis]) < 1e-6,
+      offset: kind === 'size' ? SIZE_OFFSET : 0,
+    })
+  );
+}

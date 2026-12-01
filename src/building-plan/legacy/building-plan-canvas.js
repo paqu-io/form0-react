@@ -54,6 +54,16 @@ import {
 } from '../element-lengths.js';
 import { afterLengthsDrawn, cancelLengthEdit, lengthHover, lengthPress } from '../length-typing.js';
 import { updateLengthTip } from '../length-tip.js';
+import {
+  cancelColumnCorner,
+  columnCornerAt,
+  columnCornerHandles,
+  columnCornerKeys,
+  columnCornerLengths,
+  dragColumnCorner,
+  endColumnCorner,
+  startColumnCorner,
+} from '../column-corners.js';
 import { changedSince, shownReadOnly } from '../length-pills.js';
 import {
   afterSplitDrawn,
@@ -112,6 +122,7 @@ const HOT_HOVERS = new Set([
   'wall-handle',
   'wall-grip',
   'column',
+  'column-corner',
   'beam-handle',
   'opening-handle',
 ]);
@@ -460,6 +471,7 @@ export class BuildingPlanCanvas {
     this.canvas?.removeEventListener('pointercancel', this.boundPointerCancel);
     this.canvas?.removeEventListener('lostpointercapture', this.boundLostCapture);
     window.removeEventListener('keydown', this.boundGestureKey, true);
+    window.removeEventListener('keyup', this.boundGestureKeyUp, true);
     if (activeCanvas === this) activeCanvas = null;
     window.removeEventListener('resize', this.boundResizeHandler);
     this.pixelRatioQuery?.removeEventListener?.('change', this.boundPixelRatioChange);
@@ -715,6 +727,7 @@ export class BuildingPlanCanvas {
 
   setMode(mode) {
     cancelLengthEdit(this);
+    cancelColumnCorner(this);
     if (this.splitEdit) cancelSplit(this);
     updateLengthTip(this, null);
     this.insertionMark = null;
@@ -846,11 +859,14 @@ export class BuildingPlanCanvas {
   /** The status text for the current tool, or null for drawing tools (they say nothing yet). */
   statusTextKey() {
     if (this.hintOverride) return this.hintOverride;
-    // While a drag shows lengths, the line names their unit (3-L4).
-    if (this.lengthsShown)
-      return this.presentation?.unitFor?.() === 'ft'
-        ? 'plan.status.lengths.ft'
-        : 'plan.status.lengths.m';
+    // While a drag shows lengths, the line names their unit (3-L4); a column's corner, its keys
+    // too (4f-2).
+    if (this.lengthsShown) {
+      const unit = this.presentation?.unitFor?.() === 'ft' ? 'ft' : 'm';
+      return this.columnCornerState?.moved
+        ? `plan.status.columnCorner.${unit}`
+        : `plan.status.lengths.${unit}`;
+    }
     if (this.mode === 'split') return 'plan.status.split';
     if (this.mode === 'rejoin') return 'plan.status.rejoin';
     if (this.mode === 'pin') return 'plan.status.pin';
@@ -1339,6 +1355,7 @@ export class BuildingPlanCanvas {
     this.boundGestureKey = (event) => {
       // Only the top dialog's plan: Esc in a Rooms entry is not the Floor entry's under it.
       if (!ownsPlanKeyboard(this.canvas)) return;
+      if (this.columnCornerKey(event)) return;
       // The length field takes its own Esc (step 4), Split's distance too (4e).
       if (this.lengthEdit || this.splitEdit) return;
       if (
@@ -1361,6 +1378,8 @@ export class BuildingPlanCanvas {
     };
     this.canvas.addEventListener('lostpointercapture', this.boundLostCapture);
     window.addEventListener('keydown', this.boundGestureKey, true);
+    this.boundGestureKeyUp = (event) => this.columnCornerKey(event);
+    window.addEventListener('keyup', this.boundGestureKeyUp, true);
 
     this.boundWheelHandler = (event) => this.handleWheel(event);
 
@@ -1626,6 +1645,17 @@ export class BuildingPlanCanvas {
     return needs.every((need) => caps[need]);
   }
 
+  /**
+   * Shift or Alt pressed or released during a column's corner drag (4f-2): the drag follows at
+   * once. True when the key was the drag's.
+   */
+  columnCornerKey(event) {
+    if (!this.columnCornerState || !['Shift', 'Alt'].includes(event.key)) return false;
+    const keys = { bypass: Boolean(event.altKey), oneWay: Boolean(event.shiftKey) };
+    if (columnCornerKeys(this, keys)) this.render();
+    return true;
+  }
+
   /** Whether a drag of a room, corner, wall, column, beam or opening is running. */
   gestureRunning() {
     return Boolean(
@@ -1633,6 +1663,7 @@ export class BuildingPlanCanvas {
       this.cornerDragState ||
       this.wallDragState ||
       this.columnDragState ||
+      this.columnCornerState ||
       this.beamDragState ||
       this.openingDragState
     );
@@ -1647,6 +1678,16 @@ export class BuildingPlanCanvas {
     // A length you can type (step 4): its pill lies over the rest.
     const length = lengthHover(this, point);
     if (length) return length;
+    // A selected column's corners (4f) lie over the room's corners.
+    const columnCorner = columnCornerAt(this, point);
+    if (columnCorner)
+      return {
+        type: 'column-corner',
+        handle: columnCorner.handle,
+        columnId: columnCorner.columnId,
+        key: columnCorner.key,
+        point: columnCorner.point,
+      };
     const corner = this.cornerAt(point);
     if (corner)
       return { type: 'corner', roomId: corner.roomId, key: cornerKey(corner), point: corner.point };
@@ -1806,6 +1847,7 @@ export class BuildingPlanCanvas {
   }
 
   clearSelection() {
+    cancelColumnCorner(this);
     this.insertionMark = null;
     this.selectedRoomId = null;
     this.selectedWallId = null;
@@ -1972,6 +2014,14 @@ export class BuildingPlanCanvas {
     }
 
     if (this.mode === MODE_SELECT) {
+      // A selected column's corner (4f): resized, the corner across kept.
+      const columnCorner = columnCornerAt(this, point);
+      if (columnCorner) {
+        startColumnCorner(this, columnCorner, point);
+        this.pendingFocus = () => this.controller?.focusColumn?.(columnCorner.columnId);
+        this.render();
+        return;
+      }
       const corner = this.cornerAt(point);
       if (corner) {
         this.cornerDragState = { ...corner, pointerStart: point, moved: false };
@@ -2629,6 +2679,12 @@ export class BuildingPlanCanvas {
       return;
     }
 
+    if (this.mode === MODE_SELECT && this.columnCornerState) {
+      const keys = { bypass: Boolean(event.altKey), oneWay: Boolean(event.shiftKey) };
+      if (dragColumnCorner(this, point, keys)) this.render();
+      return;
+    }
+
     if (this.mode === MODE_SELECT && this.columnDragState) {
       const state = this.columnDragState;
       const column = this.columns.find((c) => c.id === state.columnId);
@@ -2879,6 +2935,14 @@ export class BuildingPlanCanvas {
       return;
     }
 
+    if (this.mode === MODE_SELECT && this.columnCornerState) {
+      await endColumnCorner(this);
+      this.updateCursor();
+      this.updateButtonStates();
+      this.render();
+      return;
+    }
+
     if (this.mode === MODE_SELECT && this.columnDragState) {
       const state = this.columnDragState;
       const column = this.columns.find((c) => c.id === state.columnId);
@@ -2963,6 +3027,7 @@ export class BuildingPlanCanvas {
         }
         this.columnDragState = null;
       }
+      cancelColumnCorner(this);
       if (this.beamDragState) {
         const beam = this.beams.find((b) => b.id === this.beamDragState.beamId);
         if (beam && beam.preview) {
@@ -3149,6 +3214,7 @@ export class BuildingPlanCanvas {
       this.cornerDragState,
       this.wallDragState,
       this.columnDragState,
+      this.columnCornerState,
       this.beamDragState,
       this.openingDragState,
     ].some((state) => state?.moved);
@@ -4005,6 +4071,13 @@ export class BuildingPlanCanvas {
           hot: this.isHot(`column:${column.id}`),
         }
       );
+      // Its corners, to resize it (4f).
+      for (const handle of columnCornerHandles(this))
+        drawHandle(ctx, handle.point, {
+          theme: this.planTheme,
+          pixel: this.px(1),
+          hot: this.isHot(handle.key),
+        });
     }
 
     if ((this.shouldShowLabel('columns') || isSelected) && info.label) {
@@ -4767,6 +4840,9 @@ export class BuildingPlanCanvas {
     const beam = beamDragLengths(this, { ...limits, newWidth: DEFAULT_BEAM_WIDTH_M });
     if (beam) return beam;
     const roomOf = (roomId) => (this.rooms || []).find((room) => room.id === roomId);
+    // A column resized by a corner (4f): its sizes and clearances.
+    const resized = columnCornerLengths(this, limits);
+    if (resized) return resized;
     const column = this.columnDragState;
     if (column) {
       const entry = column.moved && this.columns.find((c) => c.id === column.columnId);
