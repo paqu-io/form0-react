@@ -6046,6 +6046,44 @@ Headless (the Bedroom's entry and the Floor's; no page errors):
 
 Hand-tested 2026-12-01: works. Commits: core `e3d0e09`, web `c90ce82`.
 
+### The switch: SW1 to SW6 (2026-12-01, decided)
+
+The derived engine becomes the only one (the core track's 4f-2,
+`reform-backend-nestjs/docs/building-plan-derive-step-3-item-4.md`; called "the switch" here, as
+step 4's 4f-2 is the column corners' Shift). Its manual round is taken as done (every hand test
+since 2026-11-19 ran on the derived engine).
+
+Where things stand (2026-12-01):
+
+- The derived engine already runs every room, face, corner, cut, partition and data operation
+  (`DERIVED_OPERATIONS` in `derive/derived-edit.js`). The old engine only still runs
+  `create_floor` and `remove_floor`, the four engine-only operations retired by I2 (`split_wall`,
+  `separate_wall`, `join_walls`, `bind_faces`: only core's `operations.js` and 6 test files use
+  them), and batches mixing kinds, plus anything a test or host runs without `derivedCommands`.
+- Measured in a throwaway worktree with `derivedCommands` on by default: 303 of 928 core tests
+  fail, in 55 files. The largest: junctions 44, reconciliation 31, drag regressions 19, footprints
+  17, cuts 16, boundaries 14, axes 13, model 9, junction profiles 9, automatic boundaries 9,
+  set-length 8, jogs 8, derived face contacts 8. Most read as tests of the old engine's
+  internals (lineage, caps' physical owners, repair passes) or of behaviour the agreed rules
+  changed (W3 orientation, W5 and W7 identity, R1, opening confirmations).
+- The option in hosts: form0-react (`buildingPlanDerivedCommands`: `form-renderer.jsx`,
+  `canvas-host.jsx`, `canvas-host-mount.js`, `section-view.jsx`, tests), form0-react-native
+  (`form-renderer.jsx`, `canvas.jsx`, two fixtures), form0-cli (the preview's "Geometry engine"
+  setting in four locales, its editor and canvas), the Expo template
+  (`EXPO_PUBLIC_FORM0_BUILDING_PLAN_DERIVED`), the harness (`engine=current`, `replay-wall.mjs`).
+- Reform's apps use form0-core 0.3 to 0.7: not affected until they upgrade (the release step).
+
+| # | Decision |
+|---|---|
+| SW1 | Units, one commit each: **S1** one engine (`derivedCommands` goes; `create_floor` and `remove_floor` as plain data edits; the four I2 operations removed; the old tests triaged, SW3); **S2** the old engine's geometry and per-operation repair passes removed (loading and validating stored records kept); **S3** A3 grid rounding (SW4); **S4** the option removed from React, React Native, CLI, the Expo template and the harness; then the docs. |
+| SW2 | The option removed outright, not kept as a no-op (L3; nothing was published). |
+| SW3 | The triage in three classes: **remove** (tests of the old engine's internals, the I2 operations), **rewrite** (the same scenario, expectations changed by agreed rules), **gap** (the derived engine misses what the old one does: brought to the maintainer before fixing). All 303 classified first; the table by group shown and approved by group before anything is removed or rewritten. |
+| SW4 | A3 in this round, its own last core unit: commands round what they write to the 0.1 mm grid; the validator's binding check relaxed to that tolerance; geometry nobody edits never rounded. |
+| SW5 | Checks at the switch: records written by the old engine open and round-trip (the fixtures and the corpus); the CLI, React, React Native and IFC exporter suites; the comparison harness with the old engine retires with it. |
+| SW6 | Hand test after S4: the CLI preview (no engine setting, edits work), mobile (now on the derived engine: room draw and move, wall drag, split), and a web smoke test (the test page already runs the derived engine). |
+
+Next: S1's triage table (the 303 failures by group and class), for approval by group.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -6406,7 +6444,7 @@ one combined core operation is the clean way.
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Next (order agreed 2026-12-01, see "Next") |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); next S1's triage table |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 

@@ -2923,3 +2923,19 @@ failures). Hand-tested; commits core `e3d0e09`, web `c90ce82`. Details in `build
 Before step 6, so step 6's fields and operations are written on one engine, and because
 `buildingPlanDerivedCommands` is still off by default. Details in `building-plan-ui.md`,
 "Next (queue, updated 2026-12-01)".
+
+### The switch: SW1 to SW6 (2026-12-01, decided)
+
+The switch makes the derived engine the only one. It runs in four units, one commit each:
+
+- **S1:** one engine. `derivedCommands` goes, `create_floor` and `remove_floor` become plain data
+  edits, the I2 operations are removed, and the old tests are triaged.
+- **S2:** the old engine's geometry and its per-operation repair passes are removed.
+- **S3:** A3 grid rounding to 0.1 mm, inside this round.
+- **S4:** the option is removed from React, React Native, CLI, the Expo template and the harness.
+
+The option is removed outright. With `derivedCommands` on by default, 303 of 928 core tests fail
+(55 files). They are triaged in three classes (remove, rewrite, gap) and approved by group, with
+gaps brought up before fixing. Checks: old records round-trip, sibling suites, IFC exporter. Hand
+test after S4: CLI preview, mobile, a web smoke test. Next: S1's triage table. Details in
+`building-plan-ui.md`, "The switch: SW1 to SW6".
