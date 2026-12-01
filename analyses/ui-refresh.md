@@ -2862,3 +2862,18 @@ previewed). Core 919 of 919, web 615 of 621 (the 6 known worker failures). Hand 
 after a refused one drew nothing (the refusal outlived its room); fixed, core asked again once
 the room changes after a refusal. Hand-tested; commits core `b339fa8`, web `207d7e5`. Details in
 `building-plan-ui.md`, "4g" and "4g-1".
+
+### 4g-2: free walls and room beams drawn by typing (2026-12-01, hand-tested, committed)
+
+In a room entry, the Wall and Beam tools: a drag draws as before; a click places the first end
+and its length is typed, the pointer giving the direction (to the right while it stays on the
+first end); Enter, or a second click, draws it and selects it; refusals red with core's message;
+Esc back to pointing, again to leave the tool. A free wall being drawn now shows its length, as a
+beam does. Core: `create_free_wall` and `create_beam` (`draw-commands.js`), commands by ids in
+metres an AI can run, which the canvas's drags send too (exported records unchanged), and
+`checkFreeWall`, `checkBeam` (a verdict and core's end). Core 924 of 924, web 631 of 638 (the 6
+known worker failures and a worker fixture's race under load, passing alone). Hand-tested;
+commits core `fe091db`, web `7a1ec07`. Step 4 is done. Raised at the hand test: closing a door
+or window opened by double-click lands in its wall's dialog, on its Doors list, while a wall,
+column or beam lands back in the entry double-clicked in (to decide). Details in
+`building-plan-ui.md`, "4g-2".

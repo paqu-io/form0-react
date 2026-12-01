@@ -5820,6 +5820,102 @@ still over the Bedroom red, moved below the corner ready, Enter draws.
 
 Hand-tested 2026-12-01 after the fix: works. Commits: core `b339fa8`, web `207d7e5`.
 
+### 4g-2: free walls and room beams drawn by typing (2026-12-01, hand-tested, committed)
+
+Built as decided (TD1 to TD9), in a room entry with the Wall and Beam tools.
+
+**Core.**
+
+- `draw-commands.js`, commands by ids an AI can run without a canvas, centrelines in metres:
+  `create_free_wall { floorId, roomId, start, end, length? }` and
+  `create_beam { floorId, roomId, start, end, length?, width?, depth?, values? }`.
+  `buildingPlanDrawnEnd` puts the end `length` from `start` towards `end`, or at `end`.
+  - A free wall becomes `create_wall`: its face half the width its room's defaults give
+    (`newFreeWallWidth`) beside the centreline, as the canvas controller did.
+  - A beam becomes `create_element`: 15 × 30 cm unless given; `values` the record values a host
+    keeps; its length from its ends.
+  - Refusals: `invalid_length` (a length of zero or less, two ends at one point), `room_not_found`;
+    leaving the room stays the placement rules' (`free_wall_outside_room`, `beam_outside_room`).
+- The session resolves both, as `set_length` (wiring).
+- The canvas controller (wiring):
+  - `createWall` with two ends sends `create_free_wall`; `createBeam` sends `create_beam`
+    (`element` split into `elementOperation`), still with the canvas's legacy wall fields
+    (`beam_wall_segment_index`, the ratios) in `values`, so the exported records don't change.
+  - `checkFreeWall` and `checkBeam` give core's verdict with the end it works out (`checkLine`;
+    canvas units), nothing previewed.
+
+**Web.**
+
+- `line-draw-edit.js` (`LineDrawEdit`, nothing of the DOM): the first end, the pointer, the length
+  typed (held), core's end; `toward` (the pointer, or one metre to the right while the pointer
+  stays on the first end), `end`, `length`, `missing`, `point`, `edit`, `type`, `check`,
+  `apply`; Tab does nothing. Core is asked while a length is held and after a refusal (4g-1's fix).
+- `draw-targets.js`:
+  - `drawPointer`: the pointer snapped as each drag snaps it (a room's corner, a free wall's end,
+    a beam's end).
+  - `lineTarget`: core's calls for a free wall or beam (the beam's values from `beamPreview`, as
+    its drag).
+  - `wallDraftLengths`: a free wall being drawn shows its length, which it didn't before (a beam
+    did), dragged too.
+- `draw-typing.js` for rooms, free walls and beams: `startLineDraw`; `pointDraw` and `finishDraw`
+  (were `pointRoomDraw` and `finishRoomDraw`); `releasedAsClick` (a release within 3 px of its
+  press). The new element is selected, as after its drag.
+- `beam-placement.js` keys a drawn beam's length.
+- Texts: `plan.status.wall` and `plan.status.beam` (the tools had no hint), `plan.status.lineTyping`.
+- Legacy canvas (wiring):
+  - One check per gesture for the three tools: a second press draws; a move follows; a release
+    after it does nothing more.
+  - A click with the Wall or Beam tool starts it.
+  - The drafts stay when the pointer leaves.
+  - Esc leaves the Wall and Beam tools too when no drag runs.
+  - The free wall draft's length shows.
+
+Details decided while building:
+
+- With the pointer left on the first end, a typed length goes to the right, as a room typed from
+  the keyboard grows right and down: click, 2, Enter draws a 2 m wall to the right.
+- While a typed length goes past the room, the draft is drawn to core's end, past the face, with
+  the field red and core's message ("Wall W10 would leave its room.").
+
+Tests: core 924 of 924 (5 new: `building-plan-draw-commands`, failing on HEAD's code: the commands
+unknown, no `checkFreeWall` or `checkBeam`, the canvas sending `create_wall` and `create_element`).
+
+Web 631 of 638:
+
+- The 6 known worker failures, plus `event-reporting`'s "keeps numeric setters numeric" (through
+  `worker-diagnostics`). Under the full suite's load it reads `double` after a later update
+  arrived (6, not 2), in both full runs. It passes alone 3 of 3 and touches nothing here.
+- 14 new, all failing on HEAD's code (the modules missing; no hints, no keys):
+  `building-plan-line-draw-edit` (6), `-line-draw-typing` (5, through core's canvas controller),
+  `-line-tools` (3). `building-plan-beam-defaults` caught a click check without a press (fixed:
+  `releasedAsClick`). The building-plan web tests 348 of 348.
+
+Headless (`?form=plan`, the Bedroom's entry; no page errors):
+
+- **Hints:** each tool's own: "Drag to draw a free wall · or click its first end, then type its
+  length", and the beam's.
+- **Wall, typed:** a click opens the field selected on 0.00, then 2.59 following the pointer;
+  2 typed and held; Enter draws a 2.00 m free wall.
+- **Wall, refused:** 4.5 past the room: red, "Wall W10 would leave its room."; Enter nothing;
+  3 then Enter draws 3.00 m.
+- **Wall, second click:** 0.8 typed, then a click below draws 0.80 m down.
+- **Esc:** back to pointing; Esc again leaves the tool.
+- **Beam:** click, 1.5, Enter draws 1.50 m to the right; 1.2 typed with the pointer above draws
+  1.20 m up, the field over its length.
+- **Drag:** a free wall still draws freely (0.60 m), its length showing while drawn.
+- **Undo:** the last one goes in one step.
+
+Hand-tested 2026-12-01: works. Commits: core `fe091db`, web `7a1ec07`. Step 4 is done.
+
+Raised at the hand test, unrelated (2026-12-01, to decide): an element opened by double-click and
+closed (Cancel or Save) lands in different places by its depth, not its kind. Checked headless in
+the Bedroom's entry. A door or window (and a wall beam) lies two levels down (Walls › W3 ›
+Doors), so N2 opens the wall's dialog on the way, shown on its Doors list with the door marked;
+closing the door lands there. A wall, column, room beam or free wall lies one level down: closing
+it lands in the room's entry as it was (its canvas, the wall still selected). A room from the plan
+page lands in the Floor's Rooms list the same way. The door's Save is accepted into the wall's
+draft (`acceptRow` into the parent scope), so the wall still needs its own Save. See the queue.
+
 ### Next (queue, updated 2026-11-26)
 
 Done since the queue of 2026-11-23: wall beams and bands (WB1 to WB10, bands units 1 to 5, D1a to
@@ -5837,10 +5933,9 @@ Order proposed 2026-11-26 (to confirm at the start of the next round; each unit 
    about) committed; 4d-4 (read-only lengths without a pill, their tooltip), 4e-0 (what a typed
    value changes; 4a's red ghost dropped) and 4e (Split, place then type) committed 2026-12-01;
    4f (column corner handles, T7, C1 to C6) and 4f-2 (one direction with Shift, L1 to L6)
-   committed 2026-12-01; 4g decided (TD1 to TD9) and 4g-1 (a room drawn by typing) committed
-   2026-12-01; next 4g-2 (free walls and room beams drawn by typing, `create_free_wall` and
-   `create_beam`), the last unit of step 4. Queued with them: the same Shift for
-   moves (columns, free walls, beams).
+   committed 2026-12-01; 4g decided (TD1 to TD9), 4g-1 (a room drawn by typing) and 4g-2 (free
+   walls and room beams drawn by typing, `create_free_wall` and `create_beam`) committed
+   2026-12-01: step 4 done. Next: the same Shift for moves (columns, free walls, beams).
    Queued: a pill layout avoiding other pills and the room's name (4d-1b's C); arrow-key nudges
    (C7, a nice-to-have); a read-only length's tooltip per reason (core says why it is fixed);
    Split starting on the selected wall. Was: clicking a length to type it for openings, columns,
@@ -5856,7 +5951,9 @@ Order proposed 2026-11-26 (to confirm at the start of the next round; each unit 
 4. **Step 6 proposals**; the plan system fields reviewed with
    `reform-backend-nestjs/docs/building-plan-v2-system-fields.md`.
 
-Small, any time: an edit that changes another room names it in the status line ("Room 2
+Small, any time: where closing an element opened by double-click lands (raised 2026-12-01, see
+"4g-2": a door's or window's lands in its wall's dialog, on the Doors list; a wall's, column's or
+beam's in the entry double-clicked in); an edit that changes another room names it in the status line ("Room 2
 changes too"; raised with 4b, a typed side length cutting a notch into a room sharing the wall);
 the surfaces' invariants over the F4 corpus; surfaces in the derive output; Esc in
 the "n issues" list inside a dialog; the mobile fixture "Native titles a room screen with its
