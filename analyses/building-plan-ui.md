@@ -5958,6 +5958,22 @@ header), so its panels move up about 30 px. This happens with the navigation's l
 Hand-tested 2026-12-01: works. Commit: web `d903060`. Next: the title row jump, asked for at the
 hand test.
 
+### A dialog keeps its title row while it shows a list (2026-12-01, hand-tested, committed)
+
+Asked for at DL's hand test. An entry dialog hid its title row (the record's name and status,
+`RecordSummary`, under the header) while it showed one of its lists, since the dialog's
+navigation came in (upstream `d86c49e`, no reason recorded). Its panels moved up about 30 px on
+every switch between the entry's fields and a list, which DL1 made happen on every close. The row
+now stays, as the form's own header keeps it on every page. This applies to every repeatable
+entry dialog, not only the plan's. Web only (`form-renderer.jsx`); the mobile app is untouched (step 5).
+
+Test: `building-plan-entry-close`, "a dialog keeps its title row while it shows one of its lists"
+(failing on HEAD's code). Web 635 of 641 (the 6 known worker failures). Headless (the Bedroom's
+entry; no page errors): the canvas at the same top (189 px) and height (747 px) on the entry's
+fields, on its Walls list after W4 closed, and back; "Bedroom" shown in all three.
+
+Hand-tested 2026-12-01: works. Commit: web `2d069ac`.
+
 ### Next (queue, updated 2026-11-26)
 
 Done since the queue of 2026-11-23: wall beams and bands (WB1 to WB10, bands units 1 to 5, D1a to

@@ -2888,3 +2888,11 @@ Doors list). The canvas keeps its zoom and pan; the sidebar's tab stays. Web onl
 `building-plan-entry-close` (2, failing on HEAD's code); the plan fixture shared in
 `tests/fixtures/building-plan-editor.jsx`. Web 634 of 640 (the 6 known worker failures). Hand-tested;
 committed web `d903060`. Details in `building-plan-ui.md`, "DL1 to DL5".
+
+### A dialog keeps its title row while it shows a list (2026-12-01, hand-tested, committed)
+
+An entry dialog showing one of its lists no longer hides its title row (the record's name and
+status), so its panels don't move up about 30 px on each switch between its fields and a list.
+This applies to every repeatable entry dialog. Web only (`form-renderer.jsx`). Test in
+`building-plan-entry-close` (failing on HEAD's code); web 635 of 641 (the 6 known worker
+failures). Hand-tested; committed web `2d069ac`. Details in `building-plan-ui.md`.
