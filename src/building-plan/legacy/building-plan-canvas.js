@@ -83,6 +83,7 @@ import {
   startRoomDraw,
 } from '../draw-typing.js';
 import { drawPointer, wallDraftLengths } from '../draw-targets.js';
+import { freeMoveKey, freeMoveRunning, movePoint } from '../move-one-way.js';
 import { freeWallHalfWidth, runLength, splitPointLengths } from '../content-lengths.js';
 import { drawFloorBelow } from '../draw/floor-below.js';
 import { drawGuides } from '../draw/guides.js';
@@ -872,14 +873,16 @@ export class BuildingPlanCanvas {
   /** The status text for the current tool, or null for drawing tools (they say nothing yet). */
   statusTextKey() {
     if (this.hintOverride) return this.hintOverride;
-    // While a drag shows lengths, the line names their unit (3-L4); a column's corner, its keys
-    // too (4f-2).
+    // While a drag shows lengths, the line names their unit (3-L4); a column's corner (4f-2) and
+    // a move Shift keeps to one direction (SM4), the keys that change it too.
     if (this.lengthsShown) {
       const unit = this.presentation?.unitFor?.() === 'ft' ? 'ft' : 'm';
-      return this.columnCornerState?.moved
-        ? `plan.status.columnCorner.${unit}`
+      return this.columnCornerState?.moved || freeMoveRunning(this)
+        ? `plan.status.dragKeys.${unit}`
         : `plan.status.lengths.${unit}`;
     }
+    // Such a move without lengths (a room on its floor): its keys on their own.
+    if (freeMoveRunning(this)) return 'plan.status.moveKeys';
     if (this.mode === 'split') return 'plan.status.split';
     if (this.mode === 'rejoin') return 'plan.status.rejoin';
     if (this.mode === 'pin') return 'plan.status.pin';
@@ -1164,7 +1167,7 @@ export class BuildingPlanCanvas {
     ctx.restore();
   }
 
-  snapRoomOrigin(room, origin) {
+  snapRoomOrigin(room, origin, only = null) {
     if (!this.controller?.interaction) return this.snapPoint(origin);
     const initial = this.gestureRooms?.get(room.id);
     if (!initial?.vertices?.length) return origin;
@@ -1177,6 +1180,7 @@ export class BuildingPlanCanvas {
       zoom: this.zoomLevel,
       originalPoints: initial.vertices,
       bypass: Boolean(this.lastPointerEvent?.altKey),
+      only,
     });
     return { x: origin.x + snapped[0].x - points[0].x, y: origin.y + snapped[0].y - points[0].y };
   }
@@ -1372,7 +1376,7 @@ export class BuildingPlanCanvas {
     this.boundGestureKey = (event) => {
       // Only the top dialog's plan: Esc in a Rooms entry is not the Floor entry's under it.
       if (!ownsPlanKeyboard(this.canvas)) return;
-      if (this.columnCornerKey(event)) return;
+      if (this.columnCornerKey(event) || freeMoveKey(this, event)) return;
       // The length field takes its own Esc (step 4), Split's distance and a room drawn by
       // typing too (4e, 4g-1).
       if (this.lengthEdit || this.splitEdit || this.drawEdit) return;
@@ -1398,7 +1402,7 @@ export class BuildingPlanCanvas {
     };
     this.canvas.addEventListener('lostpointercapture', this.boundLostCapture);
     window.addEventListener('keydown', this.boundGestureKey, true);
-    this.boundGestureKeyUp = (event) => this.columnCornerKey(event);
+    this.boundGestureKeyUp = (event) => this.columnCornerKey(event) || freeMoveKey(this, event);
     window.addEventListener('keyup', this.boundGestureKeyUp, true);
 
     this.boundWheelHandler = (event) => this.handleWheel(event);
@@ -2421,10 +2425,13 @@ export class BuildingPlanCanvas {
           Math.hypot(point.x - state.pointerStart.x, point.y - state.pointerStart.y) > 3;
         const width = room.rect.width;
         const height = room.rect.height;
-        const snappedOrigin = this.snapRoomOrigin(room, {
-          x: point.x - state.offsetX,
-          y: point.y - state.offsetY,
-        });
+        // Shift: one direction (SM1).
+        const { point: to, only } = movePoint(state.pointerStart, point, event.shiftKey);
+        const snappedOrigin = this.snapRoomOrigin(
+          room,
+          { x: to.x - state.offsetX, y: to.y - state.offsetY },
+          only
+        );
         const newRect = roundRectValues({
           x: snappedOrigin.x,
           y: snappedOrigin.y,
@@ -2485,8 +2492,15 @@ export class BuildingPlanCanvas {
       if (!room || !room.rect) return;
 
       if (state.type === 'move') {
-        const deltaX = point.x - state.pointerStart.x;
-        const deltaY = point.y - state.pointerStart.y;
+        // Shift keeps a free wall to one direction (SM1); a room wall moves one way already.
+        const freeMove = !wall.isBoundary && !wall.isCutPortion;
+        const { point: to, only } = movePoint(
+          state.pointerStart,
+          point,
+          freeMove && event.shiftKey
+        );
+        const deltaX = to.x - state.pointerStart.x;
+        const deltaY = to.y - state.pointerStart.y;
 
         if (!state.moved && Math.abs(deltaX) + Math.abs(deltaY) > 1) {
           state.moved = true;
@@ -2521,6 +2535,7 @@ export class BuildingPlanCanvas {
                 zoom: this.zoomLevel,
                 originalPoints: state.originalPoints,
                 bypass: Boolean(this.lastPointerEvent?.altKey),
+                only,
               })
             : (wall.isBoundary || wall.isCutPortion) && this.controller?.interaction
               ? this.controller.interaction.snapWallTranslation(newPoints, {
@@ -2722,14 +2737,17 @@ export class BuildingPlanCanvas {
 
       // A click that wobbles a little is still a click: it doesn't move the column.
       if (!state.moved && distance(point, state.pointerStart) <= this.px(3)) return;
+      // Shift: one direction (SM1).
+      const { point: to, only } = movePoint(state.pointerStart, point, event.shiftKey);
       const snapped = this.snapColumnPoint(
-        { x: point.x + state.offsetX, y: point.y + state.offsetY },
+        { x: to.x + state.offsetX, y: to.y + state.offsetY },
         {
           roomId: column.roomId,
           columnId: column.id,
           width: column.width || DEFAULT_COLUMN_WIDTH_M,
           height: column.height || DEFAULT_COLUMN_HEIGHT_M,
           from: state.lastCenter,
+          only,
         }
       );
       if (!snapped) return;
@@ -2772,11 +2790,13 @@ export class BuildingPlanCanvas {
       let startPoint = originalStart;
       let endPoint = originalEnd;
       if (state.mode === 'move') {
-        const delta = { x: point.x - state.pointerStart.x, y: point.y - state.pointerStart.y };
+        // Shift: one direction (SM1).
+        const { point: to, only } = movePoint(state.pointerStart, point, event.shiftKey);
+        const delta = { x: to.x - state.pointerStart.x, y: to.y - state.pointerStart.y };
         [startPoint, endPoint] = snapBeamMove(
           this,
           [originalStart, originalEnd].map((p) => ({ x: p.x + delta.x, y: p.y + delta.y })),
-          { ...beamOptions, originalPoints: [originalStart, originalEnd] }
+          { ...beamOptions, originalPoints: [originalStart, originalEnd], only }
         );
       } else if (state.mode === 'resize-start') {
         startPoint = snapBeamEnd(this, point, { ...beamOptions, from: originalEnd });

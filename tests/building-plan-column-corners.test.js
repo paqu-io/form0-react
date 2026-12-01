@@ -195,10 +195,10 @@ describe("a column's corner handles (4f)", () => {
       columnCornerState: { moved: true },
       presentation: { unitFor: () => 'm' },
     });
-    expect(canvas.statusTextKey()).toBe('plan.status.columnCorner.m');
-    expect(planText('plan.status.columnCorner.m')).toContain('{shift}');
+    expect(canvas.statusTextKey()).toBe('plan.status.dragKeys.m');
+    expect(planText('plan.status.dragKeys.m')).toContain('{shift}');
     canvas.presentation = { unitFor: () => 'ft' };
-    expect(canvas.statusTextKey()).toBe('plan.status.columnCorner.ft');
+    expect(canvas.statusTextKey()).toBe('plan.status.dragKeys.ft');
     canvas.columnCornerState = null;
     expect(canvas.statusTextKey()).toBe('plan.status.lengths.ft');
   });

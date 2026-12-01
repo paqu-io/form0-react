@@ -92,10 +92,13 @@ const TEXT = {
   // While a drag shows lengths (step 3): their unit, and which of them the drag changes.
   'plan.status.lengths.m': 'Lengths in metres · the highlighted ones are changing',
   'plan.status.lengths.ft': 'Lengths in feet and inches · the highlighted ones are changing',
-  // A column's corner dragged (4f-2): its lengths' unit and the keys that change the drag.
-  'plan.status.columnCorner.m': 'Lengths in metres · {shift} one direction · {alt} no snapping',
-  'plan.status.columnCorner.ft':
+  // A column's corner dragged (4f-2), or a column, room beam, free wall or room moved (SM4): its
+  // lengths' unit and the keys that change the drag.
+  'plan.status.dragKeys.m': 'Lengths in metres · {shift} one direction · {alt} no snapping',
+  'plan.status.dragKeys.ft':
     'Lengths in feet and inches · {shift} one direction · {alt} no snapping',
+  // Such a move that shows no lengths (a room moved on its floor, SM4): its keys on their own.
+  'plan.status.moveKeys': '{shift} one direction · {alt} no snapping',
   // After the hint while a room's lengths show (step 2, S9), or are hidden zoomed out (S12).
   'plan.status.lengthsNote.m': 'lengths in metres',
   'plan.status.lengthsNote.ft': 'lengths in feet and inches',

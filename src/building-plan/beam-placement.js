@@ -60,7 +60,8 @@ export function snapBeamEnd(plan, point, beam) {
  * @param {object} plan the legacy canvas
  * @param {Array<{ x: number, y: number }>} points
  * @param {{ roomId: string, beamId: string, width: number,
- *   originalPoints: Array<{ x: number, y: number }> }} beam
+ *   originalPoints: Array<{ x: number, y: number }>, only?: 'x' | 'y' | null }} beam `only`
+ *   (Shift, SM2): the axis the move keeps to
  */
 export function snapBeamMove(plan, points, beam) {
   const interaction = plan.controller?.interaction;
@@ -73,7 +74,11 @@ export function snapBeamMove(plan, points, beam) {
     }));
   }
   return interaction
-    .snapBeamTranslation(points, { ...shared(plan, beam), originalPoints: beam.originalPoints })
+    .snapBeamTranslation(points, {
+      ...shared(plan, beam),
+      originalPoints: beam.originalPoints,
+      only: beam.only ?? null,
+    })
     .map(tidy);
 }
 

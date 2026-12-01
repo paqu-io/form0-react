@@ -26,8 +26,8 @@ const AGAINST_M = 0.001;
  * @param {object} plan the legacy canvas
  * @param {{ x: number, y: number }} centre
  * @param {{ roomId: string, columnId?: string | null, width: number, height: number,
- *   from?: { x: number, y: number } | null }} column sizes in metres; `from`: where a dragged
- *   column last was
+ *   from?: { x: number, y: number } | null, only?: 'x' | 'y' | null }} column sizes in metres;
+ *   `from`: where a dragged column last was; `only` (Shift, SM2): the axis a move keeps to
  * @param {(centre: { x: number, y: number }) => object} fallback
  */
 export function snapColumnCentre(plan, centre, column, fallback) {
@@ -41,6 +41,7 @@ export function snapColumnCentre(plan, centre, column, fallback) {
     from: column.from ?? null,
     zoom: plan.zoomLevel,
     bypass: Boolean(plan.lastPointerEvent?.altKey),
+    only: column.only ?? null,
   });
 }
 
