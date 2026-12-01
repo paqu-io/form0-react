@@ -6796,16 +6796,16 @@ function RepeatableEntryModal({
               </div>
               {renderHeaderActionButtons([modalSecondaryRightAction, modalRightAction], 'right')}
             </div>
-            {!nestedListActive && (
-              <div className={styles.repeatableModalSummaryRow}>
-                <RecordSummary
-                  title={modalRecordTitle}
-                  statusInfo={recordStatusInfo}
-                  ariaLabel="Repeatable entry summary"
-                  className={styles.repeatableModalSummaryCard}
-                />
-              </div>
-            )}
+            {/* Kept while one of its lists shows, as the form's own header keeps it: the
+                panels below don't move (2026-12-01). */}
+            <div className={styles.repeatableModalSummaryRow}>
+              <RecordSummary
+                title={modalRecordTitle}
+                statusInfo={recordStatusInfo}
+                ariaLabel="Repeatable entry summary"
+                className={styles.repeatableModalSummaryCard}
+              />
+            </div>
           </div>
           <div
             className={`${styles.repeatableModalBody} ${

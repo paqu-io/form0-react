@@ -87,3 +87,15 @@ it("the sidebar's tab stays as it was", async () => {
   await listRows('Rooms');
   expect(tab('Validation').dataset.active).toBe('true');
 });
+
+// Asked for at DL's hand test (2026-12-01): a dialog showing one of its lists dropped its title
+// row (the record's name and status under the header), so its panels moved up about 30 px.
+it('a dialog keeps its title row while it shows one of its lists', async () => {
+  await openFloorWithIssues();
+  const summary = () => topDialog().queryByRole('group', { name: 'Repeatable entry summary' });
+  expect(summary()?.textContent).toMatch(/Ground Floor/);
+  const rooms = topDialog().getAllByText('Rooms', { exact: true }).at(-1).parentElement;
+  fireEvent.click(within(rooms.parentElement).getByRole('button', { name: 'View', exact: true }));
+  await listRows('Rooms');
+  expect(summary()?.textContent).toMatch(/Ground Floor/);
+});
