@@ -5916,6 +5916,48 @@ it lands in the room's entry as it was (its canvas, the wall still selected). A 
 page lands in the Floor's Rooms list the same way. The door's Save is accepted into the wall's
 draft (`acceptRow` into the parent scope), so the wall still needs its own Save. See the queue.
 
+### Where closing an entry lands: DL1 to DL5 (2026-12-01, hand-tested, committed)
+
+Decided 2026-12-01 after the issue above. I had recommended "closing goes back to where you
+double-clicked", the dialogs on the way closing with it and a Save saving through them. The user
+chose one rule instead: consistency and no surprises. The breadcrumbs already jump back, and the
+list opens beside the canvas, not instead of it.
+
+| # | Decision |
+|---|---|
+| DL1 | Closing an element's entry (Cancel, Save, Back, a breadcrumb) lands on the list it belongs to, its row marked there and selected on the canvas: in the dialog double-clicked in too, not only in those opened on the way. |
+| DL2 | Every route that opens a row through the chain: a double-click on the canvas (Plan or Front), one in the canvas's "n issues" list; the navigation's lists already did. |
+| DL3 | The plan page is unchanged: it has no list of its own; closing a floor lands on the plan. |
+| DL4 | The canvas keeps its zoom, pan and tool when its dialog shows the list. |
+| DL5 | The sidebar's tab stays as it was (Validation stays open). |
+
+Built (web only, wiring in `form-renderer.jsx`): the entry's `focusRow` shows the list towards
+the next row (`planChainRef`) whether or not the dialog was opened on the way; the `chained`
+option goes. In a dialog, the Validation tab opens no rows (it focuses fields and selects plan
+problems), so DL5 needed nothing; the test keeps it.
+
+Tests: `building-plan-entry-close` (2, both failing on HEAD's code: no Rooms list in the floor's
+entry). A wall's issue double-clicked in a floor's "n issues" list lands, closed, on the room's
+Walls list (the wall marked), then on the floor's Rooms list (the Bedroom marked). The Validation
+tab, opened by a stopped Save, stays open. The plan fixture moved to
+`tests/fixtures/building-plan-editor.jsx`, shared with `building-plan-editor.test.jsx` (489 to 396
+lines). Web 634 of 640 (the 6 known worker failures).
+
+Headless (`?form=plan`, the Bedroom's entry; no page errors):
+
+- **Door:** closed, it lands on W3's Doors list ("Shared door" marked); W3 closed, on the
+  Bedroom's Walls list (W3 marked).
+- **Wall:** W4 double-clicked, closed: the Bedroom's Walls list, W4 marked.
+- **Room:** the Bedroom closed: the Floor's Rooms list, the Bedroom marked.
+- **Canvas:** the Bedroom's canvas is the same element throughout, at 97%.
+- **Not checked headless:** a double-click in Front (the same call).
+
+Noticed, not changed: a dialog showing a list has no title row (the "Bedroom" bar under the
+header), so its panels move up about 30 px. This happens with the navigation's lists too.
+
+Hand-tested 2026-12-01: works. Commit: web `d903060`. Next: the title row jump, asked for at the
+hand test.
+
 ### Next (queue, updated 2026-11-26)
 
 Done since the queue of 2026-11-23: wall beams and bands (WB1 to WB10, bands units 1 to 5, D1a to
@@ -5951,9 +5993,7 @@ Order proposed 2026-11-26 (to confirm at the start of the next round; each unit 
 4. **Step 6 proposals**; the plan system fields reviewed with
    `reform-backend-nestjs/docs/building-plan-v2-system-fields.md`.
 
-Small, any time: where closing an element opened by double-click lands (raised 2026-12-01, see
-"4g-2": a door's or window's lands in its wall's dialog, on the Doors list; a wall's, column's or
-beam's in the entry double-clicked in); an edit that changes another room names it in the status line ("Room 2
+Small, any time: an edit that changes another room names it in the status line ("Room 2
 changes too"; raised with 4b, a typed side length cutting a notch into a room sharing the wall);
 the surfaces' invariants over the F4 corpus; surfaces in the derive output; Esc in
 the "n issues" list inside a dialog; the mobile fixture "Native titles a room screen with its

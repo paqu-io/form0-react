@@ -2877,3 +2877,14 @@ commits core `fe091db`, web `7a1ec07`. Step 4 is done. Raised at the hand test: 
 or window opened by double-click lands in its wall's dialog, on its Doors list, while a wall,
 column or beam lands back in the entry double-clicked in (to decide). Details in
 `building-plan-ui.md`, "4g-2".
+
+### Where closing an entry lands: DL1 to DL5 (2026-12-01, hand-tested, committed)
+
+Closing an element's entry (Cancel, Save, Back, a breadcrumb) lands on the list it belongs to,
+its row marked there and selected on the canvas, the dialog double-clicked in included (it used
+to stay as it was, so a wall closed back on the room's entry while a door closed on its wall's
+Doors list). The canvas keeps its zoom and pan; the sidebar's tab stays. Web only:
+`form-renderer.jsx`'s `focusRow` shows the list towards the next row in every dialog. Tests
+`building-plan-entry-close` (2, failing on HEAD's code); the plan fixture shared in
+`tests/fixtures/building-plan-editor.jsx`. Web 634 of 640 (the 6 known worker failures). Hand-tested;
+committed web `d903060`. Details in `building-plan-ui.md`, "DL1 to DL5".
