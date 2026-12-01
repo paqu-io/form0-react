@@ -55,6 +55,14 @@ import {
 import { afterLengthsDrawn, cancelLengthEdit, lengthHover, lengthPress } from '../length-typing.js';
 import { updateLengthTip } from '../length-tip.js';
 import { changedSince, shownReadOnly } from '../length-pills.js';
+import {
+  afterSplitDrawn,
+  cancelSplit,
+  placeSplit,
+  splitAtOnce,
+  splitLengths,
+  steppedPlacement,
+} from '../split-typing.js';
 import { freeWallHalfWidth, runLength, splitPointLengths } from '../content-lengths.js';
 import { drawFloorBelow } from '../draw/floor-below.js';
 import { drawGuides } from '../draw/guides.js';
@@ -707,6 +715,7 @@ export class BuildingPlanCanvas {
 
   setMode(mode) {
     cancelLengthEdit(this);
+    if (this.splitEdit) cancelSplit(this);
     updateLengthTip(this, null);
     this.insertionMark = null;
     this.hintOverride = null;
@@ -750,6 +759,16 @@ export class BuildingPlanCanvas {
       return;
     }
     this.mode = mode;
+    // Split, Rejoin and Pin act on the wall a click finds: an element left selected would suggest
+    // otherwise (4e hand test, 2026-12-01). The room stays, the entry's.
+    if (['split', 'rejoin', 'pin'].includes(mode))
+      this.selectedWallId =
+        this.selectedDoorId =
+        this.selectedWindowId =
+        this.selectedColumnId =
+        this.selectedBeamId =
+        this.selectedWallBeamId =
+          null;
 
     // Ensure a primary room is selected when entering wall mode
     if (mode === MODE_DRAW_WALL && !this.selectedRoomId && Array.isArray(this.rooms)) {
@@ -1025,61 +1044,6 @@ export class BuildingPlanCanvas {
       this.rejoinButton = this.createToolbarButton('Rejoin', 'rejoin');
       this.toolbar.append(this.splitButton, this.rejoinButton);
     }
-    this.cutToolbar = document.createElement('div');
-    // With the external toolbar the distance is a small bar floating on the canvas.
-    this.cutToolbar.className = this.externalToolbar
-      ? 'building-plan-cut-bar'
-      : 'building-plan-toolbar';
-    const label = document.createElement('label');
-    this.cutDistanceLabel = label;
-    label.textContent = `${this.presentation.t('Split distance')} [${this.presentation.unitFor()}] `;
-    this.cutDistanceInput = document.createElement('input');
-    this.cutDistanceInput.type = 'number';
-    this.cutDistanceInput.step = 'any';
-    this.cutDistanceInput.min = '0';
-    this.cutDistanceInput.style.width = '90px';
-    this.cutDistanceInput.setAttribute(
-      'aria-label',
-      `${this.presentation.t('Split distance')} [${this.presentation.unitFor()}]`
-    );
-    this.cutDistanceInput.addEventListener('input', () => {
-      const target = this.cutTarget;
-      if (!target) return;
-      const ratio =
-        this.presentation.fromDisplayLength(Number(this.cutDistanceInput.value)) / target.length;
-      this.cutDraft = {
-        ...target,
-        point: {
-          x: target.start.x + (target.end.x - target.start.x) * ratio,
-          y: target.start.y + (target.end.y - target.start.y) * ratio,
-        },
-        guide: null,
-      };
-      this.render();
-    });
-    label.appendChild(this.cutDistanceInput);
-    this.cutDistanceButton = document.createElement('button');
-    this.cutDistanceButton.type = 'button';
-    this.cutDistanceButton.className = 'building-plan-toolbar-button';
-    this.cutDistanceButton.textContent = 'Split at distance';
-    this.cutDistanceButton.addEventListener('click', async () => {
-      if (!this.cutAllowed() || !this.cutTarget) return;
-      await this.controller.splitWall(this.cutTarget.wallId, {
-        offset: this.presentation.fromDisplayLength(Number(this.cutDistanceInput.value)),
-      });
-      this.cutTarget = this.cutDraft = null;
-      this.render();
-    });
-    if (this.externalToolbar) {
-      // The hint is in the status line.
-      this.cutToolbar.append(label, this.cutDistanceButton);
-      this.canvasContainer.appendChild(this.cutToolbar);
-    } else {
-      const hint = document.createElement('span');
-      hint.textContent = 'Point at a wall, then click or enter a distance from its marked 0 end.';
-      this.cutToolbar.append(label, this.cutDistanceButton, hint);
-      this.container.appendChild(this.cutToolbar);
-    }
     this.buildCornerControls();
   }
 
@@ -1095,10 +1059,6 @@ export class BuildingPlanCanvas {
   setPresentation(presentation) {
     this.presentation = presentation;
     this.controller?.setMeasurementSystem?.(presentation?.measurementSystem);
-    if (!this.cutDistanceLabel) return;
-    const text = `${presentation.t('Split distance')} [${presentation.unitFor()}]`;
-    this.cutDistanceLabel.firstChild.textContent = `${text} `;
-    this.cutDistanceInput.setAttribute('aria-label', text);
   }
 
   updateCutControls() {
@@ -1112,33 +1072,24 @@ export class BuildingPlanCanvas {
       button.setAttribute('aria-pressed', String(this.mode === mode));
     }
     this.updateStatusLine();
-    if (!this.cutToolbar) return;
-    this.cutToolbar.style.display = this.mode === 'split' ? 'flex' : 'none';
-    const disabled = !this.cutAllowed() || !this.cutTarget;
-    this.cutDistanceInput.disabled = disabled;
-    this.cutDistanceButton.disabled = disabled;
   }
 
   updateCutPlacement(point, event) {
     if (!this.cutAllowed()) return;
+    // A placed split mark stays until a press moves it (4e).
+    if (this.mode === 'split' && this.splitEdit && !this.cutGesture) return;
     const options = {
       roomId: this.controller.scope?.roomId,
       preferredRoomId: this.controller.getActiveRoomId?.() || this.selectedRoomId,
       zoom: this.zoomLevel,
       bypass: Boolean(event.altKey),
     };
+    // Split's mark on the step when nothing pulls it (4e).
     this.cutDraft =
       this.mode === 'split'
-        ? this.controller.getCutPlacement(point, options)
+        ? steppedPlacement(this.controller.getCutPlacement(point, options), this)
         : this.controller.getJoinPlacement(point, options);
-    if (this.mode === 'split' && this.cutDraft) {
-      this.cutTarget = this.cutDraft;
-      // Shown to the centimetre (two decimals of the plan's unit); typed values keep their own.
-      if (document.activeElement !== this.cutDistanceInput)
-        this.cutDistanceInput.value = String(
-          Math.round(this.presentation.toDisplayLength(this.cutDraft.offset) * 100) / 100
-        );
-    }
+    if (this.mode === 'split' && this.cutDraft) this.cutTarget = this.cutDraft;
     this.render();
   }
 
@@ -1357,6 +1308,8 @@ export class BuildingPlanCanvas {
       }
     };
     this.boundDoubleClick = () => {
+      // Split: a double-click splits at once where its clicks placed the mark (4e).
+      if (this.mode === 'split') return void splitAtOnce(this);
       const focus = this.clickFocus;
       this.clickFocus = null;
       focus?.();
@@ -1386,8 +1339,8 @@ export class BuildingPlanCanvas {
     this.boundGestureKey = (event) => {
       // Only the top dialog's plan: Esc in a Rooms entry is not the Floor entry's under it.
       if (!ownsPlanKeyboard(this.canvas)) return;
-      // The length field takes its own Esc (step 4).
-      if (this.lengthEdit) return;
+      // The length field takes its own Esc (step 4), Split's distance too (4e).
+      if (this.lengthEdit || this.splitEdit) return;
       if (
         event.key === 'Escape' &&
         (this.activePointerId != null || ['split', 'rejoin', 'pin'].includes(this.mode))
@@ -2786,10 +2739,12 @@ export class BuildingPlanCanvas {
       const target = this.cutDraft;
       const allowed = this.cutGesture && this.cutAllowed();
       this.cutGesture = false;
-      if (allowed && target)
-        await (this.mode === 'split'
-          ? this.controller.splitWall(target.wallId, { offset: target.offset })
-          : this.controller.rejoinCut(target.id));
+      // Split places its mark, a distance typed then (4e, T8); Rejoin rejoins at once.
+      if (this.mode === 'split') {
+        if (allowed) placeSplit(this, target);
+        return;
+      }
+      if (allowed && target) await this.controller.rejoinCut(target.id);
       this.cutDraft = this.cutTarget = null;
       this.render();
       return;
@@ -2979,7 +2934,7 @@ export class BuildingPlanCanvas {
   handleMouseLeave() {
     updateLengthTip(this, null);
     this.cutGesture = false;
-    this.cutDraft = null;
+    if (!this.splitEdit) this.cutDraft = null;
     if (this.mode === MODE_DRAW_ROOM) {
       this.roomDraft = null;
       if (this.draftStart) this.controller?.interaction?.reset?.();
@@ -4625,7 +4580,9 @@ export class BuildingPlanCanvas {
       ? draftRoomLengths(draftRoom)
       : this.openingDragState
         ? this.openingDragLengths()
-        : (this.contentDragLengths() ?? this.roomDragLengths());
+        : this.mode === 'split' && this.cutDraft
+          ? this.splitMarkLengths()
+          : (this.contentDragLengths() ?? this.roomDragLengths());
     const none = { drag, draft: Boolean(draftRoom), room: [], roomId: null, reach: 0, note: null };
     // The selected element's name stands past a gesture's lengths too (S9), in any room.
     if (drag.length) {
@@ -4675,6 +4632,12 @@ export class BuildingPlanCanvas {
       reach,
       note: 'shown',
     };
+  }
+
+  /** Split's mark's two distances to its row's ends (4e), in the row's room. */
+  splitMarkLengths() {
+    const room = (this.rooms || []).find((entry) => entry.id === this.cutDraft?.roomId);
+    return splitLengths(this, { isInside: (point) => Boolean(room && pointInRoom(point, room)) });
   }
 
   /**
@@ -4766,7 +4729,9 @@ export class BuildingPlanCanvas {
         // Step 4: the length you can type under the pointer, and the one being typed; one that
         // can't be typed, without its pill where others can (4d-4).
         hot: Boolean(dimension.key) && hot === `length:${dimension.key}`,
-        editing: Boolean(dimension.key) && this.lengthEdit?.key === dimension.key,
+        editing:
+          Boolean(dimension.key) &&
+          (this.lengthEdit?.key === dimension.key || this.splitEdit?.key === dimension.key),
         readOnly: shownReadOnly(this, dimension, { gesture: lengths.drag.length > 0 }),
       })),
       {
@@ -4786,6 +4751,7 @@ export class BuildingPlanCanvas {
       : pills.map((pill, index) => ({ ...pill, dimension: dimensions[index] }));
     this.lengthPillsRoomId = lengths.roomId;
     afterLengthsDrawn(this);
+    afterSplitDrawn(this, pills, dimensions);
     this.updateStatusLine();
   }
 

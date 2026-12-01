@@ -72,7 +72,9 @@ const TEXT = {
   // enough for one line in an entry's panel (two would reach the mini-map); the zoom pill says
   // how to pan.
   'plan.status.frontSteps': 'Double-click an element to open it · {alt}{shift}←/→ next wall',
-  'plan.status.split': 'Point at a wall and click, or type a distance from its 0 end',
+  'plan.status.split': 'Click a wall to place a split · double-click splits at once',
+  // Split's mark placed, its distance typed (step 4, 4e).
+  'plan.status.splitTyping': '{enter} splits · {tab} measures from the other end · {esc} cancels',
   'plan.status.rejoin': 'Click an editing node to rejoin aligned portions',
   'plan.status.pin': 'Click a wall to pin or unpin it, then go back to Select',
   // A double-click on what the entry can't open (2026-11-26): where it opens instead.

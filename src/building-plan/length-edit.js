@@ -113,13 +113,23 @@ export class LengthEdit {
   }
 
   parse(text) {
-    if (typeof this.presentation?.parseLength === 'function')
-      return this.presentation.parseLength(text);
-    return parseBuildingPlanLength(text, {
-      measurementSystem: this.presentation?.measurementSystem,
-      locale: this.presentation?.locale,
-    });
+    return parseTypedLength(this.presentation, text);
   }
+}
+
+/**
+ * Typed text as a length in metres, in the form's units and locale (core's parser): `{ value }`,
+ * or `{ error, example }` when it isn't one. A split's distance is typed the same way (4e).
+ * @param {{ parseLength?: Function, measurementSystem?: string, locale?: string } | undefined}
+ *   presentation
+ * @param {string} text
+ */
+export function parseTypedLength(presentation, text) {
+  if (typeof presentation?.parseLength === 'function') return presentation.parseLength(text);
+  return parseBuildingPlanLength(text, {
+    measurementSystem: presentation?.measurementSystem,
+    locale: presentation?.locale,
+  });
 }
 
 // A preview core would apply once asked (a door or window cut through), as the controller's apply

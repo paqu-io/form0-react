@@ -1,19 +1,15 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { lengthField } from './length-field.css.js';
-import {
-  LENGTH_EDIT_EVENT,
-  applyLengthEdit,
-  cancelLengthEdit,
-  commitLengthEdit,
-  typeLength,
-} from './length-typing.js';
+import { LENGTH_EDIT_EVENT } from './length-typing.js';
+import { fieldKey, fieldLeft, fieldTyped } from './field-typing.js';
 
 /**
  * The field a length is typed in (step 4, 4a, T1): over the length's pill while the canvas edits
  * it (`length-typing.js` tells it through `LENGTH_EDIT_EVENT`), its text selected first. Enter
  * applies, Esc cancels, Tab and Shift+Tab apply and open the next length (T12); a press outside
- * the plan applies too. Its keys are taken on `window` before the form's and the dialog's own (Esc
- * would close nothing, Tab would leave the dialog's focus trap).
+ * the plan applies too. Split's distance is typed in it too (4e: Tab measures from the other
+ * end, a press outside drops it; `field-typing.js`). Its keys are taken on `window` before the
+ * form's and the dialog's own (Esc would close nothing, Tab would leave the dialog's focus trap).
  * @param {{ containerRef: { current: HTMLElement | null },
  *   canvasRef: { current: object | null } }} props `containerRef`: the canvas's panel
  */
@@ -71,14 +67,13 @@ export function LengthField({ containerRef, canvasRef }) {
       if (step === null && event.key !== 'Escape') return;
       event.preventDefault();
       event.stopPropagation();
-      if (event.key === 'Escape') cancelLengthEdit(canvas());
-      else applyLengthEdit(canvas(), step);
+      fieldKey(canvas(), event.key, event.shiftKey);
     };
     // A press outside the plan applies what was typed (the canvas takes its own presses).
     const onPointerDown = (event) => {
       const target = event.target;
       if (target === inputRef.current || canvas()?.canvas?.contains(target)) return;
-      commitLengthEdit(canvas());
+      fieldLeft(canvas());
     };
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('pointerdown', onPointerDown, true);
@@ -103,7 +98,7 @@ export function LengthField({ containerRef, canvasRef }) {
       value={edit.text}
       onChange={(event) => {
         typed.current = true;
-        typeLength(canvasRef.current, event.target.value);
+        fieldTyped(canvasRef.current, event.target.value);
       }}
       onBlur={onBlur}
       aria-invalid={invalid ? 'true' : 'false'}
