@@ -5974,6 +5974,78 @@ fields, on its Walls list after W4 closed, and back; "Bedroom" shown in all thre
 
 Hand-tested 2026-12-01: works. Commit: web `2d069ac`.
 
+### Shift for moves: SM1 to SM5 (2026-12-01, hand-tested, committed)
+
+Queued at 4f-2 (a column's corner kept to one direction with Shift). Aligned 2026-12-01:
+
+| # | Decision |
+|---|---|
+| SM1 | Which drags: a column's, a room beam's, a free wall's and a room's move (on its floor): one rule, Shift keeps a free move to one direction. Room walls, doors and windows already move one way. |
+| SM2 | As 4f-2's corners: the direction the pointer has moved more since the press, re-decided as it moves; the other coordinate back exactly where it was at the press; Shift or Alt pressed or released mid-drag redoes it at once; Shift before the press still pans. |
+| SM3 | The pulls still work along the free direction (the step, faces, lining up); one that would move the held direction doesn't apply. Core's snapping takes the axis; the move commands don't change. |
+| SM4 | The status line during these moves names the keys: "Lengths in metres · ⇧ one direction · ⌥ no snapping" (Alt already turned the pulls off in all four). |
+| SM5 | Tests per snapping in core and per drag in web, failing on HEAD's code. |
+
+Left out: a beam's or free wall's end dragged with Shift (one direction, or level and plumb as in
+CAD); free wall ends already snap level or plumb when close.
+
+**Core.**
+
+- `interaction.js`: `only: 'x' | 'y'` (the axis that moves) on `snapTranslation` (a room;
+  `translationAxis` set, the points held, the corner lining-up on that axis only through
+  `snapPoint`'s new `axes`), `snapFreeWallTranslation` and `snapBeamTranslation` (through
+  `moveWith`), and `snapColumn` (the held coordinate from the column in the scene at the press,
+  `heldColumnCentre`).
+- `one-way-move.js` (new): `heldAxis`, `holdPoints`, `heldColumnCentre`.
+- `column-snapping.js`: `held`. A held axis offers only its held coordinate; a corner or centre
+  pull that would move it doesn't apply; a blocked drag slides from its last place on that axis.
+- `free-wall-snapping.js`, `snapFreeWallTranslation` (free walls and beams): `only`. The points
+  are held; contacts and floor-below pulls that would move the held axis don't apply; lining up and
+  the step on the free axis only.
+- `free-wall-hold.js`, `holdFreeWallMove`: `only`. It slides along that axis only and goes onto a
+  face only where the held axis stays.
+- `edge-pan.js` (new): the edge auto-pan timing, moved out of `interaction.js` unchanged so the
+  file doesn't grow (519 lines before, 524 after; still over 300, to split on its own).
+
+**Web.**
+
+- `move-one-way.js` (new): `movePoint` (the axis and the held point), `freeMoveRunning`, and
+  `freeMoveKey`. `freeMoveKey` redoes the move on Shift or Alt through the canvas's own pointer
+  move, which also previews it in core.
+- `column-placement.js` and `beam-placement.js` pass `only`.
+- Legacy canvas (wiring): the four move branches, `snapRoomOrigin`'s `only`, the keys on keydown
+  and keyup, and the status line.
+- Texts: `plan.status.columnCorner.*` renamed `plan.status.dragKeys.*` (shared with the moves);
+  `plan.status.moveKeys`.
+
+Decided while building: a move that shows no lengths (a room moved on its floor) shows the keys on
+their own ("⇧ one direction · ⌥ no snapping"). The line would otherwise keep the tool's hint,
+which says "⇧-drag pans".
+
+Tests: core 928 of 928 (4 new, `building-plan-one-way-moves`, one per snapping, failing on HEAD's
+code at the held coordinate). Web 642 of 648 (the 6 known worker failures). The new
+`building-plan-one-way-moves` has 7 tests:
+
+- 5 fail on HEAD's code at the held coordinate or the status line: a column's, a beam's and a
+  room's snapping through the canvas's calls, and the status line twice.
+- 2 test the new module (`movePoint`, `freeMoveKey`), failing on HEAD as the module is new.
+
+`building-plan-column-corners` was updated for the renamed key.
+
+Headless (the Bedroom's entry and the Floor's; no page errors):
+
+- **Beam:** moved 1.1 m right with a 0.15 m wobble down: its ends stay at y 2.17.
+- **Column:** moved 0.9 m right with a wobble down, Shift pressed only after the move (the key
+  redoes it), released without moving: y unchanged.
+- **Free wall:** its grip dragged 0.65 m down with a 0.13 m wobble: x stays 1.2.
+- **Room:** the Bedroom dragged 0.57 m up on the Floor's canvas with a 0.12 m wobble: x stays 0.
+- **Shift released mid-drag:** the beam followed the pointer again (seen in a first run whose
+  driver let Shift go before the button).
+- **Status line:** "Lengths in metres · Shift one direction · Alt no snapping" for the beam, the
+  column and the free wall; "Shift one direction · Alt no snapping" for the room.
+
+Hand-tested 2026-12-01: works. Commits: core `e3d0e09`, web `c90ce82`.
+
 ### Next (queue, updated 2026-11-26)
 
 Done since the queue of 2026-11-23: wall beams and bands (WB1 to WB10, bands units 1 to 5, D1a to
@@ -5993,7 +6065,9 @@ Order proposed 2026-11-26 (to confirm at the start of the next round; each unit 
    4f (column corner handles, T7, C1 to C6) and 4f-2 (one direction with Shift, L1 to L6)
    committed 2026-12-01; 4g decided (TD1 to TD9), 4g-1 (a room drawn by typing) and 4g-2 (free
    walls and room beams drawn by typing, `create_free_wall` and `create_beam`) committed
-   2026-12-01: step 4 done. Next: the same Shift for moves (columns, free walls, beams).
+   2026-12-01: step 4 done. The same Shift for moves (SM1 to SM5, rooms too) committed 2026-12-01.
+   Queued after it: Shift on a beam's or free wall's end (left out of SM); `interaction.js` split
+   (524 lines).
    Queued: a pill layout avoiding other pills and the room's name (4d-1b's C); arrow-key nudges
    (C7, a nice-to-have); a read-only length's tooltip per reason (core says why it is fixed);
    Split starting on the selected wall. Was: clicking a length to type it for openings, columns,

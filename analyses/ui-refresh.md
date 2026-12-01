@@ -2896,3 +2896,15 @@ status), so its panels don't move up about 30 px on each switch between its fiel
 This applies to every repeatable entry dialog. Web only (`form-renderer.jsx`). Test in
 `building-plan-entry-close` (failing on HEAD's code); web 635 of 641 (the 6 known worker
 failures). Hand-tested; committed web `2d069ac`. Details in `building-plan-ui.md`.
+
+### Shift for moves: SM1 to SM5 (2026-12-01, hand-tested, committed)
+
+A column, room beam, free wall or room moved with Shift keeps to the direction the pointer has
+moved more since the press; the other coordinate stays exactly where it was. The pulls still work
+along the free direction. Shift or Alt pressed or released mid-drag redoes the move at once. The
+status line names the keys. Core: `only` on the interaction's four move snappings (`held` in the
+column snapping; the free wall and beam translation and its hold); the edge pan moved to
+`edge-pan.js`. Web: `move-one-way.js`, the canvas wiring, `plan.status.dragKeys.*` (renamed from
+the corner's) and `plan.status.moveKeys`. Core 928 of 928; web 642 of 648 (the 6 known worker
+failures). Hand-tested; commits core `e3d0e09`, web `c90ce82`. Details in `building-plan-ui.md`,
+"SM1 to SM5".
