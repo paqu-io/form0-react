@@ -53,6 +53,8 @@ import {
   linearRestLengths,
 } from '../element-lengths.js';
 import { afterLengthsDrawn, cancelLengthEdit, lengthHover, lengthPress } from '../length-typing.js';
+import { updateLengthTip } from '../length-tip.js';
+import { shownReadOnly } from '../length-pills.js';
 import { freeWallHalfWidth, runLength, splitPointLengths } from '../content-lengths.js';
 import { drawFloorBelow } from '../draw/floor-below.js';
 import { drawGuides } from '../draw/guides.js';
@@ -705,6 +707,7 @@ export class BuildingPlanCanvas {
 
   setMode(mode) {
     cancelLengthEdit(this);
+    updateLengthTip(this, null);
     this.insertionMark = null;
     this.hintOverride = null;
     if (this.draftStart) this.controller?.interaction?.reset?.();
@@ -2344,6 +2347,8 @@ export class BuildingPlanCanvas {
       !this.wallDraft
     ) {
       this.setHoverState(this.hoverAt(point));
+      // A read-only length's value says why in the plan's tooltip (4d-4).
+      updateLengthTip(this, point);
     }
 
     // The room tool before its press: the corner a press would start at, pulled as the press
@@ -2972,6 +2977,7 @@ export class BuildingPlanCanvas {
   }
 
   handleMouseLeave() {
+    updateLengthTip(this, null);
     this.cutGesture = false;
     this.cutDraft = null;
     if (this.mode === MODE_DRAW_ROOM) {
@@ -4753,9 +4759,11 @@ export class BuildingPlanCanvas {
           this.presentation
         ),
         offset: dimension.offset ?? fallback,
-        // Step 4: the length you can type under the pointer, and the one being typed.
+        // Step 4: the length you can type under the pointer, and the one being typed; one that
+        // can't be typed, without its pill where others can (4d-4).
         hot: Boolean(dimension.key) && hot === `length:${dimension.key}`,
         editing: Boolean(dimension.key) && this.lengthEdit?.key === dimension.key,
+        readOnly: shownReadOnly(this, dimension, { gesture: lengths.drag.length > 0 }),
       })),
       {
         theme: this.planTheme,

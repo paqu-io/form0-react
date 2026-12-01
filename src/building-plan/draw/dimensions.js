@@ -19,6 +19,8 @@ const PILL_RADIUS = 4;
 const TICK = 4.5;
 // The ring round a pill you can type, under the pointer (step 4).
 const HOT_RING = 2.5;
+// A read-only length's line stops this far from its value (4d-4).
+const READ_ONLY_GAP = 4;
 // Extension lines start this far from the element and run this far past the line.
 const EXTENSION_GAP = 3;
 // Angles this close to vertical count as vertical.
@@ -53,7 +55,8 @@ export function formatLength(metres, presentation, options = {}) {
  *   offset?: number, hot?: boolean, editing?: boolean }>} dimensions `normal`: the unit vector
  *   the line stands off along; `offset` in screen pixels; `hot`: a length you can type under the
  *   pointer, ringed (step 4, T2); `editing`: the length being typed, its line in the accent and
- *   no pill (its field stands there)
+ *   no pill (its field stands there); `readOnly`: one that can't be typed on a canvas that types
+ *   lengths, drawn without its pill, its value muted in a gap of its line (4d-4)
  * @param {{ theme: Readonly<Record<string, string>>, pixel: number,
  *   isInside?: ((point: Point) => boolean) | null }} style `isInside`: whether a point is in the
  *   room the lengths are about, for the pills that don't fit
@@ -82,7 +85,7 @@ export function drawDimensions(ctx, dimensions, { theme, pixel, isInside = null 
 // A length's line, standing off what it measures, and its pill's angle (upright).
 function lineOf(dimension, pixel) {
   const { from, to, normal: n, text, changing = false, offset = DIMENSION_OFFSET } = dimension;
-  const { hot = false, editing = false } = dimension;
+  const { hot = false, editing = false, readOnly = false } = dimension;
   const length = Math.hypot(to.x - from.x, to.y - from.y);
   if (!length) return null;
   const u = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
@@ -104,6 +107,7 @@ function lineOf(dimension, pixel) {
     changing: changing || editing,
     hot,
     editing,
+    readOnly: readOnly && !changing && !editing,
   };
 }
 
@@ -124,7 +128,11 @@ function strokeLine(ctx, line, spot, { theme, pixel }) {
     segment(shift(from, EXTENSION_GAP), shift(from, offset + EXTENSION_GAP));
     segment(shift(to, EXTENSION_GAP), shift(to, offset + EXTENSION_GAP));
   }
-  segment(a, b);
+  const gap = line.readOnly && !spot.leader ? gapAt(line, spot.centre, pixel) : null;
+  if (gap) {
+    segment(a, gap[0]);
+    segment(gap[1], b);
+  } else segment(a, b);
   // Slash ticks, across the line at 45°.
   const slash = { x: u.x + n.x, y: u.y + n.y };
   const slashLength = Math.hypot(slash.x, slash.y) || 1;
@@ -139,10 +147,35 @@ function strokeLine(ctx, line, spot, { theme, pixel }) {
   ctx.restore();
 }
 
-// The pill, upright, in screen pixels.
+// Where a read-only length's line breaks round its value standing on it; null when it stands off.
+function gapAt(line, centre, pixel) {
+  const { a, b, u } = line;
+  const along = (centre.x - a.x) * u.x + (centre.y - a.y) * u.y;
+  const across = Math.abs((centre.x - a.x) * u.y - (centre.y - a.y) * u.x);
+  const span = (b.x - a.x) * u.x + (b.y - a.y) * u.y;
+  if (across > pixel || along < 0 || along > span) return null;
+  const half = ((line.width - 2 * PILL_PADDING) / 2 + READ_ONLY_GAP) * pixel;
+  const at = (value) => ({ x: a.x + u.x * value, y: a.y + u.y * value });
+  return [at(Math.max(0, along - half)), at(Math.min(span, along + half))];
+}
+
+// The pill, upright, in screen pixels; a read-only length's value without it (4d-4).
 function drawPill(ctx, line, centre, { theme, pixel }) {
-  const { text, changing, angle, width, hot, editing } = line;
+  const { text, changing, angle, width, hot, editing, readOnly } = line;
   if (editing) return;
+  if (readOnly) {
+    ctx.save();
+    ctx.translate(centre.x, centre.y);
+    ctx.rotate(angle);
+    ctx.scale(pixel, pixel);
+    ctx.font = FONT;
+    ctx.fillStyle = theme.labelMuted;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 0, 0.5);
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.translate(centre.x, centre.y);
   ctx.rotate(angle);

@@ -16,19 +16,38 @@
 const HIT_PAD = 3;
 
 /**
- * Whether lengths can be typed on a canvas (T2): a room or element entry's canvas that edits
- * (not the plan page, a Floor canvas or a view-only one), core's controller, the Select tool.
- * @param {{ readOnly?: boolean, mode?: string, controller?: object | null }} canvas
+ * Whether lengths can be typed on a canvas with the Select tool (T2): a room or element entry's
+ * canvas that edits (not the plan page, a Floor canvas or a view-only one), core's controller.
+ * Its lengths that can't be typed are drawn as such, whatever the tool (4d-4).
+ * @param {{ readOnly?: boolean, controller?: object | null }} canvas
  */
-export function canTypeLengths(canvas) {
+export function editsLengths(canvas) {
   const controller = canvas?.controller;
   return Boolean(
-    !canvas.readOnly &&
-    canvas.mode === 'select' &&
+    !canvas?.readOnly &&
     typeof controller?.previewLength === 'function' &&
     controller.scope?.roomId &&
     (controller.canEdit?.() ?? true)
   );
+}
+
+/**
+ * Whether lengths can be typed on a canvas now (T2): one that edits them, the Select tool.
+ * @param {{ readOnly?: boolean, mode?: string, controller?: object | null }} canvas
+ */
+export function canTypeLengths(canvas) {
+  return canvas?.mode === 'select' && editsLengths(canvas);
+}
+
+/**
+ * Whether a length is drawn read-only (4d-4, R4: no pill, its value muted in a gap of its line):
+ * one that can't be typed, on a canvas that types lengths, at rest (a gesture's keep their pills).
+ * @param {object} canvas
+ * @param {{ key?: string | null }} dimension
+ * @param {{ gesture: boolean }} options
+ */
+export function shownReadOnly(canvas, dimension, { gesture }) {
+  return !gesture && !dimension?.key && editsLengths(canvas);
 }
 
 /**
@@ -39,9 +58,26 @@ export function canTypeLengths(canvas) {
  * @returns {Pill | null}
  */
 export function typeablePillAt(pills, point, pixel) {
+  return pillAt(pills, point, pixel, (pill) => pill.dimension?.ends);
+}
+
+/**
+ * The read-only length's value under a point (4d-4: drawn without its pill, its box the same), the
+ * last drawn first; none where a typeable pill is.
+ * @param {Pill[]} pills
+ * @param {Point} point canvas units
+ * @param {number} pixel one screen pixel in canvas units
+ * @returns {Pill | null}
+ */
+export function readOnlyPillAt(pills, point, pixel) {
+  if (typeablePillAt(pills, point, pixel)) return null;
+  return pillAt(pills, point, pixel, (pill) => pill.dimension && !pill.dimension.key);
+}
+
+function pillAt(pills, point, pixel, accepts) {
   for (let index = (pills?.length || 0) - 1; index >= 0; index -= 1) {
     const pill = pills[index];
-    if (!pill.dimension?.ends) continue;
+    if (!accepts(pill)) continue;
     const dx = (point.x - pill.centre.x) / pixel;
     const dy = (point.y - pill.centre.y) / pixel;
     const cos = Math.cos(pill.angle);

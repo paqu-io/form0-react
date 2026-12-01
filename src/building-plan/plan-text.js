@@ -91,6 +91,8 @@ const TEXT = {
   'plan.status.lengthTypingSwap':
     '{enter} applies · {tab} next length · {esc} cancels · click the arrow to keep that end',
   'plan.status.lengthInvalid': 'Not a length: type it like {example}',
+  // A length that can't be typed, in the plan's tooltip on its value (4d-4).
+  'plan.length.readOnly': "Can't be typed: this length follows from the rest of the plan",
   // A pinned wall's badge on the canvas (step 3).
   'plan.wall.pinned': 'Pinned: stays in place while you edit other walls',
   // A refused edit in the status line (1e): "1 of 2" steps through several messages.
