@@ -76,14 +76,37 @@ export function markFromClick(plan, point) {
   return { kind: 'room', roomId, point: { x: round(point.x), y: round(point.y) } };
 }
 
-/** The mark when it still stands for something the canvas shows (its wall, its room), else null. */
+// A mark this close to its wall (metres) still lies on it.
+const ON_WALL_M = 0.0005;
+
+/** How far `point` lies from the line through `points`. */
+function offLine(points, point) {
+  let best = Infinity;
+  for (let index = 0; index < points.length - 1; index += 1) {
+    const a = points[index];
+    const dx = points[index + 1].x - a.x;
+    const dy = points[index + 1].y - a.y;
+    const along = (point.x - a.x) * dx + (point.y - a.y) * dy;
+    const t = dx || dy ? Math.max(0, Math.min(1, along / (dx * dx + dy * dy))) : 0;
+    best = Math.min(best, Math.hypot(point.x - a.x - t * dx, point.y - a.y - t * dy));
+  }
+  return best;
+}
+
+/**
+ * The mark when it still stands for something the canvas shows, else null: its wall selected and
+ * the mark still on it, or its room still holding it. Whatever moves the wall or the room (a typed
+ * length or its preview, undo, the form) leaves the mark only where it still lies (4e hand test).
+ */
 export function currentMark(plan) {
   const mark = plan.insertionMark;
   if (!mark) return null;
-  if (mark.kind === 'wall')
-    return plan.selectedWallId === mark.wallId &&
-      (plan.walls || []).some((wall) => wall.id === mark.wallId)
-      ? mark
-      : null;
-  return (plan.rooms || []).some((room) => room.id === mark.roomId) ? mark : null;
+  if (mark.kind === 'wall') {
+    const wall = (plan.walls || []).find((entry) => entry.id === mark.wallId);
+    if (!wall || plan.selectedWallId !== mark.wallId) return null;
+    const near = ON_WALL_M * (plan.gridSize || 100);
+    return offLine(plan.getRenderedWallPoints(wall) || [], mark.point) <= near ? mark : null;
+  }
+  const room = (plan.rooms || []).find((entry) => entry.id === mark.roomId);
+  return room && inPolygon(mark.point, room.vertices) ? mark : null;
 }
