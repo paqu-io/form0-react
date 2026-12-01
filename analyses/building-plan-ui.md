@@ -5654,6 +5654,72 @@ the mark gone in the preview and after Enter; marked near its bottom, typed 2: k
 Commits: web `2ae2993` (4d-4), `320af5b` (4e-0), `6613fbf` (4e), `8914199` (the mark's fix);
 core `fc81c65` (4e).
 
+### 4f and 4f-2: a column's corner handles, one direction with Shift (2026-12-01, committed)
+
+Aligned 2026-12-01 (T7; C1 to C6 as recommended):
+
+| # | Decision |
+|---|---|
+| C1 | A named command by ids: `resize_column { floorId, roomId, columnId, keep: { x: 'left' \| 'right', y: 'top' \| 'bottom' }, width, height }`, the corner `keep` names staying; core runs it as an `update_element`: one undo step, an AI can run it. |
+| C2 | The dragged corner snaps to whole centimetres of size (whole inches in imperial), and flush onto a line within reach (the room's faces, its walls' far faces, other columns' sides, the jambs); Alt skips the pulls. Core places it, as corners and split marks. |
+| C3 | It stops where a moving column stops (core's fit check: its room and its walls, other columns, openings); one step at least, never turning over. |
+| C4 | On the selected column only, the plan's round handles, from 40 px on screen both ways; not on a turned column nor on view-only canvases; the diagonal resize cursor; the centre grip still moves it. |
+| C5 | During the drag: the width and depth and the clearances, the sizes and a clearance from a moving side in the accent. |
+| C6 | Mobile with step 5. |
+
+**Core.** `column-resize.js`: `resolveBuildingPlanColumnResize` (the command into the
+`update_element`; refusals `invalid_length`, `column_not_found`, `column_turned`; leaving the room
+is `room-contents.js`'s `column_outside_room`) and `buildingPlanColumnCornerPlacement` (the
+snapshot's column, its kept corner, the targets). `column-corner-snapping.js`: `snapColumnCorner`
+(per axis a line within 8 px, else the step of size; the first that fits; else sliding on from
+where it last fitted, `slideColumn`). Wiring: the session resolves `resize_column` as it does
+`set_length`; the canvas controller's `getColumnCornerPlacement`, `previewColumnResize`,
+`resizeColumn`.
+
+**Web.** `column-corners.js`: the handles (`columnCornerHandles`, `columnCornerAt`), the drag
+(`startColumnCorner` keeping the press's offset from the corner, `dragColumnCorner` previewing the
+column through `column.preview`, `endColumnCorner` applying `resize_column`, `cancelColumnCorner`
+on Esc, a lost pointer or a tool change) and its lengths (`columnCornerLengths`, from
+`element-lengths.js`'s `columnResizeLengths`). `canvas-cursors.js`: `column-corner`, the diagonal.
+The legacy canvas has the wiring (hover before the room's corners, press, move, release, the
+handles drawn after the grip, the drag's lengths).
+
+Tests: core 915 of 915 (3 new: `building-plan-column-resize`, failing on HEAD's code: the command
+unknown, no placement). Web 601 of 607 (the 6 known worker failures; one more worker test failed
+once under load and passed alone); 5 new: `building-plan-column-corners`, failing on HEAD's code
+(no module; HEAD's cursors give the arrow).
+
+Headless (the Bedroom's entry; no page errors): a column added at (1.5, 1.0) and typed 0.6 × 0.6
+(at the page's zoom a 30 cm column is 29 px on screen, under the 40 px of T7: no handles); its four
+handles; cursors `nwse-resize` on its bottom-right, `nesw-resize` on its top-right; the
+bottom-right dragged out: 1.19 × 1.04 in the accent while dragging, applied on release; the
+top-left dragged to the left face: flush (2.53 wide, its left clearance gone, depth and top
+clearance kept); Esc during a drag: unchanged; Undo: back to 1.19 × 1.04 in one step. A first run
+showed the corner jumping to the pointer on the first move (a press a few pixels off the corner
+changed the depth by 1 cm): the drag now keeps the press's offset, as a column's move does.
+
+**4f-2, one direction with Shift** (asked at the 4f hand test, aligned 2026-12-01, L1 to L6): Shift
+held during a corner drag keeps it to one direction, the one the pointer has moved more since the
+press, re-decided as it moves; the other side goes back to its size at the press, exactly (not put
+on the step again); releasing Shift lets it follow again, and pressing or releasing Shift (or Alt)
+redoes the drag at once, without the pointer moving. Shift before the press still pans: press the
+corner first. While a corner is dragged the status line reads "Lengths in metres · ⇧ one direction
+· ⌥ no snapping". Corner drags only; the same Shift for moves (columns, free walls, beams) is
+queued. Core: the corner placement's `only: 'x' | 'y'` (`column-resize.js`), the snapping's `held`
+coordinate (`column-corner-snapping.js`); `resize_column` unchanged. Web: `dragColumnCorner`'s
+`oneWay`, `columnCornerKeys` (the drag redone on Shift or Alt), the legacy canvas's
+`columnCornerKey` on keydown and keyup, `plan.status.columnCorner.m` / `.ft`.
+
+Tests after 4f-2: core 916 of 916 (1 more in `building-plan-column-resize`: one way, a 0.405 depth
+kept off the step); web 603 of 609 (the 6 known worker failures; 2 more in
+`building-plan-column-corners`: Shift's direction and release, the status line), all failing on
+HEAD's code. Headless: the column 0.6 × 0.6, its bottom-right dragged mostly sideways with Shift:
+1.11 × 0.60; Shift released, the pointer still: 1.11 × 0.79; Shift again, mostly down: 0.60 ×
+1.44, applied on release; the status line as above.
+
+Hand-tested 2026-12-01: works. Commits: core `8907281`, web `0f256b6` (4f and 4f-2 together, as
+asked).
+
 ### Next (queue, updated 2026-11-26)
 
 Done since the queue of 2026-11-23: wall beams and bands (WB1 to WB10, bands units 1 to 5, D1a to
@@ -5670,7 +5736,9 @@ Order proposed 2026-11-26 (to confirm at the start of the next round; each unit 
    committed; 4d-3 (openings on free walls, F1 to F7) and 4d-3b (a typed value core would ask
    about) committed; 4d-4 (read-only lengths without a pill, their tooltip), 4e-0 (what a typed
    value changes; 4a's red ghost dropped) and 4e (Split, place then type) committed 2026-12-01;
-   next 4f (column corner handles, T7), then 4g (drawing by typing, T14).
+   4f (column corner handles, T7, C1 to C6) and 4f-2 (one direction with Shift, L1 to L6)
+   committed 2026-12-01; next 4g (drawing by typing, T14), the last unit of step 4. Queued with them: the same Shift for
+   moves (columns, free walls, beams).
    Queued: a pill layout avoiding other pills and the room's name (4d-1b's C); arrow-key nudges
    (C7, a nice-to-have); a read-only length's tooltip per reason (core says why it is fixed);
    Split starting on the selected wall. Was: clicking a length to type it for openings, columns,

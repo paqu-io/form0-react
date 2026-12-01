@@ -2839,3 +2839,12 @@ element away (the room stays); the insertion mark no longer floats where a wall 
 been (a 3b fix). Core 912 of 912, web 596 of 602 (the 6 known worker failures). Commits: web
 `2ae2993`, `320af5b`, `6613fbf`, `8914199`; core `fc81c65`. Details in `building-plan-ui.md`,
 "4d-4, 4e-0 and 4e".
+
+### 4f and 4f-2: a column's corner handles, one direction with Shift (2026-12-01, committed)
+
+A selected column shows a handle at each corner from 40 px on screen; a drag keeps the corner
+across, the dragged one on whole centimetres of size, flush with a face it comes near, stopping
+where the column would; one `resize_column` (core, by ids) on release, one undo step. Shift held
+during the drag keeps it to one direction (4f-2), the status line naming the keys. Core 916 of 916,
+web 603 of 609 (the 6 known worker failures). Hand-tested; commits core `8907281`, web `0f256b6`.
+Details in `building-plan-ui.md`, "4f and 4f-2".
