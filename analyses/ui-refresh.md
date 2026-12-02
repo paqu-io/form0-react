@@ -2950,3 +2950,11 @@ I2 operations refuse. The example's shared wall is now W3.1 (remainders W3 and W
 tests are `todo` with their gap id. Core 843 pass, 78 todo, 0 fail; web only the 6 known worker
 failures. Hand-tested; commit core `91084e8`. Next: the gaps, G7 first. Details in
 `building-plan-ui.md`, "S1: one engine", and `building-plan-switch-triage.md`.
+
+### G7: a closed jog's return keeps its own height (2026-12-02, hand-tested, committed)
+
+When a jog closed, a height of its return's own was dropped (a note already refused). The derived
+core ignored an automatic piece's height when looking for a surviving wall; now the height counts,
+the thickness still doesn't (contacts and widening write it). Closing such a jog refuses, the
+return outlined; the entry's Reset lets it close. Core 855 pass, 75 todo, 0 fail. Hand-tested;
+commit core `47cce3c`. Details in `building-plan-ui.md`, "G7".

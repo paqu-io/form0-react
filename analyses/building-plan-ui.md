@@ -6139,6 +6139,48 @@ saved, a smoke test of draws, drags, Split and Rejoin, a corner). Commit: core `
 Next: the gaps, one at a time, each brought up before fixing; G7 (answers lost when a jog closes)
 first.
 
+### G7: a closed jog's return keeps its own height (2026-12-02, hand-tested, committed)
+
+Diagnosed on S1's code, both drag modes: when a jog closes, its return retires. A value of its own
+(a note) refused, as I3 (b) says; a height of its own applied and was lost. The cause:
+`retirementSurvivor` (`derive/subject-divisions.js`) ignored an automatic piece's thickness and
+height when looking for a surviving wall with the same answers. That came from the old engine's
+rule for adjacency pieces; the old engine had a second check for returns (`topology.js`) that
+counted every answer, which the derived core didn't keep. Moving a room away from a shared wall
+with its own height was not affected (the wall survives).
+
+Agreed 2026-12-02:
+
+1. A height counts as the piece's own answer; the thickness still doesn't, as contacts and
+   widening write it (F3, F7). A thickness typed on a return is still dropped when the return
+   goes (the old engine refused); telling it apart would need where each thickness came from.
+2. A height the jog copied from its wall closes with it; once the wall's height changes, closing
+   refuses until they match (as values do, and the old engine did).
+3. The message stays ("This edit removes a physical piece with unresolved answers or records.");
+   its wording goes with G6.
+
+**Core.** `subject-divisions.js`: `wall_height` no longer excluded (one line and the JSDoc).
+
+Tests: core 930, 855 pass, 75 todo, 0 fail; lint and format clean.
+
+- `building-plan-derived-return-answers` (new, 9): both drag modes, both returns (W2.1 between
+  the rooms, W3.2 at the open end), a height or a note; a copied height, then the wall's height
+  changed. The 3 retiring height cases and the copied-then-changed one fail on S1's code; the
+  notes and widen's W2.1 (Room 2 stays notched, F7, so the return stays) pass there.
+- `jogs:155` (×2) picks the return on the derived plan (the old `junction` marker is gone): fails
+  on S1's code, passes now.
+- `reconciliation:260` picks the derived return (exterior): a rewrite, not G7 (its answer is a
+  value, which already refused). G7 counts 2 tests.
+
+Headless on the page (a saved state, `captured/state-g7-jog-height.json`, and the steps by hand:
+the drag in the Bedroom's entry, Height in W3.2's entry): dragging the shared wall back refuses in
+the status line, W3.2 outlined; the plan keeps W3.2's height. The entry's Reset clears the height,
+and then the jog closes; typing 3 (the floor's height) keeps it as W3.2's own and still refuses.
+
+Hand-tested 2026-12-02: works (the state, then from scratch; Reset lets the jog close). Asked
+during the test: why a separate W3.2 can't keep its own height. It can while it exists; only the
+0.60 m return that the drag removes refuses. Commit: core `47cce3c`.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -6499,7 +6541,7 @@ one combined core operation is the clean way.
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1 done and committed (2026-12-02); next the gaps (G7 first), then S2, S3, S4 |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1 and G7 done and committed (2026-12-02); next G8, then the other gaps, S2, S3, S4 |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 
