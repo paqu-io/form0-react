@@ -6437,6 +6437,78 @@ Tests: core 946, 922 pass, 24 todo, 0 fail; format and lint clean.
 
 Nothing on the page to hand test (as G16): checked through core and the suite.
 
+### G1 and G10, diagnosed (2026-12-02)
+
+Grouped for diagnosis (both a Split's cut id where it shouldn't be); two causes, so two units.
+
+**G1.** Room 2's east wall Split 1 m from its south end, that portion dragged out 1 m, then the
+jog's step dragged 2 m onto the north wall line: the upper Split portion collapses. The step's line
+joins the line beyond it (a `shift` end with no station, `stretch-ends.js`), which dropped the
+cut's vertex there without its cut; the step's other end kept the cut alone, on the new corner
+(9, 6.2), and Rejoin refused it for good (`cut_not_aligned`). The old engine's bug that `56cd5e5`
+fixed, whose rule I3 (b) adopted; the derived engine had it before S1 too. Also: the old corner
+(8, 6.2), now in line between W6.2 and W7, stayed a plain vertex (a corner to the canvas, nothing
+for Rejoin), where the old engine made it an automatic boundary.
+
+**G10.** The shared wall Split, then the Bedroom moved 10 m away: both rooms keep one cut id, and
+a Rejoin in the Bedroom rejoins Room 2's Split too (Room 2's two walls merge): an edit of a room
+nobody touched. The write-back divides the wall when the rooms part (W5/W7 identity), not the cut
+on it. The old engine gave the moved room's copy its own id.
+
+Agreed 2026-12-02 (prototyped in a scratch worktree at HEAD):
+
+- G1, **A1**: where the moved line's end leaves for the jog's foot, a cut on it stays if the foot
+  carries the same cut (the jog between the Split's portions closed: a straight Split point);
+  otherwise a Split portion collapsed onto a corner and the cut retires in that room. Not chosen:
+  a general check for lone cut vertices (a bent Split point, decision D, looks the same).
+- G1, **B2**: a vertex left in line at a piece end without a boundary id gets one, shared by both
+  rooms as an inserted station's (`placeRoomStations`). Not chosen: marking only this foot.
+- G10, **C1**: the write-back divides a cut with its wall: one cut while a piece of wall (or a
+  cap's source) runs from its vertices in both rooms; when the rooms part, the stationary room's
+  keep the id (as walls, `preferredRoomIds`), the others get a new one. Not chosen: new ids in
+  `move_room` only (misses a detach while widening, a face dragged away, `resize_room`).
+
+Found while measuring: the corpus check (memory "derive-corpus-check") read every width as 0.2.
+The corpus uses the old property names in the specifications, the walls and the floor; merging
+the specifications, as done for G4a, keeps the old key beside today's, whose providers (the floor
+defaults) are missing. Mapped in all three, HEAD has 1154 caps (1008 unmapped). G4a's figures (32
+floors gained caps, none lost one) were measured unmapped.
+
+### G1: a collapsed Split portion retires its cut (2026-12-02, hand-tested, committed)
+
+A1 and B2 as agreed.
+
+**Core.**
+
+- `stretch-ends.js` (`settleCut`): in a `shift` end with no station, the line's end vertex leaves
+  for the foot; its cut stays when the foot carries it, else retires in this room (217 lines).
+- `room-stations.js`: a collinear vertex left at a piece end without a `physicalBoundaryId` gets
+  that end's marker, as an inserted station does (180 lines).
+
+**What changes.** The step dragged onto the north wall line: no vertex keeps the cut; the corner
+(8, 6.2) is an automatic boundary between W6.2 and W7, and Rejoin there gives one north wall.
+Closing the jog the other way (the upper portion dragged out into line) keeps the Split point at
+(9, 4.2), straight, as before.
+
+Tests: core 947, 925 pass, 22 todo, 0 fail; format and lint clean.
+
+- `split-collapse` (×2, G1) run again; they fail on HEAD's code.
+- `split-collapse` (new): a jog closed by the other portion keeps its cut, straight; passes on
+  HEAD's code too (cover for A1's other branch).
+
+Measured against HEAD: item 3's replay (351 old-engine drags) identical; the corpus (800 floors,
+mapped and unmapped) and the test page's captures (15 floors) write back the same.
+
+Headless: through the canvas controller with the page's policy (`widen`), on
+`captured/state-g1-jog.json` (the example with Room 2's east wall Split and its lower portion out
+1 m): W6.2 (the step) dragged 2 m up lands on the north wall line, (8, 6.2) a boundary, no cut
+left; Rejoin there leaves W3.1, W5, W6.1, W7, W8. `state-g1-collapsed.json` is the result. On
+the page Room 2's entry lists W3.1 W5 W6.1 W6 W7 W8 W6.2 and W3.1 W5 W6.1 W7 W8 W6.2; no page
+errors.
+
+Hand-tested 2026-12-02: works (the step onto the north wall, Rejoin at the station, Undo; the jog
+closed the other way keeping its Split). Commit: core `bade8c6`.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -6455,9 +6527,15 @@ Order agreed 2026-12-01 (each unit aligned first):
 2. **Step 6, new data** (see "Data proposals"), starting with the wall-beam band kind lost on
    submit and reload (a data loss) and the plan system fields reviewed with
    `reform-backend-nestjs/docs/building-plan-v2-system-fields.md`; then door swing, column
-   placement, run and rise, sill bands clear of openings. Checked against Reform and the IFC
+   placement, diagonals, sill bands clear of openings. Checked against Reform and the IFC
    export (`form0-exporter-ifc`), whose geometry these change. The open decisions of the mockups
    page that belong to step 6 (D11 among them) settled there.
+   **Diagonals** (agreed 2026-12-02): today a diagonal room wall's, free wall's or beam's true
+   length can be typed (4b, 4d-2; a free wall's and a beam's clearances square to it and along
+   it); run and rise (D11) and angles are not, for any of the three. Step 6 covers all three
+   kinds, run and rise and angles, details at its alignment. Before it, as its first core unit,
+   **the round on slanted plans**: a slid corner dragged out and back doesn't return ("G4,
+   diagnosed"); typed run and rise drive the same corner moves.
 3. **A drag's leftover** (core design round, on one engine): see item 2 of the queue of
    2026-11-23; caps must follow their source wall's drags first. Also seen at G8 (2026-12-02):
    a drag's leftover that ends as caps can't be clicked (caps have no row); candidate: a click on
@@ -6742,7 +6820,8 @@ two), and what "centred" does when the column is wider than the wall.
 label when the wall is selected.
 
 **Run and rise on a diagonal wall.** Two existing operations (a corner move and a parallel move);
-one combined core operation is the clean way.
+one combined core operation is the clean way. Widened 2026-12-02: diagonal room walls, free walls
+and beams, run and rise and angles (see the queue, item 2).
 
 ## Status
 
@@ -6799,7 +6878,7 @@ one combined core operation is the clean way.
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13 and G16 done and committed, G8 rewritten as R1 (2026-12-02); next G4, then the other gaps, S2, S3, S4 |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1 done and committed, G8 rewritten as R1 (2026-12-02); next G10, then G17+G19, G3+G9, G12, G11, G18, G15, G6 with the refusal wording, G20 (order agreed 2026-12-02), then S2, S3, S4 |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 

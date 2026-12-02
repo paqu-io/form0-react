@@ -3010,5 +3010,32 @@ A wall a derived edit created lacked two empty fields the record reader adds, so
 from its record wasn't exactly the plan as edited (the record itself was the same; nothing visible).
 The write-back now writes every wall in the reader's shape. 12 of the 15 tests already passed after
 G4a. Rooms a command creates still differ the same way (no form metadata in core; no effect),
-recorded. Core 922 pass, 24 todo, 0 fail; commit core `f285f99`. Details in `building-plan-ui.md`, "G2". Details in `building-plan-ui.md`, "G4, diagnosed" and
-"G4a".
+recorded. Core 922 pass, 24 todo, 0 fail; commit core `f285f99`. Details in `building-plan-ui.md`,
+"G2".
+
+### The gaps' order; typed lengths on diagonals (2026-12-02, agreed)
+
+The remaining gaps are diagnosed in groups by symptom, each fix its own unit unless they share a
+cause: G1 + G10, G17 + G19, G3 + G9, G12, G11, G18, G15, then G6 with the refusal wording, then
+G20. Typed lengths on diagonals: a diagonal room wall's, free wall's or beam's true length can be
+typed today; run and rise and angles can't, for any of the three. Step 6 covers them, with the
+round on slanted plans (a slid corner out and back) as its first core unit. Details in
+`building-plan-ui.md`, queue item 2.
+
+### G1 and G10, diagnosed (2026-12-02)
+
+G1: a jog's step dragged onto the line beyond it dropped one end of the Split without retiring the
+cut, so the other end kept it alone on a corner and Rejoin refused for good; and the corner left in
+line wasn't a boundary, so its two walls couldn't be rejoined. G10: when a room moves away, the
+wall on the shared Split divides but its cut didn't, so a Rejoin in one room also rejoined the
+other's. Two causes, two units; options agreed. Also found: the corpus check read every width as
+0.2 (old property names); G4a's corpus figures were measured so. Details in
+`building-plan-ui.md`, "G1 and G10, diagnosed".
+
+### G1: a collapsed Split portion retires its cut (2026-12-02, hand-tested, committed)
+
+When a Split portion collapses onto a corner, its cut retires in that room (no vertex keeps it), as
+the old engine did; a corner left in line becomes a boundary, so Rejoin can join its two walls.
+Closing the jog the other way still keeps the Split point. Core 925 pass, 22 todo, 0 fail; replay,
+corpus and captures unchanged. Hand-tested on `state-g1-jog.json`; commit core `bade8c6`. Details
+in `building-plan-ui.md`, "G1".
