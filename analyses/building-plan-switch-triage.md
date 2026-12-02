@@ -73,7 +73,7 @@ listed there.
 
 ## Gaps
 
-Fixed: G7 (2026-12-02, core `47cce3c`), G13 (2026-12-02, core `34f431e`), G16 (2026-12-02, core `dcd6577`), G4a (2026-12-02, core `079cc2d`), G4b (2026-12-02, core `d89f946`), G2 (2026-12-02, core `f285f99`), G1 (2026-12-02, core `bade8c6`). Not a gap: G8 (R1, rewritten 2026-12-02, core `fee66d0`). "To diagnose" means the symptom is measured but the cause is not traced.
+Fixed: G7 (2026-12-02, core `47cce3c`), G13 (2026-12-02, core `34f431e`), G16 (2026-12-02, core `dcd6577`), G4a (2026-12-02, core `079cc2d`), G4b (2026-12-02, core `d89f946`), G2 (2026-12-02, core `f285f99`), G1 (2026-12-02, core `bade8c6`), G10 (2026-12-02, core `046a0f1`). Not a gap: G8 (R1, rewritten 2026-12-02, core `fee66d0`). "To diagnose" means the symptom is measured but the cause is not traced.
 
 | Gap | Tests | What the derived engine does | Today / the rule |
 | --- | --- | --- | --- |
@@ -86,7 +86,7 @@ Fixed: G7 (2026-12-02, core `47cce3c`), G13 (2026-12-02, core `34f431e`), G16 (2
 | G7 | 2 | **Data loss.** Closing a jog whose wall has its own answer (height 2.6) applies, and the answer is gone. **Fixed 2026-12-02** (`47cce3c`): only a height was lost (a value already refused); `retirementSurvivor` ignored an automatic piece's height as well as its thickness. The height now counts; the thickness still doesn't (F3, F7 write it). `reconciliation:260` moved to the rewrites (its answer is a value; it only failed on finding the return) | Today refuses; I3 (b): a retiring row with answers refuses (`wall_retirement_conflict`) |
 | G8 | 1 | Dragging the Bedroom's unshared south piece 0.6 down beside Room 2's 500 mm interior wall reshapes Room 2 (its top moves from 3.2 to 3.5 for x 3 to 5.2), under `widen` and `move_wall`. **Not a gap (2026-12-02):** Room 2's top moves in the fixture's setup (the floor's interior walls set to 0.5), on both engines; the drag follows R1 (Room 2 holds, the Bedroom's jog lands 0.5 m from Room 2's west face, 0.1 m shared), the mirror of `derived-face-contacts:151`. Rewritten (`fee66d0`) | Today refuses (`wall_clearance_conflict`); R1: existing faces hold |
 | G9 | 1 | A Split portion of the shared wall pushed 0.6 into Room 2 can't be dragged back with `move_wall`: M7 refuses ("a slit against Room 2's own wall"). To diagnose | Today returns; with `widen` Room 2 stays pushed (F7, agreed) |
-| G10 | 1 | After the Bedroom moves away, both rooms keep one cut id, so a Rejoin in one room rejoins the other's (Room 2's walls merge). **Diagnosed 2026-12-02**: the write-back divides the wall when the rooms part, not the cut on it; agreed C1 (the cut divides with its wall, the stationary room keeping the id) | Today gives the moved room's copy its own id |
+| G10 | 1 | After the Bedroom moves away, both rooms keep one cut id, so a Rejoin in one room rejoins the other's (Room 2's walls merge). **Diagnosed 2026-12-02**: the write-back divides the wall when the rooms part, not the cut on it; **Fixed** (`046a0f1`): the cut divides with its wall, the stationary room keeping the id (C1) | Today gives the moved room's copy its own id |
 | G11 | 5 | Straightening a partition return that holds a window refuses with `partition_alignment` ("Keep this return parallel"), so the opening-removal flow can't resolve it. Also `cuts:781` (×4) after its J5 rewrite (S1) | 4d: the confirmation flow removes it (`opening_cut_requires_confirmation`) |
 | G12 | 2 | Resetting a Split piece's thickness (0.4 back to inherited) refuses (`wall_retirement_conflict`): the notch step the thickening made (a wall, F4) holds copied answers (F1) and can't retire. Also `cuts:378` after its W6 rewrite (S1). To diagnose | Today applies |
 | G13 | 9 | Rooms 0.4 m apart with 0.4 m exterior walls (interior default 0.2) stay two exterior walls in one 0.4 m band: no shared wall, validation passes, no question. **Fixed 2026-12-02** (`34f431e`): only `create_room` without `attach: true` (the canvas sends it; drags and moves already join); it now seats unless `attach: false`, as `move_room`. "outside surface identity" moved to the rewrites (its rooms already joined; it read the old bind operation's `referenceFaceId`) | Today `bind_faces` made the shared wall and asked about its thickness; with I2 gone nothing does |
@@ -97,6 +97,7 @@ Fixed: G7 (2026-12-02, core `47cce3c`), G13 (2026-12-02, core `34f431e`), G16 (2
 | G18 | 1 | `resize_face` with `pinnedFaceIds` asks a question instead of refusing (`pinned_wall_conflict`): pinned faces may not be enforced. To diagnose | Today refuses |
 | G19 | 2 | On the reflected plan (−0.61, −1) a 0.5 m jog drag moves the Shared door; the other three orientations keep it. Also `reconciliation:139` 0.2/0.5 with `move_wall` (S1): after the drag out and back the area returns but a corner's vertex id is renewed. To diagnose | Today keeps it |
 | G20 | 0 (found at G13) | Two rooms' facing walls can overlap in material at a gap matching neither the interior width nor the facing wall's current width (exterior 0.2, interior 0.4, a room 0.3 m away: two walls overlapping 0.1), with or without `attach` (the canvas's 0.25 m tolerance seats it). Validation and the clearance check pass (the clearance check only keeps walls out of rooms). The old engine accepted it too. To decide after the other gaps: a check that facing walls of two rooms don't overlap, corners and caps left alone | Not a rule yet |
+| G21 | 0 (found at G10) | A room joining a wall with a Split on the other room's side only (no Split facing it) refuses with `invalid_binding`: the write-back gives the Split portion a zero-length binding on the joining room's longer edge (W5.1, [0.5, 0.5] on a 1.5 m edge). On HEAD reached by moving the Bedroom away, Splitting Room 2's former shared wall, moving it back; with G10 also by moving away, Rejoining the moved room's Split, moving back. Same on the derived engine before S1. To diagnose | Today applies: the joining room gets a station facing the Split |
 
 Most serious first: G7 (answers lost), G8 (a stationary room reshaped), G13 (a contact that can't
 form), G16 (a door moved by a resize), G4 (diagonal shared walls), G2 (round trip).
@@ -105,7 +106,8 @@ The rest, agreed 2026-12-02, diagnosed in groups by symptom (each fix its own un
 share a cause): G1 + G10 (a cut id where it shouldn't be), G17 + G19 (the Shared door moving in
 some variants; if floating-point ties, possibly with S3), G3 + G9 (`move_wall` drags back into
 line), G12, G11, G18, G15, then G6 with the refusal wording (the opening named in `resize_room`'s
-refusal, G7's message, any refusal G15 or G18 add), then G20 (a decision).
+refusal, G7's message, any refusal G15 or G18 add), then G20 (a decision). G21 (found at G10)
+goes right after G10, ahead of G17 + G19.
 
 ## Sibling suites
 

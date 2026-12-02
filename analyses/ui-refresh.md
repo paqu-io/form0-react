@@ -3039,3 +3039,12 @@ the old engine did; a corner left in line becomes a boundary, so Rejoin can join
 Closing the jog the other way still keeps the Split point. Core 925 pass, 22 todo, 0 fail; replay,
 corpus and captures unchanged. Hand-tested on `state-g1-jog.json`; commit core `bade8c6`. Details
 in `building-plan-ui.md`, "G1".
+
+### G10: a Split divides with its wall (2026-12-02, committed)
+
+When rooms part at a Split of their shared wall, each keeps a Split of its own (the room that
+stayed keeps the id), so a Rejoin in one room no longer rejoins the other's. Moved back, the two
+stay apart, as the old engine did. Core 930 pass, 21 todo, 0 fail; replay and captures unchanged.
+Found: a room joining a wall with a Split on the other side only refuses (`invalid_binding`), on
+HEAD too; recorded as G21, the next unit. Commit core `046a0f1`. Details in `building-plan-ui.md`,
+"G10".
