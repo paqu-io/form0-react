@@ -2965,3 +2965,10 @@ The triage's "Room 2 reshaped" came from the test's setup (interior walls at 0.5
 The drag follows R1: Room 2 holds, the Bedroom's jog lands at the shared width. Test rewritten,
 core `fee66d0`. Seen on the page: the drag's leftover ends as caps, which can't be clicked;
 recorded under the queued "drag's leftover". Details in `building-plan-ui.md`, "G8".
+
+### G13: a created room seats as a moved one (2026-12-02, hand-tested, committed)
+
+A `create_room` without `attach: true` left two rooms one exterior wall apart with two walls in
+one band; the canvas, drags and moves already joined them. It now seats unless `attach: false`, as
+`move_room`. Core 867 pass, 64 todo, 0 fail; commit core `34f431e`. G20 recorded: walls of two
+rooms overlapping at a gap matching neither width. Details in `building-plan-ui.md`, "G13".

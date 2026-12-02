@@ -6205,6 +6205,35 @@ material behind them is the corner where the two 0.5 m walls meet (the state set
 0.5). Recorded under "A drag's leftover" (queue item 3), with a candidate: a click on a cap selects
 its source wall.
 
+### G13: a created room seats as a moved one (2026-12-02, hand-tested, committed)
+
+Diagnosed with exterior 0.4, interior 0.2 and a second room 0.4 m away (where the first room's
+wall already is): drags and moves join (the face lands at the shared width; "Keep previous
+values?" under `ask`), and the canvas's drawn room joins too (it sends `attach: true` with a
+0.25 m tolerance). Only a `create_room` without `attach: true` (as the tests send it, and an AI
+or another host could) didn't seat: two 0.4 m exterior walls in one band. The old engine did the
+same; its tests then ran `bind_faces`.
+
+**Core** (`34f431e`): `create_room` seats unless `attach: false`, as `move_room`, with no tolerance
+unless one is given (exact contact widths: the inherited one or the facing wall's current one).
+Three conditions: `derive/room-commands.js`, `session.js` (the "Keep previous values"
+re-preparation), `attachment-seating.js` (`seatsAttachedRoom`, unused since S1, goes with S2).
+
+Tests: core 931, 867 pass, 64 todo, 0 fail.
+
+- `building-plan-v2`: the 9 G13 tests run again and fail on HEAD's code; two find room A's wall by
+  geometry (they read the old bind operation's `referenceFaceId`). "outside surface identity" is a
+  rewrite only (its rooms are exactly the interior width apart, which already joined).
+- `building-plan-derived-room-commands` (new test): a created room seats as a moved one does;
+  `attach: false` places it as given. Fails on HEAD's code.
+
+Found while diagnosing, recorded as G20 in the triage (to decide after the other gaps): at a gap
+matching neither width (exterior 0.2, interior 0.4, a room 0.3 m away) two rooms' walls overlap in
+material, accepted by both engines, unseen by validation and the clearance check.
+
+Headless: the example loads, no page errors (the canvas's drawing path is unchanged). Hand-tested
+2026-12-02: a room drawn next to the Bedroom still joins.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -6567,7 +6596,7 @@ one combined core operation is the clean way.
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1 and G7 done and committed, G8 rewritten as R1 (2026-12-02); next G13, then the other gaps, S2, S3, S4 |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7 and G13 done and committed, G8 rewritten as R1 (2026-12-02); next G16, then the other gaps, S2, S3, S4 |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 

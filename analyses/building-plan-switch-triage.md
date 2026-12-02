@@ -73,7 +73,7 @@ listed there.
 
 ## Gaps
 
-Fixed: G7 (2026-12-02, core `47cce3c`). Not a gap: G8 (R1, rewritten 2026-12-02, core `fee66d0`). "To diagnose" means the symptom is measured but the cause is not traced.
+Fixed: G7 (2026-12-02, core `47cce3c`), G13 (2026-12-02, core `34f431e`). Not a gap: G8 (R1, rewritten 2026-12-02, core `fee66d0`). "To diagnose" means the symptom is measured but the cause is not traced.
 
 | Gap | Tests | What the derived engine does | Today / the rule |
 | --- | --- | --- | --- |
@@ -89,13 +89,14 @@ Fixed: G7 (2026-12-02, core `47cce3c`). Not a gap: G8 (R1, rewritten 2026-12-02,
 | G10 | 1 | After the Bedroom moves away, both rooms keep one cut id, so a Rejoin in one room may rejoin the other's. To diagnose | Today gives the moved room's copy its own id |
 | G11 | 5 | Straightening a partition return that holds a window refuses with `partition_alignment` ("Keep this return parallel"), so the opening-removal flow can't resolve it. Also `cuts:781` (×4) after its J5 rewrite (S1) | 4d: the confirmation flow removes it (`opening_cut_requires_confirmation`) |
 | G12 | 2 | Resetting a Split piece's thickness (0.4 back to inherited) refuses (`wall_retirement_conflict`): the notch step the thickening made (a wall, F4) holds copied answers (F1) and can't retire. Also `cuts:378` after its W6 rewrite (S1). To diagnose | Today applies |
-| G13 | 10 | Rooms 0.4 m apart with 0.4 m exterior walls (interior default 0.2) stay two exterior walls in one 0.4 m band: no shared wall, validation passes, no question | Today `bind_faces` made the shared wall and asked about its thickness; with I2 gone nothing does |
+| G13 | 9 | Rooms 0.4 m apart with 0.4 m exterior walls (interior default 0.2) stay two exterior walls in one 0.4 m band: no shared wall, validation passes, no question. **Fixed 2026-12-02** (`34f431e`): only `create_room` without `attach: true` (the canvas sends it; drags and moves already join); it now seats unless `attach: false`, as `move_room`. "outside surface identity" moved to the rewrites (its rooms already joined; it read the old bind operation's `referenceFaceId`) | Today `bind_faces` made the shared wall and asked about its thickness; with I2 gone nothing does |
 | G14 | 1 | A return continuing W2, whose thickness is explicitly unknown, is placed instead of refusing, at the wall's last width (4b). **Accepted 2026-12-01: rewrite** | Item 3 rule 3: `unknown_wall_thickness` |
 | G15 | 1 | `create_wall` accepts a free wall partly outside its room; the next edit of the floor then refuses (`free_wall_outside_room`) | D8: refuse at creation |
 | G16 | 1 | `resize_room` on an unshared room moves a door proportionally (offset 1 → 1.29, its centre scaled) | Item 3 rule 4: openings keep width and distance from the unchanged end (today 2) |
 | G17 | 4 | Repeated outward and return drags of W2 (4, −2, −2, 5, −5) shift the Shared door in 4 of 16 variants. To diagnose | Today keeps it |
 | G18 | 1 | `resize_face` with `pinnedFaceIds` asks a question instead of refusing (`pinned_wall_conflict`): pinned faces may not be enforced. To diagnose | Today refuses |
 | G19 | 2 | On the reflected plan (−0.61, −1) a 0.5 m jog drag moves the Shared door; the other three orientations keep it. Also `reconciliation:139` 0.2/0.5 with `move_wall` (S1): after the drag out and back the area returns but a corner's vertex id is renewed. To diagnose | Today keeps it |
+| G20 | 0 (found at G13) | Two rooms' facing walls can overlap in material at a gap matching neither the interior width nor the facing wall's current width (exterior 0.2, interior 0.4, a room 0.3 m away: two walls overlapping 0.1), with or without `attach` (the canvas's 0.25 m tolerance seats it). Validation and the clearance check pass (the clearance check only keeps walls out of rooms). The old engine accepted it too. To decide after the other gaps: a check that facing walls of two rooms don't overlap, corners and caps left alone | Not a rule yet |
 
 Most serious first: G7 (answers lost), G8 (a stationary room reshaped), G13 (a contact that can't
 form), G16 (a door moved by a resize), G4 (diagonal shared walls), G2 (round trip).
