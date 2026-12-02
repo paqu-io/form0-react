@@ -3048,3 +3048,13 @@ stay apart, as the old engine did. Core 930 pass, 21 todo, 0 fail; replay and ca
 Found: a room joining a wall with a Split on the other side only refuses (`invalid_binding`), on
 HEAD too; recorded as G21, the next unit. Commit core `046a0f1`. Details in `building-plan-ui.md`,
 "G10".
+
+### G21: a Split on either side divides the shared wall (2026-12-02, hand-tested, committed)
+
+A room joining a wall with a Split on the other room's side only was refused: the shared wall ran
+through the Split (the merge of its parts looked at one room's line only). Now a Split on either
+side divides it, and the joining room gets a station facing the Split, as the old engine did.
+Core 932 pass, 21 todo, 0 fail; corpus and captures unchanged; the replay changes one scenario
+(a pushed Split portion dragged back, whose Split points stay apart, now noted under G9).
+Hand-tested on `state-g21-apart.json`; commit core `beb13f4`. Details in `building-plan-ui.md`,
+"G21".

@@ -6556,6 +6556,50 @@ because the Rejoin in the Bedroom also rejoined Room 2's Split.
 Agreed 2026-12-02: G10 committed before G21 (option 1), G21 the next unit, ahead of G17 + G19.
 Commit: core `046a0f1`.
 
+### G21: a Split on either side divides the shared wall (2026-12-02, hand-tested, committed)
+
+**Diagnosed.** Facing room lines make a shared wall from parts between both lines' stations;
+`mergeParts` (`derive/pieces.js`) then joins contiguous parts of one subject, unless a cut stands
+where they meet on the first line of the pair. It never looked at the other room's line. Joining
+the Bedroom over Room 2's Split (x 3.5) made one shared piece from x 3 to 5: Room 2 had two rows
+on one wall, the wall's segment came from its 0.5 m reference row, and the 1.5 m row got a
+zero-length binding (`invalid_binding`). The derived engine had it before S1 too.
+
+Agreed 2026-12-02: **A**, a cut on either room's line divides the shared wall; the other room
+gets a station facing it (the old engine's join). Not chosen: B, keep the piece whole and make
+the binding writer cope (a Split on one face that divides nothing: no boundary for the other
+room, nothing for Rejoin).
+
+**Core.** `pieces.js`: `cutBetween`, a cut on the other room's line where two parts meet,
+checked by `mergeParts` (226 lines).
+
+**What changes.** The Bedroom moved back over Room 2's Split, after a Split made while apart or
+after G10's move away and Rejoin: it joins, with a station at (3.5, 3) facing the Split, the old
+engine's outlines; two shared walls, x 3 to 3.5 and 3.5 to 5. Rejoining Room 2's Split then
+gives one shared wall, the station gone.
+
+Tests: core 953, 932 pass, 21 todo, 0 fail; format and lint clean.
+
+- `building-plan-derived-one-sided-cuts` (new, 2): the join over a Split made while apart, then
+  its Rejoin; G10's sequence. Both fail on HEAD's code (`invalid_binding`).
+
+Measured against `046a0f1`: the corpus (mapped and unmapped) and the test page's captures (19
+floors) write back the same. Item 3's replay: 2 of 351 drags change, one scenario recorded twice
+(79, 171): a Split portion of the shared wall pushed 0.6 m into Room 2, dragged back with
+`move_wall`. The derived engine (HEAD too) leaves the rooms' Split points 0.2 m apart afterwards
+(the Bedroom's at x 3.5, Room 2's at 3.3; the old engine brought Room 2's to 3.5); on HEAD the
+0.2 m between them was one wall with a Split on Room 2's side only, now it is a wall of its own
+(W3.3). The Split points not lining up again goes with G3 + G9 (drags back into line, G9's
+scenario).
+
+Headless: through the canvas controller with the page's policy, on
+`captured/state-g21-apart.json` (the Bedroom 3 m up, Room 2's top wall Split 0.5 m from x 3): the
+Bedroom moved back joins (W5.1 and W5.2 shared, a station facing the Split); Rejoin of Room 2's
+Split leaves W5.2. `state-g21-joined.json` is the joined plan. Both open on the page, no page
+errors.
+
+Hand-tested 2026-12-02: works (the join over Room 2's Split, its Rejoin). Commit: core `beb13f4`.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -6925,7 +6969,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10 done and committed, G8 rewritten as R1 (2026-12-02); next G21 (found at G10), then G17+G19, G3+G9, G12, G11, G18, G15, G6 with the refusal wording, G20 (order agreed 2026-12-02), then S2, S3, S4 |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1 (2026-12-02); next G17+G19, G3+G9, G12, G11, G18, G15, G6 with the refusal wording, G20 (order agreed 2026-12-02), then S2, S3, S4 |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 
