@@ -73,7 +73,7 @@ listed there.
 
 ## Gaps
 
-Fixed: G7 (2026-12-02, core `47cce3c`), G13 (2026-12-02, core `34f431e`). Not a gap: G8 (R1, rewritten 2026-12-02, core `fee66d0`). "To diagnose" means the symptom is measured but the cause is not traced.
+Fixed: G7 (2026-12-02, core `47cce3c`), G13 (2026-12-02, core `34f431e`), G16 (2026-12-02, core `dcd6577`). Not a gap: G8 (R1, rewritten 2026-12-02, core `fee66d0`). "To diagnose" means the symptom is measured but the cause is not traced.
 
 | Gap | Tests | What the derived engine does | Today / the rule |
 | --- | --- | --- | --- |
@@ -92,7 +92,7 @@ Fixed: G7 (2026-12-02, core `47cce3c`), G13 (2026-12-02, core `34f431e`). Not a 
 | G13 | 9 | Rooms 0.4 m apart with 0.4 m exterior walls (interior default 0.2) stay two exterior walls in one 0.4 m band: no shared wall, validation passes, no question. **Fixed 2026-12-02** (`34f431e`): only `create_room` without `attach: true` (the canvas sends it; drags and moves already join); it now seats unless `attach: false`, as `move_room`. "outside surface identity" moved to the rewrites (its rooms already joined; it read the old bind operation's `referenceFaceId`) | Today `bind_faces` made the shared wall and asked about its thickness; with I2 gone nothing does |
 | G14 | 1 | A return continuing W2, whose thickness is explicitly unknown, is placed instead of refusing, at the wall's last width (4b). **Accepted 2026-12-01: rewrite** | Item 3 rule 3: `unknown_wall_thickness` |
 | G15 | 1 | `create_wall` accepts a free wall partly outside its room; the next edit of the floor then refuses (`free_wall_outside_room`) | D8: refuse at creation |
-| G16 | 1 | `resize_room` on an unshared room moves a door proportionally (offset 1 → 1.29, its centre scaled) | Item 3 rule 4: openings keep width and distance from the unchanged end (today 2) |
+| G16 | 1 | `resize_room` on an unshared room moves a door proportionally (offset 1 → 1.29, its centre scaled). **Fixed 2026-12-02** (`dcd6577`): `scaleRoom` keeps the distance from the end that stays; when both ends move, the proportional place (the old engine kept the stored offset from the wall's 0 end there) | Item 3 rule 4: openings keep width and distance from the unchanged end (today 2) |
 | G17 | 4 | Repeated outward and return drags of W2 (4, −2, −2, 5, −5) shift the Shared door in 4 of 16 variants. To diagnose | Today keeps it |
 | G18 | 1 | `resize_face` with `pinnedFaceIds` asks a question instead of refusing (`pinned_wall_conflict`): pinned faces may not be enforced. To diagnose | Today refuses |
 | G19 | 2 | On the reflected plan (−0.61, −1) a 0.5 m jog drag moves the Shared door; the other three orientations keep it. Also `reconciliation:139` 0.2/0.5 with `move_wall` (S1): after the drag out and back the area returns but a corner's vertex id is renewed. To diagnose | Today keeps it |

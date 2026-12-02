@@ -2972,3 +2972,10 @@ A `create_room` without `attach: true` left two rooms one exterior wall apart wi
 one band; the canvas, drags and moves already joined them. It now seats unless `attach: false`, as
 `move_room`. Core 867 pass, 64 todo, 0 fail; commit core `34f431e`. G20 recorded: walls of two
 rooms overlapping at a gap matching neither width. Details in `building-plan-ui.md`, "G13".
+
+### G16: resize_room keeps an opening's distance from the end that stays (2026-12-02, committed)
+
+A room sharing no wall scaled its openings proportionally on `resize_room`; now an opening keeps its
+distance from the end that stays (proportional only when both ends move). Only mobile, hosts and
+an AI send it. Core 872 pass, 63 todo, 0 fail; commit core `dcd6577`. Details in
+`building-plan-ui.md`, "G16".

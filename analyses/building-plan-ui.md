@@ -6234,6 +6234,38 @@ material, accepted by both engines, unseen by validation and the clearance check
 Headless: the example loads, no page errors (the canvas's drawing path is unchanged). Hand-tested
 2026-12-02: a room drawn next to the Bedroom still joins.
 
+### G16: resize_room keeps an opening's distance from the end that stays (2026-12-02, committed)
+
+`resize_room` on a room sharing no wall scales it into the new rectangle (`scaleRoom`,
+`derive/room-resizes.js`) and moved its openings to their proportional place (the centre scaled).
+Item 3's rule 4 keeps an opening's width and its distance from the end that doesn't move; rule 7
+("unshared rooms scale as today") meant the outline: the old engine never scaled openings (it kept
+the distance from the end that stayed, else the stored offset). A room sharing walls already
+resized as face drags (rule 4). Who sends it: mobile (the resize gesture, "Set dimensions"; on the
+old engine until S4), hosts and an AI; web and the CLI don't (their room-rectangle handles are off
+with core's controller).
+
+Agreed 2026-12-02: one end stays, the distance from it; both ends move, the proportional place (no
+end to keep it from; the old engine's stored offset depends on the wall's 0 end, which nobody
+sees); an opening that no longer fits refuses; rows still scale with the room.
+
+**Core** (`dcd6577`): `openingStart` in `room-resizes.js` (298 lines: split before it grows).
+
+Tests: core 935, 872 pass, 63 todo, 0 fail.
+
+- `building-plan-derived-room-resizes`: its proportional test replaced by the four cases (left
+  side, right side, both, height only) and the refusal; the left, right and refusal cases fail on
+  HEAD's code, both and height only pass there (unchanged).
+- `model:338` runs again (fails on HEAD's code).
+
+Found: an opening that no longer fits refuses in the command without naming it, so the session
+can't offer the "remove the opening?" confirmation face drags get; it reports
+`opening_outside_wall`, "The opening does not fit. Move it or change the wall edit." (as on HEAD).
+Candidate: name the opening in the refusal (small, with G6's refusal wording).
+
+Checked through core (a probe of the four cases; nothing on the web page reaches it); mobile's
+hand test at SW6.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -6596,7 +6628,7 @@ one combined core operation is the clean way.
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7 and G13 done and committed, G8 rewritten as R1 (2026-12-02); next G16, then the other gaps, S2, S3, S4 |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13 and G16 done and committed, G8 rewritten as R1 (2026-12-02); next G4, then the other gaps, S2, S3, S4 |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 
