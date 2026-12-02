@@ -6412,6 +6412,31 @@ W5.1 on x = 5 (2.538 to 2.84). `captured/state-g4b-pushed.json` is that result; 
 Hand-tested 2026-12-02: works (Room 2 pushed, further and partly back, back to the start; the
 Bedroom's side out and back). Commits: core `0190dd0` (the extraction), `d89f946` (G4b).
 
+### G2: walls an edit creates are written in the record reader's shape (2026-12-02, committed)
+
+Diagnosed on HEAD after G4: 12 of the 15 tests already passed (junctions ×8, corners ×4: the walls
+they created were the stubs G4a made caps). The other 3 (`axes:306` ×2, `cuts:110`) compare the
+plan with the plan read back from its record. A subject an edit creates (`newSubject` in
+`subject-joins.js`; `partitionSubject` for free walls) has no `providerOverrides` or `repeatable`,
+and the write-back copied subjects as they were; the reader always adds both. Measured: the record
+written, read and written again is the same (a free wall, a jog drag, a new room), so nothing
+reaches storage or hosts (they work through records); only the in-memory plan right after an edit
+differed from the plan reloaded.
+
+Agreed 2026-12-02: (a) walls in the reader's shape at the write-back, one place. Rooms a command
+creates still lack the reader's empty fields and `null` answers (`room_note`): the session has no
+form metadata; no effect on records; recorded, not changed.
+
+**Core** (`f285f99`): `stored-walls.js` writes `providerOverrides` and `repeatable` on every wall.
+
+Tests: core 946, 922 pass, 24 todo, 0 fail; format and lint clean.
+
+- The 15 G2 tests run again; `axes:306` ×2 and `cuts:110` fail on HEAD's code.
+- `building-plan-derived-wall-shape` (new, 3): a free wall, a new room's walls and a Split and drag
+  read back as written; the first two fail on HEAD's code, the third passes there (kept for cover).
+
+Nothing on the page to hand test (as G16): checked through core and the suite.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"

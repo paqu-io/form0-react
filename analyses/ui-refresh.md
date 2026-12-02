@@ -3002,5 +3002,13 @@ rules keep the drag back exact: the contact's end follows the neighbour's corner
 and a return closed by the drag back goes as a closed step does. G4a's leftover station after a
 drag away and back is gone too. `boundary-edits.js` was split first (`stretch-ends.js`, the end
 reconnections). Core 904 pass, 39 todo, 0 fail. Hand-tested; commits core `0190dd0` (the
-extraction) and `d89f946`. Details in `building-plan-ui.md`, "G4b". Details in `building-plan-ui.md`, "G4, diagnosed" and
+extraction) and `d89f946`. Details in `building-plan-ui.md`, "G4b".
+
+### G2: walls an edit creates are written in the record reader's shape (2026-12-02, committed)
+
+A wall a derived edit created lacked two empty fields the record reader adds, so the plan read back
+from its record wasn't exactly the plan as edited (the record itself was the same; nothing visible).
+The write-back now writes every wall in the reader's shape. 12 of the 15 tests already passed after
+G4a. Rooms a command creates still differ the same way (no form metadata in core; no effect),
+recorded. Core 922 pass, 24 todo, 0 fail; commit core `f285f99`. Details in `building-plan-ui.md`, "G2". Details in `building-plan-ui.md`, "G4, diagnosed" and
 "G4a".
