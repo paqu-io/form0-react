@@ -2979,3 +2979,17 @@ A room sharing no wall scaled its openings proportionally on `resize_room`; now 
 distance from the end that stays (proportional only when both ends move). Only mobile, hosts and
 an AI send it. Core 872 pass, 63 todo, 0 fail; commit core `dcd6577`. Details in
 `building-plan-ui.md`, "G16".
+
+### G4a: caps at a slanted corner (2026-12-02, hand-tested, committed)
+
+G4 (a slanted shared wall moved) has two causes, both on slanted lines only: a growing room's jog
+square to the slanted line instead of along the other room's wall (G4b, next), and the following
+room's end doubling back into a pocket of its own walls (G4a). The cap test measured rectangles,
+whose square ends cross the room at a slanted corner, so stretches along a neighbour's corner
+stayed walls; now they are caps, as on a square plan, and the corner slides along the
+neighbour's wall. With it, a stretch next to a cap takes that cap's source, and the vertex between
+two caps of one source goes (a moved line's old station). In the captured meander draft W3.2 (a
+0.128 m remainder in Room 2's corner block) becomes a cap. Core 884 pass, 55 todo, 0 fail.
+Hand-tested; commit core `079cc2d`. Seen: a selected very short wall shows a stray mark beside its
+grip and a label cut off on the left (minor, later). D11 (run and rise) confirmed as step 6's. Details in `building-plan-ui.md`, "G4, diagnosed" and
+"G4a".

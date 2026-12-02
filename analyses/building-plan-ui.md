@@ -6266,6 +6266,96 @@ Candidate: name the opening in the refusal (small, with G6's refusal wording).
 Checked through core (a probe of the four cases; nothing on the web page reaches it); mobile's
 hand test at SW6.
 
+### G4, diagnosed: two causes on slanted lines (2026-12-02)
+
+The 24 tests: Room 2's north-west or north-east corner moved to y = 2.6 slants the shared wall by
+about 6.8°, then the shared face moves 0.3 either way. Probed on the derived core and on the old
+engine (worktree at `e3d0e09`). Square plans give the old engine's results and round-trip both
+ways on the derived core; only slanted lines differ, by two causes:
+
+1. **A growing room's jog is square to the moved line** (16 tests, +0.3: Room 2 pushes into the
+   Bedroom). `planEnd` (`derive/face-plans.js`) runs the return along the other room's adjoining
+   wall (`junctionReturn`, item 3's built rule 2, core `776f90a`) only when the room shrinks; a
+   growing room gets carried-over rule 2's right-angle jog at the station. The old engine puts it
+   on the Bedroom's east wall line (x = 5), one straight facade; the derived jog leans by the
+   slant (1.2 cm over x = 5 at its foot, 2.4 cm inside at its head; about 15 cm at a 30° slant).
+   Item 3 had recorded this difference for review at the switch.
+2. **The following room's far end doubles back** (8 tests, corner 0 at −0.3 with `move_wall`).
+   The Bedroom's line runs 0.22 m past the station to its corner at x = 2.8, along Room 2's
+   corner. On a square plan that stretch is a cap (F4), so the end slides; here it was a wall:
+   the cap test measured a candidate as a rectangle band, whose square end at an oblique concave
+   corner crosses the room's own clear space (a 24 cm² triangle no wall covers). The end jogged
+   and left the stub on the old line: a 0.2 × 0.3 m pocket inside three of the Bedroom's own
+   walls, accepted by validation and M7. The same flaw left a staircase when Room 2's x = 5.2
+   return was dragged back.
+
+All 24 tests failed on one line, the helper `originalVertices` (old station markers).
+
+Agreed 2026-12-02: **B1** (the cap test fixed) then **A2** (the old engine's return in both
+directions: a shrinking room's jog outside the other room's adjoining wall, as now; a growing
+room's on its room face, so the jog continues that wall), as two units, G4a and G4b.
+
+Asked at the same time: typing a diagonal wall's run and rise (its projections) is D11, step 6
+(queue item 2). Found, not a gap: a slid corner dragged out and back (corner 1, +0.3 then −0.3)
+doesn't return on either engine. The shared wall meets the Bedroom's top at 6.8°, so 0.3 m of
+drag slides that corner 2.5 m; back, those 2.5 m are the Bedroom's own wall beyond the station,
+so the end jogs. Left for a round on slanted plans.
+
+### G4a: caps at a slanted corner (2026-12-02, hand-tested, committed)
+
+Found while prototyping B1 and agreed with screenshots: after a slide, the moved line's old station
+lands at its perpendicular image (2.988), splitting the stretch beyond the contact (3.024) in two;
+the far piece only touched a cap, so it found no source and stayed a wall, and the vertex between
+two caps stayed. The same in the captured meander draft (the normalization fixture): W3.2, a
+0.128 m remainder inside Room 2's corner block, split from its cap by an old engine's station.
+
+**Core.**
+
+- `caps.js`: coverage ignores a band's part inside its own room's clear space (on a square plan it
+  has none). A covered stretch whose only neighbours on its line are caps takes the source of the
+  cap next to it, pass by pass; the first pass is the old rule, so existing caps keep their
+  sources.
+- `room-stations.js`: a vertex between two caps of one source is removed.
+- `stored-rows.js`: `capOf` takes a run of caps of one source covering an edge.
+
+**What changes.**
+
+- After the slanted corner move, the Bedroom's two stretches along Room 2's corner are caps (two
+  short rows fewer), as on a square plan.
+- Room 2's side dragged away under `move_wall`, or the Bedroom's side dragged towards Room 2 under
+  `widen`: the Bedroom's corner slides along Room 2's west wall (x = 2.8) to its outer corner, the
+  old engine's outline (the old engine leaves the pocket in the second case).
+- Pushed 0.3 into the Bedroom and back (`move_wall`): both rooms return; corners keep their ids,
+  the Bedroom's two stations are placed again (one passed by its corner sliding back, built rule
+  5; one moved off the contact's end with its line).
+- Dragged away and back: the Bedroom returns; Room 2 keeps a station at (5.012, 2.841), from its
+  non-square return collapsing: G4b, where growing returns become non-square too.
+- The normalization fixture: W3.2 is a cap, 21 walls → 20.
+- Item 3's corpus (800 distinct floors, 1008 caps on HEAD): 32 floors gain caps, none loses one;
+  21 at oblique corners, 11 runs of caps (W3.2's family, and a square notch where a 0.2 m stretch
+  with no subject was written as a new wall). The 10 readable captures write back the same.
+
+Tests: core 939, 884 pass, 55 todo, 0 fail; format and lint clean.
+
+- `building-plan-derived-oblique-caps` (new, 4): the caps after the slanted corner move; the
+  Bedroom's outline after Room 2's side dragged away (`move_wall`) and after its own side dragged
+  (`widen`); pushed and back, both rooms return. All four fail on HEAD's code, as do the rewritten
+  tests below.
+- `junctions:149`: Room 2's corners found by id; corner 0 at −0.3 (×8) runs again, with the
+  Bedroom's outline. The +0.3 variants (×16) now assert G4b's jog on x = 5 and stay `todo` (G4b).
+- `normalization` (3): 20 walls and 34 wall views.
+
+Headless: through the canvas controller with the page's policy (`widen`), on
+`captured/state-g4a-slanted.json` (the example with Room 2's corner at (3, 2.6)): the Bedroom
+lists 6 walls (the two stretches along Room 2's corner have no rows); its W3.1 dragged 0.3 m
+towards Room 2 gives the outline above, 7 walls (W2.1: its east wall's end facing Room 2's
+x = 5.2 jog). `state-g4a-slanted-after.json` is that result. Both open on the page, no page
+errors.
+
+Hand-tested 2026-12-02: works (the capture, the drag, W2.1 created). Seen, minor, for later: the
+selected 0.075 m W2.1 shows a small mark to the right of its grip, and its label ("W2.1 · plaster:
+none") is cut off on the left. Commit: core `079cc2d`.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
