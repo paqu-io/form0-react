@@ -6639,6 +6639,40 @@ openings' offsets count from the new start; nothing moves. A consumer reading of
 wall's axis (the IFC exporter) stays consistent; one diffing records sees those offsets change
 once.
 
+### G3 and G9, diagnosed (2026-12-02); G3 rewritten (committed)
+
+**G3: a test artefact.** The engine does what the test expects. The test ran under the default
+`widen`, where Room 2 detaches on the way (F7), and its `move` helper followed every id through
+`sharedFaceId`, which reads the rows' lineage (`jogOriginFaceId`, which the derived write-back
+writes "as today", `stored-rows.js`): given the Bedroom's own piece W3, it returned the shared
+stretch divided from it, already at y 3.6, so the controller sent a zero-distance drag ("applied",
+nothing changed). With `move_wall` and W3 dragged by its own id, W3 snaps to 3.6 and the Bedroom's
+bottom is straight, at all four zooms. Rewritten (core `fa4b5a3`): `move_wall` (F5, as W1) and
+the last drag by its own id. Core 953, 942 pass, 11 todo, 0 fail.
+
+**G9: what a push leaves in the following room doesn't come back.** The shared wall Split at x 3.5,
+the Bedroom's portion pushed 0.6 into Room 2: Room 2 wraps round the new 0.2 m shared step, its
+jog at x 3.3, its Split staying at (3.5, 3.8) on the moved line. The 0.2 m between its jog and its
+Split (y 3.8) is a wall of its own, W3.4: the corner block's material, where the step meets the
+pushed portion, covered by no other wall (F4). Dragged back, Room 2's face of the pushed portion
+(right of its Split) moves and W3.4 stays: a 0.2 × 0.6 m slit inside Room 2, which M7 refuses.
+The old engine put Room 2's Split on Room 2's jog (x 3.3), so everything right of it went back,
+and realigned it to 3.5 on closing; item 3's replay drags 79 and 171 are that second half (from
+the old engine's pushed state, the derived drag back leaves the rooms' Split points 0.2 m apart).
+The derived engine did the same before S1.
+
+Where it reaches: under `move_wall`; outside an entry `widen` applies the drag back and Room 2
+stays pushed (F7). **Inside an unsaved entry** the entry return (the kept notch, option 2) makes
+`widen`'s drag back return the whole wall first, so it meets the same M7 refusal: the normal web
+flow reaches it (corrected 2026-12-02; first reported as `move_wall` hosts only).
+
+Options: (a) fix now: the drag back carries, in the following room, the stretch between its jog
+and the dragged piece (or the push puts that room's Split on its jog, as the old engine), and the
+Split points realign when the jog closes (79/171); touches `face-plans.js`' following stretch and
+cut placement, to size with a prototype. (b) move G9 and the 79/171 alignment to queue item 3
+(a drag's leftover), the same mechanism (what a drag created stays behind instead of following
+its wall). (b) was chosen before the entry finding; asked again 2026-12-02.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -7010,7 +7044,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17 and G19 rewritten (W3; re-made geometry's ids) (2026-12-02); next G3+G9, G12, G11, G18, G15, G6 with the refusal wording, G20 (order agreed 2026-12-02), then S2, S3, S4 |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02); G9 diagnosed (decision open); next G12, G11, G18, G15, G6 with the refusal wording, G20 (order agreed 2026-12-02), then S2, S3, S4 |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 

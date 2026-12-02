@@ -3068,3 +3068,12 @@ again has new ids, the same label. Both accepted as rewrites; the tests compare 
 corpus an old record's first derived edit turns about a fifth of its walls round, for the release
 notes. Core 938 pass, 15 todo, 0 fail; commit core `6599049` (tests only). Details in
 `building-plan-ui.md`, "G17 and G19".
+
+### G3 and G9, diagnosed; G3 rewritten (2026-12-02, committed)
+
+G3 was the test: it ran under `widen` (Room 2 detaches, F7) and its helper sent the last drag to
+the wrong wall; rewritten with `move_wall` and the wall's own id (core `fa4b5a3`). G9 is real: a
+Split portion pushed into the neighbour and dragged back leaves a 0.2 m corner wall behind in the
+neighbour, which M7 refuses as a slit. It reaches the web too: inside an unsaved entry the entry
+return makes the drag back behave like `move_wall`. Fix now or with "a drag's leftover": open.
+Details in `building-plan-ui.md`, "G3 and G9".
