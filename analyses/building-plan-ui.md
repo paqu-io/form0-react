@@ -6079,7 +6079,7 @@ Where things stand (2026-12-01):
 | SW2 | The option removed outright, not kept as a no-op (L3; nothing was published). |
 | SW3 | The triage in three classes: **remove** (tests of the old engine's internals, the I2 operations), **rewrite** (the same scenario, expectations changed by agreed rules), **gap** (the derived engine misses what the old one does: brought to the maintainer before fixing). All 303 classified first; the table by group shown and approved by group before anything is removed or rewritten. |
 | SW4 | A3 in this round, its own last core unit: commands round what they write to the 0.1 mm grid; the validator's binding check relaxed to that tolerance; geometry nobody edits never rounded. |
-| SW5 | Checks at the switch: records written by the old engine open and round-trip (the fixtures and the corpus); the CLI, React, React Native and IFC exporter suites; the comparison harness with the old engine retires with it. |
+| SW5 | Checks at the switch: records written by the old engine open and round-trip (the fixtures and the corpus); the CLI, React, React Native and IFC exporter suites; the comparison harness with the old engine retires with it. For the release notes (2026-12-02, G17/G19): an old record's first derived edit writes its walls in W3's direction, about a fifth of them the other way round, their openings' offsets counted from the new start; nothing moves. |
 | SW6 | Hand test after S4: the CLI preview (no engine setting, edits work), mobile (now on the derived engine: room draw and move, wall drag, split), and a web smoke test (the test page already runs the derived engine). |
 
 Next: S1's triage table (the 303 failures by group and class), for approval by group.
@@ -6600,6 +6600,45 @@ errors.
 
 Hand-tested 2026-12-02: works (the join over Room 2's Split, its Rejoin). Commit: core `beb13f4`.
 
+### G17 and G19: rewrites, W3's direction and re-made geometry's ids (2026-12-02, committed)
+
+Diagnosed together (the Shared door moving in some variants): no door moves.
+
+- **G17 (4) and G19's door test (1).** In every failing variant the door spans x 3.6 to 4.5
+  before and after each drag. The derived write-back writes each wall in W3's canonical direction
+  (its reference row on side +1); a wall stored the other way runs the other way after an edit,
+  and its openings' offsets count from the other end, so the tests, which found the door by its
+  start (segment start + offset), saw its other edge, 0.9 m away. Which variants: the mirrored
+  test plans (made by negating a canonical plan's side signs), and G17's plain exterior one, where
+  Room 2's wall W5 takes the stretch over and its direction comes from Room 2's row.
+- **G19's reconciliation test (1).** With 0.2/0.5 the thicker shared wall notches Room 2; the
+  drag into the Bedroom removes the notch and the drag back makes it again where it was, the
+  same label on its step (W5.1), with new vertex ids and a new wall id. The reflection plays no
+  part (the plain plan does the same). The derived engine keeps no memory of geometry an earlier
+  edit removed; Undo restores the ids. A step with answers of its own can't go (G7).
+- Earlier guess not borne out: no floating-point ties, nothing for S3.
+
+Measured on item 3's corpus (names mapped): the first derived write-back turns 1318 of 6077 walls
+the other way in 582 of 798 floors (and every wall of 24 mirrored test floors): 1154 exterior
+walls the old engine stored with their room side at −1, 382 shared walls; 65 openings stand on
+them. They don't move; their offsets change once.
+
+Agreed 2026-12-02: (a) for both, as rewrites (as G5 and G14): W3 stands; geometry that goes and
+comes back is new. Not chosen: keeping a surviving wall's stored direction (W3 changed, which
+sides, Front and the outside face rely on); reusing ids by matching earlier plans (needs history
+the derive doesn't have).
+
+**Core** (`6599049`, tests only): `openingSpans` (helper: openings by their two ends in either
+order); `automatic-boundaries:94` (×4) and `drag-regressions:406` compare spans;
+`reconciliation:141` checks corner positions and wall labels. Core 953, 938 pass, 15 todo, 0
+fail; format and lint clean. Nothing visible: checked through the suite.
+
+Release note (SW5, the queue's item 6): the first derived edit of a record the old engine wrote
+writes its walls in W3's direction; about a fifth of the walls run the other way and their
+openings' offsets count from the new start; nothing moves. A consumer reading offsets with their
+wall's axis (the IFC exporter) stays consistent; one diffing records sees those offsets change
+once.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -6643,7 +6682,9 @@ Order agreed 2026-12-01 (each unit aligned first):
    and mobile `feat/ui-refresh`), nothing published; web tests run against local core through the
    harness. When to merge and publish core (after the switch, or after step 5) to decide. With it:
    the commands an AI can call (`set_length`, `create_free_wall`, `create_beam`, `resize_column`,
-   `split_face`, …) documented (form0-docs-zudoku).
+   `split_face`, …) documented (form0-docs-zudoku). Release notes: an old record's first derived
+   edit turns about a fifth of its walls to W3's direction, their openings' offsets counted from
+   the new start (SW5, "G17 and G19").
 
 Small, any time: the surfaces' invariants over the F4 corpus; surfaces in the derive output; Esc
 in the "n issues" list inside a dialog; the mobile fixture "Native titles a room screen with its
@@ -6969,7 +7010,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1 (2026-12-02); next G17+G19, G3+G9, G12, G11, G18, G15, G6 with the refusal wording, G20 (order agreed 2026-12-02), then S2, S3, S4 |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17 and G19 rewritten (W3; re-made geometry's ids) (2026-12-02); next G3+G9, G12, G11, G18, G15, G6 with the refusal wording, G20 (order agreed 2026-12-02), then S2, S3, S4 |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 

@@ -3058,3 +3058,13 @@ Core 932 pass, 21 todo, 0 fail; corpus and captures unchanged; the replay change
 (a pushed Split portion dragged back, whose Split points stay apart, now noted under G9).
 Hand-tested on `state-g21-apart.json`; commit core `beb13f4`. Details in `building-plan-ui.md`,
 "G21".
+
+### G17 and G19: rewrites (2026-12-02, committed)
+
+No door moves in these tests: the derived engine writes each wall in W3's direction, so a wall
+stored the other way runs the other way after an edit and its doors' offsets count from the other
+end (the tests found the door by its start). And a notch a drag removed and the drag back made
+again has new ids, the same label. Both accepted as rewrites; the tests compare positions. On the
+corpus an old record's first derived edit turns about a fifth of its walls round, for the release
+notes. Core 938 pass, 15 todo, 0 fail; commit core `6599049` (tests only). Details in
+`building-plan-ui.md`, "G17 and G19".
