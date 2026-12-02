@@ -6356,6 +6356,62 @@ Hand-tested 2026-12-02: works (the capture, the drag, W2.1 created). Seen, minor
 selected 0.075 m W2.1 shows a small mark to the right of its grip, and its label ("W2.1 · plaster:
 none") is cut off on the left. Commit: core `079cc2d`.
 
+### G4b: a growing room's return continues the other room's wall (2026-12-02, hand-tested, committed)
+
+A2 as agreed. Prototyped first: A2 alone gave the old engine's outlines, but dragging back made the
+return slide shut instead of closing like a step, and the moved station landed 3.6 cm off the
+contact's end (it moves square to the slanted wall while the Bedroom's corner moves along x = 5):
+an extra vertex where G4a had made pushed-and-back exact. Agreed 2026-12-02: fix that in G4b
+(option 1), with `boundary-edits.js` (297 lines) split first.
+
+**Core.**
+
+- Extraction, a pure move (its own commit): `derive/stretch-ends.js` (new) holds `leavePassed` and
+  the four end reconnections (slide, bend, jog, shift) of `moveRoomStretch`, on the stretch's
+  working state; `boundary-edits.js` 297 → 161 lines.
+- A2 (`face-plans.js`, `junction-allowance.js`): `junctionReturn(…, onRoomFace)`. A shrinking
+  room's return stands outside the other room's adjoining wall, as before; a growing room's on
+  that wall's room face, so its own wall continues it. It may stand short of the contact's end (by
+  up to the wall's width).
+- A contact's end follows the other room's corner along the line (`cornerFollow`: Δ·(d·t)/(d·n),
+  d the other room's adjoining wall; zero on a square plan), so the moved station lands at the
+  contact's end, not its square image.
+- Closing a return along another wall (the moved line back on the parallel line beyond it) works
+  as closing a step: the return goes and the stretch regained continues the line beyond.
+- `stretch-ends.js` (`leaveAroundReturn`): moved vertices a return's top reached or passed leave
+  the line, and so do automatic stations kept between the stretch's end and a return's foot.
+  `boundary-rebuild.js`: a regained stretch that reads back past the old line's end belongs to the
+  nearest edge there.
+
+**What changes.**
+
+- Room 2 pushed 0.3 into the Bedroom (either corner moved): its return lies on x = 5, the old
+  engine's outline. Pushed further or partly back, it slides along that line.
+- Pushed and back, dragged away and back (`move_wall`), and the Bedroom's side out and back in an
+  entry (`widen`): both rooms return; G4a's leftover station at (5.012, 2.841) is gone.
+- Item 3's comparison (351 drags of the old engine, replayed): 8 more face drags give the old
+  engine's outlines (the slanted re-edits, 297 to 390), 217 of 265 in all; corner drags and
+  refusals unchanged.
+- A slid corner out and back (corner 1) still doesn't return ("G4, diagnosed"); the Bedroom's
+  return there now runs on Room 2's west wall line.
+
+Tests: core 943, 904 pass, 39 todo, 0 fail; format and lint clean. The extraction alone: 939,
+884 pass, 55 todo, as HEAD.
+
+- `building-plan-derived-oblique-returns` (new, 4): the growing return on x = 5; a return short of
+  the contact's end leaving nothing of the old line; a further push or pull sliding along it; dragged
+  away and back, and out and back in an entry, both rooms returning. All four fail on HEAD's code, as do the 16 junctions variants.
+- `junctions:149`: the 16 +0.3 variants run again (G4b). G4a's pushed-and-back test passes as
+  before.
+
+Headless: through the canvas controller with the page's policy (`widen`), on
+`captured/state-g4a-slanted.json`: Room 2's W3.1 pushed 0.3 m into the Bedroom makes its return
+W5.1 on x = 5 (2.538 to 2.84). `captured/state-g4b-pushed.json` is that result; on the page Room
+2's entry lists W5.1, no page errors. The drag back in an entry is the new test's last case.
+
+Hand-tested 2026-12-02: works (Room 2 pushed, further and partly back, back to the start; the
+Bedroom's side out and back). Commits: core `0190dd0` (the extraction), `d89f946` (G4b).
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"

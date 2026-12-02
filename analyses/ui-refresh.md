@@ -2991,5 +2991,16 @@ neighbour's wall. With it, a stretch next to a cap takes that cap's source, and 
 two caps of one source goes (a moved line's old station). In the captured meander draft W3.2 (a
 0.128 m remainder in Room 2's corner block) becomes a cap. Core 884 pass, 55 todo, 0 fail.
 Hand-tested; commit core `079cc2d`. Seen: a selected very short wall shows a stray mark beside its
-grip and a label cut off on the left (minor, later). D11 (run and rise) confirmed as step 6's. Details in `building-plan-ui.md`, "G4, diagnosed" and
+grip and a label cut off on the left (minor, later). D11 (run and rise) confirmed as step 6's.
+
+### G4b: a growing room's return continues the other room's wall (2026-12-02, hand-tested, committed)
+
+On a slanted shared wall pushed into the neighbour, the growing room's return where the shared
+stretch ends now runs along the neighbour's wall (its own wall continuing it), as the old engine
+did and as a shrinking room's return already ran; pushed further or back it slides along it. Two
+rules keep the drag back exact: the contact's end follows the neighbour's corner along the line,
+and a return closed by the drag back goes as a closed step does. G4a's leftover station after a
+drag away and back is gone too. `boundary-edits.js` was split first (`stretch-ends.js`, the end
+reconnections). Core 904 pass, 39 todo, 0 fail. Hand-tested; commits core `0190dd0` (the
+extraction) and `d89f946`. Details in `building-plan-ui.md`, "G4b". Details in `building-plan-ui.md`, "G4, diagnosed" and
 "G4a".
