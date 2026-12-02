@@ -73,7 +73,7 @@ listed there.
 
 ## Gaps
 
-Fixed: G7 (2026-12-02, core `47cce3c`). "To diagnose" means the symptom is measured but the cause is not traced.
+Fixed: G7 (2026-12-02, core `47cce3c`). Not a gap: G8 (R1, rewritten 2026-12-02, core `fee66d0`). "To diagnose" means the symptom is measured but the cause is not traced.
 
 | Gap | Tests | What the derived engine does | Today / the rule |
 | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ Fixed: G7 (2026-12-02, core `47cce3c`). "To diagnose" means the symptom is measu
 | G5 | 10 | With `inheritedChangePolicy: 'ask'`, these face drags no longer ask (applied, today pending). By F1/F3/R1 the new jogs copy the adjacent part and land at the resolved width, so nothing inherited changes. **Accepted 2026-12-01: rewrite** | Today asked "Keep previous values?" |
 | G6 | 1 | The face-collapse refusal reads "This edit would collapse a wall." with no way out | Today's and the derived corner's say what to do ("Try a smaller move.") |
 | G7 | 2 | **Data loss.** Closing a jog whose wall has its own answer (height 2.6) applies, and the answer is gone. **Fixed 2026-12-02** (`47cce3c`): only a height was lost (a value already refused); `retirementSurvivor` ignored an automatic piece's height as well as its thickness. The height now counts; the thickness still doesn't (F3, F7 write it). `reconciliation:260` moved to the rewrites (its answer is a value; it only failed on finding the return) | Today refuses; I3 (b): a retiring row with answers refuses (`wall_retirement_conflict`) |
-| G8 | 1 | Dragging the Bedroom's unshared south piece 0.6 down beside Room 2's 500 mm interior wall reshapes Room 2 (its top moves from 3.2 to 3.5 for x 3 to 5.2), under `widen` and `move_wall` | Today refuses (`wall_clearance_conflict`); R1: existing faces hold |
+| G8 | 1 | Dragging the Bedroom's unshared south piece 0.6 down beside Room 2's 500 mm interior wall reshapes Room 2 (its top moves from 3.2 to 3.5 for x 3 to 5.2), under `widen` and `move_wall`. **Not a gap (2026-12-02):** Room 2's top moves in the fixture's setup (the floor's interior walls set to 0.5), on both engines; the drag follows R1 (Room 2 holds, the Bedroom's jog lands 0.5 m from Room 2's west face, 0.1 m shared), the mirror of `derived-face-contacts:151`. Rewritten (`fee66d0`) | Today refuses (`wall_clearance_conflict`); R1: existing faces hold |
 | G9 | 1 | A Split portion of the shared wall pushed 0.6 into Room 2 can't be dragged back with `move_wall`: M7 refuses ("a slit against Room 2's own wall"). To diagnose | Today returns; with `widen` Room 2 stays pushed (F7, agreed) |
 | G10 | 1 | After the Bedroom moves away, both rooms keep one cut id, so a Rejoin in one room may rejoin the other's. To diagnose | Today gives the moved room's copy its own id |
 | G11 | 5 | Straightening a partition return that holds a window refuses with `partition_alignment` ("Keep this return parallel"), so the opening-removal flow can't resolve it. Also `cuts:781` (×4) after its J5 rewrite (S1) | 4d: the confirmation flow removes it (`opening_cut_requires_confirmation`) |

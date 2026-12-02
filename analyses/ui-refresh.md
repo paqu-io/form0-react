@@ -2958,3 +2958,10 @@ core ignored an automatic piece's height when looking for a surviving wall; now 
 the thickness still doesn't (contacts and widening write it). Closing such a jog refuses, the
 return outlined; the entry's Reset lets it close. Core 855 pass, 75 todo, 0 fail. Hand-tested;
 commit core `47cce3c`. Details in `building-plan-ui.md`, "G7".
+
+### G8: not a gap, R1 (2026-12-02, committed)
+
+The triage's "Room 2 reshaped" came from the test's setup (interior walls at 0.5), not the drag.
+The drag follows R1: Room 2 holds, the Bedroom's jog lands at the shared width. Test rewritten,
+core `fee66d0`. Seen on the page: the drag's leftover ends as caps, which can't be clicked;
+recorded under the queued "drag's leftover". Details in `building-plan-ui.md`, "G8".

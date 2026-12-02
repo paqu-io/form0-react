@@ -6181,6 +6181,30 @@ Hand-tested 2026-12-02: works (the state, then from scratch; Reset lets the jog 
 during the test: why a separate W3.2 can't keep its own height. It can while it exists; only the
 0.60 m return that the drag removes refuses. Commit: core `47cce3c`.
 
+### G8: not a gap, R1 (2026-12-02, committed)
+
+The triage read "Room 2 reshaped" into the drag; it was the test's setup. Setting the floor's
+interior walls to 0.5 moves Room 2's top from 3.2 to 3.5 on both engines (the shared wall grows
+towards it). The drag (the Bedroom's own south piece, W3, 0.6 m outward beside Room 2's west wall)
+follows R1 (item 3): Room 2 holds; the Bedroom's face reaches 3.6 for x 0 to 2.5 and its jog lands
+at x 2.5, 0.5 m (the interior width) from Room 2's west face; the two share 0.1 m (W8.1, 0.5 m).
+The old engine refused (`wall_clearance_conflict`). It is the mirror of
+`derived-face-contacts:151` ("an exterior portion returns across an interior-500 junction"), and
+the same before S1 with the derived engine on.
+
+**Core.** `reconciliation:634` rewritten (`fee66d0`): the drag applies, Room 2 holds and gains only
+the contact's end (3, 3.6), the Bedroom's outline, the 0.5 m contact; one drag or two give the same
+plan. Core 930, 856 pass, 74 todo, 0 fail.
+
+Seen on the page (`captured/state-g8-interior-500.json`, then a few drags; saved as
+`state-2026-12-02T10-00-10-300Z.json`, the same plan as one drag, valid): the 0.60 m return can't
+be clicked and looks thick. Core's derive shows why: the part of the dragged face the drag can't
+take is caps, (3, 3) to (2.5, 3) of W3.1 and the return's upper 0.5 m (2.5, 3) to (2.5, 3.5) of
+W8.1; only its last 0.1 m is a row (W8.1). By F4′ a cap has no row, so a click finds nothing. The
+material behind them is the corner where the two 0.5 m walls meet (the state sets interior walls to
+0.5). Recorded under "A drag's leftover" (queue item 3), with a candidate: a click on a cap selects
+its source wall.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -6203,7 +6227,9 @@ Order agreed 2026-12-01 (each unit aligned first):
    export (`form0-exporter-ifc`), whose geometry these change. The open decisions of the mockups
    page that belong to step 6 (D11 among them) settled there.
 3. **A drag's leftover** (core design round, on one engine): see item 2 of the queue of
-   2026-11-23; caps must follow their source wall's drags first.
+   2026-11-23; caps must follow their source wall's drags first. Also seen at G8 (2026-12-02):
+   a drag's leftover that ends as caps can't be clicked (caps have no row); candidate: a click on
+   a cap selects its source wall.
 4. **The small web items, finished or dropped before mobile copies them:** a read-only length's
    tooltip per reason (core says why it is fixed); Split starting on the selected wall; a pill
    layout avoiding other pills and the room's name (4d-1b's C); arrow-key nudges (C7); an edit that
@@ -6541,7 +6567,7 @@ one combined core operation is the clean way.
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1 and G7 done and committed (2026-12-02); next G8, then the other gaps, S2, S3, S4 |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1 and G7 done and committed, G8 rewritten as R1 (2026-12-02); next G13, then the other gaps, S2, S3, S4 |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 
