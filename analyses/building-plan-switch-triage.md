@@ -1,0 +1,367 @@
+# The switch, S1: triage of the old engine's tests
+
+Status: **2026-12-01, approved:** groups R1 and W1 to W8 as proposed; G5 and G14 accepted as
+rewrites (the derived behaviour stands); sibling suites triaged in S4. The rule for what follows:
+the derived engine's manually tested behaviour does not change; a change comes only where a test
+found something the manual rounds missed (a gap), each discussed first. Part of "The switch: SW1
+to SW6" in `building-plan-ui.md`. Measured in a throwaway worktree of form0-core at `e3d0e09`.
+
+**2026-12-02: S1 committed** (core `91084e8`, hand-tested). What changed against this triage
+while building it: "S1 as built", below.
+
+## How it was measured
+
+S1 was simulated in the worktree, then the core suite was run (928 tests):
+
+1. `derivedCommands` ignored: every session and canvas controller runs the derived engine, whatever
+   a caller passes (`session.js`, `canvas-controller.js`, `transactions.js`).
+2. The four I2 operations refuse (`split_wall`, `separate_wall`, `join_walls`, `bind_faces`).
+3. The example (`examples/building-plan/create-example.js`) and the core fixtures that used
+   `bind_faces` (reconciliation, model, records) rebuilt on derived commands, as decided
+   2026-12-01 (a). Rooms 0.2 m apart join on `create_room` (D2); the door goes on the shared wall,
+   at the same place (4.5 → 3.6 on y 3.1).
+
+| Run | Core failures |
+| --- | --- |
+| Default flipped (as measured 2026-12-01) | 303 |
+| Option ignored | 310 (7 tests build the old engine on purpose) |
+| Option ignored, example rebuilt on derived commands | 264 |
+| **S1 simulated (all of the above, I2 refused, fixtures rebuilt)** | **272: the population classified below** |
+
+The 303 included noise: with only the default flipped, `create_room` ran derived and `bind_faces`
+still ran old, a mixed state no host will have.
+
+The derived example's names (W7: "the shared stretch is new"):
+
+| | Shared wall (Shared door) | Bedroom's remainder | Room 2's remainder |
+| --- | --- | --- | --- |
+| Today | W3 | W3.2 | W3.1 |
+| Derived | W3.1 | W3 | W5 |
+
+The Bedroom's faces also come in another order (remainder at index 2, shared wall at 3), and every
+face id of the example changes. To separate names from behaviour, the worktree mapped the old
+names, ids and face indexes in the failing tests, made the test helper `originalFaces` take faces in
+outline order (it deduplicated by the old engine's lineage, which derived faces don't carry), and
+ran the suite again with `sharedWallDrag: 'move_wall'` for F5. What passed after each step is
+classified by that step; what still failed was read test by test, with probes of the derived result
+against today's engine. The probe edits are a draft for S1's rewrites (43 files, kept as a patch
+outside the repositories).
+
+## Summary by group
+
+| Group | Class | Tests (sites) | What the rewrite or removal does |
+| --- | --- | --- | --- |
+| R1 Old engine only | remove | 7 (4) | `normalizePhysicalPieces` after `bind_faces` (v2-pieces 2); the old engine's version of the four R1 scenarios (reconciliation 4, asserted on the derived core by derived-face-contacts); "no bend corners on today's engine" |
+| W1 F5 | rewrite | 21 (9) | Legacy drag tests pass `sharedWallDrag: 'move_wall'` (F5: "legacy tests that encode today's behaviour pass `move_wall` at the switch"). All 21 pass so |
+| W2 I2 | rewrite | 9 (9) | `split_wall` becomes `split_face`; contacts made by `create_room` (D2) instead of `bind_faces`; the door-cut confirmation asked by the room's `create_room` |
+| W3 Comparisons and the option | rewrite | 6 (6) | Drop the "today's engine" half of six tests; `derived-hosts` asserts the derived core without the option (SW2) |
+| W4 F4 | rewrite | 12 (6) | A notch or setback step is a wall (one more wall while notched); the old "profile, not a wall" assertions go; the normalization of an old captured state gives 21 walls, not 15 (to check against F4 when rewriting) |
+| W5 D2 | rewrite | 5 (5) | Floors with rooms one wall apart but unbound can't be made by commands any more (`create_room` joins them); build them as data. These test the derived write-back itself |
+| W6 Identity and answers | rewrite | 12 (11) | W5/W7 identity (a moved-away room's shared stretch goes back to the stationary room's wall, the door keeping its place; a shared stretch is a new wall; the retained Split piece keeps the id); joins and Rejoin ask which values to keep (2026-11-16) instead of refusing; one refusal changes code (`cut_not_aligned`) |
+| W7 Other agreed rules | rewrite | 9 (5) | J5 (a partition portion and its return stay joined); a tail past Room 2 is an exterior wall at the exterior width; W3 orientation (no unshared side runs against its wall) |
+| W8 Names | rewrite | 108 (86) | The example's new names, ids and face order; helpers and fixtures that read the old engine's lineage, station markers or row indexes. All 108 pass once mapped |
+| G Gaps | gap | 83 (32) | 19 gaps, below |
+
+Total: 272 (7 remove, 182 rewrite, 83 gap).
+
+Also in S1's scope, not failing: 11 engine comparisons that pass once both halves run derived
+(`derived-split-points` 2, `derived-corner-commands` 2, `derived-thickness`, `derived-openings`,
+`derived-partitions`, `derived-data`, `derived-cut-commands`, `derived-corner-junctions`,
+`free-wall-lines`): drop their old half (rewrite, with W3). Tests that import the old engine's
+modules directly (repair passes, reconcile and rebind, today's geometry) pass in S1 and go with S2,
+listed there.
+
+## Gaps
+
+None fixed yet. "To diagnose" means the symptom is measured but the cause is not traced.
+
+| Gap | Tests | What the derived engine does | Today / the rule |
+| --- | --- | --- | --- |
+| G1 | 2 | A Split portion that collapses onto a corner leaves its cut on that corner ((9, 6.2) keeps `editingCutId`) | Today retires the cut (`56cd5e5`); I3 (b) |
+| G2 | 15 | Walls created by some derived edits (corner moves, Rejoin, split jogs) lack the empty `providerOverrides` and `repeatable` the record reader adds: the save-and-reload round trip is not exact (same data) | SW5: records round-trip |
+| G3 | 4 | With `move_wall`, dragging the Bedroom's remaining piece into line with the moved shared portion returns "applied" with nothing changed (revision unchanged). To diagnose | Today makes the rectangle |
+| G4 | 24 | A diagonal shared wall moved: the jog where the shared stretch ends runs along the drag ((4.976, 2.535) → (5.012, 2.539) → (4.976, 2.837)), not on the Bedroom's wall line x = 5, and isn't marked a station; with `move_wall` the Bedroom's far end doubles back ((3.024, 2.704) → (2.988, 2.699) → (3.024, 2.401)) | Today's jog lies on x = 5; no rule names the derived one |
+| G5 | 10 | With `inheritedChangePolicy: 'ask'`, these face drags no longer ask (applied, today pending). By F1/F3/R1 the new jogs copy the adjacent part and land at the resolved width, so nothing inherited changes. **Accepted 2026-12-01: rewrite** | Today asked "Keep previous values?" |
+| G6 | 1 | The face-collapse refusal reads "This edit would collapse a wall." with no way out | Today's and the derived corner's say what to do ("Try a smaller move.") |
+| G7 | 3 | **Data loss.** Closing a jog whose wall has its own answer (height 2.6) applies, and the answer is gone | Today refuses; I3 (b): a retiring row with answers refuses (`wall_retirement_conflict`) |
+| G8 | 1 | Dragging the Bedroom's unshared south piece 0.6 down beside Room 2's 500 mm interior wall reshapes Room 2 (its top moves from 3.2 to 3.5 for x 3 to 5.2), under `widen` and `move_wall` | Today refuses (`wall_clearance_conflict`); R1: existing faces hold |
+| G9 | 1 | A Split portion of the shared wall pushed 0.6 into Room 2 can't be dragged back with `move_wall`: M7 refuses ("a slit against Room 2's own wall"). To diagnose | Today returns; with `widen` Room 2 stays pushed (F7, agreed) |
+| G10 | 1 | After the Bedroom moves away, both rooms keep one cut id, so a Rejoin in one room may rejoin the other's. To diagnose | Today gives the moved room's copy its own id |
+| G11 | 5 | Straightening a partition return that holds a window refuses with `partition_alignment` ("Keep this return parallel"), so the opening-removal flow can't resolve it. Also `cuts:781` (×4) after its J5 rewrite (S1) | 4d: the confirmation flow removes it (`opening_cut_requires_confirmation`) |
+| G12 | 2 | Resetting a Split piece's thickness (0.4 back to inherited) refuses (`wall_retirement_conflict`): the notch step the thickening made (a wall, F4) holds copied answers (F1) and can't retire. Also `cuts:378` after its W6 rewrite (S1). To diagnose | Today applies |
+| G13 | 10 | Rooms 0.4 m apart with 0.4 m exterior walls (interior default 0.2) stay two exterior walls in one 0.4 m band: no shared wall, validation passes, no question | Today `bind_faces` made the shared wall and asked about its thickness; with I2 gone nothing does |
+| G14 | 1 | A return continuing W2, whose thickness is explicitly unknown, is placed instead of refusing, at the wall's last width (4b). **Accepted 2026-12-01: rewrite** | Item 3 rule 3: `unknown_wall_thickness` |
+| G15 | 1 | `create_wall` accepts a free wall partly outside its room; the next edit of the floor then refuses (`free_wall_outside_room`) | D8: refuse at creation |
+| G16 | 1 | `resize_room` on an unshared room moves a door proportionally (offset 1 → 1.29, its centre scaled) | Item 3 rule 4: openings keep width and distance from the unchanged end (today 2) |
+| G17 | 4 | Repeated outward and return drags of W2 (4, −2, −2, 5, −5) shift the Shared door in 4 of 16 variants. To diagnose | Today keeps it |
+| G18 | 1 | `resize_face` with `pinnedFaceIds` asks a question instead of refusing (`pinned_wall_conflict`): pinned faces may not be enforced. To diagnose | Today refuses |
+| G19 | 2 | On the reflected plan (−0.61, −1) a 0.5 m jog drag moves the Shared door; the other three orientations keep it. Also `reconciliation:139` 0.2/0.5 with `move_wall` (S1): after the drag out and back the area returns but a corner's vertex id is renewed. To diagnose | Today keeps it |
+
+Most serious first: G7 (answers lost), G8 (a stationary room reshaped), G13 (a contact that can't
+form), G16 (a door moved by a resize), G4 (diagonal shared walls), G2 (round trip).
+
+## Sibling suites
+
+Run against the same worktree, each also on HEAD for a baseline:
+
+| Suite | With the option ignored | With I2 refused |
+| --- | --- | --- |
+| CLI (327) | 11 new: derived-engine 2, drawing 4, managed-canvas 4, pending-properties 1 (2 "Add beams" fail on HEAD too) | 43: its fixture (`tests/fixtures/building-plan-v2.js`) uses `bind_faces` |
+| React Native, node (196) | 4 new, `building-plan-touch` | 14: the touch fixture uses `bind_faces` |
+| React Native, jsdom fixtures (69) | 1 new (the engine option test); "Rooms 2" fails on HEAD too | not rerun |
+| React (648) | none new (the 6 known worker tests) | not rerun; `worker-record-path` uses `bind_faces` |
+| IFC exporter | doesn't import form0-core | |
+
+Proposed: these are triaged in S4, per repository, after their fixtures are rebuilt like core's,
+and brought here before anything is removed. React Native's touch tests are reworked in step 5
+anyway; S4 only keeps them consistent with one engine.
+
+## S1 as built (2026-12-02)
+
+- **Routing**, `derive/plan-data-commands.js`: `create_floor`, `remove_floor` and an empty batch
+  are data edits, with the same results as HEAD with the derived engine on (54 of 54 checks, over
+  the example and 13 captured plans). A batch mixing data and geometry refuses with
+  `invalid_batch` (the old engine's code for bad batches); the four I2 operations refuse with
+  `unknown_operation`.
+- **Gap tests** are `todo` with their gap id and keep today's expected results; a gap's fix turns
+  its tests back on. 78 in all: the 83 above less G5 and G14 (11, rewritten), plus 6 found while
+  rewriting:
+  - `cuts:378` (W6): after the name fix, resetting the thicker Split piece refuses (G12).
+  - `cuts:781` (W7, ×4): the J5 rewrite holds, then straightening refuses (G11).
+  - `reconciliation:139` 0.2/0.5: not among the 272, as it passed with the default `widen`. The
+    W1 rewrite passes `move_wall` to the test, which 0.5/0.2 needs; 0.2/0.5 then renews a corner's
+    vertex id after the drag out and back, though the area returns (G19). No drag mode
+    reproduces today for both pairs.
+- `boundaries:77` asserts the door's world position (its ids changed with the example).
+- `fixtures/building-plan-corner-junctions-today.json`: the outlines today's engine gave after each
+  step, recorded on HEAD, so `derived-corner-junctions` still compares against them.
+- `v2-pieces` deleted (R1). The example and `tests/helpers/building-plan-v2.js` built without
+  `bind_faces` (`originalFaces` in outline order; `sharedFacePair`).
+- Core 921 tests: 843 pass, 78 todo, 0 fail; lint and format clean. React: only the 6 known worker
+  failures. CLI and React Native fail on their fixtures' `bind_faces` (43 and 14), as expected:
+  S4 rebuilds them.
+
+## Tests
+
+### R1: Tests of the old engine only (7)
+
+| Test | Class | Reason |
+| --- | --- | --- |
+| `free-wall-bend:163` no bend corners on today’s engine | remove | the old engine's half only ("no bend corners on today's engine") |
+| `reconciliation:298` an exterior portion returns across an interior-500 junction (2.9) (×4) | remove | the old engine's version of the four R1 scenarios; derived-face-contacts:152 asserts them on the derived core (decided in item 3: "the four R1 tests change") |
+| `v2-pieces:33` partial sharing divides into straight owners with consistent adjacency even when values match | remove | tests the old engine's normalizePhysicalPieces after bind_faces (I2, S2 module); partial contacts are covered by derive-identity |
+| `v2-pieces:62` adjacency division is independent of orientation | remove | as above (orientation) |
+
+### W1: F5: legacy drag tests pass `move_wall` (21)
+
+| Test | Class | Reason |
+| --- | --- | --- |
+| `axes:279` a reversed split diagonal cannot cross stationary construction at its held cut (false) (×2) | rewrite | F5: with move_wall the drag still refuses, as invalid_room_geometry ("would collapse a wall", see G6), not wall_clearance_conflict; with widen Room 2 detaches (F7) and the result is valid |
+| `boundaries:508` local physical pieces reconcile automatic contacts during return movement (-0.6) | rewrite | F5: today's shared-wall drag; pass sharedWallDrag 'move_wall' (passes so) |
+| `footprints:334` jog alignment uses the adjacent physical wall thickness and keeps the active face fixed | rewrite | F5: today's shared-wall drag; pass sharedWallDrag 'move_wall' (passes so) |
+| `jogs:87` straight realignment removes automatic returns and retains adjacency boundaries (false) (×2) | rewrite | F5: today's shared-wall drag; pass sharedWallDrag 'move_wall' (passes so) |
+| `junctions:149` a shared diagonal can move after corner 1, distance=-0.3, angle=0, grouped=false (×8) | rewrite | F5: today's shared-wall drag; pass sharedWallDrag 'move_wall' (passes so) |
+| `reconciliation:90` shared-wall return reconciles automatic shoulders (0.2/0.2) (×3) | rewrite | F5: today's shared-wall drag; pass sharedWallDrag 'move_wall' (passes so) |
+| `reconciliation:139` a reflected diagonal shared wall returns without moving far corners (0.5/0.2) | rewrite | F5: today's shared-wall drag; pass sharedWallDrag 'move_wall' (passes so) |
+| `reconciliation:176` changing the floor thickness after a jog uses the same reconciliation as a provider-first edit | rewrite | F5: today's shared-wall drag; pass sharedWallDrag 'move_wall' (passes so) |
+| `reversals:53` shared-face reversal keeps a single material band (down=true, grouped=false) (×2) | rewrite | F5: today's shared-wall drag; pass sharedWallDrag 'move_wall' (passes so) |
+
+### W2: I2: `bind_faces` and `split_wall` replaced (9)
+
+| Test | Class | Reason |
+| --- | --- | --- |
+| `cuts:690` an editing cut can revisit a previously joined straight wall position | rewrite | I2: split_wall becomes split_face (same scenario) |
+| `model:368` construction split and join preserve distinct facing extents, questions and opening identities | rewrite | I2: split_wall becomes split_face (same scenario) |
+| `model:410` bounded size preservation propagates only through the explicitly supplied room group | rewrite | I2: three rooms 0.2 m apart join on create_room (D2); drop the binds |
+| `model:461` physical owners preserve distinct overrides and reject a lossy Rejoin | rewrite | I2: split_wall becomes split_face |
+| `v2:223` equal physical defaults do not ask when only adjacency or sources change | rewrite | I2: the contact is made by the second room's create_room (D2), not bind_faces (passes so) |
+| `v2:232` a physical edit from either room addresses the complete shared piece | rewrite | as v2:223 |
+| `v2:388` splitting a previously detached piece compares defaults with its immediate physical parent | rewrite | as v2:223 |
+| `v2:550` incompatible room providers require a canonical shared resolution | rewrite | as v2:223 |
+| `v2:676` a required adjacency division through an opening preserves accepted data pending recovery | rewrite | I2: the second room's create_room itself asks to confirm the door cut (opening_cut_requires_confirmation), then applies with removeOpeningIds |
+
+### W3: The old engine’s half of a comparison, and the option (SW2) (6)
+
+| Test | Class | Reason |
+| --- | --- | --- |
+| `attached-follow:61` a free wall’s end on a face follows it, out and in; too short, or touching nothing: refused | rewrite | drop the "today's engine: it stays" half |
+| `beam-follow:159` touching nothing it keeps its place; resting on a column it does not follow it | rewrite | drop the "today's engine: nothing follows" half |
+| `derived-hosts:17` the record session runs geometry commands on the derived core when hosts ask | rewrite | SW2: the option goes; assert the record session runs the derived core (carvedRoomIds), no loop over the option |
+| `derived-hosts:31` the canvas controller runs geometry commands on the derived core when hosts ask | rewrite | SW2: as above, for the canvas controller |
+| `derived-split-points:93` a corner sliding past a cut on the adjoining wall retires that cut (I3; today refuses) | rewrite | I3 comparison: drop the "today refuses" half |
+| `room-contents:278` today’s engine, and an entry’s empty batch: no free wall rule | rewrite | drop the old-engine half; keep "an entry's empty batch has no issues" |
+
+### W4: F4: a whole room line is a wall, not a cap (12)
+
+| Test | Class | Reason |
+| --- | --- | --- |
+| `drag-regressions:103` thickness setbacks have a material profile without another physical owner (0) (×2) | rewrite | F4: the setback's step and the 0.5 m shoulder are walls on the derived core; the old "profile, not a wall" assertions go |
+| `drag-regressions:210` material profiles keep nested inspection rows on the retained physical source only | rewrite | F4: wall count 10 while notched; the inspection rows stay on the source only (passes without the count) |
+| `drag-regressions:282` a genuine short jog return stays physical even inside the incident material bands (0) (×2) | rewrite | F4: the 5 cm jog is a whole room line, so a wall; assert that wall, not the old segment.junction marker |
+| `junction-profiles:241` thickening completes the outer corner and reconciles the clear room (0, 1) (×4) | rewrite | F4: the notch step of the thicker shared wall is a wall (count +1 while notched); "no new physical owner" is the old cap rule |
+| `normalization:169` the portable canvas exposes real corners and owners after normalization | rewrite | F4/D2 on an old captured state: any derived edit derives the floor, every whole room line is a wall (21, today's normalization pass leaves 15); check the 21 against F4 when rewriting |
+| `normalization:237` shared ownership and cap normalization are independent of world axes (-1) (×2) | rewrite | as normalization:169 (rotated) |
+
+### W5: D2: “unbound” floors built as data (5)
+
+| Test | Class | Reason |
+| --- | --- | --- |
+| `derive-identity:41` a partial contact keeps both walls on their remainders; the shared stretch is new | rewrite | D2: unboundFloor() relies on create_room leaving rooms one wall apart unbound; on the derived core they join at once. Build the unbound floor as data (these test the derived write-back itself) |
+| `derive-identity:72` a join keeps every answer or asks; the stationary room keeps its wall | rewrite | as derive-identity:41 |
+| `derive-identity:106` a wall wholly in contact becomes the shared wall; the longer wall keeps a remainder | rewrite | as derive-identity:41 |
+| `derive-identity:158` a wall divides when its rooms change: copies keep answers and custom rows | rewrite | as derive-identity:41 (and names) |
+| `derive:111` rooms exactly a thickness apart are one shared wall, even before they are bound | rewrite | D2: create_room already joins rooms one wall apart, so "stored walls stay apart" can't be set up by commands; build the unbound floor as data |
+
+### W6: Identity and answers by W5/W7, joins and Rejoin that ask (12)
+
+| Test | Class | Reason |
+| --- | --- | --- |
+| `boundaries:286` new contact conflicts preserve both physical answers until an explicit common resolution | rewrite | the faces' ids change when Room 2 moves away (derived write-back); find the walls by geometry. On rejoin the derived join asks ("a join keeps every answer or asks"); check the resolution flow when rewriting |
+| `cuts:30` an editing cut divides physical ownership and copies accepted surface answers | rewrite | W7: the Bedroom's remainder is its own wall, not a lineage child of faceA, so faceA and its Split piece are 2 faces, not 3 |
+| `cuts:131` Rejoin rejects a jog and differing room-side answers without dropping either cut or answer | rewrite | Rejoin with differing side answers asks which values to keep (decided 2026-11-16, derived-cut-commands) instead of cut_answer_conflict |
+| `cuts:319` the existing Thickness field edits only a split unshared span and child Cancel restores it | rewrite | W7: the exterior remainder is not a lineage child of faceB, so a Split of faceB has no "unshared span"; set the scenario up on a face that has one |
+| `cuts:378` shared portion thickness anchors the active face, updates both room sides and resets without a micro-jog | rewrite | W7: the retained Split piece keeps the shared wall's id (f.wallId), so it is the one that gets 0.4; assert the other piece stays 0.2 |
+| `cuts:567` partition Rejoin retains incompatible local thickness and its explicit cut | rewrite | the Rejoin still refuses, as cut_not_aligned (checked before the answers) instead of cut_construction_conflict |
+| `drag-regressions:305` a retained automatic answer boundary is selectable and Rejoin explains its conflict | rewrite | W7: the division copies the note to both pieces, so the Rejoin applies (answers equal) |
+| `footprints:184` detaching room 1 trims the stationary tail and preserves opening positions and source evidence (×2) | rewrite | W5/W7: when a room moves away the shared stretch's id goes; the stationary room's wall takes it back and the door keeps its world position (checked both ways); assert positions, not the shared wall's id |
+| `model:119` moving a shared room keeps the original opening on the stationary owner | rewrite | as footprints:184 (the opening stays on the stationary room's wall, same place) |
+| `model:452` room snapping reattaches a moved room to the stationary subject without duplicating its evidence | rewrite | W7: after the room moves away and back the shared stretch is a new wall (not the stationary room's); assert answers and labels, not the id |
+| `normalization:220` incompatible accepted construction rejects normalization atomically | rewrite | derived joins ask instead of refusing (derive-identity "a join keeps every answer or asks"): pending, not conflict |
+
+### W7: Other agreed rules: J5, exposure, W3 orientation, R1 (9)
+
+| Test | Class | Reason |
+| --- | --- | --- |
+| `automatic-boundaries:152` reversal retains deliberate cuts and rejects removal of their physical portions | rewrite | the tail past Room 2 is an exterior wall at the exterior width on the derived core (today it kept the shared wall's 0.2 axis at y 3.1); find it by position |
+| `automatic-boundaries:179` automatic contraction preserves distinct custom material (×2) | rewrite | as automatic-boundaries:152 |
+| `automatic-boundaries:221` a door on disappearing automatic coverage uses the existing explicit removal recovery | rewrite | as automatic-boundaries:152 |
+| `cuts:781` a split internal partition moves locally, keeps its cut after straightening, and Rejoins (grouped=false, right=false) (×4) | rewrite | J5 (4d): a moved partition portion and its return stay joined at the crossing of their lines (today leaves them apart), so there is material where the test expects none |
+| `measures:115` an opening placed or moved on the canvas is stored to the millimetre | rewrite | W3 canonical orientation: no unshared side runs against its wall any more; use the shared wall's other row (the test's "reversed side") |
+
+### W8: Names, ids and face order of the derived example (W7), and helpers that read the old lineage (108)
+
+| Test | Class | Reason |
+| --- | --- | --- |
+| `attached-follow:167` a shared wall moved from the other room carries the bedroom’s free wall (D7) | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `axes:208` ordinary wall row editing uses midline, with complete nested cancellation | rewrite | names: the Walls row at index 2 is no longer the shared wall (W7 order); open the shared wall's row |
+| `band-clash-question:30` the floor lowering its lintel band into a door asks; Fit lowers the door, one Undo | rewrite | names, through the bands helper (passes so) |
+| `band-clash-question:51` Keep applies the edit and leaves the problem; Cancel changes nothing | rewrite | names, through the bands helper (passes so) |
+| `band-clash-question:92` a sill band raised into a window: Fit raises the sill, the head staying | rewrite | names, through the bands helper (passes so) |
+| `band-clash-question:125` an opening that would keep no height is named and left as it is | rewrite | names, through the bands helper (passes so) |
+| `boundaries:120` partial door cuts require a precise confirmation and remove atomically (×2) | rewrite | originalFaces(rooms[1])[3] was Room 2's west face; the derived core has no old lineage, so it is the bottom face. With the west face by geometry these pass (door and window confirmations) |
+| `boundaries:176` canvas opening confirmation preserves the layout on cancel (×2) | rewrite | as boundaries:120 (canvas confirmation, cancel and accept) |
+| `boundaries:206` a stale opening confirmation cannot accept into a disposed or changed host | rewrite | as boundaries:120 (stale confirmation) |
+| `boundaries:236` opening removal needs no removed observation cascade and Undo restores the opening | rewrite | as boundaries:120 (Undo restores the opening) |
+| `boundaries:321` confirmation cannot overwrite an answer changed while the prompt was open | rewrite | as boundaries:120 (answer changed while the prompt was open) |
+| `boundaries:352` one precise confirmation can remove both affected openings and restore them together | rewrite | as boundaries:120 (two openings) |
+| `boundaries:429` child cancellation restores confirmed geometry/removal while keeping an earlier floor default | rewrite | as boundaries:120 (child cancellation) |
+| `boundaries:463` confirmed removal cannot discard a separately open opening editor | rewrite | names: the Walls row at index 2 is no longer the shared wall, so the door's editor is not the one open; open the shared wall's row |
+| `canvas-wall-beams:86` a beam on a shared wall: both rooms list it, counted from their own ends, the same outline | rewrite | names, through the bands helper (passes so) |
+| `contact-holds:8` a dragged face adapts to a new 200 mm contact instead of pushing the neighbour | rewrite | ids or face order: the example's ids, or originalFaces by the old lineage (passes so) |
+| `cuts:753` Rejoin cannot retire a wall row with an open editor, and succeeds after that editor closes | rewrite | names: the Walls row at index 3 is not the Split piece any more; open the piece's row by id |
+| `derive-identity:135` a copy whose row is in the other room keeps each surface on its room | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `derive-identity:187` an opening keeps its place when its wall divides, and may not cross a boundary | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `derive-identity:205` automatic divisions join their neighbours again and stations follow the pieces | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `derived-corner-commands:48` a shared corner turns the wall: the neighbour follows on the parallel line (F8) | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `derived-cut-commands:120` Rejoin asks once which values the rejoined wall keeps (2026-11-16) | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `derived-face-commands:50` a shared face drag moves the wall; jogs copy the adjacent part with their exposure (F1) | rewrite | names: the new jog walls are labelled after the derived example's walls (W3.2 for W3.4); same outline |
+| `derived-face-contacts:49` R1: a dragged face lands at a new contact width; the neighbour keeps its face | rewrite | ids or face order: the example's ids, or originalFaces by the old lineage (passes so) |
+| `derived-face-contacts:65` Keep previous values: the face lands at the wall current width, stored on the piece | rewrite | ids or face order: the example's ids, or originalFaces by the old lineage (passes so) |
+| `derived-face-contacts:126` the "Keep previous values" answer prepares the face drag again at the current widths | rewrite | ids or face order: the example's ids, or originalFaces by the old lineage (passes so) |
+| `derived-face-contacts:152` R1: an exterior portion returns across an interior-500 junction (2.9) (×4) | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `derived-lengthened-seats:51` a lengthened stretch that would stand in the neighbour wall lands at the contact width | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `derived-shared-wall-drag:138` a neighbour wrapping round the dragged corner stays put when the wall widens or detaches | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `drag-regressions:68` a fitted jog preserves the existing facing row on its surviving physical piece (W3.2) | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `drag-regressions:398` downward exterior-piece jog fits the stationary neighbour band (0, 1) (×3) | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `drag-regressions:546` new shared coverage preserves existing surface answers, openings and nested cancellation | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `drag-regressions:681` the new shared return uses the stationary wall's accepted thickness (0.12) (×2) | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `export:23` both public exports decode canonical records in either key mode | rewrite | the same two collinear junctions (x 3 and x 5) come in the other order; pick the one at x=5 by position |
+| `export:197` an unknown thickness retains the wall axis and door with no inferred material contacts | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `footprints:42` shared corner edits preserve a straight outer wall with no material spike (grouped=false) (×2) | rewrite | originalFaces by old lineage: [1] is W5, not Room 2's east wall; with faces taken in outline order these pass |
+| `footprints:106` a new jog return uses the existing opposite wall without doubling its thickness (b, grouped=false) (×2) | rewrite | as footprints:42 (the b side's west wall) |
+| `footprints:425` an exterior opening follows its physical owner when its room detaches | rewrite | finds the remainder by the old lineage (editingOriginFaceId of faceA); pick it by geometry |
+| `footprints:528` thickness-spaced return alignment confirms a partially cut opening and removes it in the same operation | rewrite | as footprints:425 |
+| `front-view-free-walls:36` a free wall meeting W1 is drawn in W1’s Front, end on; not in W3’s | rewrite | names, through the bands helper (passes so) |
+| `front-view-invariants:294` every wall row has a front view that keeps the invariants | rewrite | names, through the bands helper (passes so) |
+| `front-view-map:49` W3 shares its side with W3.2: W3 shown, W3.2 the other row, half W3 in; from Room 2 | rewrite | names, through the bands helper (passes so) |
+| `front-view-rows:50` the controller lists the room's rows around it, free walls last | rewrite | names and face order: the derived Bedroom lists its new shared face after the remainder; the rows still step in outline order (what the test is for) |
+| `front-view-rows:102` a jog's new row is stepped where it stands, not where the list put it | rewrite | as front-view-rows:50 |
+| `front-view:57` a side of two rows is drawn whole, the shown row marked; the Shared door from each room | rewrite | names, through the bands helper (passes so) |
+| `front-view:198` the room's columns and beams against the side, not those standing free | rewrite | names, through the bands helper (passes so) |
+| `front-view:318` the canvas controller gives the front view of a wall row, each part with its element | rewrite | names, through the bands helper (passes so) |
+| `junction-profiles:97` an intentional division across a supplied junction retains its cut and owners | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `junction-profiles:147` nested cancellation restores cap geometry and preserves earlier parent answers | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `junction-profiles:182` a three-room attachment has no physical owner across the divider cap (0, 1) (×4) | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `junctions:221` diagonal body movement holds adjoining supporting lines, angle=0, reflected=false (×4) | rewrite | same geometry as today; originalFaces dedups by the old engine's lineage, so faces[1] is W5 instead of the east wall: select the face by geometry |
+| `named-refusals:38` a beam typed past its wall's end is named | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `opening-offsets:10` a typed distance is stored as typed, for doors and wall beams, through later edits | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `plan-problems:23` an opening reaching into a band is a problem; touching or clear of it is not | rewrite | names, through the bands helper (passes so) |
+| `plaster-surfaces:140` a cap continues the row in line with it; a leftover row keeps its own plaster | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `plaster-surfaces:159` a wall's exposed end takes the outside face round its corner | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `plaster-surfaces:205` a preview snapshot has its own surfaces, covered as the plan | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `reconciliation:744` a west junction return moves with its material cap (0.2/0.2, -0.3) (×7) | rewrite | names (the example's geometry: W3.2 is now W3); 6 pass with the names. The 0.5/0.2 split-jog +0.3 case: today refuses, the derived core moves the return 0.3 with clearance and validation clean (R1: new geometry adapts): expect applied |
+| `records:138` canonical records own physical walls once and omit projected field/child copies | rewrite | originalFaces(...)[2] was the shared wall; select it by its two room sides (passes) |
+| `room-sides:162` the example: the sides cover each room once; a side with two rows and a door | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `room-sides:192` a side lists its rows' wall beams and bands by their ends along it (D1c) | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `room-sides:230` a cap goes to the row it continues: W3's after W3.2's drag down, the return's below it | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `room-sides:272` a leftover row is a piece of its own; down and up keep the invariants | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `room-sides:325` a preview snapshot has its own sides, covered as the plan | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `room-sides:348` more plans keep the invariants: a free wall, a room wrapping a corner, an L with a step | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `set-length-sides:80` a row dragged alone makes a jog; the same row moved whole does not | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `set-length-sides:102` the gap from the corner to the door, the door kept: the right side moves | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `set-length-sides:125` a pinned side refuses; a row stretch keeps its corner (T4) | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `set-length:56` an opening slides to a typed gap from the corner; its width grows from the kept edge | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `set-length:70` seen from the other room, the side runs the other way | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `set-length:77` an opening named without its edge measures from its nearer edge | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `set-length:85` ends that cannot move, lengths that are no lengths, ends apart: refused by core | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `set-length:104` a typed edge within half a millimetre of what it meets lands on it (T10) | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `set-length:129` an eighth-inch value is stored as typed, to the micron | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `set-length:135` one typed length is one undo step | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `side-stations:68` the Bedroom's bottom side: its corners, the door's edges and the split point, in order | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `side-stations:94` a door flush with the split point shares its station | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `side-stations:116` a corner's station names the rows that move with it: the side beyond it (4b) | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `side-stations:130` which end stays: the start, unless the far end cannot move; a width is its edges | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `side-stations:180` a shared station gives the length the end that bounds it: the door's, not the split's | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `split-preview:12` a split previewed: refused inside a door, ready beside it, nothing written | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `wall-beam-copies:46` each room's copy counts from its own left end; typed there, converted back | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `wall-beam-follow:83` heights pushed: a lintel by the door's head, a top beam by the wall's top, a room beam by the ceiling | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `wall-beams:134` a beam added from a wall entry: the whole wall, as wide as it, 30 cm deep, on top; B\#n | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `wall-beams:225` a wall beam is carried by every edit, in place | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+| `wall-beams:254` a beam that would not fit its wall is refused | rewrite | names: the example built on the derived core (W7: W3 -> W3.1, W3.2 -> W3, W3.1 -> W5; faces[2] <-> faces[3]) (passes so) |
+
+### G: Gaps (83)
+
+| Test | Class | Reason |
+| --- | --- | --- |
+| `automatic-boundaries:94` automatic boundaries support repeated outward and return drags (interior, apply, 0.37, -1) (×4) | gap | G17 (to diagnose): repeated outward and return drags of W2 (4, -2, -2, 5, -5) shift the Shared door in 4 of 16 variants (interior 0.37/-1; exterior 0/1) |
+| `automatic-boundaries:258` a stationary pinned wall remains a constraint when an automatic shoulder reaches its corner | gap | G18 (to diagnose): resize_face with pinnedFaceIds raises a question (pending) instead of refusing with pinned_wall_conflict; pinned faces may not be enforced on the derived core |
+| `axes:306` split jogs and short thickness-profile shoulders do not intrude into room clearance (false) (×2) | gap | G2 (round trip) |
+| `corners:190` reshaping a jog's shared corner holds the stationary neighbour wall and can return (unpinned, grouped=false, y=1.4) (×4) | gap | G2: walls the derived corner move creates lack the empty providerOverrides/repeatable the record reader adds: the record round trip is not exact (y=1.4 cases; data otherwise the same) |
+| `cuts:81` moving a split portion creates an orthogonal local jog and keeps the explicit cut after realignment | gap | G9 (to diagnose): a Split portion of the shared wall pushed 0.6 into Room 2 can't be dragged back with move_wall: M7 refuses ("would leave a slit against Room 2's own wall"). With widen Room 2 stays pushed (F7, agreed) |
+| `cuts:110` Rejoin removes a compatible shared cut atomically and Undo restores its rows and identity | gap | G2 family: the walls after Rejoin carry providerOverrides/repeatable that the derived example's walls lack |
+| `cuts:228` detaching a room gives its copied cuts independent identities and Rejoin leaves the stationary cuts intact | gap | G10 (to diagnose): after the Bedroom moves away, both rooms keep one cut id (today the moved room's copy gets its own), so a Rejoin in one room may also rejoin the other's |
+| `cuts:589` thickness profiles do not own rows or retire another open split-piece editor | gap | G12 (to diagnose): resetting a Split piece's thickness (0.4 back to inherited) refuses with wall_retirement_conflict: the notch step the thickening made (a wall by F4) holds copied answers (F1) and can't retire |
+| `cuts:888` straightening a partition return offers the existing explicit opening-removal resolution | gap | G11 (to diagnose): straightening a partition return that holds a window refuses with partition_alignment ("Keep this return parallel") instead of opening_cut_requires_confirmation, so the opening-removal flow can't resolve it (4d says the confirmation flow removes it) |
+| `drag-regressions:398` downward exterior-piece jog fits the stationary neighbour band (-0.61, -1) | gap | G19 (to diagnose): on the reflected plan (-0.61, -1) a 0.5 m jog drag moves the Shared door; the other three orientations keep it |
+| `floors:228` mixed-thickness resize_face retains one managed apply decision and atomic history (×3) | gap | G5 (your call; likely rule R1/F3): a mixed-thickness resize_face no longer asks under inheritedChangePolicy 'ask' (applied, today pending). The lengthened stretch is new geometry and lands at the contact width (0.2 = the interior default), so there is no previous value to keep. create_room still asks |
+| `footprints:357` a return cannot invent a thickness when the adjacent construction is explicitly unknown | gap | G14 (your call): a return continuing W2 whose thickness is explicitly unknown is placed instead of refusing unknown_wall_thickness (item 3 rule 3). 4b's "an unknown thickness keeps the wall's last width" may be the rule that now applies |
+| `footprints:398` detachment preserves an intentionally authored free-standing wall outside the remaining room | gap | G15 (small): create_wall accepts a free wall partly outside its room ((1,4)-(6,4) in Room 2, x 3..8), and the next edit of the floor then refuses with free_wall_outside_room (D8). Refuse at creation; the test's "authored wall outside the room" no longer exists |
+| `jogs:97` rejected shared-face collapse remains atomic and explains how to recover | gap | G6 (small): the derived face-collapse refusal reads "This edit would collapse a wall." with no way out; today's and the derived corner's say what to do ("Try a smaller move.") |
+| `jogs:155` realignment retains distinct construction answers (false) (×2) | gap | G7 (data loss): closing a jog whose wall has its own answer (wall_height 2.6 on W3.2) applies and the answer is gone; today refuses. I3 (b) says a retiring row with answers refuses (wall_retirement_conflict). Also the test finds the jog by the old segment.junction marker |
+| `junctions:132` existing return can reverse after a corner edit, angle=0, grouped=false (×8) | gap | G2 (round trip): the record read back adds providerOverrides/repeatable the derived session's walls lack |
+| `junctions:149` a shared diagonal can move after corner 0, distance=-0.3, angle=0, grouped=false (×24) | gap | G4: a diagonal shared wall moved: the jog where the shared stretch ends runs along the drag (4.976,2.535 -> 5.012,2.539 -> 4.976,2.837), not on the Bedroom's wall line x=5 as today, and is not marked as a station; with move_wall the Bedroom's far end doubles back (3.024,2.704 -> 2.988,2.699 -> 3.024,2.401). Also the originalVertices helper (old station markers). 8 more variants pass with move_wall (F5) |
+| `model:335` ordinary stretches keep opening width and distance from the unchanged end | gap | G16: resize_room on an unshared room moves a door proportionally (offset 1 -> 1.29, its centre scaled) instead of keeping its distance from the unchanged end (item 3 rule 4; today 2) |
+| `reconciliation:193` shared-wall reconciliation stays atomic through a managed apply decision (×3) | gap | G5 family (your call): inheritedChangePolicy 'ask' no longer asks on this shared-face drag (applied, today pending); by F1/R1 the new jogs copy the adjacent part and land at the resolved width, so there is no inherited change to ask about. The derived core still asks where R1 seats a contact at a width other than the current one (derived-face-contacts) |
+| `reconciliation:229` Keep previous values protects distinct thickness answers on return (0.5/0.2) (×2) | gap | G5 family (as reconciliation:193): "Keep previous values" on a return |
+| `reconciliation:260` automatic return cleanup preserves distinct answers by rejecting their retirement | gap | G7 (as jogs:155): the return the drag makes is exterior on the derived core (it faces open ground), so the test's "interior return" is not found; its scenario (a return with its own answer closed by the drag back) is G7 |
+| `reconciliation:350` an invalid new selection retires the preceding managed geometry question | gap | G5 family (as reconciliation:193): the question to retire is never raised |
+| `reconciliation:606` south-junction contact protects physical inspection records (false) | gap | G5 family (as reconciliation:193; the conflicting=false case) |
+| `reconciliation:684` an interior-500 return rejects genuine material overlap independently of gesture history | gap | G8: dragging the Bedroom's unshared south piece 0.6 down beside Room 2's 500 mm interior wall reshapes Room 2 (its top moves from 3.2 to 3.5 for x 3..5.2) instead of refusing; R1 says existing faces hold and contradictory contacts refuse (same under widen and move_wall) |
+| `reversals:112` an exterior piece snaps to physical contact when the pointer reaches the other room face (zoom=1) (×4) | gap | G3 (to diagnose): with move_wall (F5), dragging the Bedroom's remaining piece into line with the moved shared portion returns applied but changes nothing (revision unchanged). With widen the sequence detaches Room 2 (F7), so the rectangle is not expected |
+| `split-collapse:47` a Split whose portion collapses onto a corner retires instead of moving there (0.2) (×2) | gap | G1: a Split portion collapsing onto a corner leaves its cut on the corner (derived keeps (9,6.2) as a cut vertex); today retires it (56cd5e5, I3 b) |
+| `v2:150` one managed topology question can apply inherited thickness (×3) | gap | G13: rooms 0.4 m apart with 0.4 m exterior walls (interior default 0.2) stay two exterior walls in one 0.4 m band: no shared wall, validation passes, no topology question. Today bind_faces (I2) made the shared wall and asked about its thickness; nothing does on the derived core |
+| `v2:176` apply preference affects future operations and preserves explicit physical overrides | gap | G13 (no interior wall forms, so "apply" has nothing to apply to) |
+| `v2:206` a newer candidate or closed editor invalidates the old decision | gap | G13 (no question raised to invalidate) |
+| `v2:249` outside surface identity and explicit answers survive becoming room-facing | gap | G13 (the outside surface never becomes room-facing) |
+| `v2:378` automatic custom copying leaves inherited reviews and genuine conflicts active | gap | G13 (expected a pending review) |
+| `v2:751` standalone canvas resolves apply before writing a topology candidate (×3) | gap | G13 (the canvas never gets the question) |

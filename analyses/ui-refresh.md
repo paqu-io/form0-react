@@ -2939,3 +2939,14 @@ The option is removed outright. With `derivedCommands` on by default, 303 of 928
 gaps brought up before fixing. Checks: old records round-trip, sibling suites, IFC exporter. Hand
 test after S4: CLI preview, mobile, a web smoke test. Next: S1's triage table. Details in
 `building-plan-ui.md`, "The switch: SW1 to SW6".
+
+### S1: one engine (2026-12-02, hand-tested, committed)
+
+The triage was approved by group: the example rebuilt on derived commands, G5 and G14 accepted as
+rewrites, sibling suites in S4. The rule is that the derived engine's tested behaviour doesn't
+change; gaps are discussed before fixing. Core: the `derivedCommands` option is gone. Floors and
+empty batches are plain data edits (`derive/plan-data-commands.js`). Mixed batches and the four
+I2 operations refuse. The example's shared wall is now W3.1 (remainders W3 and W5). The 78 gap
+tests are `todo` with their gap id. Core 843 pass, 78 todo, 0 fail; web only the 6 known worker
+failures. Hand-tested; commit core `91084e8`. Next: the gaps, G7 first. Details in
+`building-plan-ui.md`, "S1: one engine", and `building-plan-switch-triage.md`.

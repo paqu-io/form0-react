@@ -6084,6 +6084,61 @@ Where things stand (2026-12-01):
 
 Next: S1's triage table (the 303 failures by group and class), for approval by group.
 
+### S1: one engine (2026-12-02, hand-tested, committed)
+
+Triage approved 2026-12-01 (`analyses/building-plan-switch-triage.md`):
+
+- The example and the fixtures that used `bind_faces` are rebuilt on derived commands (a): names
+  and ids change, the features tested stay.
+- Groups R1 and W1 to W8 as proposed. G5 and G14 are accepted as rewrites; the sibling suites go
+  in S4.
+- The rule: the derived engine's manually tested behaviour doesn't change; a gap is discussed
+  before it is fixed.
+- Order: S1, then the gaps one at a time (most serious first: G7, G8, G13, G16, G4, G2), then S2,
+  S3, S4.
+
+**Core.**
+
+- `derive/plan-data-commands.js` (new, 44 lines): `create_floor`, `remove_floor` and an empty
+  batch are plain data edits, with the same results as HEAD with the derived engine on (54 of 54
+  checks: the example and 13 captured plans). A batch mixing data and geometry refuses with
+  `invalid_batch`; `split_wall`, `separate_wall`, `join_walls` and `bind_faces` refuse with
+  `unknown_operation` (I2).
+- `session.js`, `transactions.js`, `canvas-controller.js`: the `derivedCommands` option is gone.
+  The session's preview and commit route through `buildingPlanOperationPath` ("plan" or
+  "derived"); the old engine's branch is gone from them.
+- The example (`examples/building-plan/create-example.js`): no `bind_faces`; the rooms join on
+  `create_room` (D2). The shared wall is W3.1 with the Shared door; the Bedroom's remainder is W3
+  and Room 2's is W5 (W7, "the shared stretch is new"); the Bedroom's faces are
+  [W1, W2, W3, W3.1, W4].
+- Tests: about 100 files rewritten or trimmed by group; `building-plan-v2-pieces` deleted (R1).
+  The helper `originalFaces` takes faces in outline order (it read the old engine's lineage);
+  `sharedFacePair` is new.
+- The 78 gap tests are `todo` with their gap id, keeping today's expected results; fixing a gap
+  turns its tests back on. Six of them were found while rewriting: `cuts:378` (G12), `cuts:781`
+  ×4 (G11), and `reconciliation:139` 0.2/0.5 (G19, a corner's vertex id renewed after a drag out
+  and back with `move_wall`).
+- `fixtures/building-plan-corner-junctions-today.json`: the outlines today's engine gave after each
+  step, recorded on HEAD, so `derived-corner-junctions` compares against them without the old
+  engine.
+
+Tests:
+
+- Core: 921 tests, 843 pass, 78 todo, 0 fail; lint and format clean.
+- The new tests: the mixed batch, the I2 operations and the two rewritten engine tests fail on
+  HEAD's code; the floor and empty-batch test passes there (behaviour kept).
+- React: only the 6 known worker failures.
+- CLI and React Native fail on their fixtures' `bind_faces` (43 and 14): S4.
+
+Headless: the Shared door is on W3.1, shared by both rooms; an entry opens and closes with Cancel;
+no page errors. Add Floor was left to the hand test.
+
+Hand-tested 2026-12-02: works (the names, a floor added and removed, an entry cancelled and
+saved, a smoke test of draws, drags, Split and Rejoin, a corner). Commit: core `91084e8`.
+
+Next: the gaps, one at a time, each brought up before fixing; G7 (answers lost when a jog closes)
+first.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -6444,7 +6499,7 @@ one combined core operation is the clean way.
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); next S1's triage table |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1 done and committed (2026-12-02); next the gaps (G7 first), then S2, S3, S4 |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 
