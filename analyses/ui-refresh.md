@@ -3119,3 +3119,14 @@ split first (`room-scaling.js`). Core 978 pass, 0 todo, 0 fail. Hand-tested; com
 `21e4ce8` (the extraction), `fae1906`. Found, next: G22 (Undo throws after a drag that drops part
 of a room) and G23 (a corner move pushing a door off gives the general message). Details in
 `building-plan-ui.md`, "G15 and G6".
+
+### G23 and G22: a corner move that pushes a door off asks; Undo after a drag that drops part of a room (2026-12-03, hand-tested, committed)
+
+G23: a corner moved past a door, or onto the station where the door's stretch collapses, gave the
+general "The opening does not fit…"; it now asks to remove the door (the browser's confirm on the
+web), as face drags and `resize_room` do (core `bba62ac`). G22: a face drag past a step, which drops
+the room's part beyond it (by the derived slide rule, kept), left Undo throwing, on the page too.
+The history's order change put back removed entries as undefined; it now reorders the entries that
+are there, so Undo and Redo restore the plans exactly. `session.js` was split first
+(`history-changes.js`). Core 986 pass, 0 todo, 0 fail. Hand-tested; commits core `c615283` (the
+extraction), `1ccee30`. Details in `building-plan-ui.md`, "G23 and G22".

@@ -6870,6 +6870,62 @@ Found while probing, agreed 2026-12-03 to address next, before G20:
   (3, 3)) gives the general message: `respanRoom`'s refusal (`corner-commands.js`) carries no
   opening id, as `resize_room`'s did.
 
+### G23 and G22: a corner move that pushes a door off asks; undo after a drag that drops part of a room (2026-12-03, hand-tested, committed)
+
+**G23 (found at G6).** A corner moved along its wall past a door, or onto the station where the
+door's stretch collapses, gave the general "The opening does not fit. Move it or change the wall
+edit.": `respanRoom` (`corner-commands.js`) and `removeStation` (`corner-stations.js`) refused
+without the opening's id, so the session's opening flow couldn't name it (as `resize_room` before
+G6). Agreed 2026-12-03 (the same answer as G6's `resize_room`): both name it, and the session asks
+"This edit cuts through Shared door. Keep the previous layout, or confirm this position and remove
+the opening." `span-remap.js` already gave the opening as `subject`, which the flow reads. A sweep
+of every face drag and corner move on the example and `state-g7-jog-height.json` (both drag modes)
+now finds no general opening message: every refusal says what to do, or asks.
+
+**Core.** `bba62ac`. Tests: `derived-corner-commands` (2 new, failing on HEAD): the Bedroom's corner
+(5, 3) moved to (4, 3) and to (3, 3) asks with the door's id, the plan unchanged; confirming removes
+the door, the plan valid; Undo restores it. Core 980 pass, 0 todo, 0 fail.
+
+Headless on the page: the web host asks with the browser's `confirm()`; dismissed, the plan stays
+and the message shows in the status line; accepted, the door goes and the corner moves (to (4, 3):
+Room 2's top gains a station at x 4; to (3, 3): the Bedroom's east wall turns diagonal). Hand-tested
+2026-12-03: works.
+
+**G22 (found at G6).** On `state-g7-jog-height.json`, Room 2's W7 dragged 2.5 m up (past the step
+the shared wall's 0.6 m notch made) applies, and `undo()` threw (`TypeError` in `session.js`), on
+the page too (Undo left a page error and the plan dragged). Diagnosed:
+
+- The drag's outcome follows the derived rules: the moved line passes W8's far end, so its corner
+  slides on to the next edge it meets (x 5.2) and the corners it passes leave the outline
+  (`reconnectEnd`'s slide rule, `stretch-ends.js`): Room 2's part from x 3 to 5.2 goes, W8 retires,
+  W3.1 (the Shared door's wall) becomes the Bedroom's alone. At 2.3 m a 0.1 m strip stays; at 2.4 m
+  the line lands on the step's top and refuses ("would make the room's walls cross"). The old
+  engine refused the drag.
+- The crash is the history's: an order change records the full id lists, and undone it comes
+  first, while the list still holds what the edit left, so each removed id became an undefined
+  entry and the next change threw; redone, its check called the history stale. Only an edit that
+  removes from (or adds to) a list and reorders the rest hits it (here Room 2's edges: 3 of 8
+  removed, the rest reordered). W7 landing exactly on 3.6 (the Bedroom's line, where the canvas
+  snaps) reorders nothing, so the first page check passed.
+
+Agreed 2026-12-03: (A) the order change reorders the entries that are there (undone, the added
+ones go to the end, where their own changes remove them, and the removed ones return at their
+index; redone, the list must hold the entries of `after`); the drag's outcome is kept (the preview
+shows it, Undo works, and a room moved away already leaves a shared door on one room's wall).
+Not (B), recording such a list whole, which would refuse an undo when another unsaved entry changed
+the same list.
+
+**Core.** `c615283` first: `diffBuildingPlanSnapshots`, `locate`, `patch` and `applyChanges` moved
+from `session.js` (827 to 700 lines) to `history-changes.js` (129), a pure move. `1ccee30`: the
+order change. Tests: `building-plan-history-changes` (new, 6, failing on HEAD): a list reordered
+with removals, with additions, with both, with an entry changed, undone and redone exactly; the
+G22 drag rebuilt from the example (the notch, then W7 2.5 m up), undo and redo, both drag modes.
+Core 986 pass, 0 todo, 0 fail.
+
+Headless on the page: before the fix, W7 dragged to 3.31 left a page error on Undo and the plan
+dragged; with it, Undo restores the room (to 3.31 and to 3.6), no page errors. Hand-tested
+2026-12-03: works.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -7245,7 +7301,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); next G22 and G23 (found at G6), G20, then S2, S3, S4 |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); next G20 (a decision), then S2, S3, S4 |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 
