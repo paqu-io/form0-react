@@ -6799,6 +6799,77 @@ refuses, the plan unchanged.
 Tests: core 970, 968 pass, 2 todo (G15, G6), 0 fail; format and lint clean. Nothing visible:
 checked through the suite.
 
+### G15 and G6: a free wall refused at creation, and refusals that say what to do (2026-12-03, hand-tested, committed)
+
+**G15 (1): not a gap.** `create_wall` refuses a free wall partly outside its room
+(`free_wall_outside_room`, "Wall W9 would leave its room.", D8), and the derived engine did before
+S1 (`e3d0e09`); only the old engine accepted it, and the triage read the next edit's refusal into
+it. `footprints:398` authored exactly that wall: rewritten (`f496534`) with the free wall (4, 4) to
+(6, 4) inside Room 2; the Bedroom's detachment leaves it as it was, drawn.
+
+**G6 (1) and the refusal wording.** Diagnosed:
+
+- The face collapse ("This edit would collapse a wall.") and the derived corner's ("This corner
+  would collapse a wall.") said nothing about what to do (the old engine's: "… Move rejected; try a
+  smaller drag.").
+- `resize_room`'s own refusal named the door ("Door 1 no longer fits its wall. Move it first.") but
+  carried no opening id, so the session's opening flow (`prepareBuildingPlanEdit`) replaced it with
+  the general "The opening does not fit. Move it or change the wall edit."
+- G7's ("This edit removes a physical piece with unresolved answers or records. Resolve them before
+  continuing.") named neither the wall nor the way out.
+- Found before the hand test, fixed in this pass at the user's request: a corner or face drag past
+  the far end gave `polygonIssue`'s own words ("The room boundary intersects itself.", "The room
+  has collapsed."); "turn the room inside out" and "would break the room outline" said nothing
+  either.
+
+No test or host read the old wording.
+
+Agreed 2026-12-03:
+
+1. Collapses end "Try a smaller move." (which wall collapses isn't known where an end can't be
+   placed, so it isn't named).
+2. `resize_room`'s refusal carries the opening's id: the session asks "This edit cuts through Door
+   1. Keep the previous layout, or confirm this position and remove the opening.", as face drags
+   already do (option a). It replaces G16's refusal.
+3. G7's names the wall (its label, else its automatic label): "W3.2 has answers or records of its
+   own that this edit would remove. Reset or remove them in its entry first."
+4. The outline refusals say what the edit would do, then "Try a smaller move.": "This corner would
+   make the room's walls cross." (or collapse the room, or turn it inside out; "This edit" on a face
+   drag); "would break the room outline" gets the same ending.
+
+**Core.** `21e4ce8` first: `scaleRoom`, `openingStart` and `edgeLength` moved from
+`room-resizes.js` (298 to 236 lines) to `derive/room-scaling.js` (69), a pure move. `fae1906`:
+`stretch-ends.js` (both collapse refusals), `corner-commands.js`, `room-scaling.js` (the opening's
+id and subject), `subject-divisions.js` (`wallName`), `outlineRefusal` in `geometry.js` beside
+`polygonIssue` (used by `corner-commands.js` and `boundary-edits.js`), `boundary-rebuild.js`.
+
+Tests: core 978, 978 pass, 0 todo, 0 fail (no gap left as a todo); format and lint clean. 16
+checks fail on HEAD's code:
+
+- `jogs:97` back on, with the exact wording.
+- `derived-corner-commands` (6 new): onto and past the far end of each wall, across the room, a
+  notched outline broken.
+- `derived-face-commands` (2 new): W3 and W1 dragged 3 m across the Bedroom.
+- `derived-return-answers`: G7's 6 refusing cases check the message.
+- `derived-room-resizes`: G16's test asks to remove the door, confirms (removed), Undo restores.
+
+Headless on the page: on `state-g7-jog-height.json`, W3.1 dragged back in the top-left room's entry
+refuses in the status line with the W3.2 message, the plan unchanged; on the example, the
+bottom-right room's corner (8, 6.2) dropped on (8, 3.2), then dragged past it, gives the collapse
+and the walls-cross messages. The preview bundles core when it starts and rebuilds only for
+form0-react: restart it after a core change.
+
+Hand-tested 2026-12-03: works.
+
+Found while probing, agreed 2026-12-03 to address next, before G20:
+
+- **G22**: on `state-g7-jog-height.json`, W7 dragged up 2.5 applies, Room 2 losing its part from
+  x 3 to 5.2; `undo()` then throws (`TypeError` in `session.js`), both drag modes. Also at
+  `eadacb7`; the old engine refused the drag.
+- **G23**: a corner move pushing a door off its wall (the top-left room's corner (5, 3) moved to
+  (3, 3)) gives the general message: `respanRoom`'s refusal (`corner-commands.js`) carries no
+  opening id, as `resize_room`'s did.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -7174,7 +7245,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9 done and committed (2026-12-03); next G12, G11, G18, G15, G6 with the refusal wording, G20 (order agreed 2026-12-02), then S2, S3, S4 |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); next G22 and G23 (found at G6), G20, then S2, S3, S4 |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 

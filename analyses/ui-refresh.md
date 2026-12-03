@@ -3106,3 +3106,16 @@ return asks the confirmation (4d). G18: the derived drag leaves the pinned W6 as
 nothing refuses; a pinned face a drag does move or divide still refuses, before any question. Tests
 only: core `194b6b5` (G11), `e629ac3` (G18). Core 968 pass, 2 todo, 0 fail. Details in
 `building-plan-ui.md`, "G11 and G18".
+
+### G15 and G6: a rewrite, and refusals that say what to do (2026-12-03, hand-tested, committed)
+
+G15 is not a gap: `create_wall` already refuses a free wall partly outside its room (D8), as the
+derived engine did before S1; the test now authors one inside the room (`f496534`). G6: refusals
+say what to do and name what they block. Collapses and the outline refusals (walls that would
+cross, a room that would collapse or turn inside out, an outline broken) end "Try a smaller
+move."; `resize_room` names the door, so the session asks to remove it, as face drags do; G7's
+names the wall and the way out (reset or remove its answers in its entry). `room-resizes.js` was
+split first (`room-scaling.js`). Core 978 pass, 0 todo, 0 fail. Hand-tested; commits core
+`21e4ce8` (the extraction), `fae1906`. Found, next: G22 (Undo throws after a drag that drops part
+of a room) and G23 (a corner move pushing a door off gives the general message). Details in
+`building-plan-ui.md`, "G15 and G6".
