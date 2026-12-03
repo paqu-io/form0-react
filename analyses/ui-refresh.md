@@ -3077,3 +3077,12 @@ Split portion pushed into the neighbour and dragged back leaves a 0.2 m corner w
 neighbour, which M7 refuses as a slit. It reaches the web too: inside an unsaved entry the entry
 return makes the drag back behave like `move_wall`. Fix now or with "a drag's leftover": open.
 Details in `building-plan-ui.md`, "G3 and G9".
+
+### G9: a junction's corner block moves with the stretch (2026-12-03, hand-tested, committed)
+
+The 0.2 m corner wall a push leaves in the neighbour now goes back with the pushed portion, as a
+cap would, unless it has answers of its own (then the drag still refuses, M7). A Split portion
+pushed into the neighbour and dragged back returns both rooms, inside an entry too; part way, no
+finger of the neighbour is left. `face-plans.js` was split first (`end-situations.js`). Core 947
+pass, 10 todo, 0 fail; corpus, captures and replay unchanged. Hand-tested; commits core
+`789ce5e` (the extraction), `76bab72`. Details in `building-plan-ui.md`, "G9".

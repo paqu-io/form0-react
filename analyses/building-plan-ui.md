@@ -6671,7 +6671,48 @@ and the dragged piece (or the push puts that room's Split on its jog, as the old
 Split points realign when the jog closes (79/171); touches `face-plans.js`' following stretch and
 cut placement, to size with a prototype. (b) move G9 and the 79/171 alignment to queue item 3
 (a drag's leftover), the same mechanism (what a drag created stays behind instead of following
-its wall). (b) was chosen before the entry finding; asked again 2026-12-02.
+its wall). (b) was chosen before the entry finding; asked again 2026-12-02: **(a)**, prototyped
+first.
+
+### G9: a junction's corner block moves with the stretch (2026-12-03, hand-tested, committed)
+
+Prototyped, then built as agreed. The rule, where a moved stretch's ends are read
+(`endSituation`): caps between a stretch's end and the line's end already moved with it; now so
+does a junction's corner block, a wall of that room alone from the stretch's end to the line's
+end, no longer than the wall on the next line is wide there (the jog's wall, or a cap's source at
+the corner), whose answers match the moved stretch's wall (`sameCapAnswers`, as F4′ for caps). A
+block kept a wall by answers of its own stays, and the drag refuses as before (M7; a first version
+without that check broke M7's own test).
+
+**Core.**
+
+- Extraction, a pure move (its own commit, `789ce5e`): `endSituation` and its line helpers from
+  `face-plans.js` (285 → 239 lines) to `derive/end-situations.js`.
+- `end-situations.js` (`cornerReach`, 99 lines); `prepareEnds` takes the primary's subjects, passed
+  by its four callers (`face-commands`, `thickness-commands`, `corner-commands`, `run-edits`).
+
+**What changes.** A Split portion of the shared wall pushed into the neighbour and dragged back
+returns both rooms, their Splits facing at x 3.5 (the old engine's result), under `move_wall` and
+under `widen` inside an unsaved entry (the entry return). Dragged back part way, the neighbour's
+jog shortens: on HEAD it applied but left a 0.2 × 0.3 m finger of Room 2 between the step and the
+pushed portion. A further push is unchanged. Item 3's replay drags 79 and 171 still leave the
+Split points 0.2 m apart: they start from the old engine's pushed state (Room 2's Split on its
+jog), which the derived engine doesn't make; left.
+
+Tests: core 957, 947 pass, 10 todo, 0 fail; format and lint clean.
+
+- `cuts:82` (G9) runs again with `move_wall` (F5); fails on HEAD's code.
+- `building-plan-derived-corner-blocks` (new, 4): dragged back with `move_wall`, part way, with
+  `widen` in an entry (these three fail on HEAD's code), and a corner wall with a finish of its own
+  still refusing (passes there: kept).
+
+Measured against `fa4b5a3`: the corpus (mapped and unmapped), the test page's captures (21
+floors) and item 3's replay unchanged.
+
+Hand-tested 2026-12-03 on `state-g10-split.json` in the Bedroom's entry: works (pushed and back,
+part way). Seen during the test, expected: with the Shared door 0.10 m from the Split, the push
+refused (the new 0.20 m step would stand in the door); the door moved 0.10 m further, the push
+applied. Commits: core `789ce5e` (the extraction), `76bab72` (G9).
 
 ### Next (queue, updated 2026-12-01)
 
@@ -7044,7 +7085,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02); G9 diagnosed (decision open); next G12, G11, G18, G15, G6 with the refusal wording, G20 (order agreed 2026-12-02), then S2, S3, S4 |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9 done and committed (2026-12-03); next G12, G11, G18, G15, G6 with the refusal wording, G20 (order agreed 2026-12-02), then S2, S3, S4 |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 
