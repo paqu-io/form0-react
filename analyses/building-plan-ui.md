@@ -6769,6 +6769,36 @@ walls. The capture opens on the page, no page errors.
 Hand-tested 2026-12-03: works. Seen during the test, held (to confirm, possibly unrelated): edge
 cases when the notch is very small. Commit: core `eadacb7`.
 
+### G11 and G18: rewrites, a portion's stored face and a pin the drag leaves alone (2026-12-03, committed)
+
+**G11 (5): a test artefact.** A partition (1, 1) to (4, 1) in the Bedroom Split at x 2, a portion
+moved to y 1.5 (or 1.6), then straightened. A free wall's return stands centred on its split point
+(4a-4), so the moved portion's stored face ends half the wall's width past it (2.1 or 1.9). The
+tests straightened by the face as split (to x 2), which from the stored face is no parallel move
+(`partition_alignment`). The old engine kept its return on one side of the split point, so its
+stored face was the face as split. Sent as the canvas (and an AI reading the plan) sends it, the
+stored face moved back into line: `cuts:781` (×4) straightens keeping its cut and Rejoins to one
+wall, the window at 1.5, 0.6 wide; `cuts:888` asks `opening_cut_requires_confirmation` for a window
+on the return (4d, the old engine's answer), then removes it, Undo restoring it.
+
+**G18 (1): not a gap.** Interior walls 0.5, `ask`, the Bedroom's W2 dragged 4 m east with Room 2's
+W6 pinned. The old engine refused because its own reshape changed W6 where the shoulder reached its
+corner. The derived drag leaves W6 as it is: the Bedroom runs along Room 2's bottom at W5's current
+width (R1), W5 wholly shared with its face unmoved, and the plan validates; under `ask` the new
+contact's review is asked (the G5 family), either answer giving the same plan. Pins are enforced:
+a drag that would move or divide a pinned face refuses (`pinned_wall_conflict`), under both drag
+modes, before any question (the preview checks pins; the check runs again after a decision).
+
+Agreed 2026-12-03: both as rewrites (tests only).
+
+**Core.** `194b6b5` (G11): the two straightenings send the stored face moved. `e629ac3` (G18): the
+drag applies after the review, W6 and Room 2's corners unchanged (the station where the Bedroom's
+old corner was goes), the plan valid; pinning W5 for a 1 m drag (its shoulder divides W5) still
+refuses, the plan unchanged.
+
+Tests: core 970, 968 pass, 2 todo (G15, G6), 0 fail; format and lint clean. Nothing visible:
+checked through the suite.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"

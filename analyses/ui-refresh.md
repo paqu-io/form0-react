@@ -3096,3 +3096,13 @@ such a step as automatic (its thickness ignored, as G7 decided); the marker stay
 holds. Core 962 pass, 8 todo, 0 fail; corpus, captures and replay unchanged. Hand-tested on
 `state-g12-thick.json`; possible small-notch edge cases seen during the test, held. Commit core
 `eadacb7`. Details in `building-plan-ui.md`, "G12".
+
+### G11 and G18: rewrites (2026-12-03, committed)
+
+Neither is a gap. G11: the tests straightened a moved partition portion by its face as split; a
+free wall's return is centred on its split point (4a-4), so the stored face ends half a width past
+it, and sent as the canvas sends it the portion straightens and keeps its cut, and a window on the
+return asks the confirmation (4d). G18: the derived drag leaves the pinned W6 as it is (R1), so
+nothing refuses; a pinned face a drag does move or divide still refuses, before any question. Tests
+only: core `194b6b5` (G11), `e629ac3` (G18). Core 968 pass, 2 todo, 0 fail. Details in
+`building-plan-ui.md`, "G11 and G18".
