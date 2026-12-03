@@ -6714,6 +6714,61 @@ part way). Seen during the test, expected: with the Shared door 0.10 m from the 
 refused (the new 0.20 m step would stand in the door); the door moved 0.10 m further, the push
 applied. Commits: core `789ce5e` (the extraction), `76bab72` (G9).
 
+### G12: a jog the Split spans retires as an automatic piece (2026-12-03, hand-tested, committed)
+
+**Diagnosed.** The shared wall Split at x 4.5 from Room 2, a piece made 0.4 (Room 2 anchoring):
+the Bedroom is notched to y 2.8, and the notch's step at the Split (W3.4) is a wall (F4) holding a
+copy of the piece's answers, 0.4 included (F1). Reset, the notch closes and W3.4 retires; refused
+(`wall_retirement_conflict`). The step carries the cut at both ends (item 4's 4a rule 3), so the
+write-back marks it `explicitPhysicalSeparation`, as every wall touching a cut
+(`stored-walls.js`), and `retirementSurvivor` then counted its copied thickness as an answer of its
+own. Every thickness round trip on a Split piece refused (either piece, either room anchoring,
+`midline`, a reset or 0.2 typed back, inside an entry or not); without a Split it applies. The old
+engine kept the step as a profile, not a wall: same outlines, the reset applied. An exterior 0.4
+Split portion dragged out and back applied only because the portion still held 0.4.
+
+The marker has a second reader: `separated` (`subject-joins.js`), a marked wall never joining a
+neighbour on its own. G1's boundary at (8, 6.2) relies on it (the collapsed step stays apart from
+W7).
+
+Agreed 2026-12-03: **option 2**, the marker stays and retirement reads a jog the Split spans as
+automatic. Not chosen: option 1, not marking such a step at the write-back (the step would then
+join in line on its own: G1's step merges into the north wall, no boundary, its tests rewritten;
+records change).
+
+**Core** (`eadacb7`).
+
+- `extract-subjects.js` (`jogAtCut`, 123 lines): a wall whose rows all run between two vertices of
+  one cut is noted `cutJog`, read from the stored geometry and never written (as `lastWidth`;
+  `stored-walls.js` drops it).
+- `subject-divisions.js`: `retirementSurvivor` treats it as automatic, its thickness ignored (G7);
+  copied values and height still count.
+
+**What changes.** A thicker Split piece reset, or its width typed back, closes the notch: both
+rooms as before, the two steps gone (the step at the Split and the one past Room 2's west wall).
+Unchanged: a step's copied value refuses once its wall's value changes (as G7's heights); a
+thickness typed on the step itself goes with it (G7's limit); G1.
+
+Tests: core 970, 962 pass, 8 todo, 0 fail; format and lint clean.
+
+- `cuts:378` and `cuts:589` (G12) run again; `cuts:589`'s wall count after the reset is 2 lower
+  (F4: the notch's two steps are walls while notched). Both fail on HEAD's code.
+- `building-plan-derived-cut-jogs` (new, 13): either piece × either room anchoring × both anchors;
+  the inherited width typed back; inside an unsaved entry (`widen`, `move_wall`); a copied finish
+  closing with its step (these 12 fail on HEAD's code); a changed finish still refusing (passes
+  there: kept).
+
+Measured against `76bab72`: the corpus (mapped and unmapped), the test page's captures (21 floors)
+and item 3's replay unchanged.
+
+Headless: on `captured/state-g12-thick.json` (the example, the shared wall Split at x 4.5, the
+piece x 3 to 4.5 at 0.4), W3.1's thickness reset in its entry through core's record editor with
+the page's policy: HEAD refuses; now the notch closes, W3.3 and W3.4 retire, Cancel restores the 12
+walls. The capture opens on the page, no page errors.
+
+Hand-tested 2026-12-03: works. Seen during the test, held (to confirm, possibly unrelated): edge
+cases when the notch is very small. Commit: core `eadacb7`.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -6760,6 +6815,10 @@ Order agreed 2026-12-01 (each unit aligned first):
    `split_face`, …) documented (form0-docs-zudoku). Release notes: an old record's first derived
    edit turns about a fifth of its walls to W3's direction, their openings' offsets counted from
    the new start (SW5, "G17 and G19").
+
+Held (2026-12-03, from G12's hand test, to confirm): edge cases when a notch is very small. After
+S2: the 10 old scratch worktrees of form0-core (prototypes of committed units, none clean), each
+diff saved as a patch in the harness folder, then removed without `--force`.
 
 Small, any time: the surfaces' invariants over the F4 corpus; surfaces in the derive output; Esc
 in the "n issues" list inside a dialog; the mobile fixture "Native titles a room screen with its

@@ -3086,3 +3086,13 @@ pushed into the neighbour and dragged back returns both rooms, inside an entry t
 finger of the neighbour is left. `face-plans.js` was split first (`end-situations.js`). Core 947
 pass, 10 todo, 0 fail; corpus, captures and replay unchanged. Hand-tested; commits core
 `789ce5e` (the extraction), `76bab72`. Details in `building-plan-ui.md`, "G9".
+
+### G12: a jog the Split spans retires as an automatic piece (2026-12-03, hand-tested, committed)
+
+Resetting a thicker Split piece (or typing its width back) refused: the notch's step at the Split
+is a wall holding a copy of the piece's thickness, and touching the cut made the write-back mark it
+as a deliberate separation, so its copied thickness counted when it retired. Retirement now reads
+such a step as automatic (its thickness ignored, as G7 decided); the marker stays, so G1's boundary
+holds. Core 962 pass, 8 todo, 0 fail; corpus, captures and replay unchanged. Hand-tested on
+`state-g12-thick.json`; possible small-notch edge cases seen during the test, held. Commit core
+`eadacb7`. Details in `building-plan-ui.md`, "G12".
