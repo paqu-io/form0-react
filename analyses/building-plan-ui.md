@@ -6079,7 +6079,7 @@ Where things stand (2026-12-01):
 | SW2 | The option removed outright, not kept as a no-op (L3; nothing was published). |
 | SW3 | The triage in three classes: **remove** (tests of the old engine's internals, the I2 operations), **rewrite** (the same scenario, expectations changed by agreed rules), **gap** (the derived engine misses what the old one does: brought to the maintainer before fixing). All 303 classified first; the table by group shown and approved by group before anything is removed or rewritten. |
 | SW4 | A3 in this round, its own last core unit: commands round what they write to the 0.1 mm grid; the validator's binding check relaxed to that tolerance; geometry nobody edits never rounded. |
-| SW5 | Checks at the switch: records written by the old engine open and round-trip (the fixtures and the corpus); the CLI, React, React Native and IFC exporter suites; the comparison harness with the old engine retires with it. For the release notes (2026-12-02, G17/G19): an old record's first derived edit writes its walls in W3's direction, about a fifth of them the other way round, their openings' offsets counted from the new start; nothing moves. |
+| SW5 | Checks at the switch: plans the derived engine writes open and round-trip (G2); the CLI, React, React Native and IFC exporter suites; the comparison harness with the old engine retires with it. **Revised 2026-12-07 (S2):** no record was ever published with the building plan, so the old records' round trip (the fixtures and the corpus) and the release note (an old record's first derived edit writes its walls in W3's direction) drop. |
 | SW6 | Hand test after S4: the CLI preview (no engine setting, edits work), mobile (now on the derived engine: room draw and move, wall drag, split), and a web smoke test (the test page already runs the derived engine). |
 
 Next: S1's triage table (the 303 failures by group and class), for approval by group.
@@ -7041,6 +7041,75 @@ did before); typing 500 mm on it then applies and moves the bottom-right Bedroom
 is Room 2's W8's outer face, so the Bedroom's new 0.3 m jog wall and W8 fill one 0.5 band over
 0.1 m. Agreed 2026-12-07: after S4, looked at on the page first.
 
+### S2: the old engine's code removed (2026-12-07, committed)
+
+**In one sentence.** Nothing changes for someone using the plan: since S1 every edit ran on the
+derived engine and nothing a host or a stored record calls reached the old engine's code; S2
+deletes it.
+
+**Mapped first** (tools in `.local-test-harnesses/form0-building-plan-20261102/s2/`: `symbols.mjs`
+finds what the package's two entry points, `src/index.js` and `src/building-plan/browser.js`, can
+reach, function by function). The old engine's only link to live code was `session.js` importing
+`buildingPlanEditContext` from `candidate-reconciliation.js`; the repair loop beside it
+(`reconcileBuildingPlanCandidate`) had no caller since S1. No public export, host repository
+(React, React Native, CLI, templates: no deep imports) or measuring tool used the removed code; two
+pre-switch probes (`replay-b27762d4.mjs`, `pass-knockout/patch.mjs`) no longer run, and
+`native-adapter.mjs` is a bundle `build-native.mjs` rebuilds. Only three tests reached it: S1's
+rewrites had moved the rest onto the public API. Prototyped in a worktree at `aa3b7e3`
+(`s2-prototype-cut.patch`): core 992 pass; the corpus digest and every corpus snapshot opened
+(`open-digest.mjs`) identical to HEAD.
+
+**No old records.** No package was published with the building plan: form0-core's last release is
+0.11.0 (2026-11-01), React, React Native and the CLI published by 2026-11-02, and
+`src/building-plan` began on 2026-11-03 on `experiment/building-plan-model` (not on `main`, in no
+tag); Reform runs 0.3 to 0.7. SW5 revised (its row above). Pre-version-2 payloads were already
+refused without migration (`model.js`, `records.js`), so there was no migration code to remove.
+The old engine's fixtures (`normalization-captured`, `session-34ce7725`,
+`corner-junctions-today`) stay as input for derived tests, and the corpus as the measuring tool for
+`derive/` changes, where a difference is now information rather than a changed record.
+
+Agreed 2026-12-07:
+
+1. D1: everything unreachable in `src/building-plan` outside `derive/` (its test-only exports
+   stay: the tests and corpus tools use them).
+2. D2: the live helpers moved out first, as a pure move.
+3. D3 (b): `model.js` (805 lines, 662 after) only loses code here; its validator moves to its own
+   file as S3's first commit, where S3 adds to it.
+4. D4: the three tests below; for `boundaries`, option (a): the test and the filter it covered go.
+5. D5: comments that named today's engine updated.
+
+**Core.**
+
+- `7b21cea` (pure move): `buildingPlanEditContext` to `edit-context.js`, `junctionIntersection` to
+  `geometry.js`, `partialOpeningCuts` to `opening-edits.js` (its only user). Core 995 pass.
+- `d7c8d0e` (S2): 13 modules removed (`operations.js`, `axis-edits.js`, `physical-pieces.js`,
+  `topology.js`, `material-profiles.js`, `junction-edits.js`, `editing-cuts.js`,
+  `candidate-reconciliation.js`, `partition-edits.js`, `boundary-edits.js`, `contact-holds.js`,
+  `wall-extents.js`, `wall-divisions.js`), and the old engine's parts of `model.js` (rebinding,
+  `createBuildingPlanRoom`, `facesOfWall`, `resolveRoomFaceProperty`), `corner-profiles.js` (the
+  thickness corners; `wallCornerPolygon` stays), `wall-merge.js` (`mergeWalls`),
+  `attachment-seating.js` and `custom-rows.js`: 29 files, 5,891 lines out.
+- `opening-edits.js`: the filter for partial opening cuts already in the plan goes. Every edit runs
+  this check, so a plan the session writes holds none: 0 of the corpus's 800 floors after the
+  derived write-back (1 before, the old engine's).
+- Tests: `boundaries` "an unrelated floor edit cannot offer removal for a pre-existing partial
+  opening elsewhere" (a plan only the old engine could make) and `reconciliation` "contact
+  isolation retains the reference owner after an uncovered leading extension" (an old internal)
+  removed. `v2` "automatic retirement preserves independent physical and surface provider intent"
+  rewritten in `building-plan-derived-return-answers` (2): the example's jog (the top-left
+  Bedroom's shared face dragged 0.6 into the bottom-right one, `move_wall`); its return W3.2 with
+  an explicit unknown provider answer, on the wall or on a side, against W3's answer refuses to
+  retire (`wall_retirement_conflict`); the same answer retires. It passes on HEAD (behaviour kept)
+  and fails with retirement ignoring provider answers.
+- Core 994 pass, 0 todo, 0 fail; lint and format clean. React (local core): only the 6 known worker
+  failures.
+
+Nothing visible: checked through core and the suites. Headless on the page with the new core
+(G24's driver on `state-g24-interior-05.json`): the same result as G24's, no page errors. The
+`core-old` worktree removed (S2 needed no comparison with the old engine).
+
+Next: S3 (A3 grid rounding), starting with `model.js`'s validator moved to its own file.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -7416,7 +7485,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); next S2, S3, S4; G25 (found at G20) after S4 |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); next S3, S4; G25 (found at G20) after S4 |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 

@@ -9,6 +9,14 @@ to SW6" in `building-plan-ui.md`. Measured in a throwaway worktree of form0-core
 **2026-12-02: S1 committed** (core `91084e8`, hand-tested). What changed against this triage
 while building it: "S1 as built", below.
 
+**2026-12-07: S2 committed** (core `7b21cea`, `d7c8d0e`). Of the tests that imported the old
+engine's modules directly, only three were left: `boundaries` "an unrelated floor edit cannot
+offer removal for a pre-existing partial opening elsewhere" and `reconciliation` "contact isolation
+retains the reference owner after an uncovered leading extension" removed; `v2` "automatic
+retirement preserves independent physical and surface provider intent" rewritten on the derived
+engine (`building-plan-derived-return-answers`). No record was published with the building plan,
+so SW5's old-record checks dropped. Details in `building-plan-ui.md`, "S2".
+
 ## How it was measured
 
 S1 was simulated in the worktree, then the core suite was run (928 tests):
@@ -68,8 +76,8 @@ Also in S1's scope, not failing: 11 engine comparisons that pass once both halve
 (`derived-split-points` 2, `derived-corner-commands` 2, `derived-thickness`, `derived-openings`,
 `derived-partitions`, `derived-data`, `derived-cut-commands`, `derived-corner-junctions`,
 `free-wall-lines`): drop their old half (rewrite, with W3). Tests that import the old engine's
-modules directly (repair passes, reconcile and rebind, today's geometry) pass in S1 and go with S2,
-listed there.
+modules directly (repair passes, reconcile and rebind, today's geometry) pass in S1 and go with S2
+(three were left at S2: see the status above).
 
 ## Gaps
 
@@ -111,7 +119,7 @@ share a cause): G1 + G10 (a cut id where it shouldn't be), G17 + G19 (the Shared
 some variants; if floating-point ties, possibly with S3), G3 + G9 (`move_wall` drags back into
 line), G12, G11, G18, G15, then G6 with the refusal wording (the opening named in `resize_room`'s
 refusal, G7's message, any refusal G15 or G18 add), then G20 (a decision). G21 (found at G10)
-goes right after G10, ahead of G17 + G19. G22 and G23 (found at G6) go next, before G20 (agreed 2026-12-03); both done 2026-12-03. G20 and G24 (found at G20) done 2026-12-07; next S2 to S4; G25 (found at G20) after S4 (agreed 2026-12-07).
+goes right after G10, ahead of G17 + G19. G22 and G23 (found at G6) go next, before G20 (agreed 2026-12-03); both done 2026-12-03. G20 and G24 (found at G20) done 2026-12-07; S2 done 2026-12-07; next S3, S4; G25 (found at G20) after S4 (agreed 2026-12-07).
 
 ## Sibling suites
 

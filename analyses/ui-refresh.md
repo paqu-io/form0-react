@@ -3153,3 +3153,15 @@ what the derivation reads, stretch by stretch (core `aa3b7e3`). Core 995 pass, 0
 replay and corpus unchanged. Hand-tested on `state-g24-interior-05.json`. The shared stretch keeps
 the 200 mm of the wall it meets, by design. G25 (a 0.1 m band at a corner after a `move_wall` drag)
 goes after S4. Details in `building-plan-ui.md`, "G24".
+
+### S2: the old engine's code removed (2026-12-07, committed)
+
+Nothing changes for someone using the plan: since S1 nothing a host or a stored record calls
+reached the old engine's code, and S2 deletes it (13 modules and parts of five more, 5,891 lines;
+core `7b21cea` moved the live helpers out first, `d7c8d0e` removed the rest). No package was
+published with the building plan, so there are no old records: SW5 keeps only the round trip of
+plans the derived engine writes and the sibling suites. The filter for opening cuts already in a
+plan went with it (only the old engine left one); of the three tests that reached the old engine,
+two were removed and one rewritten on the derived engine (a return's explicit unknown provider
+answer refuses to retire). Core 994 pass, 0 todo, 0 fail; React only the 6 known worker failures;
+the page unchanged headless. Details in `building-plan-ui.md`, "S2".
