@@ -6926,6 +6926,73 @@ Headless on the page: before the fix, W7 dragged to 3.31 left a page error on Un
 dragged; with it, Undo restores the room (to 3.31 and to 3.6), no page errors. Hand-tested
 2026-12-03: works.
 
+### G20: an edit that would make two rooms' walls cross is refused; G24 found (2026-12-07, hand-tested, committed)
+
+**Diagnosed** (probes in `.local-test-harnesses/form0-building-plan-20261102/g20/`, README there).
+Reproduced on HEAD and on the old engine (`e3d0e09`): identical on every path. Two rooms' exterior
+walls facing each other closer than both widths together are reached by `create_room` without
+seating or with `attach: false`, `move_room` without a tolerance, any face drag (the canvas sends no
+tolerance; a drag near a neighbour's line snaps to it, one further off doesn't), a floor's exterior
+thickness and one wall's thickness. The canvas's drawn and moved rooms (`attach`, 0.25 m) are safe
+with 0.2 m exterior walls but not with thick ones: gaps between e + 0.25 and 2e still overlap (0.5 m
+walls at a 0.8 m gap). The triage row's "with or without `attach`" was too broad: the 0.3 m example
+seats with the canvas's tolerance. Two kinds:
+
+- **Crossing**: the gap wider than the thicker wall, narrower than both: the walls run into each
+  other, which can't exist.
+- **One band**: the gap equal to the thicker wall: one wall between the rooms written as two
+  exterior walls, the family seating joins (G13). A gap narrower than the thicker wall already
+  refuses (the clearance check: the wall would enter the room).
+
+Item 3's corpus (800 floors): as the old engine stored them, 31 one band (rooms never bound before
+`bind_faces`); re-derived, 5 crossing (all floors whose 0.25 widths live in form values the snapshot
+lacks) and 2 one band. No real derived plan crosses; none of the 22 test-page captures is flagged.
+
+Agreed 2026-12-07, option A: a refusal in `derivedCandidateIssues`, beside the clearance check and
+Q5, on every edit (validation can't say what to do at the time; seating can't help a thickness).
+Not B (one band refused too: it would turn G24 into a refusal instead of a join, refuse a shoulder
+drag already hand-tested, and G13's `attach: false`), C (seat instead: rooms jumping up to 0.6 m,
+thicknesses still unchecked), D (a plan problem only) or E (accept). Details:
+
+1. Only an edit that makes walls cross, or cross deeper (per pair of rooms, by overlap area), is
+   refused: a plan saved with crossing walls stays editable.
+2. "W9 would overlap W3 by 0.1 m. Move it at least 0.1 m further away, or close enough to share the
+   wall."; for a data edit (a thickness) "… Choose a thinner wall or move the rooms apart.". The
+   edited wall comes first. Walls are named by label only, a change from the agreed "Room 1's wall
+   W3": rooms are numbered by their order on the floor, and on the test plan the new room's own
+   name was "Room 1" (its automatic name) while the message's "Room 1" meant the top-left Bedroom.
+3. Measured along both rooms' own edges: corners and caps are left alone; narrow gaps between two
+   rooms' walls (a joint may be intended) aren't refused.
+
+**Core.** `1356f84`: `derive/facing-wall-overlaps.js` (new, 117 lines), Q5's helpers exported from
+`self-facing-walls.js`, `wallName` from `subject-divisions.js`; `derived-edit.js` is now 294 lines
+(extract before the next addition). Tests: `building-plan-derived-facing-walls` (new, 6; 5 fail on
+HEAD, the sixth checks what must still be accepted): every path inside and outside an unsaved
+entry, the canvas's drawn room at 0.5 m walls, both thickness edits, a rotated plan, a plan that
+already crosses (an edit elsewhere and a move away apply, a move closer refuses).
+`contact-jogs:153` drags 0.2, not 0.25 (the step's wall then touches Room 2's). Core 992 pass,
+0 todo, 0 fail. Prototyped first: refusing both kinds failed 9 tests (G24's 4, the shoulder's 3,
+G13's `attach: false`, `contact-jogs:153`); crossing only, 1.
+
+Headless on the page (`captured/state-g20-third-room.json`: the example plus a room R#1, named
+"Room 1", at x 0 to 2.5, y 4 to 6): in its entry, W9 dragged 0.7 m up refuses in the status line,
+the plan unchanged; 0.8 m (and 0.77 to 0.81, snapped) joins the Bedroom's W3 as before; W10 0.2 m
+towards the bottom-right Bedroom refuses; W10's thickness 350 mm refuses (by the field and in the
+status line), 300 mm applies. A drag under about 12 px doesn't start, on any wall (as before).
+Hand-tested 2026-12-07: works.
+
+**Found: G24.** At the example with interior 0.5 (`automatic-boundaries`' fixture), the Bedroom's
+W2 dragged out along Room 2's top joins the new stretch with Room 2's W5 at 0.2; dragged back and
+out again, the two 0.2 walls stay in one band (2.8 m, or 1.8 m after a 2 m drag), for every return
+tried and both answers. The old engine joins every time; the derived engine stacked them before S1
+too. Cause: the join writes an explicit `wall_thickness: 0.2` on the stretch, which keeps it when
+it returns to Room 2's wall (W5/W7 identity); removed from the stored data, the next drag joins.
+Also one band, to look at with G24: `reconciliation`'s shoulder at 0.5/0.2 (`move_wall`, the
+shared wall dragged 0.3 m), the Bedroom's 0.3 m jog wall on Room 2's W8's axis over 0.1 m.
+
+The reboot between 2026-12-03 and 12-07 cleared the chat scratchpad: every scratch worktree (13,
+pruned) and the page drivers went with it; the old worktrees' diffs could no longer be saved.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -6973,9 +7040,9 @@ Order agreed 2026-12-01 (each unit aligned first):
    edit turns about a fifth of its walls to W3's direction, their openings' offsets counted from
    the new start (SW5, "G17 and G19").
 
-Held (2026-12-03, from G12's hand test, to confirm): edge cases when a notch is very small. After
-S2: the 10 old scratch worktrees of form0-core (prototypes of committed units, none clean), each
-diff saved as a patch in the harness folder, then removed without `--force`.
+Held (2026-12-03, from G12's hand test, to confirm): edge cases when a notch is very small. The 10
+old scratch worktrees of form0-core were lost in a reboot (2026-12-07) before their diffs were
+saved (prototypes of committed units); their entries pruned.
 
 Small, any time: the surfaces' invariants over the F4 corpus; surfaces in the derive output; Esc
 in the "n issues" list inside a dialog; the mobile fixture "Native titles a room screen with its
@@ -7301,7 +7368,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); next G20 (a decision), then S2, S3, S4 |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 done and committed (2026-12-07); next G24 (found at G20), then S2, S3, S4 |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 

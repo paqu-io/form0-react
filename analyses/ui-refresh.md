@@ -3130,3 +3130,16 @@ The history's order change put back removed entries as undefined; it now reorder
 are there, so Undo and Redo restore the plans exactly. `session.js` was split first
 (`history-changes.js`). Core 986 pass, 0 todo, 0 fail. Hand-tested; commits core `c615283` (the
 extraction), `1ccee30`. Details in `building-plan-ui.md`, "G23 and G22".
+
+### G20: an edit that would make two rooms' walls cross is refused; G24 found (2026-12-07, hand-tested, committed)
+
+Two rooms' exterior walls facing each other closer than both widths together, but further apart
+than the thicker one, crossed into each other, on both engines: a room created or moved without
+seating, any face drag landing between widths, a floor's or one wall's thickness, and the canvas's
+drawn rooms once exterior walls are thick. Core now refuses an edit that makes them cross, or cross
+deeper ("W9 would overlap W3 by 0.1 m. Move it at least 0.1 m further away, or close enough to share
+the wall."; for a thickness "… Choose a thinner wall or move the rooms apart."); a plan saved with
+crossing walls stays editable; walls in one band stay seating's (core `1356f84`). Core 992 pass,
+0 todo, 0 fail. Hand-tested on `state-g20-third-room.json`. Found: G24 (a drag out, back and out
+again leaves two walls in one band where the first joined them; the join's explicit width stays on
+the returned stretch). Details in `building-plan-ui.md`, "G20".
