@@ -6993,6 +6993,54 @@ shared wall dragged 0.3 m), the Bedroom's 0.3 m jog wall on Room 2's W8's axis o
 The reboot between 2026-12-03 and 12-07 cleared the chat scratchpad: every scratch worktree (13,
 pruned) and the page drivers went with it; the old worktrees' diffs could no longer be saved.
 
+### G24: a stretch dragged along a neighbour's wall at its width joins it (2026-12-07, hand-tested, committed)
+
+**In one sentence.** A wall dragged along a neighbour's wall, back and out again could leave two
+walls stacked in the same strip instead of one shared wall; now it always becomes one shared wall.
+
+**Diagnosed** (probes in `.local-test-harnesses/form0-building-plan-20261102/g20/`, README there,
+"G24"). Two places ask "will these rooms share a wall here?" and read different walls:
+
+- F3 (`explicitContactWidths`, `face-contacts.js`), which gives a stretch the edit lengthened along
+  another room's wall that wall's current width when the contact wouldn't form by itself, read the
+  facing wall's width at the middle of the facing (`contactWindow`).
+- The derivation reads the contact stretch by stretch (where either room's walls end), from the
+  wall of the room whose id sorts first.
+
+When the neighbour's wall carried its own thickness equal to the gap, F3 judged the contact formed
+and wrote nothing, while the derivation read the dragged room's wall (no value: the 0.5 interior
+default) and didn't form it. Two ways in: the first join's own 0.2 left on the stretch that went
+back to Room 2's wall (the drag out, back, out again); or 0.2 typed on Room 2's W5 (its exterior
+width already), then one drag. On HEAD it hit only when the Bedroom's id sorted first, and only
+when the returned stretch covered the middle of the facing (out 2, back, out 1.5 stacked; out 1.5,
+back, out 4 joined). `create_room`'s seating was not affected.
+
+Agreed 2026-12-07, option A: F3 reads what the derivation reads. Not B (drop the join's width when
+the stretch returns: the typed case stays, and a typed value can't be told from the join's) or C
+(a contact forms if the gap matches either wall: changes which contacts form on stored plans).
+While implementing, the middle reading turned up (the swapped-ids test failed): F3 now checks every
+stretch, through the derivation's own division.
+
+**Core.** `aa3b7e3`: `contactSubjectId` and `contactStretches` (`line-spans.js`, 69 lines) shared by
+the derivation (`pieces.js`, no change in behaviour) and F3 (`face-contacts.js`, 171 lines), which
+writes the width unless every stretch forms the contact. Tests: `building-plan-derived-contact-widths`
+(new, 3, all failing on HEAD): out, back and out again (three sequences, both answers, in and out of
+an unsaved entry); W5 typed 0.2 then a drag; the rooms' ids swapped. Core 995 pass, 0 todo, 0 fail;
+item 3's replay (560 drags) and corpus (800 floors) identical to HEAD.
+
+Headless on the page (`captured/state-g24-interior-05.json`: the example, interior walls 500 mm), in
+the top-left Bedroom's entry at 50%: W2 to 7.01, back to 5, out to 6.51: the new stretch shares
+W5.3 with the bottom-right Bedroom (its Walls list W1, W2, W3, W3.1, W5.3, W4); on HEAD that exact
+sequence stacks. At 62% a 2 m drag snaps to the other Bedroom's right edge (8.00), out of the
+canvas at that zoom. Hand-tested 2026-12-07: works. The shared stretch is 200 mm, not the 500 mm
+interior default, by design (F3, R1: it joins at the width of the wall it meets, as a single drag
+did before); typing 500 mm on it then applies and moves the bottom-right Bedroom's top down to 3.5.
+
+**G25 (the shoulder, found at G20).** Not F3: at exterior 0.5, interior 0.2, the shared wall dragged
+0.3 m into the Bedroom with `move_wall`, the run starts at the corner block's outer edge (G9), which
+is Room 2's W8's outer face, so the Bedroom's new 0.3 m jog wall and W8 fill one 0.5 band over
+0.1 m. Agreed 2026-12-07: after S4, looked at on the page first.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -7368,7 +7416,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 done and committed (2026-12-07); next G24 (found at G20), then S2, S3, S4 |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); next S2, S3, S4; G25 (found at G20) after S4 |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 

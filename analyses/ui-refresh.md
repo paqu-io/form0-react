@@ -3143,3 +3143,13 @@ crossing walls stays editable; walls in one band stay seating's (core `1356f84`)
 0 todo, 0 fail. Hand-tested on `state-g20-third-room.json`. Found: G24 (a drag out, back and out
 again leaves two walls in one band where the first joined them; the join's explicit width stays on
 the returned stretch). Details in `building-plan-ui.md`, "G20".
+
+### G24: a stretch dragged along a neighbour's wall at its width joins it (2026-12-07, hand-tested, committed)
+
+A wall dragged along a neighbour's wall, back and out again could leave two walls stacked in the
+same strip instead of one shared wall (also with the neighbour's thickness typed equal to the gap).
+Two parts of core read different walls to decide whether the rooms share one there; F3 now reads
+what the derivation reads, stretch by stretch (core `aa3b7e3`). Core 995 pass, 0 todo, 0 fail;
+replay and corpus unchanged. Hand-tested on `state-g24-interior-05.json`. The shared stretch keeps
+the 200 mm of the wall it meets, by design. G25 (a 0.1 m band at a corner after a `move_wall` drag)
+goes after S4. Details in `building-plan-ui.md`, "G24".
