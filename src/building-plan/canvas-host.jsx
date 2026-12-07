@@ -33,8 +33,6 @@ export function BuildingPlanCanvasHost({
   scope = { floorId: null, roomId: null },
   toolbarState = {},
   readOnly = false,
-  // Geometry engine: the derived core when true (redesign step 3, under test until the switch).
-  derivedCommands = false,
   // A view-only canvas (an entry about one element): no tools, no undo; pan, zoom and
   // double-click to open still work.
   viewOnly = false,
@@ -140,7 +138,6 @@ export function BuildingPlanCanvasHost({
       scope,
       mode,
       toolbarState,
-      derivedCommands,
       locked,
       lockedSelection,
       refs: {
@@ -168,8 +165,7 @@ export function BuildingPlanCanvasHost({
       controller?.dispose?.();
       setStatus(NO_STATUS);
     };
-    // A controller keeps the engine it started with: a new engine needs a new controller.
-  }, [section, buildingPlanMeta, derivedCommands]);
+  }, [section, buildingPlanMeta]);
 
   // When repeatable state changes, refresh the controller snapshot without full re-init
   useEffect(() => {

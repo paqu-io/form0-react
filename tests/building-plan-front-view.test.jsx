@@ -28,7 +28,6 @@ it('Front in a wall entry: its lengths, its own zoom, Show off, double-click and
       initialSnapshot={f.snapshot}
       mode="edit"
       repeatableEntryMode="edit"
-      buildingPlanDerivedCommands
       buildingPlanLockedSelection
       engineOptions={{ events: { recordKind: 'existing' }, diagnostics: { console: false } }}
     />
@@ -144,7 +143,6 @@ async function frontOfW1(props = {}) {
       initialSnapshot={f.snapshot}
       mode="edit"
       repeatableEntryMode="edit"
-      buildingPlanDerivedCommands
       engineOptions={{ events: { recordKind: 'existing' }, diagnostics: { console: false } }}
       {...props}
     />

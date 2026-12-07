@@ -57,7 +57,6 @@ async function twoRooms() {
   let record = writeBuildingPlanRecord({ meta, plan: session.getSnapshot() });
   const controller = new BuildingPlanCanvasController({
     meta,
-    derivedCommands: true,
     readRecord: () => record,
     writeRecord: (next) => {
       record = next;

@@ -61,7 +61,6 @@ function capturePlan(controller, read) {
  * @param {{ floorId: string | null, roomId: string | null }} options.scope
  * @param {string} options.mode
  * @param {object} options.toolbarState
- * @param {boolean} options.derivedCommands
  * @param {boolean} options.locked
  * @param {boolean} [options.lockedSelection] true: a click selects on a locked canvas
  *   (`canvas-selection.js`; an option, off by default)
@@ -82,7 +81,6 @@ export function mountPlanCanvas({
   scope,
   mode,
   toolbarState,
-  derivedCommands,
   locked,
   lockedSelection = false,
   refs,
@@ -120,7 +118,6 @@ export function mountPlanCanvas({
           meta: metaEntry,
           managedTransactions: true,
           editingPolicy: EDITING_POLICY,
-          derivedCommands,
           // An entry shows its own floor (F1), a new floor's included.
           floorId: scope?.floorId || null,
           confirmOpeningRemoval: (issue) =>

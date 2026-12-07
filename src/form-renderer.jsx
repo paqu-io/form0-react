@@ -1255,8 +1255,6 @@ function FormRendererContent({
   buildingPlanModalWidthOverride = null,
   // The BuildingPlanSection page's width; by default as wide as the plan dialogs (PLAN_WIDE_WIDTH).
   buildingPlanPageWidthOverride = null,
-  // BuildingPlan geometry engine: the derived core when true (under test until the switch).
-  buildingPlanDerivedCommands = false,
   // OPTION, off by default (decided 2026-11-26): true makes a click select on locked plan canvases
   // (view-only entries, read-only records) as in a room's entry, Front included; off, a click there
   // selects nothing, as before (a selectable element looked openable). Code only, no UI; the test
@@ -1840,7 +1838,6 @@ function FormRendererContent({
           controller.buildingPlan?.editor ||
           createBuildingPlanEditor({
             editingPolicy: { copyCustomAnswersAutomatically: true },
-            derivedCommands: buildingPlanDerivedCommands,
             locale: buildingPlanLocale,
             meta: planMeta,
             record: {
@@ -1898,7 +1895,6 @@ function FormRendererContent({
           initialInstance,
           buildingPlan,
           buildingPlanMeta,
-          buildingPlanDerivedCommands,
           buildingPlanLockedSelection,
           layoutOverrides: buildModalLayoutOverrides(repeatableKey),
         },
@@ -1907,7 +1903,6 @@ function FormRendererContent({
     [
       buildModalLayoutOverrides,
       buildingPlanMeta,
-      buildingPlanDerivedCommands,
       buildingPlanLockedSelection,
       buildingPlanLocale,
       formRepeatableController,
@@ -2001,7 +1996,6 @@ function FormRendererContent({
       if (planMeta) {
         const editor = createBuildingPlanEditor({
           editingPolicy: { copyCustomAnswersAutomatically: true },
-          derivedCommands: buildingPlanDerivedCommands,
           locale: buildingPlanLocale,
           meta: planMeta,
           record: { values: {}, repeatable: { [repeatableKey]: instances } },
@@ -2031,14 +2025,7 @@ function FormRendererContent({
         markRootDirty();
       }
     },
-    [
-      formRepeatableController,
-      markRootDirty,
-      eventSession,
-      buildingPlanMeta,
-      buildingPlanDerivedCommands,
-      buildingPlanLocale,
-    ]
+    [formRepeatableController, markRootDirty, eventSession, buildingPlanMeta, buildingPlanLocale]
   );
 
   const persistRepeatableEntry = useCallback(
@@ -4452,7 +4439,6 @@ function FormRendererContent({
         onViewFloor={handleViewFloor}
         onRemoveFloor={handleRemoveFloor}
         readOnly={isReadOnlyMode}
-        derivedCommands={buildingPlanDerivedCommands}
         lockedSelection={buildingPlanLockedSelection}
       />
     );
@@ -6852,7 +6838,6 @@ function RepeatableEntryModal({
                     scope={buildingPlanModalContext.scope}
                     toolbarState={buildingPlanModalController?.toolbarState}
                     readOnly={readOnly}
-                    derivedCommands={modal.buildingPlanDerivedCommands === true}
                     lockedSelection={modal.buildingPlanLockedSelection === true}
                     viewOnly={buildingPlanModalContext.viewOnly === true}
                     initialView={modal.buildingPlanView || null}

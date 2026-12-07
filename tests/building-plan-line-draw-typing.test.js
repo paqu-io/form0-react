@@ -46,7 +46,7 @@ const SCHEMA = {
 
 function setup() {
   const meta = expandBuildingPlanSchema(SCHEMA).buildingPlanMeta[0];
-  const session = createBuildingPlanSession({ derivedCommands: true });
+  const session = createBuildingPlanSession();
   const floorId = session.apply({
     type: 'create_floor',
     values: {
@@ -64,7 +64,6 @@ function setup() {
   const reported = [];
   const controller = new BuildingPlanCanvasController({
     meta,
-    derivedCommands: true,
     readRecord: () => record,
     writeRecord: (next) => ((record = next), true),
     reportIssues: (issues) => reported.push(issues),

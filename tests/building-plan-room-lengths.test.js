@@ -42,7 +42,7 @@ function room({ beam = false } = {}) {
     },
   };
   const meta = expandBuildingPlanSchema(schema).buildingPlanMeta[0];
-  const session = createBuildingPlanSession({ derivedCommands: true });
+  const session = createBuildingPlanSession();
   const floorId = session.apply({
     type: 'create_floor',
     values: {
@@ -90,7 +90,6 @@ function room({ beam = false } = {}) {
   let record = writeBuildingPlanRecord({ meta, plan: session.getSnapshot() });
   const controller = new BuildingPlanCanvasController({
     meta,
-    derivedCommands: true,
     readRecord: () => record,
     writeRecord: (next) => ((record = next), true),
   });

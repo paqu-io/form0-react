@@ -41,7 +41,7 @@ export function fixture(lintel) {
     },
   };
   const meta = expandBuildingPlanSchema(schema).buildingPlanMeta[0];
-  const session = createBuildingPlanSession({ properties: meta.properties, derivedCommands: true });
+  const session = createBuildingPlanSession({ properties: meta.properties });
   const floorId = session.apply({
     type: 'create_floor',
     values: {
@@ -95,7 +95,6 @@ export async function openFloor(lintel) {
       initialSnapshot={f.snapshot}
       mode="edit"
       repeatableEntryMode="edit"
-      buildingPlanDerivedCommands
       engineOptions={{ events: { recordKind: 'existing' }, diagnostics: { console: false } }}
     />
   );

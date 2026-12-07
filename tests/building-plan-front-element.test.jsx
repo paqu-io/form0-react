@@ -37,7 +37,6 @@ async function w1Entry() {
       initialSnapshot={f.snapshot}
       mode="edit"
       repeatableEntryMode="edit"
-      buildingPlanDerivedCommands
       engineOptions={{ events: { recordKind: 'existing' }, diagnostics: { console: false } }}
     />
   );

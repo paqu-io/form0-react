@@ -107,7 +107,6 @@ it('the Floor below switch hides the floor below and its pulls on every plan can
       schema={f.schema}
       initialSnapshot={f.snapshot}
       mode="edit"
-      buildingPlanDerivedCommands
       engineOptions={{ events: { recordKind: 'existing' }, diagnostics: { console: false } }}
     />
   );
@@ -164,7 +163,6 @@ it('the Lengths switch: listed first, its note in the status line, off with the 
       schema={f.schema}
       initialSnapshot={f.snapshot}
       mode="edit"
-      buildingPlanDerivedCommands
       engineOptions={{ events: { recordKind: 'existing' }, diagnostics: { console: false } }}
     />
   );
@@ -200,7 +198,6 @@ it('Beams on and Bands off by default; the dot only for a switch off that is on 
       schema={f.schema}
       initialSnapshot={f.snapshot}
       mode="edit"
-      buildingPlanDerivedCommands
       engineOptions={{ events: { recordKind: 'existing' }, diagnostics: { console: false } }}
     />
   );

@@ -47,7 +47,7 @@ const SCHEMA = {
 
 function setup({ scoped = true, measurementSystem = 'si' } = {}) {
   const meta = expandBuildingPlanSchema(SCHEMA).buildingPlanMeta[0];
-  const session = createBuildingPlanSession({ derivedCommands: true });
+  const session = createBuildingPlanSession();
   const floorId = session.apply({
     type: 'create_floor',
     values: {
@@ -80,7 +80,6 @@ function setup({ scoped = true, measurementSystem = 'si' } = {}) {
   let record = writeBuildingPlanRecord({ meta, plan: session.getSnapshot() });
   const controller = new BuildingPlanCanvasController({
     meta,
-    derivedCommands: true,
     readRecord: () => record,
     writeRecord: (next) => ((record = next), true),
   });

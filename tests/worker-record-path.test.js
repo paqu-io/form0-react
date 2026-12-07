@@ -278,20 +278,12 @@ for (const mode of ['trusted', 'safe'])
       type: 'create_floor',
       defaults: { wall_thickness: 0.3, wall_height: 3 },
     }).created.id;
+    // One wall thickness apart: the rooms share a wall where they face each other.
     for (const [x, y] of [
       [0, 0],
       [3, 3.3],
     ])
       domain.apply({ type: 'create_room', floorId, rectangle: { x, y, width: 5, height: 3 } });
-    const floor = domain.getSnapshot().floors[0];
-    expect(
-      domain.apply({
-        type: 'bind_faces',
-        floorId,
-        referenceFaceId: floor.rooms[0].faces[2].id,
-        faceId: floor.rooms[1].faces[0].id,
-      }).status
-    ).toBe('applied');
     const snapshot = writeBuildingPlanRecord({ meta, plan: domain.getSnapshot() });
     const security = { mode };
     const main = await createRecordBackend({
