@@ -6078,7 +6078,7 @@ Where things stand (2026-12-01):
 | SW1 | Units, one commit each: **S1** one engine (`derivedCommands` goes; `create_floor` and `remove_floor` as plain data edits; the four I2 operations removed; the old tests triaged, SW3); **S2** the old engine's geometry and per-operation repair passes removed (loading and validating stored records kept); **S3** A3 grid rounding (SW4); **S4** the option removed from React, React Native, CLI, the Expo template and the harness; then the docs. |
 | SW2 | The option removed outright, not kept as a no-op (L3; nothing was published). |
 | SW3 | The triage in three classes: **remove** (tests of the old engine's internals, the I2 operations), **rewrite** (the same scenario, expectations changed by agreed rules), **gap** (the derived engine misses what the old one does: brought to the maintainer before fixing). All 303 classified first; the table by group shown and approved by group before anything is removed or rewritten. |
-| SW4 | A3 in this round, its own last core unit: commands round what they write to the 0.1 mm grid; the validator's binding check relaxed to that tolerance; geometry nobody edits never rounded. |
+| SW4 | A3 in this round, its own last core unit: commands round what they write to the 0.1 mm grid; the validator's binding check relaxed to that tolerance; geometry nobody edits never rounded. **Revised 2026-12-07 (S3):** taken out of the switch. Rounding each end of a slanted shared wall on its own leaves the rooms up to 0.14 mm off the wall's thickness apart, which the 1 µm checks (the wall clearance among them) refuse; A3 waits in the queue with the condition for taking it up ("S3" below). |
 | SW5 | Checks at the switch: plans the derived engine writes open and round-trip (G2); the CLI, React, React Native and IFC exporter suites; the comparison harness with the old engine retires with it. **Revised 2026-12-07 (S2):** no record was ever published with the building plan, so the old records' round trip (the fixtures and the corpus) and the release note (an old record's first derived edit writes its walls in W3's direction) drop. |
 | SW6 | Hand test after S4: the CLI preview (no engine setting, edits work), mobile (now on the derived engine: room draw and move, wall drag, split), and a web smoke test (the test page already runs the derived engine). |
 
@@ -7110,6 +7110,48 @@ Nothing visible: checked through core and the suites. Headless on the page with 
 
 Next: S3 (A3 grid rounding), starting with `model.js`'s validator moved to its own file.
 
+### S3: A3 grid rounding taken out of the switch (2026-12-07, decided)
+
+**In one sentence.** Nothing changes for someone using the plan: positions stay stored as edits
+compute them (cleaned to 1 nm, as today). Rounding them to the 0.1 mm grid would move points by at
+most 0.05 mm, but on slanted plans it made the plan refuse ordinary edits, so A3 leaves the switch.
+
+**Measured** (tools and the prototype in `.local-test-harnesses/form0-building-plan-20261102/s3/`):
+
+- Off the grid today (`off-grid.mjs`): in the test page's captures, 97 of 526 corner coordinates of
+  rooms without slanted walls and 25 of 96 of slanted rooms, all within 0.05 mm (values such as
+  12.99275 or 11.077203407: drawing, pulls to other walls, seating). Drags already move by the
+  centimetre step (`drag-step.js`); the canvas keeps openings to the millimetre.
+- Prototype (`s3-prototype-round-edited.patch`): every point an edit moves (room corners, free-wall
+  paths, elements) put on the grid in one place before the write-back (`followAndWrite`), points
+  it left unchanged; the validator's binding checks at 0.15 mm. 104 of 994 tests fail, nearly all
+  with slanted walls or on rotated plans: `wall_clearance_conflict` 74 times against 3 (ordinary
+  drags of slanted shared walls refused, "The wall would enter Room N"), and lengths no longer
+  exact (a wall beam divided at a Split stored 0.9999 instead of 1; a free wall drawn on whole
+  numbers at 2.000011).
+- Why: each end of a slanted shared wall rounded on its own leaves the two rooms up to 0.14 mm off
+  the wall's thickness apart. The derivation compares at 0.15 mm (`derive/grid.js`); the wall
+  clearance, room overlap, facing walls, contents placement and the validator compare at 1 µm.
+  Relaxing only the binding check (SW4 as decided) holds only for plans without slanted walls.
+- G17 and G19 were not floating-point ties (their section, 2026-12-02): nothing for S3.
+
+Options: (a) A3 in full: round what edits write and move every check that compares rooms and walls
+to 0.15 mm (about 10 modules, the 104 tests to triage, typed lengths on slanted walls no longer
+stored exactly); (b) round only what an edit is given (a drag's distance, a corner's target, a new
+room's corners, the Split station, typed lengths), what follows from it exact, nothing relaxed
+(little gain: drags are already stepped); (c) take A3 out of the switch.
+
+Decided 2026-12-07: **(c)**. SW4 revised (its row above); the switch ends with S4. A3 waits in the
+queue ("Held") with the condition for taking it up: **S3/A3 are needed only when something depends
+on stored coordinates being exactly equal or on a common grid and can't use the 0.15 mm tolerance**:
+a polygon library on an integer grid (Clipper2 for material and caps), an export, sync or merge
+that compares plans value by value, or a bug traced to floating-point drift that the 1 nm cleaning
+and the 0.15 mm tolerance don't absorb. Even then it comes with the 0.15 mm tolerance in every
+check that compares rooms and walls. The validator's move to its own file (S2's D3 (b)) goes with
+it: its reason was S3 adding to it.
+
+No core change, no core commit. Next: S4, mapped first.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -7124,7 +7166,7 @@ Order agreed 2026-12-01 (each unit aligned first):
    on it. Today `buildingPlanDerivedCommands` is still off by default, so a host that doesn't set
    it gets the old engine without what was built since. Mostly core (the old engine's suites
    triaged, its geometry retired, A3 grid rounding, before new data lands); then the option goes
-   from CLI, React and React Native.
+   from CLI, React and React Native. (2026-12-07: A3 taken out of the switch, "S3"; held below.)
 2. **Step 6, new data** (see "Data proposals"), starting with the wall-beam band kind lost on
    submit and reload (a data loss) and the plan system fields reviewed with
    `reform-backend-nestjs/docs/building-plan-v2-system-fields.md`; then door swing, column
@@ -7153,13 +7195,19 @@ Order agreed 2026-12-01 (each unit aligned first):
    and mobile `feat/ui-refresh`), nothing published; web tests run against local core through the
    harness. When to merge and publish core (after the switch, or after step 5) to decide. With it:
    the commands an AI can call (`set_length`, `create_free_wall`, `create_beam`, `resize_column`,
-   `split_face`, …) documented (form0-docs-zudoku). Release notes: an old record's first derived
-   edit turns about a fifth of its walls to W3's direction, their openings' offsets counted from
-   the new start (SW5, "G17 and G19").
+   `split_face`, …) documented (form0-docs-zudoku). No release note on old records: none was
+   published with the building plan (SW5, revised 2026-12-07; the note planned at "G17 and G19"
+   dropped).
 
 Held (2026-12-03, from G12's hand test, to confirm): edge cases when a notch is very small. The 10
 old scratch worktrees of form0-core were lost in a reboot (2026-12-07) before their diffs were
 saved (prototypes of committed units); their entries pruned.
+
+Held until needed (2026-12-07, "S3"): A3, grid rounding to 0.1 mm. Only when something depends on
+stored coordinates being exactly equal or on a common grid and can't use the 0.15 mm tolerance (a
+polygon library on an integer grid, an export, sync or merge comparing plans by value, a bug traced
+to floating-point drift), and then with the 0.15 mm tolerance in every check that compares rooms
+and walls. The prototype and its measurements: `.local-test-harnesses/form0-building-plan-20261102/s3/`.
 
 Small, any time: the surfaces' invariants over the F4 corpus; surfaces in the derive output; Esc
 in the "n issues" list inside a dialog; the mobile fixture "Native titles a room screen with its
@@ -7485,7 +7533,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); next S3, S4; G25 (found at G20) after S4 |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); next S4; G25 (found at G20) after S4 |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 

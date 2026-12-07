@@ -17,6 +17,12 @@ retirement preserves independent physical and surface provider intent" rewritten
 engine (`building-plan-derived-return-answers`). No record was published with the building plan,
 so SW5's old-record checks dropped. Details in `building-plan-ui.md`, "S2".
 
+**2026-12-07: S3 decided, no core change.** A3 grid rounding taken out of the switch (SW4
+revised): a prototype rounding every point an edit moves failed 104 of 994 tests on slanted plans
+(the 1 µm checks, the wall clearance first, refuse rooms rounded up to 0.14 mm off a shared wall's
+thickness). A3 is held in the queue until something needs coordinates on a common grid. G17 and
+G19 were not floating-point ties. Details in `building-plan-ui.md`, "S3".
+
 ## How it was measured
 
 S1 was simulated in the worktree, then the core suite was run (928 tests):
@@ -119,7 +125,7 @@ share a cause): G1 + G10 (a cut id where it shouldn't be), G17 + G19 (the Shared
 some variants; if floating-point ties, possibly with S3), G3 + G9 (`move_wall` drags back into
 line), G12, G11, G18, G15, then G6 with the refusal wording (the opening named in `resize_room`'s
 refusal, G7's message, any refusal G15 or G18 add), then G20 (a decision). G21 (found at G10)
-goes right after G10, ahead of G17 + G19. G22 and G23 (found at G6) go next, before G20 (agreed 2026-12-03); both done 2026-12-03. G20 and G24 (found at G20) done 2026-12-07; S2 done 2026-12-07; next S3, S4; G25 (found at G20) after S4 (agreed 2026-12-07).
+goes right after G10, ahead of G17 + G19. G22 and G23 (found at G6) go next, before G20 (agreed 2026-12-03); both done 2026-12-03. G20 and G24 (found at G20) done 2026-12-07; S2 done 2026-12-07; S3 decided 2026-12-07 (A3 out of the switch); next S4; G25 (found at G20) after S4 (agreed 2026-12-07).
 
 ## Sibling suites
 

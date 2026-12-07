@@ -2931,7 +2931,8 @@ The switch makes the derived engine the only one. It runs in four units, one com
 - **S1:** one engine. `derivedCommands` goes, `create_floor` and `remove_floor` become plain data
   edits, the I2 operations are removed, and the old tests are triaged.
 - **S2:** the old engine's geometry and its per-operation repair passes are removed.
-- **S3:** A3 grid rounding to 0.1 mm, inside this round.
+- **S3:** A3 grid rounding to 0.1 mm, inside this round (taken out of the switch 2026-12-07, see
+  "S3" below).
 - **S4:** the option is removed from React, React Native, CLI, the Expo template and the harness.
 
 The option is removed outright. With `derivedCommands` on by default, 303 of 928 core tests fail
@@ -3165,3 +3166,14 @@ plan went with it (only the old engine left one); of the three tests that reache
 two were removed and one rewritten on the derived engine (a return's explicit unknown provider
 answer refuses to retire). Core 994 pass, 0 todo, 0 fail; React only the 6 known worker failures;
 the page unchanged headless. Details in `building-plan-ui.md`, "S2".
+
+### S3: A3 grid rounding taken out of the switch (2026-12-07, decided)
+
+Nothing changes for someone using the plan: positions stay stored as edits compute them. A
+prototype that put every point an edit moves on the 0.1 mm grid failed 104 of 994 core tests,
+nearly all on slanted plans: each end of a slanted shared wall rounded on its own leaves the rooms
+up to 0.14 mm off the wall's thickness apart, and the 1 µm checks refuse ordinary drags ("The wall
+would enter Room N", 74 times against 3); typed lengths stopped being exact (0.9999 for 1). Option
+(c): A3 waits in the queue until something needs coordinates exactly equal or on a common grid,
+and then comes with the 0.15 mm tolerance in every check. No core change. Next: S4. Details in
+`building-plan-ui.md`, "S3".
