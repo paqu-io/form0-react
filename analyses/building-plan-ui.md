@@ -7220,6 +7220,44 @@ engine's labels (W3.2).
 
 Next: the SW6 hand tests (CLI preview edits, mobile, web smoke test), then G25.
 
+### SW6: the hand tests (2026-12-08, CLI preview done, mobile moved to step 5)
+
+**In one sentence.** In the CLI preview, drawing and moving a room, dragging a wall, Undo and
+Redo, a Split and a door all work; its Settings dialog now shows "Building Plan Editing" like the
+other groups and scrolls on a short window.
+
+**Checked:**
+
+- CLI preview, headless first (`sw6/cli-edits-drive.mjs`, real pointer, 11 steps, no page errors):
+  in the floor's entry, a room drawn at 10 to 13 × 0 to 3 and moved 1 m down; W2 (the top-left
+  Bedroom's right wall) dragged 1 m right, the room becoming 0 to 6 wide; Undo and Redo; in the
+  top-left Bedroom's entry, W1 split (W1.1 appears) and a door placed on W4; both entries saved,
+  none left open. Then by hand on the same preview (`sw6/cli-preview.mjs`, port 4182): all works.
+- Web smoke test: headless at S4 (G24's page drive).
+- Mobile: moved to step 5 (decided 2026-12-08), where the touch editing is reworked anyway. The
+  Expo template already links the local form0-core and form0-react-native, so it runs the derived
+  engine.
+
+**Found at the hand test, fixed** (form0-cli `ab782c1`):
+
+- "Building Plan Editing" looked unlike the other Settings groups. It was a fieldset: its title sat
+  on the border in normal weight; it could not shrink, so its long selects ran past the dialog's
+  right edge and were cut off; and each label flowed inline with its select. It is now a settings
+  group like "Record preview" and "Building Plan Labels", and its three selects use the "Record
+  classification" row (label above a select that fills the row), built by one helper instead of
+  two hand-written copies.
+- The dialog could not be scrolled: on a 390 × 640 window it was 894 px tall, its top 127 px above
+  the window and Save below it. It now fits the window, 16 px from each edge, and its body scrolls
+  between the title and the buttons.
+- Checked headless at 1400 × 900 and 390 × 640 (`sw6/settings-look.mjs`, `sw6/settings-scrolled.mjs`):
+  Save in view; the three groups with the same border, padding and bold title; every select inside
+  its group; no page errors. CLI 327 of 327 (no test loads the preview's browser files).
+- Left as it was: two long choices are cut off in their closed select at the dialog's 360 px width
+  ("Apply new defaults automatically (default)", "Move it towards the neighbour, widen it away
+  from it (default)"); the open list shows them whole.
+
+Next: the old verify scripts (left out at S4), then G25.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -7601,7 +7639,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); next the SW6 hand tests; G25 (found at G20) after them |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); SW6 (2026-12-08): the CLI preview hand-tested, its Settings dialog aligned and scrolling (`ab782c1`), the web smoke test at S4, mobile moved to step 5; next the old verify scripts, then G25 (found at G20) |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 

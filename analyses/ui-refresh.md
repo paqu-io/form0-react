@@ -3189,3 +3189,13 @@ by the shared wall, not by index; drags on each room's remainder; the copy quest
 Split; and "Add beams", stale since wall beams, split into a room's beams and a new wall-beam case.
 React only the 6 known worker failures; React Native 196 of 196; CLI 327 of 327. Next: the SW6
 hand tests. Details in `building-plan-ui.md`, "S4".
+
+### SW6: the hand tests (2026-12-08, CLI preview done, mobile moved to step 5)
+
+In the CLI preview, drawing and moving a room, dragging a wall, Undo and Redo, a Split and a door
+all work, headless first and then by hand. The hand test found two things in Settings, fixed in the
+CLI's `ab782c1`: "Building Plan Editing" was a fieldset, unlike the other groups (title on the
+border, selects cut off at the right edge), and is now a settings group with the same rows; and the
+dialog could not scroll, so on a short window its top and Save were off screen; it now fits the
+window and its body scrolls. Web smoke test headless at S4; mobile moved to step 5. Next: the old
+verify scripts, then G25. Details in `building-plan-ui.md`, "SW6".

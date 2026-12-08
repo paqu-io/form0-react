@@ -149,6 +149,10 @@ the "option ignored" column: CLI 11 (drawing 4, managed-canvas 4, pending-proper
 beams" 2), React Native 4 (touch), React none new. All rewritten, none removed, no gap; a
 wall-beam case added. Details in `building-plan-ui.md`, "S4".
 
+**At SW6 (2026-12-08):** the hand tests found no test to change (the CLI preview's Settings fix is
+in its browser files, which no test loads). Still left from S4: the old real-pointer verify
+scripts (form0-react's one, the CLI's five), to triage like these suites before G25.
+
 ## S1 as built (2026-12-02)
 
 - **Routing**, `derive/plan-data-commands.js`: `create_floor`, `remove_floor` and an empty batch
