@@ -3177,3 +3177,15 @@ would enter Room N", 74 times against 3); typed lengths stopped being exact (0.9
 (c): A3 waits in the queue until something needs coordinates exactly equal or on a common grid,
 and then comes with the 0.15 mm tolerance in every check. No core change. Next: S4. Details in
 `building-plan-ui.md`, "S3".
+
+### S4: the engine option removed from every host (2026-12-08, checked, committed)
+
+In the CLI preview's Settings, "Geometry engine" is gone, and so is the note under "When dragging a
+shared wall"; on the web and on mobile nothing changes. React `f08ba0a`, React Native `e8811c0` and
+the CLI `972cc28` drop the option; the Expo template's local switch and the harness's
+`engine=current` go too. With the CLI and React Native fixtures rebuilt (rooms one thickness apart
+share their wall when created), 15 tests failed, all rewritten for the derived engine: faces found
+by the shared wall, not by index; drags on each room's remainder; the copy question asked by a
+Split; and "Add beams", stale since wall beams, split into a room's beams and a new wall-beam case.
+React only the 6 known worker failures; React Native 196 of 196; CLI 327 of 327. Next: the SW6
+hand tests. Details in `building-plan-ui.md`, "S4".

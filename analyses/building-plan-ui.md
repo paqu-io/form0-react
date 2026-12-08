@@ -7152,6 +7152,74 @@ it: its reason was S3 adding to it.
 
 No core change, no core commit. Next: S4, mapped first.
 
+### S4: the engine option removed from every host (2026-12-08, checked, committed)
+
+**In one sentence.** In the CLI preview's Settings, "Geometry engine" is gone, and so is the note
+under "When dragging a shared wall" that pointed to it; on the web and on mobile nothing changes
+(the option was never on screen there).
+
+**Commits:**
+
+- form0-react `f08ba0a`: `buildingPlanDerivedCommands` removed from `FormRenderer`, the section
+  view, the canvas host and its mount, and 18 test files. `building-plan-derived-engine.test.jsx`
+  deleted (it only checked that the option reached core). `worker-record-path`'s rooms share their
+  wall when created, one thickness apart, instead of through `bind_faces`.
+- form0-react-native `e8811c0`: the prop and its plumbing (editors, screen context, canvas). The
+  engine fixture keeps only the boundary-row refusal; the touch fixture's rooms join when created.
+- form0-cli `972cc28`: the Settings select, the shared-wall note, five keys in each of the four
+  locales, the renderer's setter, the event client's getter, the preview sessions' option, and
+  `appendSettingsSelect`'s `help` argument (both its users gone). The engine test cut to the
+  boundary-row refusal and renamed `building-plan-boundary-row.test.js`; the fixture finds the
+  shared face by its wall.
+- Not in git: the Expo template's uncommitted local engine switch discarded (saved as
+  `s4/expo-local-engine-switch.patch`); the harness's `preview.mjs` (`engine=current`) and
+  `replay-wall.mjs` stop passing the option (the copies before are in `s4/`).
+
+**Triage** (approved 2026-12-08). After the fixtures were rebuilt, 15 tests failed. All were
+rewritten; none was removed, and none is a gap:
+
+- React Native touch (4): the door and detachment tests looked the face up by index or by height,
+  which now finds the remainder W3 (the top-left Bedroom's bottom, x 0 to 3) instead of the shared
+  W3.1. They take the face on the shared wall. Detaching (the top-left Bedroom moved 10 m left)
+  retires W3.1, and each remainder keeps its id and stretches to its own room's edge: W5 from 3 to
+  8 along the bottom-right Bedroom, W3 the moved room's full width.
+- CLI drawing (4): W3.2 was the old engine's label for the top-left Bedroom's remainder (the CLI's
+  `verify-building-plan-continuous-drag.mjs` drags it at x 1.5). The drags now move each room's
+  remainder: W3 down from the top-left Bedroom, W5 up from the bottom-right one. The junction is
+  rebuilt mid-drag, the drag reaches its endpoint, and the other room only gains junction points,
+  as the test asked before. The triage had proposed dragging W3.1 from each side; that carries the
+  neighbour's corners, a different case, so the remainders keep the test as it was.
+- CLI copy decision (4): widening the top-left Bedroom lengthens the shared stretch on the derived
+  engine instead of splitting it, so no question came. The test splits W3.1 (`split_face`), as
+  core's own test of the question does. Both pieces keep the answer, and an applied split returns
+  its new cut, to select.
+- CLI pending thickness (1): the jog is one resize: W3 1 m into the top-left Bedroom (its corners
+  at y 0, 2 and 3, now checked).
+- CLI Add beams (2): not caused by S4. Since core's wall beams (`4fbfd03`) the test opened the
+  wall-beam list (`face_beams`) from a room ("Open the parent editor first"); the old fixture's
+  failure hid it. A room's beams open from the room, and a new case adds a wall beam from one of
+  the room's wall rows, as doors and windows are added (2 more tests).
+
+Each rewrite fails when its rule is broken (mutated copies in `s4/mutations/`): a door on W3 instead
+of W3.1 fails the three door tests (no question; no projection in the bottom-right Bedroom); a 1 m
+move that doesn't detach fails the detachment test; dragging W3.1 instead of the remainders fails
+the four drawing tests (the neighbour's corners move). On HEAD these files failed whole, as their
+fixtures used `bind_faces`.
+
+**Results:** React 640 of 646 (the 6 known worker failures; 2 tests fewer, the deleted file), the
+smoke test on the page as G24's. React Native node 196 of 196, jsdom fixtures 67 of 68 ("Rooms 2",
+failing on HEAD too). CLI 327 of 327 (325 plus the 2 wall-beam cases). The CLI preview checked
+headless (`s4/cli-settings-drive.mjs`): Settings end with "When dragging a shared wall" (widen,
+move_wall) and no note; saving "move_wall" persists and reopens; no page errors. No reference to
+the option remains in any repository (`git grep`).
+
+Left out, to revive or delete later: form0-react `scripts/verify-building-plan.mjs` and the CLI's
+five `scripts/verify-building-plan-*.mjs` (2026-11-06 to 11-10, run by no npm script). Two use
+fields core no longer has (`floor_elevation_m`); the other four use the CLI fixture with the old
+engine's labels (W3.2).
+
+Next: the SW6 hand tests (CLI preview edits, mobile, web smoke test), then G25.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -7533,7 +7601,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); next S4; G25 (found at G20) after S4 |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); next the SW6 hand tests; G25 (found at G20) after them |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 

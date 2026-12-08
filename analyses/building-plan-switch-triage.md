@@ -143,6 +143,12 @@ Proposed: these are triaged in S4, per repository, after their fixtures are rebu
 and brought here before anything is removed. React Native's touch tests are reworked in step 5
 anyway; S4 only keeps them consistent with one engine.
 
+**At S4 (2026-12-08):** with the fixtures rebuilt (rooms one thickness apart share their wall when
+created) and each engine test cut to the boundary-row refusal (React's deleted), the failures were
+the "option ignored" column: CLI 11 (drawing 4, managed-canvas 4, pending-properties 1, "Add
+beams" 2), React Native 4 (touch), React none new. All rewritten, none removed, no gap; a
+wall-beam case added. Details in `building-plan-ui.md`, "S4".
+
 ## S1 as built (2026-12-02)
 
 - **Routing**, `derive/plan-data-commands.js`: `create_floor`, `remove_floor` and an empty batch
