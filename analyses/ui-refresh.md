@@ -3213,3 +3213,14 @@ G26, a drag back in an entry undid a typed thickness's give-way (core `3336927`,
 N3 pinned by a test (core `7195e4d`). Queued: G27 (the plan shows its old shape while "Review wall
 changes" is open) and G29 (the room wall editor's labels say "(m)" over a value in mm). Next: G25.
 Details in `building-plan-ui.md`, "The old verify scripts".
+
+### G25: a shared wall moved with move_wall gives one plan from either side (2026-12-09, hand-tested, committed)
+
+In the CLI preview with "Move the whole wall both ways", dragging the top-left Bedroom's side of
+the shared wall up past its width now leaves the same corner as dragging the other Bedroom's side:
+the step one interior wall from the neighbour's wall, sharing a 200 mm wall, instead of two 500 mm
+walls overlapping (invisible on the canvas, wrong in the plan). Core edits the growing room first
+(`2a654de`, after the pure move `ce334cc`); one G5 test rewritten (with "ask", that drag now asks
+once, as the other side already did). Core 998 of 998. Web and mobile never used move_wall. Found:
+G30, "Keep previous values" leaves the same overlap (CLI with "ask" only), queued. Next: the IFC
+exporter suite (SW5), then closing the switch. Details in `building-plan-ui.md`, "G25".

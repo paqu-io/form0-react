@@ -7311,6 +7311,59 @@ Found, queued (2026-12-09: addressed when needed):
 
 Next: G25.
 
+### G25: a shared wall moved with move_wall gives one plan from either side (2026-12-09, hand-tested, committed)
+
+**In one sentence.** In the CLI preview with "Move the whole wall both ways", dragging the
+top-left Bedroom's side of W3.1 up past its width now leaves the same corner as dragging the
+bottom-right Bedroom's side: the top-left Bedroom's step one interior wall from W8, the stretch
+between them a shared 200 mm wall (W8.1), not two 500 mm walls in one band.
+
+**Looked at on the page first** (harness `g25/`, the derived example at exterior 0.5, interior 0.2):
+the corner looked clean either way, as both walls draw in the same dark fill; the band was in the
+plan only. Up to the shared wall's width (0.2) both sides gave one plan. Beyond it, dragged from
+the bottom-right Bedroom (either drag mode) the step landed at x 2.8 and W8.1 was shared; dragged
+from the top-left Bedroom with move_wall the step stayed at x 2.5, outside W8, while W8 lengthened
+beside it: one band over the drag less 0.2 (0.1 m at 0.3, 0.6 m at 0.8). Only the CLI reaches it:
+web and mobile use widen, and no host sends `resize_preserve_group`.
+
+**Cause.** Not G9's corner block (traced: it changes nothing here). `resizeOnce` edited the dragged
+room's run first; a shrinking room's new step is seated (R1, `seatJogStation`) against the walls in
+place. Dragged from the bottom-right Bedroom, that room grew first, so W8 was already longer when
+the top-left Bedroom's step was seated; dragged from the top-left Bedroom, its step was seated
+before W8 grew. Option B agreed 2026-12-09 (one plan from either side; A, accept, and C, one 0.5
+shared wall, set aside).
+
+**Core** (`ce334cc` move, `2a654de` fix):
+
+- `face-commands.js`: the growing room's run is edited first, whichever side is dragged (3 lines).
+- Pure move first (the reconciliation file was 815 lines): its fixture to
+  `tests/helpers/building-plan-reconciliation.js`, the two G5 question tests to
+  `building-plan-shared-wall-questions.test.js` (997 of 997 on HEAD's code).
+- New test (`building-plan-derived-shared-wall-drag`, fails on HEAD): at 0.3 and 0.8 m both sides
+  give the same rooms and walls, labels included, and the step's wall is interior 0.2, shared by
+  both rooms, as long as the drag less 0.2.
+- Rewrite (agreed 2026-12-09): "a shared wall moved out and back writes no answers (G5)
+  (0.5/0.2)". With `inheritedChangePolicy: 'ask'` the drag out now asks once ("1 inherited physical
+  value(s) would change": the stretch of W8 becomes the shared interior wall), as the drag from the
+  bottom-right Bedroom already did on HEAD. The test answers "Use new defaults" and checks as
+  before: no answers written, the drag back free, both areas returned. Fails on HEAD's code.
+
+**Results:** core 998 of 998; format and lint clean. Item 3's replay: the tallies unchanged; only
+drags 435 and 442 change, G25 itself, now ending with the shared W8.1 as the old engine did. CLI
+327 of 328: the plan-module limiter test returns 404 whenever core is served from a worktree (HEAD's
+code fails it the same way); it passes from the core checkout. The corpus and the captures not
+re-run: the change is in an edit command, not in deriving a stored plan. The CLI page headless:
+the step at x 2.8, as from the other side. Hand-tested 2026-12-09 on the CLI preview (exterior
+walls 500 mm, move_wall): works.
+
+Found, queued:
+
+- *G30*: with "ask" chosen for inherited changes (CLI Settings; not the default), answering "Keep
+  previous values" to that question leaves the same band, from either room; on HEAD already from
+  the bottom-right Bedroom. Web and mobile never ask (their policy is apply).
+
+Next: the IFC exporter suite against the derived core (SW5), then closing the switch.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -7692,7 +7745,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); SW6 (2026-12-08): the CLI preview hand-tested, its Settings dialog aligned and scrolling (`ab782c1`), the web smoke test at S4, mobile moved to step 5; the old verify scripts (2026-12-08 to 12-09): the CLI's revived with npm scripts and the preview one split in four (`761f1dc`), the plan-module limiter sized to the module count (`8fdde4b`), React's deleted (`e506dcc`), G26 fixed (core `3336927`), G28 not a gap (N3 pinned, core `7195e4d`), G27 and G29 queued; next G25 (found at G20) |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); SW6 (2026-12-08): the CLI preview hand-tested, its Settings dialog aligned and scrolling (`ab782c1`), the web smoke test at S4, mobile moved to step 5; the old verify scripts (2026-12-08 to 12-09): the CLI's revived with npm scripts and the preview one split in four (`761f1dc`), the plan-module limiter sized to the module count (`8fdde4b`), React's deleted (`e506dcc`), G26 fixed (core `3336927`), G28 not a gap (N3 pinned, core `7195e4d`), G27 and G29 queued; G25 (found at G20) done and committed (2026-12-09, core `ce334cc` move, `2a654de`), G30 found and queued; next the IFC exporter suite (SW5), then closing the switch |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 
