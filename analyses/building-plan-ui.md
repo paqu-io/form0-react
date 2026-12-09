@@ -7364,6 +7364,33 @@ Found, queued:
 
 Next: the IFC exporter suite against the derived core (SW5), then closing the switch.
 
+### SW5: the IFC exporter on derived plans; the switch closed (2026-12-09, checked)
+
+**In one sentence.** Plans the derived engine writes export to IFC as before, in both schemas;
+with that, the switch is done: the derived engine is the only one in core, React, React Native and
+the CLI.
+
+**The IFC check** (harness `ifc/check.mjs`): form0-exporter-ifc takes core's export and has no
+form0-core dependency (its tests build plans by hand: 5 of 5 pass). Plans written by the derived
+core, exported full (`exportBuildingPlan`) and compact (`exportBuildingPlanGeometry`), converted in
+IFC4 and IFC2X3: the derived example, the example at exterior 0.5, and that plan after W3.1 moved
+0.8 up with move_wall from each room. Both export formats give the same IFC in every case; 9 walls,
+2 spaces, the Shared door and its opening (11 walls and 13 space boundaries after the drag); G25's
+two sides give the same IFC (ids and timestamps masked). Diagnostics, informational and expected
+by the exporter's own tests: `nominal_opening_fill` (the door's panel depth) and, in IFC2X3,
+`derived_wall_axis` (the axis adjusted to the wall's solid span; the survey length kept).
+
+**The switch, SW1 to SW6:** S1, S2 and S4 done; S3 decided (A3 held until needed); SW5's checks
+done (round trip at G2, the CLI, React and React Native suites at S4, the IFC export here); SW6 done
+for the CLI preview and the web, mobile moved to step 5. Gaps G1 to G26 and G28 closed (fixed,
+rewritten or not a gap); the old verify scripts revived or deleted.
+
+Left, not blocking: G27, G29, G30 (queued, addressed when needed); `-default-boundaries` split
+(388 lines); the scratch worktrees in the harness (`g25/wt`, `g25/wt-head`).
+
+Next: queue item 2, step 6 (new data), aligned first; when to merge and publish (queue item 6) to
+decide with it.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -7372,7 +7399,7 @@ kept while it shows a list, and Shift for moves (SM1 to SM5).
 
 Order agreed 2026-12-01 (each unit aligned first):
 
-1. **The switch** (the core track's 4f-2, `reform-backend-nestjs/docs/building-plan-derive-step-3-
+1. **The switch** (done 2026-12-09; the core track's 4f-2, `reform-backend-nestjs/docs/building-plan-derive-step-3-
    item-4.md`): the derived engine becomes the only one. Its manual round is taken as done: the
    test page has run the derived engine by default since 2026-11-19 and every hand test since was
    on it. Today `buildingPlanDerivedCommands` is still off by default, so a host that doesn't set
@@ -7745,7 +7772,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); SW6 (2026-12-08): the CLI preview hand-tested, its Settings dialog aligned and scrolling (`ab782c1`), the web smoke test at S4, mobile moved to step 5; the old verify scripts (2026-12-08 to 12-09): the CLI's revived with npm scripts and the preview one split in four (`761f1dc`), the plan-module limiter sized to the module count (`8fdde4b`), React's deleted (`e506dcc`), G26 fixed (core `3336927`), G28 not a gap (N3 pinned, core `7195e4d`), G27 and G29 queued; G25 (found at G20) done and committed (2026-12-09, core `ce334cc` move, `2a654de`), G30 found and queued; next the IFC exporter suite (SW5), then closing the switch |
+| The switch (the derived engine the only one) | Done 2026-12-09. Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); SW6 (2026-12-08): the CLI preview hand-tested, its Settings dialog aligned and scrolling (`ab782c1`), the web smoke test at S4, mobile moved to step 5; the old verify scripts (2026-12-08 to 12-09): the CLI's revived with npm scripts and the preview one split in four (`761f1dc`), the plan-module limiter sized to the module count (`8fdde4b`), React's deleted (`e506dcc`), G26 fixed (core `3336927`), G28 not a gap (N3 pinned, core `7195e4d`), G27 and G29 queued; G25 (found at G20) done and committed (2026-12-09, core `ce334cc` move, `2a654de`), G30 found and queued; SW5's IFC exporter check done (2026-12-09); the switch closed 2026-12-09 (queued: G27, G29, G30; mobile at step 5; A3 held); next step 6, aligned first |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 

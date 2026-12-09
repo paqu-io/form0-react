@@ -3224,3 +3224,12 @@ walls overlapping (invisible on the canvas, wrong in the plan). Core edits the g
 once, as the other side already did). Core 998 of 998. Web and mobile never used move_wall. Found:
 G30, "Keep previous values" leaves the same overlap (CLI with "ask" only), queued. Next: the IFC
 exporter suite (SW5), then closing the switch. Details in `building-plan-ui.md`, "G25".
+
+### SW5: the IFC exporter on derived plans; the switch closed (2026-12-09, checked)
+
+Plans the derived engine writes export to IFC as before: the exporter's own tests pass (5 of 5),
+and the derived example, the example at exterior 0.5 and G25's drag from either room convert in
+IFC4 and IFC2X3, both core export formats giving the same IFC. With that, the switch is done: the
+derived engine is the only one in core, React, React Native and the CLI. Queued, not blocking:
+G27, G29, G30; mobile's hand test at step 5; A3 held. Next: step 6 (new data), aligned first.
+Details in `building-plan-ui.md`, "SW5".
