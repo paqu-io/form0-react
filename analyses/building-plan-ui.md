@@ -7391,6 +7391,55 @@ Left, not blocking: G27, G29, G30 (queued, addressed when needed); `-default-bou
 Next: queue item 2, step 6 (new data), aligned first; when to merge and publish (queue item 6) to
 decide with it.
 
+### After the switch: everything before mobile, then the release (2026-12-09, agreed)
+
+**In one sentence.** Nothing is published yet: form0-core, form0-react and form0-cli stay off npm
+and the web template off main until the queued gaps, step 6, the drag's leftover and the small web
+items are done. Then comes the release, then step 5 (mobile).
+
+- Order: G29, then G27 and G30 diagnosed together (with the decision whether core's
+  `editingPolicy` keeps every option the CLI's Settings offer, or narrows to what web and mobile
+  use), then step 6 (queue item 2, its list's order), the drag's leftover (item 3) and the small
+  web items (item 4). A3 (grid rounding) to discuss before step 5. Recommended: keep it held, or do
+  it right after the diagonals unit, which works on the same slanted plans.
+- Holding the release keeps "no published plan records" through step 6: its data changes need
+  no migration and no "experimental" note. The release decisions (versions, the records note)
+  come back after item 4.
+- Asked: does step 6 cover typing a diagonal's projections? Yes: run and rise (D11) and angles, for
+  room walls, free walls and beams (agreed 2026-12-02), after the round on slanted plans. To settle
+  at its alignment: the axes (the plan's x and y, or the neighbouring wall), which end stays (T3:
+  the "0" end; the other wall slides parallel, one combined core command), what an angle is
+  measured from, and how the projections show on the canvas. A corner-to-corner diagonal
+  measurement (magicplan's "Set Diagonal") is not in step 6.
+
+### G29: room wall labels keep their unit and translation (2026-12-09, hand-tested, committed)
+
+**In one sentence.** In the CLI preview a room wall's fields read "Thickness [mm]" over 200 and
+"Height [m]", in its entry and in the floor entry's room lists, and plan labels stay in French,
+Italian or Spanish; before, they read "Thickness (m)" over 200, so 0.2 typed by the label made a
+0.2 mm wall.
+
+**Cause** (harness `g29/`): core's presentation was right (`labels.mjs`: every plan numeric field
+gets its unit), and `renderField` drew the presented label. Then every required-state update
+rewrote it from the raw schema field (`updateFieldRequired`, `form-state-manager.js`), back to the
+schema's English "Thickness (m)", while the value stayed in millimetres. The floor's fields only
+looked right because their schema labels already say "[mm]". Web and mobile present the field in
+their field renderer on each render: CLI only.
+
+**CLI** (`d29a1a5`, option A of three; B, a separate span for the asterisk, and C, labels without
+"(m)" in core, set aside): `updateFieldRequired` writes the presented label. New test in
+`building-plan-measurements.test.js` (en and es, a room wall's thickness and height, a floor
+field), failing on HEAD's code with "Thickness (m) *".
+
+**Results:** CLI 329 of 329 against the local core; verify preview-thickness 6 of 6,
+preview-editors 8 of 8; the page headless: every room wall field "Thickness [mm] *", "Height
+[m] *". Hand-tested 2026-12-09 on the CLI preview: works.
+
+Left alone: the freshness review (`submission-review.js`) lists raw labels with raw JSON values
+in metres, consistent with each other.
+
+Next: G27 and G30, diagnosed together.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -7432,7 +7481,8 @@ Order agreed 2026-12-01 (each unit aligned first):
    engine; settle "+ Add" (open question 4).
 6. **Merge and release**: three long-lived branches (core `experiment/building-plan-model`, web
    and mobile `feat/ui-refresh`), nothing published; web tests run against local core through the
-   harness. When to merge and publish core (after the switch, or after step 5) to decide. With it:
+   harness. When to merge and publish core (after the switch, or after step 5) to decide; decided
+   2026-12-09: after item 4, before step 5 ("After the switch: everything before mobile"). With it:
    the commands an AI can call (`set_length`, `create_free_wall`, `create_beam`, `resize_column`,
    `split_face`, …) documented (form0-docs-zudoku). No release note on old records: none was
    published with the building plan (SW5, revised 2026-12-07; the note planned at "G17 and G19"
@@ -7772,9 +7822,9 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Done 2026-12-09. Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); SW6 (2026-12-08): the CLI preview hand-tested, its Settings dialog aligned and scrolling (`ab782c1`), the web smoke test at S4, mobile moved to step 5; the old verify scripts (2026-12-08 to 12-09): the CLI's revived with npm scripts and the preview one split in four (`761f1dc`), the plan-module limiter sized to the module count (`8fdde4b`), React's deleted (`e506dcc`), G26 fixed (core `3336927`), G28 not a gap (N3 pinned, core `7195e4d`), G27 and G29 queued; G25 (found at G20) done and committed (2026-12-09, core `ce334cc` move, `2a654de`), G30 found and queued; SW5's IFC exporter check done (2026-12-09); the switch closed 2026-12-09 (queued: G27, G29, G30; mobile at step 5; A3 held); next step 6, aligned first |
-| Step 6 | Proposals; after the switch |
-| Step 5 | To do; after step 6, the drag's leftover and the small web items |
+| The switch (the derived engine the only one) | Done 2026-12-09. Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); SW6 (2026-12-08): the CLI preview hand-tested, its Settings dialog aligned and scrolling (`ab782c1`), the web smoke test at S4, mobile moved to step 5; the old verify scripts (2026-12-08 to 12-09): the CLI's revived with npm scripts and the preview one split in four (`761f1dc`), the plan-module limiter sized to the module count (`8fdde4b`), React's deleted (`e506dcc`), G26 fixed (core `3336927`), G28 not a gap (N3 pinned, core `7195e4d`), G27 and G29 queued; G25 (found at G20) done and committed (2026-12-09, core `ce334cc` move, `2a654de`), G30 found and queued; SW5's IFC exporter check done (2026-12-09); the switch closed 2026-12-09 (queued: G27, G29, G30; mobile at step 5; A3 held); after it (2026-12-09): G29 fixed (CLI `d29a1a5`); next G27 and G30 diagnosed together, then step 6 |
+| Step 6 | Proposals; after G27 and G30, aligned first (diagonals: run and rise and angles) |
+| Step 5 | To do; after step 6, the drag's leftover, the small web items, A3's discussion and the release (2026-12-09) |
 
 ## Open questions
 

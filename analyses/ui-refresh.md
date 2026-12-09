@@ -3233,3 +3233,20 @@ IFC4 and IFC2X3, both core export formats giving the same IFC. With that, the sw
 derived engine is the only one in core, React, React Native and the CLI. Queued, not blocking:
 G27, G29, G30; mobile's hand test at step 5; A3 held. Next: step 6 (new data), aligned first.
 Details in `building-plan-ui.md`, "SW5".
+
+### After the switch: everything before mobile, then the release (2026-12-09, agreed)
+
+The release is held: core, React and the CLI stay off npm and the web template off main until the
+queued gaps (G27, G29, G30), step 6, the drag's leftover and the small web items are done; then
+the release, then step 5 (mobile). A3 (grid rounding) to discuss before step 5. Step 6 covers
+typing a diagonal's run and rise and its angle, for room walls, free walls and beams. Details in
+`building-plan-ui.md`, "After the switch: everything before mobile".
+
+### G29: room wall labels keep their unit and translation (2026-12-09, hand-tested, committed)
+
+In the CLI preview a room wall's fields read "Thickness [mm]" over 200 and "Height [m]", and plan
+labels stay translated; before, every required-state update put back the schema's English
+"Thickness (m)" over a value in millimetres (0.2 typed by the label made a 0.2 mm wall). The CLI's
+`updateFieldRequired` now writes the presented label (`d29a1a5`), with a test failing on HEAD's
+code. CLI 329 of 329. Web and mobile were not affected. Next: G27 and G30, diagnosed together.
+Details in `building-plan-ui.md`, "G29".
