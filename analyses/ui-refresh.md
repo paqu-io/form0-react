@@ -3199,3 +3199,17 @@ border, selects cut off at the right edge), and is now a settings group with the
 dialog could not scroll, so on a short window its top and Save were off screen; it now fits the
 window and its body scrolls. Web smoke test headless at S4; mobile moved to step 5. Next: the old
 verify scripts, then G25. Details in `building-plan-ui.md`, "SW6".
+
+### The old verify scripts (2026-12-08 to 12-09, triaged, revived, committed)
+
+The CLI's real-pointer checks run again as eight npm scripts (`verify:building-plan:<name>`,
+form0-cli `761f1dc`): cancel-preview, continuous-drag, junctions and default-boundaries on the
+derived example, and the 1701-line preview script split into four (drawing, editors, walls,
+thickness) over shared seeds and harness modules; 16 scenarios kept, 10 deleted (observations, old
+geometry, two core already covers). A room's walls are now answered in mm (the old script made a
+0.2 mm wall). React's old script is deleted (`e506dcc`). Found on the way: a reload of the CLI
+preview ran out of plan modules (the limit is now the module count × 25 loads a minute, `8fdde4b`);
+G26, a drag back in an entry undid a typed thickness's give-way (core `3336927`, the restart rule);
+N3 pinned by a test (core `7195e4d`). Queued: G27 (the plan shows its old shape while "Review wall
+changes" is open) and G29 (the room wall editor's labels say "(m)" over a value in mm). Next: G25.
+Details in `building-plan-ui.md`, "The old verify scripts".

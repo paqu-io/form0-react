@@ -7216,7 +7216,7 @@ the option remains in any repository (`git grep`).
 Left out, to revive or delete later: form0-react `scripts/verify-building-plan.mjs` and the CLI's
 five `scripts/verify-building-plan-*.mjs` (2026-11-06 to 11-10, run by no npm script). Two use
 fields core no longer has (`floor_elevation_m`); the other four use the CLI fixture with the old
-engine's labels (W3.2).
+engine's labels (W3.2). (Triaged 2026-12-08: see "The old verify scripts".)
 
 Next: the SW6 hand tests (CLI preview edits, mobile, web smoke test), then G25.
 
@@ -7257,6 +7257,59 @@ other groups and scrolls on a short window.
   from it (default)"); the open list shows them whole.
 
 Next: the old verify scripts (left out at S4), then G25.
+
+### The old verify scripts (2026-12-08 to 12-09, triaged, revived, committed)
+
+**In one sentence.** The CLI's real-pointer checks run again, eight npm scripts
+(`verify:building-plan:<name>`); a reload of the CLI preview no longer runs out of plan modules;
+and in an entry, a drag back returns only what the entry's own drags pushed, not the give-way of
+a typed thickness.
+
+Triage (harness `verify/TRIAGE.md`, agreed 2026-12-08: the limit tied to the module count, the
+scripts as recommended, React's deleted, G26 option (b) diagnosed first).
+
+- *The limiter* (form0-cli `784cf85` move, `8fdde4b` fix): a page load fetches every plan module
+  (204) and a reload revalidates each, so the old 1000 a minute ran out at the fifth reload. The
+  limit is now the module count × 25 page loads a minute, per client; a test loads every module
+  ten times.
+- *G26* (form0-core `6dbc49a` move, `3336927` fix; option 1, the restart rule): each plan an entry
+  went through records what made it (opened, a drag, anything else); a neighbour's face that
+  anything else moved counts from the plan after it. The managed canvas passes its operation to
+  `synchronize`. Accepted cost: a push made before a typed thickness or an Undo is no longer
+  returned. Hand-tested: the bottom-right Bedroom's notch after the typed thickness stays (its
+  give-way).
+- *N3 pinned* (form0-core `7195e4d`): a shared wall widened by a drag away, then dragged back
+  towards the neighbour, moves whole at its widened width (F5/F7), in an entry and outside one;
+  left out on purpose at option 2 (2026-11-22). Found as "G28" by the out-and-back check, which
+  was dropped.
+- *The CLI scripts* (form0-cli `761f1dc`): `-cancel-preview` (its red-pixel check had nothing to
+  check: Cancel is checked on the record), `-continuous-drag` (relabels), `-junctions` (the step
+  is a wall, F4), `-default-boundaries` (the face followed by id; the preserve half deleted; a
+  shared wall's face must move the drag's way, where it lands is core's: R1 lands it one interior
+  wall from the neighbour, F7 holds it at the widen limit; W2 lands exactly). The 1701-line
+  `-preview` split into four (`-preview-drawing`, `-editors`, `-walls`, `-thickness`) over
+  `scripts/building-plan-preview/` (`seeds.mjs`, `harness.mjs`), each scenario with lifecycle
+  events off and on: 16 kept (9 passing, 7 rewritten: the thickness typed in mm with both anchors
+  and Reset, a Split piece its own wall, the derived example's face counts, "Split distance [m]",
+  nested editor widths and edge pan without observations or wall grouping); 10 deleted (the two
+  observation ones, the six old-geometry ones, jog corner and shared diagonal: core covers them).
+  A room's walls are answered 200 mm, not "0.2" (a 0.2 mm wall before). `-default-boundaries` is
+  388 lines, to split later.
+- *React* (`e506dcc`): `scripts/verify-building-plan.mjs` deleted (the pre-refresh UI, no npm
+  script).
+
+Headless: every npm script passes (harness `scripts-unit/npm-*.log`); core entry-return 12 of 12.
+
+Found, queued (2026-12-09: addressed when needed):
+
+- *G27*: dragging W2 far right and releasing asks "Review wall changes"; while it is open the plan
+  shows its old shape, so the change is confirmed unseen (CLI canvas pixels and plan unchanged).
+  Not traced; React not checked.
+- *G29*: the room wall editor's labels skip the plan's presentation: "Thickness (m)" over a value
+  in millimetres (200), "Height (m)" for "Height [m]"; the floor's fields show their units. A
+  value typed by the label (0.2) makes a 0.2 mm wall. Not traced.
+
+Next: G25.
 
 ### Next (queue, updated 2026-12-01)
 
@@ -7639,7 +7692,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); SW6 (2026-12-08): the CLI preview hand-tested, its Settings dialog aligned and scrolling (`ab782c1`), the web smoke test at S4, mobile moved to step 5; next the old verify scripts, then G25 (found at G20) |
+| The switch (the derived engine the only one) | Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); SW6 (2026-12-08): the CLI preview hand-tested, its Settings dialog aligned and scrolling (`ab782c1`), the web smoke test at S4, mobile moved to step 5; the old verify scripts (2026-12-08 to 12-09): the CLI's revived with npm scripts and the preview one split in four (`761f1dc`), the plan-module limiter sized to the module count (`8fdde4b`), React's deleted (`e506dcc`), G26 fixed (core `3336927`), G28 not a gap (N3 pinned, core `7195e4d`), G27 and G29 queued; next G25 (found at G20) |
 | Step 6 | Proposals; after the switch |
 | Step 5 | To do; after step 6, the drag's leftover and the small web items |
 
