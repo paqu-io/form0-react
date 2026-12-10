@@ -5349,7 +5349,7 @@ working out a column's or beam's fractions of the room's box; `update_wall` for 
 | E4 | A straight free wall: its length (an end on the outline or another free wall stays; both free, the start, the arrow swaps; both attached, read-only); across, the whole wall moves, attached ends sliding along their faces; along, the wall moves along, or its free end moves when one end is attached. A bent free wall's runs read-only (typing them moves bends: later). |
 | E5 | A room beam as a free wall; an end on a face counts as attached (a beam from wall to wall: its length read-only, its clearance across moves it). |
 | E6 | Core owns it: `set_length` takes content ends by id (`column`, `free_wall`, `beam`, `face`) and becomes `update_element` or `update_wall`; core gives each element's lengths with their ends (the face a clearance reaches, by id); the canvas draws them and builds the command. Web's drag clearances use the same core function. New core files (`length-commands.js` was at 243 lines). |
-| E7 | The record's "wall it stands against" fields (`column_wall_segment_index`, `_ratio`, a beam's end ratios), written by the canvas, not read by core: a typed move leaves them, as core's attached-follow does today. Queued for the step 6 review of the plan's system fields. |
+| E7 | The record's "wall it stands against" fields (`column_wall_segment_index`, `_ratio`, a beam's end ratios), written by the canvas, not read by core: a typed move leaves them, as core's attached-follow does today. Queued for the step 6 review of the plan's system fields; to be removed there (`building-plan-system-fields.md`, unit 3). |
 | E8 | 4d-1 columns, then 4d-2 free walls and room beams; corner handles stay 4f. |
 
 ### 4d-1: a column's lengths, typed (2026-11-30, hand-tested, committed)
@@ -7625,9 +7625,19 @@ length read-only and the ring beam its underside; a beam added by hand and a roo
 (a room beam's length aside, calculated from its ends). A first jsdom probe read the fields before
 the form's evaluation settled and suggested otherwise; not a gap.
 
-Not updated: the Reform note on it (`reform-backend-nestjs/docs/building-plan-export-alignment.md`,
-"Record fidelity follow-up", which says the kind is absent from the submission). Reform has no
-building geometry yet (the user, 2026-12-10); revisit the note when it does.
+### Step 6, 2: the plan's system fields (aligning, 2026-12-10)
+
+**In one sentence.** Nothing changes on screen yet: this settles which fields a plan writes into
+its record, so that whoever reads a saved record (exports, connectors, calculations) finds its
+geometry in plain, consistent fields.
+
+Findings, decisions, the proposed catalog per element, the points to confirm and the units:
+`building-plan-system-fields.md`. Decided by the user: geometry rules G1 to G4 (metres throughout,
+plain position fields, wall references with id and label, a few saved measures), room area and
+wall length shown read-only, no new field type (read-only Numeric and Text fields core writes),
+the two dead version 1 controllers removed, labels without their element's name ("default
+status" kept on the floor's plaster), data names renamed to match. Reform's docs are left as
+they are until Reform takes geometry up (it has none yet), the band kind's note among them.
 
 ### Next (queue, updated 2026-12-01)
 
@@ -7899,6 +7909,8 @@ at every zoom; the derived engine has no zoom step and no nudges).
 
 ## Data proposals (step 6, to agree before any core work)
 
+**The plan's system fields** (2026-12-10, aligning): `building-plan-system-fields.md`.
+
 **Keep sill-band material clear of doors and windows.** Core already flags a sill band that
 overlaps a window on the same wall segment and at the same height. Doors have an explicit
 exception today. Review that exception and make the resulting geometry rule consistent for
@@ -7986,7 +7998,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | Caps in the record (a face's row up to the room's corner; tried and dropped: the station at the other room's corner drives face drags) | Deferred; would need the face commands reworked |
 | Console `invalid_routing_context` on `room_walls` (found 2026-11-21: an entry opened from a canvas skips levels, so its change is sent by a row that doesn't own the list; the edit applies) | Gone with N2 (every level a real dialog); committed |
 | Column placement field and canvas command | Step 6 proposal |
-| Plan system fields (legacy column and beam wall fields among them) | To review with `reform-backend-nestjs/docs/building-plan-v2-system-fields.md` |
+| Plan system fields (legacy column and beam wall fields among them) | Aligning (2026-12-10): decisions, the proposed catalog and its units in `building-plan-system-fields.md` |
 | `canvas-host.jsx` split (move only) | Done and committed (2026-11-20) |
 | Opening entries by double-click (jumps) | Done and committed (N1 rooms only from a Floor canvas, N2 every level a real dialog, N3 the header path, clickable breadcrumbs; Cancel about data only; a Floor canvas for rooms only) |
 | Step 3 decisions (handles, cursors, lengths, pin badge) | Decided 2026-11-21 |
@@ -8013,7 +8025,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
 | The switch (the derived engine the only one) | Done 2026-12-09. Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); SW6 (2026-12-08): the CLI preview hand-tested, its Settings dialog aligned and scrolling (`ab782c1`), the web smoke test at S4, mobile moved to step 5; the old verify scripts (2026-12-08 to 12-09): the CLI's revived with npm scripts and the preview one split in four (`761f1dc`), the plan-module limiter sized to the module count (`8fdde4b`), React's deleted (`e506dcc`), G26 fixed (core `3336927`), G28 not a gap (N3 pinned, core `7195e4d`), G27 and G29 queued; G25 (found at G20) done and committed (2026-12-09, core `ce334cc` move, `2a654de`), G30 found and queued; SW5's IFC exporter check done (2026-12-09); the switch closed 2026-12-09 (queued: G27, G29, G30; mobile at step 5; A3 held); after it: G29 fixed (2026-12-09, CLI `d29a1a5`), G30 fixed (2026-12-09, core `6cabaeb`), G27 fixed (2026-12-10, core `13b9b39` move, `cd17c06`), the CLI copies answers automatically by default (2026-12-10, CLI `65bd56c`); G31 and G32 found and queued; G31 fixed (2026-12-10, core `58ef612`), G32 fixed (2026-12-10, core `c0984f8`), G33 queued; next step 6 |
-| Step 6 | In progress: 1, the band kind kept on submit and reload, done and committed (2026-12-10, core `ee39c55`); next, the plan system fields, aligned first (diagonals: run and rise and angles) |
+| Step 6 | In progress: 1, the band kind kept on submit and reload, done and committed (2026-12-10, core `ee39c55`); 2, the plan system fields, aligning (`building-plan-system-fields.md`); then the web template's extra fields, door swing, column placement, diagonals (run and rise and angles), sill bands |
 | Step 5 | To do; after step 6, the drag's leftover, the small web items, A3's discussion and the release (2026-12-09) |
 
 ## Open questions

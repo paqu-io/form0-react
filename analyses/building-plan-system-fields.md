@@ -1,0 +1,241 @@
+# Building plan system fields (step 6, 2)
+
+Status: aligning (2026-12-10). Points the user decided are marked **Decided**. The rest is a
+proposal that waits for the user's confirmation ("To confirm"). No code yet. Harness notes and
+scripts: `.local-test-harnesses/form0-building-plan-20261102/step6-system-fields/`.
+
+## Why
+
+The fields a plan writes are what anyone using the building plan feature gets: in the saved
+record, in exports and connectors, and in conditions and calculations. Today a saved record carries
+most of its geometry only inside JSON (`*_model`, `room_vertices`, `wall_geometry`). Columns and
+room beams are stored as fractions of their room's bounding box. Several hidden fields are never
+saved and never read. Labels and data names differ from element to element. The aim is one
+consistent catalog, settled before the first release while no plan record is published.
+
+## Findings (2026-12-10)
+
+- **Hidden fields nothing reads**, all derived (left out of a saved record): `column_wall_segment_index`,
+  `column_wall_ratio`, `beam_wall_segment_index`, `beam_start_ratio`, `beam_end_ratio` (E7,
+  written by the web canvas: `column-placement.js`, `beam-placement.js`, `add-elements.js`, passed
+  through core's `canvas-controller.js`, `draw-commands.js`, `canvas-snapshot.js`);
+  `door_/window_segment_index`, `_start_ratio`, `_end_ratio`, `door_/window_/wall_beam_wall_reference`
+  (written by core, `records.js` `writeOpening`). Their only readers are the two dead controllers below.
+- **What keeps positions when a room is resized is core's model, in metres** (`resize.mjs`): a
+  free-standing column stays put, a column against a wall follows the wall, a room beam from wall
+  to wall stretches, a door keeps its offset in metres. The box fractions (`column_center_u/v`,
+  `beam_*_u/v`) are only how the position is written down; core recomputes them on every save.
+  Columns and room beams keep their position only there (their model leaves it out); objects keep
+  theirs in their model.
+- **One straight span per physical wall** is enforced (`model.js`, `invalid_wall`), so a segment
+  index is always 0 and the ratios restate the offset.
+- **Dead code:** React's `src/building-plan/legacy/building-plan-controller.js` (2982 lines) and the
+  CLI's `src/server/static/building-plan-controller.js` (3044 lines) run only for plan metadata
+  that isn't version 2; core makes only version 2 and its expander refuses version 1 schemas; no
+  test imports either. React's `legacy/building-plan-canvas.js` is the live canvas and stays.
+- **The issues list** shows the element's path beside a field's label (`validation-panel.jsx`,
+  `recordPathLabel`), so short labels stay clear there.
+- **Reform's doc** (`reform-backend-nestjs/docs/building-plan-v2-system-fields.md`, 2026-11-08)
+  uses field names that no longer exist. Reform has no building geometry yet (the user,
+  2026-12-10): its docs are left as they are and reviewed when Reform takes geometry up.
+- Today's full list: `step6-system-fields/system-fields.md` (from `list.mjs`); the saved record's
+  tree: `record-shape.mjs`.
+
+## Decided (the user, 2026-12-10)
+
+1. **Geometry in the saved record**, for every element:
+   - G1: every saved coordinate in floor-local metres (columns and room beams leave box fractions);
+   - G2: each element's position also in plain numeric fields, not only inside JSON;
+   - G3: anything on a wall saves which wall it is on, and its place along it in metres; segment
+     indexes and ratios go;
+   - G4: a few measures core calculates are saved.
+2. **Shown or hidden:** room area and wall length shown read-only; coordinates hidden.
+3. **Wall references carry both** the wall's id and its label (W1).
+4. **No new kind of field:** NumericField and TextField, read-only, shown or hidden; not
+   CalculatedField (it would need geometry builtins and could disagree with core). Core writes
+   them; internally they use the existing role for "written by core, kept in the record"
+   (`geometry`, today `room_vertices`, `wall_geometry`, the box fractions), and when core reads a
+   record it rebuilds the plan from the model and these positions, never from the measures.
+5. **Geometry calculation builtins** later; they may read core's plan directly. These fields serve
+   exports and ordinary calculations now.
+6. **Remove the two dead controllers** (React, CLI).
+7. **Labels consistent now:** a field's own label doesn't repeat its element ("Label", "Width" in
+   a door's dialog); the floor keeps the words that say what a field is about ("Interior
+   predominant wall thickness", "Ring beam depth"); the plaster defaults keep "default status".
+8. **Data names renamed to match** the labels, now.
+
+## Conventions (proposed)
+
+- **Data names keep the element prefix** (`door_width`, not `width`): exports, connectors and
+  calculations show a data name without its dialog, where `width` alone wouldn't say whose.
+- **Words:** `label` for walls, doors, windows, wall beams, columns and room beams (named
+  automatically: W1, Door 1, C#1, B#1); `name` for floors, rooms and objects; `offset` for the
+  distance from the wall's start (shown "Distance from wall start"; the model's word, the same
+  for doors, windows and wall beams); `sill_height` for a window; `underside` for a beam's or a
+  band's height from the floor; `_x`, `_y` for floor-local metres; `_id` for an element's id;
+  `_wall_id`, `_wall_label` for the wall it is on; `_area`, `_perimeter`, `_length` for measures.
+- **Order in a dialog:** label, place along the wall, sizes, height from the floor.
+- **Ids:** core's element id (the one in `*_model`, also used by the model's own references such as
+  `wallId`), with every element saving its own id in a plain `<prefix>_id` field, so a reference
+  can be matched with a plain field. To confirm (the other way: the record row's id, which rows
+  already have, but hosts may give rows new ids, for example when a record is copied).
+
+## Target catalog (proposed)
+
+"Saved": kept in the submitted record. Fields not listed stay as they are today (the room context
+fields `context_room_*` and the applicability flags, both derived and not saved; the room-side copies
+of a wall's answers, doors, windows and wall beams, which are never saved).
+
+**Floor** (`floors`)
+
+| Field                                       | Label                                                 | Shown            | Saved | Change                                                         |
+| ------------------------------------------- | ----------------------------------------------------- | ---------------- | ----- | -------------------------------------------------------------- |
+| `floor_id`                                  | –                                                     | no               | yes   | new                                                            |
+| `floor_name`                                | Name                                                  | yes              | yes   |                                                                |
+| `floor_upper_number`                        | Upper floor number                                    | for upper floors | yes   |                                                                |
+| `floor_basement_number`                     | Basement floor number                                 | for basements    | yes   |                                                                |
+| `floor_elevation`                           | Story elevation                                       | yes              | yes   |                                                                |
+| `floor_structural_clear_height`             | Structural clear height                               | yes              | yes   | from `floor_height`                                            |
+| `floor_interior_wall_thickness`             | Interior predominant wall thickness                   | yes              | yes   |                                                                |
+| `floor_interior_wall_plaster`               | Default status of interior wall plaster               | yes              | yes   | label from "Select a default status for interior wall plaster" |
+| `floor_interior_wall_plaster_thickness`     | Interior plaster thickness                            | when plastered   | yes   |                                                                |
+| `floor_exterior_wall_*`                     | the same, exterior                                    |                  |       | the same                                                       |
+| `floor_ring_beam`, `_depth`                 | Ring beam, Ring beam depth                            | yes              | yes   |                                                                |
+| `floor_lintel_band`, `_underside`, `_depth` | Lintel band, Lintel band underside, Lintel band depth | yes              | yes   | from `_distance_from_floor`                                    |
+| `floor_sill_band`, `_underside`, `_depth`   | the same, sill                                        |                  |       | the same                                                       |
+| `floor_model`                               | –                                                     | no               | yes   |                                                                |
+
+**Room** (`rooms`)
+
+| Field                          | Label                   | Shown     | Saved | Change                                        |
+| ------------------------------ | ----------------------- | --------- | ----- | --------------------------------------------- |
+| `room_id`                      | –                       | no        | yes   | new                                           |
+| `room_name`                    | Name                    | yes       | yes   |                                               |
+| `room_elevation`               | Story elevation         | yes       | yes   |                                               |
+| `room_structural_clear_height` | Structural clear height | yes       | yes   |                                               |
+| `room_area`                    | Area (m², ft²)          | read-only | yes   | new: inside its walls, columns not subtracted |
+| `room_perimeter`               | Perimeter               | read-only | yes   | new: along its inside faces                   |
+| `room_vertices`                | –                       | no        | yes   |                                               |
+| `room_model`                   | –                       | no        | yes   |                                               |
+
+**Room's wall** (`walls`, one row per room side; its dialog also shows the wall's own fields)
+
+| Field                                       | Label  | Shown     | Saved | Change                                                   |
+| ------------------------------------------- | ------ | --------- | ----- | -------------------------------------------------------- |
+| `wall_face_wall_id`, `wall_face_wall_label` | –      | no        | yes   | new: its physical wall                                   |
+| `wall_face_length`                          | Length | read-only | yes   | new: this wall along the room's inside face (to confirm) |
+| `wall_face_model`                           | –      | no        | yes   |                                                          |
+
+**Wall** (`physical_walls`, with `wall_sides` for its two sides' plaster)
+
+| Field                                                  | Label                             | Shown | Saved | Change                  |
+| ------------------------------------------------------ | --------------------------------- | ----- | ----- | ----------------------- |
+| `wall_id`                                              | –                                 | no    | yes   | new                     |
+| `wall_label`                                           | Label                             | yes   | yes   | label from "Wall label" |
+| `wall_height`                                          | Height                            | yes   | yes   |                         |
+| `wall_thickness`                                       | Thickness                         | yes   | yes   |                         |
+| `wall_ring_beam`, `wall_lintel_band`, `wall_sill_band` | Ring beam, Lintel band, Sill band | yes   | yes   |                         |
+| `wall_start_x`, `_start_y`, `_end_x`, `_end_y`         | –                                 | no    | yes   | new: its axis           |
+| `wall_length`                                          | –                                 | no    | yes   | new: along its axis     |
+| `wall_geometry`, `wall_model`                          | –                                 | no    | yes   |                         |
+| `wall_plaster`, `wall_plaster_thickness` (sides)       | Plaster, Plaster thickness        | yes   | yes   |                         |
+
+**Door** (`doors`)
+
+| Field                             | Label                    | Shown | Saved | Change                                                                            |
+| --------------------------------- | ------------------------ | ----- | ----- | --------------------------------------------------------------------------------- |
+| `door_id`                         | –                        | no    | yes   | new                                                                               |
+| `door_label`                      | Label                    | yes   | yes   | label from "Door label"                                                           |
+| `door_offset`                     | Distance from wall start | yes   | yes   | moved second                                                                      |
+| `door_width`, `door_height`       | Width, Height            | yes   | yes   |                                                                                   |
+| `door_wall_id`, `door_wall_label` | –                        | no    | yes   | new, replacing `door_wall_reference`                                              |
+| `doors_model`                     | –                        | no    | yes   |                                                                                   |
+| removed                           |                          |       |       | `door_segment_index`, `door_start_ratio`, `door_end_ratio`, `door_wall_reference` |
+
+Door swing (`door_hinge_side`, `door_swing`) comes with its own unit.
+
+**Window** (`windows`): as a door, plus `window_sill_height` (Sill height, from
+`window_distance_from_floor`), after Height.
+
+**Wall beam** (`wall_beams`: ring beams, bands, beams added by hand)
+
+| Field                                       | Label                            | Shown | Saved            | Change                                          |
+| ------------------------------------------- | -------------------------------- | ----- | ---------------- | ----------------------------------------------- |
+| `wall_beam_id`                              | –                                | no    | yes              | new                                             |
+| `wall_beam_label`                           | Label                            | yes   | yes              | from `wall_beam_identifier`, "Beam ID"          |
+| `wall_beam_offset`, `wall_beam_length`      | Distance from wall start, Length | yes   | yes              |                                                 |
+| `wall_beam_width`, `wall_beam_depth`        | Width, Depth                     | yes   | yes              | moved before the underside                      |
+| `wall_beam_underside`                       | Underside from floor             | yes   | yes              | from `wall_beam_distance_from_floor`            |
+| `wall_beam_band`                            | –                                | no    | yes (to confirm) | saved, still rebuilt from the model (step 6, 1) |
+| `wall_beam_wall_id`, `wall_beam_wall_label` | –                                | no    | yes              | new, replacing `wall_beam_wall_reference`       |
+| `wall_beams_model`                          | –                                | no    | yes              |                                                 |
+
+**Column** (`columns`)
+
+| Field                                           | Label                | Shown | Saved | Change                                           |
+| ----------------------------------------------- | -------------------- | ----- | ----- | ------------------------------------------------ |
+| `column_id`                                     | –                    | no    | yes   | new                                              |
+| `column_label`                                  | Label                | yes   | yes   | from `column_identifier`, "Column ID"            |
+| `column_width`, `column_depth`, `column_height` | Width, Depth, Height | yes   | yes   |                                                  |
+| `column_center_x`, `column_center_y`            | –                    | no    | yes   | from `column_center_u/v`, in metres              |
+| `columns_model`                                 | –                    | no    | yes   |                                                  |
+| removed                                         |                      |       |       | `column_wall_segment_index`, `column_wall_ratio` |
+
+Column placement (its wall, `column_wall_id` and `column_wall_label`, and how it stands against
+it) comes with its own unit.
+
+**Room beam** (`beams`)
+
+| Field                                          | Label                | Shown     | Saved | Change                                                          |
+| ---------------------------------------------- | -------------------- | --------- | ----- | --------------------------------------------------------------- |
+| `beam_id`                                      | –                    | no        | yes   | new                                                             |
+| `beam_label`                                   | Label                | yes       | yes   | from `beam_identifier`, "Beam ID"                               |
+| `beam_length`                                  | Length               | read-only | yes   |                                                                 |
+| `beam_width`, `beam_depth`                     | Width, Depth         | yes       | yes   |                                                                 |
+| `beam_underside`                               | Underside from floor | yes       | yes   | from `beam_distance_from_floor`                                 |
+| `beam_start_x`, `_start_y`, `_end_x`, `_end_y` | –                    | no        | yes   | from `beam_*_u/v`, in metres                                    |
+| `beams_model`                                  | –                    | no        | yes   |                                                                 |
+| removed                                        |                      |           |       | `beam_wall_segment_index`, `beam_start_ratio`, `beam_end_ratio` |
+
+**Object** (`objects`)
+
+| Field                  | Label | Shown | Saved | Change                                                                 |
+| ---------------------- | ----- | ----- | ----- | ---------------------------------------------------------------------- |
+| `object_id`            | –     | no    | yes   | new                                                                    |
+| `object_name`          | Name  | yes   | yes   | label from "Object name"                                               |
+| `object_x`, `object_y` | –     | no    | yes   | new: its position, moved out of its model like a column's (to confirm) |
+| `objects_model`        | –     | no    | yes   |                                                                        |
+
+Units: lengths and coordinates in m (ft), thicknesses and sections in mm (in), areas in m² (ft²):
+the presentation needs an area measure. Labels in all four languages (`presentation.js`
+translations).
+
+## To confirm
+
+1. Data names keep the element prefix.
+2. Ids: core's element id, saved in a plain `<prefix>_id` on every element (or the record row's id).
+3. The "Length" shown in a room's wall: this wall along the room's inside face, saved on the room's
+   wall row; the wall's axis length saved hidden on the wall.
+4. `_offset` kept in data names, shown "Distance from wall start".
+5. The band kind saved in `wall_beam_band`, so an export reads ring, lintel or sill without the
+   JSON (still rebuilt from the model).
+6. Objects' position in `object_x`, `object_y` instead of their model.
+7. The units below, in that order.
+
+## Units (proposed order; each aligned, tested on HEAD first, hand-tested, its own commit)
+
+1. **Remove the dead controllers** (React, CLI); the "no metadata" fallback mounts nothing.
+2. **Renames, labels and order** (no behaviour change): core's contract and blueprints, records,
+   band rows, default names, presentation and its translations, review questions, canvas snapshot,
+   examples and tests; the IFC exporter (`column_identifier`, `beam_identifier`,
+   `wall_beam_identifier`, `beam_distance_from_floor`); the docs repo's
+   `pages/*/core/fields/containers.mdx` (`floor_height`, four languages).
+3. **Ids and wall references:** the `_id` fields, the `_wall_id` and `_wall_label` fields, the band
+   kind saved; the unread hidden fields removed with the web and core code that writes them.
+4. **Positions in metres:** columns, room beams and objects; the wall's axis ends.
+5. **Measures:** room area and perimeter, the room's wall length (shown), the wall's axis length
+   (hidden); the area unit in the presentation.
+
+Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to
+add there, to show what a form can do), door swing, column placement, diagonals, sill bands clear
+of openings.

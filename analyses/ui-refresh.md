@@ -3306,3 +3306,10 @@ the beam row's model and the hidden field is rebuilt from it on load (core `ee39
 failing on HEAD's code). Before it: the CLI verify script's stale button match (`3c1b6ac`) and the
 scratch worktrees removed. Core 1010 of 1010, CLI 332 of 332, web 640 of 646 (the known six),
 mobile 196 of 196. Next: the plan system fields. Details in `building-plan-ui.md`, "Step 6, 1".
+
+### Step 6, 2: the plan's system fields (aligning, 2026-12-10)
+
+Nothing on screen yet: which fields a plan writes into its record, so a saved record explains its
+geometry in plain, consistent fields. Decisions so far, the proposed catalog per element, the
+points to confirm and five units (dead controllers, renames and labels, ids and wall references,
+positions in metres, measures) in `building-plan-system-fields.md`.
