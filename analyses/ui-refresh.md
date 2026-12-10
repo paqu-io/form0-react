@@ -3319,3 +3319,6 @@ changed with the band fields on 2026-11-24).
 
 Unit 1 (hand-tested, committed): the version 1 plan controllers removed from React (`0c3680d`) and
 the CLI (`7a7d7c9`); nothing changes on screen.
+
+Unit 2 (hand-tested, committed, core `8eb034e`): stored keys no longer move when a form is edited;
+the test page's captures converted by a harness script. Unit 7 added: versions when a record opens.

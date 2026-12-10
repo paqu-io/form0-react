@@ -256,13 +256,27 @@ without their columns' and room beams' places. Proposed: a harness script per su
 each old key to its data name with the previous core's expansion (a worktree at the commit
 before), then to the new name and key, and box fractions to metres; the originals kept aside.
 
+## After the first release (the rule, decided 2026-12-10)
+
+Once records exist, core's stored names (the lock test's list,
+`form0-core/tests/fixtures/building-plan-stored-keys.json`), the element structure and the model
+format are a contract: a change to any of them bumps the plan version and comes with a migration in
+core's record reader (unit 7). Before the release such changes are free, and a deliberate one
+updates the lock list (`UPDATE_STORED_KEYS=1`). Adding a field changes no other stored name.
+
 ## Units (agreed order; each aligned, tested on HEAD first, hand-tested, its own commit)
 
 1. **Remove the dead controllers** (React, CLI); the "no metadata" fallback mounts nothing. Done
    and hand-tested (2026-12-10): React `0c3680d` (with `makeAdapters` and its key lookup, which fed
    only that controller), CLI `7a7d7c9`. Web 640 of 646 (the known six), CLI 332 of 332, the CLI
    preview drawing check 8 of 8; harness `step6-unit1/`.
-2. **Stable stored keys:** a field's code without its position.
+2. **Stable stored keys:** a field's stored key from the plan's key, its element and its own key
+   only (decided 2026-12-10, widened from "without its position": the plan's and the field's data
+   names and the section it stands in left out too, so a record keeps its answers through any edit
+   an author makes, as for ordinary fields); keys unique in an element; a lock test on core's
+   stored names. Done and hand-tested (2026-12-10): core `8eb034e` (with the example's outputs,
+   stale since 2026-11-10, regenerated first in `2e9cb1b`); captures converted; harness
+   `step6-unit2/`.
 3. **Renames, labels and order** (no behaviour change): core's contract and blueprints, records,
    band rows, default names, presentation and its translations, review questions, canvas snapshot,
    examples and tests; the IFC exporter (`column_identifier`, `beam_identifier`,
@@ -273,6 +287,11 @@ before), then to the new name and key, and box fractions to metres; the original
 5. **Positions in metres:** columns, room beams and objects; the wall's axis ends.
 6. **Measures:** room area and perimeter, the room's wall length (shown), the wall's axis length
    (hidden); the area unit in the presentation.
+7. **Versions when a record opens** (decided 2026-12-10, before the release): a plan saved by an
+   older version runs its migrations in order (none yet: version 2 is the first released); one saved
+   by a newer version than the app knows shows a clear message instead of the plan, and its plan
+   data is left untouched when the record is saved. Today core throws a bare error for any model
+   that isn't version 2.
 
 Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to
 add there, to show what a form can do), door swing, column placement, diagonals, sill bands clear

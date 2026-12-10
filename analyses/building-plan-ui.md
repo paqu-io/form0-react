@@ -7643,6 +7643,14 @@ Unit 1 (hand-tested, committed 2026-12-10): the version 1 controllers removed, R
 (with the adapters that fed it; without version 2 metadata the canvas host mounts nothing), CLI
 `7a7d7c9` (its placeholder stays). Nothing changes on screen.
 
+Unit 2 (hand-tested, committed 2026-12-10, core `8eb034e`): a plan field's stored key comes from
+the plan's key, its element and its own key only, so a saved record keeps its answers when its form
+is edited (a field added, a data name renamed, a field moved into a section, the plan renamed);
+before, the code also took data names, the section and the field's position (the template's floor
+note lost its answer when core added the band fields on 2026-11-24). Keys unique in an element; a
+lock test on core's stored names. Decided with it: the rule after the release and unit 7 (versions
+when a record opens), `building-plan-system-fields.md`.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
