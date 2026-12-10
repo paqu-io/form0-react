@@ -3289,3 +3289,11 @@ to face, and when several walls pull, facing walls still come first, then a clos
 band's capture, then the closest (core `58ef612`, with a test failing on HEAD's code). Core 1002 of
 1002, CLI 332 of 332, web 640 of 646 (the known six), mobile 196 of 196. Next: G32. Details in
 `building-plan-ui.md`, "G31".
+
+### G32: "Review wall changes" names the wall and its values (2026-12-10, hand-tested, committed)
+
+The question now says what the canvas shows while asking ("W8.1 (part of W8) is now an interior
+wall: its Thickness is shown at the interior default, 200 mm. It was 500 mm.") and its buttons name
+each result ("200 mm, interior default" / "500 mm, as before"). Core `e427b93` (move), `c0984f8`.
+Queued: G33, every plan question in the plan's language and units (today English, mm and m), before
+the release. Next: step 6, aligned first. Details: harness `g32/README.md`.
