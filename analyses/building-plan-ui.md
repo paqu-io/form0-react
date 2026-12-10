@@ -7639,6 +7639,10 @@ the two dead version 1 controllers removed, labels without their element's name 
 status" kept on the floor's plaster), data names renamed to match. Reform's docs are left as
 they are until Reform takes geometry up (it has none yet), the band kind's note among them.
 
+Unit 1 (hand-tested, committed 2026-12-10): the version 1 controllers removed, React `0c3680d`
+(with the adapters that fed it; without version 2 metadata the canvas host mounts nothing), CLI
+`7a7d7c9` (its placeholder stays). Nothing changes on screen.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"

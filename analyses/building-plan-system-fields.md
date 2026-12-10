@@ -1,7 +1,6 @@
 # Building plan system fields (step 6, 2)
 
-Status: aligning (2026-12-10). Points the user decided are marked **Decided**; what still waits
-for the user's confirmation is under "To confirm". No code yet. Harness notes and
+Status: decided (2026-12-10, three rounds); units in progress (see "Units"). Harness notes and
 scripts: `.local-test-harnesses/form0-building-plan-20261102/step6-system-fields/`.
 
 ## Why
@@ -64,7 +63,7 @@ consistent catalog, settled before the first release while no plan record is pub
    predominant wall thickness", "Ring beam depth"); the plaster defaults keep "default status".
 8. **Data names renamed to match** the labels, now.
 
-## Conventions (proposed)
+## Conventions (decided)
 
 - **Data names keep the element prefix** (`door_width`, not `width`): exports, connectors and
   calculations show a data name without its dialog, where `width` alone wouldn't say whose.
@@ -77,10 +76,10 @@ consistent catalog, settled before the first release while no plan record is pub
 - **Order in a dialog:** label, place along the wall, sizes, height from the floor.
 - **Ids:** core's element id (the one in `*_model`, also used by the model's own references such as
   `wallId`), with every element saving its own id in a plain `<prefix>_id` field, so a reference
-  can be matched with a plain field. To confirm (the other way: the record row's id, which rows
+  can be matched with a plain field. Decided (not the record row's id, which rows
   already have, but hosts may give rows new ids, for example when a record is copied).
 
-## Target catalog (proposed)
+## Target catalog (decided)
 
 "Saved": kept in the submitted record. Fields not listed stay as they are today (the room context
 fields `context_room_*` and the applicability flags, both derived and not saved; the room-side copies
@@ -120,11 +119,11 @@ of a wall's answers, doors, windows and wall beams, which are never saved).
 
 **Room's wall** (`walls`, one row per room side; its dialog also shows the wall's own fields)
 
-| Field                                       | Label  | Shown     | Saved | Change                                                   |
-| ------------------------------------------- | ------ | --------- | ----- | -------------------------------------------------------- |
-| `wall_face_wall_id`, `wall_face_wall_label` | –      | no        | yes   | new: its physical wall                                   |
-| `wall_face_length`                          | Length | read-only | yes   | new: this wall along the room's inside face (to confirm) |
-| `wall_face_model`                           | –      | no        | yes   |                                                          |
+| Field                                       | Label  | Shown     | Saved | Change                                      |
+| ------------------------------------------- | ------ | --------- | ----- | ------------------------------------------- |
+| `wall_face_wall_id`, `wall_face_wall_label` | –      | no        | yes   | new: its physical wall                      |
+| `wall_face_length`                          | Length | read-only | yes   | new: this wall along the room's inside face |
+| `wall_face_model`                           | –      | no        | yes   |                                             |
 
 **Wall** (`physical_walls`, with `wall_sides` for its two sides' plaster)
 
@@ -159,16 +158,16 @@ Door swing (`door_hinge_side`, `door_swing`) comes with its own unit.
 
 **Wall beam** (`wall_beams`: ring beams, bands, beams added by hand)
 
-| Field                                       | Label                            | Shown | Saved            | Change                                          |
-| ------------------------------------------- | -------------------------------- | ----- | ---------------- | ----------------------------------------------- |
-| `wall_beam_id`                              | –                                | no    | yes              | new                                             |
-| `wall_beam_label`                           | Label                            | yes   | yes              | from `wall_beam_identifier`, "Beam ID"          |
-| `wall_beam_offset`, `wall_beam_length`      | Distance from wall start, Length | yes   | yes              |                                                 |
-| `wall_beam_width`, `wall_beam_depth`        | Width, Depth                     | yes   | yes              | moved before the underside                      |
-| `wall_beam_underside`                       | Underside from floor             | yes   | yes              | from `wall_beam_distance_from_floor`            |
-| `wall_beam_band`                            | –                                | no    | yes (to confirm) | saved, still rebuilt from the model (step 6, 1) |
-| `wall_beam_wall_id`, `wall_beam_wall_label` | –                                | no    | yes              | new, replacing `wall_beam_wall_reference`       |
-| `wall_beams_model`                          | –                                | no    | yes              |                                                 |
+| Field                                       | Label                            | Shown | Saved | Change                                          |
+| ------------------------------------------- | -------------------------------- | ----- | ----- | ----------------------------------------------- |
+| `wall_beam_id`                              | –                                | no    | yes   | new                                             |
+| `wall_beam_label`                           | Label                            | yes   | yes   | from `wall_beam_identifier`, "Beam ID"          |
+| `wall_beam_offset`, `wall_beam_length`      | Distance from wall start, Length | yes   | yes   |                                                 |
+| `wall_beam_width`, `wall_beam_depth`        | Width, Depth                     | yes   | yes   | moved before the underside                      |
+| `wall_beam_underside`                       | Underside from floor             | yes   | yes   | from `wall_beam_distance_from_floor`            |
+| `wall_beam_band`                            | –                                | no    | yes   | saved, still rebuilt from the model (step 6, 1) |
+| `wall_beam_wall_id`, `wall_beam_wall_label` | –                                | no    | yes   | new, replacing `wall_beam_wall_reference`       |
+| `wall_beams_model`                          | –                                | no    | yes   |                                                 |
 
 **Column** (`columns`)
 
@@ -199,12 +198,12 @@ it) comes with its own unit.
 
 **Object** (`objects`)
 
-| Field                  | Label | Shown | Saved | Change                                                                 |
-| ---------------------- | ----- | ----- | ----- | ---------------------------------------------------------------------- |
-| `object_id`            | –     | no    | yes   | new                                                                    |
-| `object_name`          | Name  | yes   | yes   | label from "Object name"                                               |
-| `object_x`, `object_y` | –     | no    | yes   | new: its position, moved out of its model like a column's (to confirm) |
-| `objects_model`        | –     | no    | yes   |                                                                        |
+| Field                  | Label | Shown | Saved | Change                                                    |
+| ---------------------- | ----- | ----- | ----- | --------------------------------------------------------- |
+| `object_id`            | –     | no    | yes   | new                                                       |
+| `object_name`          | Name  | yes   | yes   | label from "Object name"                                  |
+| `object_x`, `object_y` | –     | no    | yes   | new: its position, moved out of its model like a column's |
+| `objects_model`        | –     | no    | yes   |                                                           |
 
 Units: lengths and coordinates in m (ft), thicknesses and sections in mm (in), areas in m² (ft²):
 the presentation needs an area measure. Labels in all four languages (`presentation.js`
@@ -221,16 +220,14 @@ translations).
    JSON (still rebuilt from the model).
 6. The units below, in that order.
 
-## To confirm
+## Decided, third round (the user, 2026-12-10)
 
-1. **Objects' position** (explained again 2026-12-10): today an object's place in its room is saved
-   only inside its hidden JSON field (`objects_model`, `"position": {"x": 1, "y": 1}`), while a
-   column's is in plain fields. Proposed: `object_x`, `object_y`, hidden and saved, in metres, as
-   for columns and room beams, and no longer in the JSON, so every room content saves its place the
-   same way.
-2. **Stable stored keys** (found 2026-12-10, below): unit 2 added before the renames.
-3. **The test page's captures** (below): migrate them with a harness script after each unit that
-   changes stored keys.
+1. **Objects' position** in `object_x`, `object_y`, hidden and saved, in metres, as for columns
+   and room beams, and no longer in their JSON (`objects_model` today holds
+   `"position": {"x": 1, "y": 1}`).
+2. **Stable stored keys** (below), as unit 2, before the renames.
+3. **The test page's captures** migrated with a harness script after each unit that changes
+   stored keys.
 
 ## Stored keys move when an element's field list changes (found 2026-12-10)
 
@@ -259,10 +256,13 @@ without their columns' and room beams' places. Proposed: a harness script per su
 each old key to its data name with the previous core's expansion (a worktree at the commit
 before), then to the new name and key, and box fractions to metres; the originals kept aside.
 
-## Units (agreed order, stable keys to confirm; each aligned, tested on HEAD first, hand-tested, its own commit)
+## Units (agreed order; each aligned, tested on HEAD first, hand-tested, its own commit)
 
-1. **Remove the dead controllers** (React, CLI); the "no metadata" fallback mounts nothing.
-2. **Stable stored keys** (to confirm): a field's code without its position.
+1. **Remove the dead controllers** (React, CLI); the "no metadata" fallback mounts nothing. Done
+   and hand-tested (2026-12-10): React `0c3680d` (with `makeAdapters` and its key lookup, which fed
+   only that controller), CLI `7a7d7c9`. Web 640 of 646 (the known six), CLI 332 of 332, the CLI
+   preview drawing check 8 of 8; harness `step6-unit1/`.
+2. **Stable stored keys:** a field's code without its position.
 3. **Renames, labels and order** (no behaviour change): core's contract and blueprints, records,
    band rows, default names, presentation and its translations, review questions, canvas snapshot,
    examples and tests; the IFC exporter (`column_identifier`, `beam_identifier`,

@@ -3316,3 +3316,6 @@ and wall references, positions in metres, measures) in `building-plan-system-fie
 while aligning: a plan field's stored key depends on its position among its element's fields, so
 adding a field changes the keys after it, the author's own fields included (the floor note's
 changed with the band fields on 2026-11-24).
+
+Unit 1 (hand-tested, committed): the version 1 plan controllers removed from React (`0c3680d`) and
+the CLI (`7a7d7c9`); nothing changes on screen.
