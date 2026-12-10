@@ -1,21 +1,15 @@
 import { BuildingPlanCanvasController } from 'form0-core';
-import { BuildingPlanController as LegacyBuildingPlanController } from './legacy/building-plan-controller.js';
 import { BuildingPlanCanvas as LegacyBuildingPlanCanvas } from './legacy/building-plan-canvas.js';
 import { resolvePlanTheme } from './draw/plan-theme.js';
 import { planVars } from './plan-tokens.css.js';
-import {
-  createRepeatableKeyLookup,
-  entryFloorTabs,
-  makeAdapters,
-  pickMetaEntry,
-} from './canvas-adapters.js';
+import { entryFloorTabs, pickMetaEntry } from './canvas-adapters.js';
 import { doubleClickTarget } from './entry-chain.js';
 import { DEFAULT_PLAN_LAYERS, applyPlanLayers } from './plan-layers.jsx';
 
 /**
- * Creating a plan canvas for `BuildingPlanCanvasHost` (moved out of `canvas-host.jsx`): its
- * controller (core's for a version 2 plan, else the legacy one) and the legacy canvas, wired to
- * the host's state.
+ * Creating a plan canvas for `BuildingPlanCanvasHost` (moved out of `canvas-host.jsx`): core's
+ * controller and the canvas (`legacy/building-plan-canvas.js`, the live one), wired to the host's
+ * state. Core makes version 2 plan metadata only; without it nothing is mounted.
  */
 
 // Magnetic alignment and edge auto-pan are always on (no toggle until the UI revamp).
@@ -70,7 +64,7 @@ function capturePlan(controller, read) {
  * @param {Record<string, Function>} options.on setFloorTabs, setStatus, setActiveToolMode,
  *   setZoomLevel, setSelected (the selected element, { collection, id }), reportProblems (the
  *   snapshot's problems to fix before saving, bands 4a)
- * @returns {{ controller: object, canvas: object }}
+ * @returns {{ controller: object, canvas: object } | null} null without version 2 plan metadata
  */
 export function mountPlanCanvas({
   container,
@@ -100,83 +94,62 @@ export function mountPlanCanvas({
   const { setFloorTabs, setStatus, setActiveToolMode, setZoomLevel, setSelected, reportProblems } =
     on;
   const metaEntry = pickMetaEntry(buildingPlanMeta, section.data_name);
-  const keyLookup = createRepeatableKeyLookup(metaEntry);
+  if (metaEntry?.version !== 2) return null;
   repeatableRef.current = repeatableState;
-  const { formRenderer, formStateManager } = makeAdapters({
-    repeatableRef,
-    keyLookup,
-    repeatableApiRef,
-  });
 
   // Issues go to the canvas, which keeps them with the gesture that caused them; any reported
   // before the canvas exists are handed over once it does.
   let canvas = null;
   let earlyIssues = null;
-  const controller =
-    metaEntry?.version === 2
-      ? new BuildingPlanCanvasController({
-          meta: metaEntry,
-          managedTransactions: true,
-          editingPolicy: EDITING_POLICY,
-          // An entry shows its own floor (F1), a new floor's included.
-          floorId: scope?.floorId || null,
-          confirmOpeningRemoval: (issue) =>
-            globalThis.confirm?.(
-              `${issue.message}\n\nKeep this position and remove the opening(s)?`
-            ) === true,
-          readRecord: () => ({ values: {}, repeatable: repeatableRef.current }),
-          writeRecord: (record, command) =>
-            repeatableApiRef.current.writeBuildingPlan?.(record, command) ?? false,
-          // A double-click: on a Floor canvas or the plan page, rooms only (2026-11-22). One the
-          // entry can't open says where it opens (2026-11-26); one in Front opens on Front.
-          focusRow: (path) => {
-            const view = canvas?.openingFrom || null;
-            const result = repeatableApiRef.current.focusRow?.(doubleClickTarget(path, mode), {
-              view,
-            });
-            if (result?.elsewhere)
-              canvas?.showHint?.('plan.status.openElsewhere', result.elsewhere);
-          },
-          reportIssues: (issues) => {
-            if (canvas) canvas.receiveIssues(issues);
-            else earlyIssues = issues;
-          },
-          readOnly: () => canvasRef.current?.readOnly || mode === 'parent',
-        })
-      : new LegacyBuildingPlanController(
-          formRenderer,
-          formStateManager,
-          section,
-          [],
-          metaEntry,
-          scope
-        );
+  const controller = new BuildingPlanCanvasController({
+    meta: metaEntry,
+    managedTransactions: true,
+    editingPolicy: EDITING_POLICY,
+    // An entry shows its own floor (F1), a new floor's included.
+    floorId: scope?.floorId || null,
+    confirmOpeningRemoval: (issue) =>
+      globalThis.confirm?.(`${issue.message}\n\nKeep this position and remove the opening(s)?`) ===
+      true,
+    readRecord: () => ({ values: {}, repeatable: repeatableRef.current }),
+    writeRecord: (record, command) =>
+      repeatableApiRef.current.writeBuildingPlan?.(record, command) ?? false,
+    // A double-click: on a Floor canvas or the plan page, rooms only (2026-11-22). One the
+    // entry can't open says where it opens (2026-11-26); one in Front opens on Front.
+    focusRow: (path) => {
+      const view = canvas?.openingFrom || null;
+      const result = repeatableApiRef.current.focusRow?.(doubleClickTarget(path, mode), {
+        view,
+      });
+      if (result?.elsewhere) canvas?.showHint?.('plan.status.openElsewhere', result.elsewhere);
+    },
+    reportIssues: (issues) => {
+      if (canvas) canvas.receiveIssues(issues);
+      else earlyIssues = issues;
+    },
+    readOnly: () => canvasRef.current?.readOnly || mode === 'parent',
+  });
 
-  // We handle repeatable sync manually; avoid listening to DOM events the React stack never emits
-  document.removeEventListener('form0:repeatable-change', controller.handleRepeatableChange);
-  if (metaEntry?.version === 2) {
-    capturePlan(controller, () => ({ values: {}, repeatable: repeatableRef.current }));
-    const snapshot = controller.getSnapshot.bind(controller);
-    controller.getSnapshot = () => {
-      const view = snapshot();
-      for (const collection of ['rooms', 'walls', 'columns', 'beams', 'doors', 'windows'])
-        for (const item of view[collection])
-          item.isDimmed = Boolean(
-            controller.scope?.roomId &&
-            (collection === 'rooms' ? item.id : item.roomId) !== controller.scope.roomId
-          );
-      return view;
-    };
-    controller.setScope = (next) => {
-      controller.scope = next;
-      if (next?.floorId && typeof controller.showFloor === 'function')
-        controller.showFloor(next.floorId);
-      controller.emitUpdate();
-    };
-    controller.scope = scope;
-    // Problems to fix before saving (bands 4a), from every snapshot (previews too).
-    controller.subscribe((view) => reportProblems?.(view.problems || []));
-  }
+  capturePlan(controller, () => ({ values: {}, repeatable: repeatableRef.current }));
+  const snapshot = controller.getSnapshot.bind(controller);
+  controller.getSnapshot = () => {
+    const view = snapshot();
+    for (const collection of ['rooms', 'walls', 'columns', 'beams', 'doors', 'windows'])
+      for (const item of view[collection])
+        item.isDimmed = Boolean(
+          controller.scope?.roomId &&
+          (collection === 'rooms' ? item.id : item.roomId) !== controller.scope.roomId
+        );
+    return view;
+  };
+  controller.setScope = (next) => {
+    controller.scope = next;
+    if (next?.floorId && typeof controller.showFloor === 'function')
+      controller.showFloor(next.floorId);
+    controller.emitUpdate();
+  };
+  controller.scope = scope;
+  // Problems to fix before saving (bands 4a), from every snapshot (previews too).
+  controller.subscribe((view) => reportProblems?.(view.problems || []));
 
   canvas = new LegacyBuildingPlanCanvas({
     presentation: presentationRef.current,

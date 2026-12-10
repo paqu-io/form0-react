@@ -129,7 +129,7 @@ export function BuildingPlanCanvasHost({
     const container = containerRef.current;
     if (!section || !container) return undefined;
 
-    const { controller, canvas } = mountPlanCanvas({
+    const mounted = mountPlanCanvas({
       container,
       host: hostRef.current,
       section,
@@ -153,6 +153,9 @@ export function BuildingPlanCanvasHost({
       },
       on: { setFloorTabs, setStatus, setActiveToolMode, setZoomLevel, setSelected, reportProblems },
     });
+    // No version 2 plan metadata (core makes no other): no canvas.
+    if (!mounted) return undefined;
+    const { controller, canvas } = mounted;
 
     controllerRef.current = controller;
     canvasRef.current = canvas;
