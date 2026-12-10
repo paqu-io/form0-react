@@ -3297,3 +3297,12 @@ wall: its Thickness is shown at the interior default, 200 mm. It was 500 mm.") a
 each result ("200 mm, interior default" / "500 mm, as before"). Core `e427b93` (move), `c0984f8`.
 Queued: G33, every plan question in the plan's language and units (today English, mm and m), before
 the release. Next: step 6, aligned first. Details: harness `g32/README.md`.
+
+### Step 6, 1: the band kind kept on submit and reload (2026-12-10, hand-tested, committed)
+
+A saved and reopened plan keeps its ring beam, lintel band and sill band rows as bands; before,
+they came back as beams added by hand and the next edit doubled every band. The kind now lives in
+the beam row's model and the hidden field is rebuilt from it on load (core `ee39c55`, with a test
+failing on HEAD's code). Before it: the CLI verify script's stale button match (`3c1b6ac`) and the
+scratch worktrees removed. Core 1010 of 1010, CLI 332 of 332, web 640 of 646 (the known six),
+mobile 196 of 196. Next: the plan system fields. Details in `building-plan-ui.md`, "Step 6, 1".

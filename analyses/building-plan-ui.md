@@ -7581,6 +7581,54 @@ on W5's centreline (a target by design).
 
 Next: G32, then step 6.
 
+### Step 6, 1: the band kind kept on submit and reload (2026-12-10, hand-tested, committed)
+
+**In one sentence.** A saved and reopened plan keeps its ring beam, lintel band and sill band rows
+as bands; before, they came back as beams added by hand, and the next edit added a second row of
+each band to every wall (the core example: 28 wall beams became 55).
+
+**Before it** (agreed 2026-12-10: step 6 first; the drag's leftover diagnosed with the slanted
+round; the small web items and A3 after step 6): CLI `3c1b6ac`, the default-boundaries verify
+clicks the review's first result instead of the stale "Use new defaults"; the scratch worktrees of
+core (8) and the CLI (1) removed without force, their leftover changes saved beside each item as
+`*-leftover-<base>.patch`.
+
+**Cause** (harness `step6-band-kind/`, `round-trip.mjs`): `wall_beam_band` is internal, so its role
+is derived (`internalField`, `building-plan-contract.js`), and the structured record leaves derived
+fields out. Every other derived field is rebuilt from the row's model or geometry when the plan is
+written; the band kind lived only in the row's answers, so nothing rebuilt it, and the band pass
+(`band-rows.js`) added fresh rows beside the ones it no longer recognised.
+
+**Decided** (2026-12-10): **A**, the kind in the beam row's model, beside `ownValues`; the hidden
+field stays derived, rebuilt from the model. Not B (the field stored as an answer): the copying and
+"copy answers" rules would have to handle an answer the engine owns. No fallback for records
+without it (none was published with the building plan): captures saved before, such as
+`state-d1-bands.json`, open with their bands read as beams added by hand.
+
+**Core** (`ee39c55`): `writeWallBeam` stores the kind in the model, `readWallBeam` reads it from
+there only, and the projection refresh (which the record evaluator runs on a loaded record)
+rebuilds the hidden field from the model (`refreshWallBeamBand`, `wall-beam-records.js`); the
+choice value is built in one place (`bandValue`, `band-rows.js`). New test
+`building-plan-band-kind-record.test.js` (each kind and a beam added by hand through both key
+modes, an edit after reload adding nothing, the field rebuilt on load), all three failing on HEAD's
+code.
+
+**Results:** core 1010 of 1010, CLI 332 of 332, mobile node 196 of 196, web 640 of 646 (the six
+known worker failures); the IFC export of a saved banded record labels its 27 band beams with their
+kind (none before, `ifc-bands.mjs`), the IFC check unchanged. The test page (harness only, patch
+`step6-band-kind/preview-record.patch`): Submit keeps the record in `captured/`, `?record=<file>`
+reopens it as the CLI preview restores one; submitted, reopened: 9 ring beams, 9 lintel bands, 9
+sill bands and the beam added by hand. Hand-tested 2026-12-10: works.
+
+Checked on the reopened page (`page-fields.mjs`, real Chromium): band rows keep their distance and
+length read-only and the ring beam its underside; a beam added by hand and a room beam are editable
+(a room beam's length aside, calculated from its ends). A first jsdom probe read the fields before
+the form's evaluation settled and suggested otherwise; not a gap.
+
+Not updated: the Reform note on it (`reform-backend-nestjs/docs/building-plan-export-alignment.md`,
+"Record fidelity follow-up", which says the kind is absent from the submission). Reform has no
+building geometry yet (the user, 2026-12-10); revisit the note when it does.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -7860,7 +7908,8 @@ at the opening, as in the IFC export, or whether the editor needs separate band 
 a door crossing the band, a window overlapping it, and a window resting on its top. Use the
 same rule for core validation, the editor preview and exchange geometry.
 
-**Keep the wall-beam band kind on submit and reload** (added 2026-11-27). The editor's
+**Keep the wall-beam band kind on submit and reload** (added 2026-11-27; done 2026-12-10, option
+A, the kind in the beam row's model: see "Step 6, 1"). The editor's
 `wall_beam_band` identifies ring, lintel and sill bands; the structured serializer strips it as
 derived, even on the canonical `wall_beams` row. The beam's dimensions and identifier survive but
 not its kind. Preserve the hidden, machine-readable kind once on the owning wall's beam row; keep
@@ -7964,7 +8013,7 @@ and beams, run and rise and angles (see the queue, item 2).
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
 | The switch (the derived engine the only one) | Done 2026-12-09. Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); SW6 (2026-12-08): the CLI preview hand-tested, its Settings dialog aligned and scrolling (`ab782c1`), the web smoke test at S4, mobile moved to step 5; the old verify scripts (2026-12-08 to 12-09): the CLI's revived with npm scripts and the preview one split in four (`761f1dc`), the plan-module limiter sized to the module count (`8fdde4b`), React's deleted (`e506dcc`), G26 fixed (core `3336927`), G28 not a gap (N3 pinned, core `7195e4d`), G27 and G29 queued; G25 (found at G20) done and committed (2026-12-09, core `ce334cc` move, `2a654de`), G30 found and queued; SW5's IFC exporter check done (2026-12-09); the switch closed 2026-12-09 (queued: G27, G29, G30; mobile at step 5; A3 held); after it: G29 fixed (2026-12-09, CLI `d29a1a5`), G30 fixed (2026-12-09, core `6cabaeb`), G27 fixed (2026-12-10, core `13b9b39` move, `cd17c06`), the CLI copies answers automatically by default (2026-12-10, CLI `65bd56c`); G31 and G32 found and queued; G31 fixed (2026-12-10, core `58ef612`), G32 fixed (2026-12-10, core `c0984f8`), G33 queued; next step 6 |
-| Step 6 | Proposals; next, aligned first (diagonals: run and rise and angles) |
+| Step 6 | In progress: 1, the band kind kept on submit and reload, done and committed (2026-12-10, core `ee39c55`); next, the plan system fields, aligned first (diagonals: run and rise and angles) |
 | Step 5 | To do; after step 6, the drag's leftover, the small web items, A3's discussion and the release (2026-12-09) |
 
 ## Open questions
