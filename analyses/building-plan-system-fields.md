@@ -1,7 +1,7 @@
 # Building plan system fields (step 6, 2)
 
-Status: aligning (2026-12-10). Points the user decided are marked **Decided**. The rest is a
-proposal that waits for the user's confirmation ("To confirm"). No code yet. Harness notes and
+Status: aligning (2026-12-10). Points the user decided are marked **Decided**; what still waits
+for the user's confirmation is under "To confirm". No code yet. Harness notes and
 scripts: `.local-test-harnesses/form0-building-plan-20261102/step6-system-fields/`.
 
 ## Why
@@ -210,30 +210,68 @@ Units: lengths and coordinates in m (ft), thicknesses and sections in mm (in), a
 the presentation needs an area measure. Labels in all four languages (`presentation.js`
 translations).
 
-## To confirm
+## Decided, second round (the user, 2026-12-10)
 
 1. Data names keep the element prefix.
-2. Ids: core's element id, saved in a plain `<prefix>_id` on every element (or the record row's id).
+2. Ids: core's element id, saved in a plain `<prefix>_id` on every element.
 3. The "Length" shown in a room's wall: this wall along the room's inside face, saved on the room's
    wall row; the wall's axis length saved hidden on the wall.
 4. `_offset` kept in data names, shown "Distance from wall start".
 5. The band kind saved in `wall_beam_band`, so an export reads ring, lintel or sill without the
    JSON (still rebuilt from the model).
-6. Objects' position in `object_x`, `object_y` instead of their model.
-7. The units below, in that order.
+6. The units below, in that order.
 
-## Units (proposed order; each aligned, tested on HEAD first, hand-tested, its own commit)
+## To confirm
+
+1. **Objects' position** (explained again 2026-12-10): today an object's place in its room is saved
+   only inside its hidden JSON field (`objects_model`, `"position": {"x": 1, "y": 1}`), while a
+   column's is in plain fields. Proposed: `object_x`, `object_y`, hidden and saved, in metres, as
+   for columns and room beams, and no longer in the JSON, so every room content saves its place the
+   same way.
+2. **Stable stored keys** (found 2026-12-10, below): unit 2 added before the renames.
+3. **The test page's captures** (below): migrate them with a harness script after each unit that
+   changes stored keys.
+
+## Stored keys move when an element's field list changes (found 2026-12-10)
+
+A plan field's stored key is its data name plus a code (`floor_note_b1f5bd85`). The code comes from
+the plan, the element, the field's data name and its position in the element's field list
+(`fieldCounter`, `building-plan-expander.js` `compileFields`). Adding, removing or reordering a
+field changes the code of every field after it in that element, the form author's own fields
+included: when the band fields were added to the floor (2026-11-24), the template's floor note went
+from `floor_note_b1f5bd85` to `floor_note_3dee4b24`, so a capture from 2026-11-19 reopens without
+its floor note. After the release, a core update adding a field (door swing, for one) would do the
+same to saved records.
+
+Proposed: the code from the plan, the element and the data name only, not the position (data names
+are unique within an element; to check at the unit). It changes every key once, which costs
+nothing before the release; afterwards a new field changes no other key, and a rename changes only
+its own.
+
+## The test page (`?form=`, harness)
+
+Its forms follow core by themselves: `?form=plan` is core's example, the template forms are read
+from the web template, and core expands their plans when the page loads (the template's plan
+overrides only add the author's fields, and name no system field). Restart the page after a core
+unit. The saved captures (`?state=`, `?record=`, `captured/`) hold values under the stored keys:
+after a unit that changes keys they reopen with those fields empty, and after positions in metres
+without their columns' and room beams' places. Proposed: a harness script per such unit, mapping
+each old key to its data name with the previous core's expansion (a worktree at the commit
+before), then to the new name and key, and box fractions to metres; the originals kept aside.
+
+## Units (agreed order, stable keys to confirm; each aligned, tested on HEAD first, hand-tested, its own commit)
 
 1. **Remove the dead controllers** (React, CLI); the "no metadata" fallback mounts nothing.
-2. **Renames, labels and order** (no behaviour change): core's contract and blueprints, records,
+2. **Stable stored keys** (to confirm): a field's code without its position.
+3. **Renames, labels and order** (no behaviour change): core's contract and blueprints, records,
    band rows, default names, presentation and its translations, review questions, canvas snapshot,
    examples and tests; the IFC exporter (`column_identifier`, `beam_identifier`,
    `wall_beam_identifier`, `beam_distance_from_floor`); the docs repo's
    `pages/*/core/fields/containers.mdx` (`floor_height`, four languages).
-3. **Ids and wall references:** the `_id` fields, the `_wall_id` and `_wall_label` fields, the band
+4. **Ids and wall references:** the `_id` fields, the `_wall_id` and `_wall_label` fields, the band
    kind saved; the unread hidden fields removed with the web and core code that writes them.
-4. **Positions in metres:** columns, room beams and objects; the wall's axis ends.
-5. **Measures:** room area and perimeter, the room's wall length (shown), the wall's axis length
+5. **Positions in metres:** columns, room beams and objects; the wall's axis ends.
+6. **Measures:** room area and perimeter, the room's wall length (shown), the wall's axis length
    (hidden); the area unit in the presentation.
 
 Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to

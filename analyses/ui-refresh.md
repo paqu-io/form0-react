@@ -3311,5 +3311,8 @@ mobile 196 of 196. Next: the plan system fields. Details in `building-plan-ui.md
 
 Nothing on screen yet: which fields a plan writes into its record, so a saved record explains its
 geometry in plain, consistent fields. Decisions so far, the proposed catalog per element, the
-points to confirm and five units (dead controllers, renames and labels, ids and wall references,
-positions in metres, measures) in `building-plan-system-fields.md`.
+points to confirm and the units (dead controllers, stable stored keys, renames and labels, ids
+and wall references, positions in metres, measures) in `building-plan-system-fields.md`. Found
+while aligning: a plan field's stored key depends on its position among its element's fields, so
+adding a field changes the keys after it, the author's own fields included (the floor note's
+changed with the band fields on 2026-11-24).
