@@ -3279,3 +3279,13 @@ core sessions still start with it off, and saved Settings win (CLI `65bd56c`, wi
 cancel-preview verify turns copying off itself). Docs updated in four languages (form0-docs-zudoku
 `33569a2`). CLI 332 of 332. Next: G31, then G32, then step 6. Details in `building-plan-ui.md`,
 "The CLI copies custom answers automatically by default".
+
+### G31: a wall dragged back lands on its room's line (2026-12-10, hand-tested, committed)
+
+With magnets on, a stretch of a room's wall moved off the room's line now drags back onto it; before
+it stopped 0.15 m short (CLI with move_wall and "Keep previous values", and web's settings with a
+500 mm wall beside a 200 mm one). Core's magnets now line up the dragged room's in-line walls face
+to face, and when several walls pull, facing walls still come first, then a close target over a
+band's capture, then the closest (core `58ef612`, with a test failing on HEAD's code). Core 1002 of
+1002, CLI 332 of 332, web 640 of 646 (the known six), mobile 196 of 196. Next: G32. Details in
+`building-plan-ui.md`, "G31".

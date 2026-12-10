@@ -7545,6 +7545,42 @@ Found, queued:
 
 Next: G31, then G32, then step 6.
 
+### G31: a wall dragged back lands on its room's line (2026-12-10, hand-tested, committed)
+
+**In one sentence.** With magnets on, a stretch of a room's wall moved off the room's line now
+drags back onto it: in the CLI preview W3.1 moved up and kept at 500 mm comes back to y 3 and both
+Bedrooms are rectangles again, and on web's settings the top-left Bedroom's 500 mm W3 moved up
+comes back in line with W3.1; before, both stopped 0.15 m short, at 2.85.
+
+**Cause** (harness `g31/`, `magnet.mjs`, `magnet-web.mjs`, a trace in `candidates.mjs`): core's
+drag magnets (`interaction.js`) lined up a moved wall's centreline with every parallel wall's, the
+dragged room's own walls too (500 mm beside 200 mm: 3.15, not 3); a 500 mm wall meeting the stretch
+end to end captured every release across its band (2.85 to 3.2) and, as contact, was ranked first;
+and the target that had caught the drag (the latch) beat a closer one. Since 2026-11-05. Core code:
+web and mobile too.
+
+**Core** (`58ef612`; a first prototype, band capture only where walls overlap along their length,
+set aside: it failed `building-plan-reversals`' two tests pinning end-to-end band capture):
+
+- A wall of the dragged room in line with it lines up face to face; other rooms' walls keep their
+  centreline alignment (pinned in `building-plan-interaction`).
+- When several walls pull: walls facing each other along their length first (rooms attach as
+  before), then a target the drag is close to over a band's capture, then the closest; the held
+  target only breaks ties.
+- New test `building-plan-snap-own-line.test.js` (both cases at zoom 1 and 4, a continuous drag as
+  the hosts snap it), failing on HEAD's code (2.85 for 3).
+
+**Results:** core 1002 of 1002, format and lint clean; CLI 332 of 332; web 640 of 646 (the six
+known worker failures); mobile node 196 of 196; the CLI page without Alt: released at 3.0, 3.03 or
+3.1, both rooms rectangles again. Hand-tested 2026-12-10 on the CLI preview, with the "ask" and
+move_wall Settings and with the defaults (web's): works.
+
+Left as it was: at zoom 4, overshooting the line by more than 0.16 m (to 3.3) still snaps back to
+2.85 through the end-to-end band; a 0.3 m drag out without Alt lands at 0.15 m at the page's zoom,
+on W5's centreline (a target by design).
+
+Next: G32, then step 6.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -7927,8 +7963,8 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Done 2026-12-09. Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); SW6 (2026-12-08): the CLI preview hand-tested, its Settings dialog aligned and scrolling (`ab782c1`), the web smoke test at S4, mobile moved to step 5; the old verify scripts (2026-12-08 to 12-09): the CLI's revived with npm scripts and the preview one split in four (`761f1dc`), the plan-module limiter sized to the module count (`8fdde4b`), React's deleted (`e506dcc`), G26 fixed (core `3336927`), G28 not a gap (N3 pinned, core `7195e4d`), G27 and G29 queued; G25 (found at G20) done and committed (2026-12-09, core `ce334cc` move, `2a654de`), G30 found and queued; SW5's IFC exporter check done (2026-12-09); the switch closed 2026-12-09 (queued: G27, G29, G30; mobile at step 5; A3 held); after it: G29 fixed (2026-12-09, CLI `d29a1a5`), G30 fixed (2026-12-09, core `6cabaeb`), G27 fixed (2026-12-10, core `13b9b39` move, `cd17c06`), the CLI copies answers automatically by default (2026-12-10, CLI `65bd56c`); G31 and G32 found and queued; next G31, G32, then step 6 |
-| Step 6 | Proposals; after G31 and G32, aligned first (diagonals: run and rise and angles) |
+| The switch (the derived engine the only one) | Done 2026-12-09. Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); SW6 (2026-12-08): the CLI preview hand-tested, its Settings dialog aligned and scrolling (`ab782c1`), the web smoke test at S4, mobile moved to step 5; the old verify scripts (2026-12-08 to 12-09): the CLI's revived with npm scripts and the preview one split in four (`761f1dc`), the plan-module limiter sized to the module count (`8fdde4b`), React's deleted (`e506dcc`), G26 fixed (core `3336927`), G28 not a gap (N3 pinned, core `7195e4d`), G27 and G29 queued; G25 (found at G20) done and committed (2026-12-09, core `ce334cc` move, `2a654de`), G30 found and queued; SW5's IFC exporter check done (2026-12-09); the switch closed 2026-12-09 (queued: G27, G29, G30; mobile at step 5; A3 held); after it: G29 fixed (2026-12-09, CLI `d29a1a5`), G30 fixed (2026-12-09, core `6cabaeb`), G27 fixed (2026-12-10, core `13b9b39` move, `cd17c06`), the CLI copies answers automatically by default (2026-12-10, CLI `65bd56c`); G31 and G32 found and queued; G31 fixed (2026-12-10, core `58ef612`); next G32, then step 6 |
+| Step 6 | Proposals; after G32, aligned first (diagonals: run and rise and angles) |
 | Step 5 | To do; after step 6, the drag's leftover, the small web items, A3's discussion and the release (2026-12-09) |
 
 ## Open questions
