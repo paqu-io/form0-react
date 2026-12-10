@@ -7440,6 +7440,111 @@ in metres, consistent with each other.
 
 Next: G27 and G30, diagnosed together.
 
+### G27 and G30: diagnosed together; core keeps every Settings option (2026-12-09, agreed)
+
+**In one sentence.** Both gaps are real and both are fixed in core; core's `editingPolicy` keeps
+every option the CLI's Settings offer, and the CLI now copies custom answers automatically by
+default, as web and mobile do.
+
+- G27 (harness `g27/`): not CLI-only. The core canvas controller cleared the drag preview
+  (`previewView = null`) before the host's write; managed hosts (the CLI and React) ask the
+  session's questions inside `writeRecord`, while the controller awaits it, so the canvas drew the
+  plan before the edit. On the CLI page, with the question open, the pixels equal those before the
+  drag.
+- G30 (harness `g30/`): with move_wall both rooms are edited. "Keep previous values" re-prepares
+  with the kept contact thickness and records the contact as kept (`context.kept`), but
+  `explicitContactWidths` matched contacts only against rooms the edit left alone, so the kept
+  width was dropped (traced: kept contacts found, no contact widths written).
+- Decided: keep every setting in core (not narrowed to what web and mobile use); fix G30, then G27
+  (a pure move first: the controller was 1326 lines), then the CLI's default (2a: copy answers
+  automatically in the CLI; core's default stays off).
+
+### G30: "Keep previous values" after move_wall keeps one shared wall (2026-12-09, hand-tested, committed)
+
+**In one sentence.** In the CLI preview with "Preview and ask" and "Move the whole wall both
+ways", answering "Keep previous values" after moving W3.1 up past its width now gives one shared
+500 mm wall between the top-left Bedroom's new step and the bottom-right Bedroom's left wall, from
+either room; before, two 500 mm walls overlapped in one band.
+
+**Core** (`6cabaeb`): `face-contacts.js` matches kept contacts against every other room; F3 still
+only against rooms the edit left alone. New test in `building-plan-shared-wall-questions.test.js`
+(from either room: one wall on that line with both rooms' sides and its own 0.5 answer; the drag
+back returns both rooms and drops the answer), failing on HEAD's code ("walls in one band").
+
+**Results:** core 999 of 999, format and lint clean; CLI 329 of 329; item 3's replay identical to
+HEAD's. Hand-tested 2026-12-09 on the CLI preview (exterior walls 500 mm) holding Alt: works.
+Without Alt the drag back stopped 0.15 m short and left a step: G31 (below), on HEAD too; drags
+back by the exact distance return cleanly on HEAD and with the fix (harness `g30/sweep.log`).
+
+### G27: the canvas shows a drop while its host asks (2026-12-10, hand-tested, committed)
+
+**In one sentence.** While a drop's question is open ("Review wall changes", "Shared wall: choose
+one value"), the canvas shows the edit it asks about, and Cancel draws the plan as it was; before,
+it showed the plan before the drag, so the change was confirmed unseen. Web too: React runs the
+same controller.
+
+**Core** (`13b9b39` move, `cd17c06` fix):
+
+- Pure move first: `buildingPlanCanvasSnapshot` to `canvas-snapshot.js` (the controller from 1326
+  to 940 lines; it re-exports the function, so nothing imports differently). Core 999 of 999, CLI
+  329 of 329.
+- `canvas-controller.js`: the proposal's view (`proposalView`, shared with `previewOperation`)
+  stays while the host commits and asks; the `finally` clears it on every way out. New test in
+  `building-plan-canvas-preview-questions.test.js` (a managed drop that asks: the canvas shows the
+  drop while asking; after Cancel, the room where it was), failing on HEAD's code (10 for 3.2).
+
+**Results:** core 1000 of 1000; CLI 329 of 329; web 640 of 646 (the six known worker failures);
+the CLI page in floor and room entries: with the question open, the canvas equals the drag; the
+cancel-preview verify: all six Cancel cases restore the plan. Hand-tested 2026-12-10 on the CLI
+preview: works.
+
+Limit, by design: while an inherited question is open the canvas shows the "Use new defaults"
+result; after "Keep previous values" it redraws. Showing each answer's result while asking needs
+one preview per answer (G32's option b, set aside).
+
+### The CLI copies custom answers automatically by default (2026-12-10, hand-tested, committed)
+
+**In one sentence.** A fresh CLI preview starts with "Copy custom answers automatically" ticked, so
+a split copies wall answers without asking, as on web and mobile; unticking it in Settings brings
+the question back, and core sessions still start with copying off.
+
+- CLI (`65bd56c`): `building-plan-editing-policy.js` holds the CLI's defaults over core's;
+  `form-preview.js` builds its policy through it (on load, on Save, as the fallback). Saved
+  Settings win (Save writes every key). New test `building-plan-editing-policy.test.js`; the
+  cancel-preview verify turns copying off for its Cancel cases and checks a fresh page starts
+  ticked.
+- Only answers whose field splits with `on_split: 'confirm'` ever ask; the CLI template's wall
+  fields are `copy`. The hand test used a preview with a "Survey note" (confirm) answered on W3.1
+  (harness `cli-default/`).
+- Docs (form0-docs-zudoku `33569a2`, en, it, fr, es): "starts on in the CLI, React and React
+  Native, and off in core sessions".
+
+**Results:** CLI 332 of 332; the verify passes (at HEAD it fails at the fresh page's checkbox).
+Hand-tested 2026-12-10: works.
+
+Found, queued:
+
+- *G31* (found at G30's hand test): with magnets on, dragging a moved stretch of a shared wall back
+  stops it 0.15 m short of its old line and leaves a step; each further drag can add one. Core's
+  drag magnets (`interaction.js`, `snapTranslation`) line up a moved wall's centreline with a
+  parallel wall's and capture anywhere across that wall's band: the bottom-right Bedroom's 500 mm
+  exterior top wall, which only touches the stretch end to end, captures every release from about
+  2.73 to 3.2 and puts the stretch's face at 2.85; the top-left Bedroom's own 500 mm wall would
+  line up centrelines too (3.15), so nothing pulls it back to 3.0. Since 2026-11-05. Core code, so
+  web too wherever a dragged wall meets a thicker one end to end; not yet checked on the web page.
+  Options: (a, recommended) a band captures only where the walls overlap along their length, and a
+  stretch in line with its own room's wall lines up face to face; (b) only stop the end-to-end
+  capture (the drag back lands at 3.15); (c) the stretch's place when the entry opened as a
+  target.
+- *G32* (found at G27's hand test): "Review wall changes" says only "1 inherited physical value(s)
+  would change", so "Keep previous values" reads as "keep the plan as it was". Agreed 2026-12-10,
+  option a: the message names the wall and its values ("… its thickness would change from 500 mm
+  (exterior) to 200 mm (interior)"), and so do the buttons ("Use 200 mm", "Keep 500 mm") when one
+  value changes; units and translations through the plan's presentation. Option b (each answer's
+  result on the canvas) set aside unless a is not enough.
+
+Next: G31, then G32, then step 6.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -7822,8 +7927,8 @@ and beams, run and rise and angles (see the queue, item 2).
 | A shared wall shown as shared (a wall's own height beats its rooms' by design; option 1) | Done and committed (A: the icon and note; C: "Whole wall" / "Shared wall"; mobile: the words) |
 | Mobile fixture "Native titles a room screen with its position on the floor" ("Rooms 2" not found) | Failing on HEAD too, found 2026-11-23; not traced |
 | Step 4 (with a typed value's refusal under its field and in the entry's status line) | Done and committed (2026-12-01) |
-| The switch (the derived engine the only one) | Done 2026-12-09. Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); SW6 (2026-12-08): the CLI preview hand-tested, its Settings dialog aligned and scrolling (`ab782c1`), the web smoke test at S4, mobile moved to step 5; the old verify scripts (2026-12-08 to 12-09): the CLI's revived with npm scripts and the preview one split in four (`761f1dc`), the plan-module limiter sized to the module count (`8fdde4b`), React's deleted (`e506dcc`), G26 fixed (core `3336927`), G28 not a gap (N3 pinned, core `7195e4d`), G27 and G29 queued; G25 (found at G20) done and committed (2026-12-09, core `ce334cc` move, `2a654de`), G30 found and queued; SW5's IFC exporter check done (2026-12-09); the switch closed 2026-12-09 (queued: G27, G29, G30; mobile at step 5; A3 held); after it (2026-12-09): G29 fixed (CLI `d29a1a5`); next G27 and G30 diagnosed together, then step 6 |
-| Step 6 | Proposals; after G27 and G30, aligned first (diagonals: run and rise and angles) |
+| The switch (the derived engine the only one) | Done 2026-12-09. Decided 2026-12-01 (SW1 to SW6); S1, G7, G13, G16, G4a, G4b, G2, G1, G10, G21 done and committed, G8 rewritten as R1, G17, G19 and G3 rewritten (2026-12-02), G9, G12 and G6 done and committed, G11, G18 and G15 rewritten (2026-12-03); G23 and G22 (found at G6) done and committed (2026-12-03); G20 and G24 (found at G20) done and committed (2026-12-07); S2 done and committed (2026-12-07; SW5 revised: no record was published with the building plan); S3 decided (2026-12-07; SW4 revised: A3 taken out of the switch, held in the queue); S4 done and committed (2026-12-08: React, React Native, CLI; 15 sibling tests rewritten, none removed, a wall-beam case added); SW6 (2026-12-08): the CLI preview hand-tested, its Settings dialog aligned and scrolling (`ab782c1`), the web smoke test at S4, mobile moved to step 5; the old verify scripts (2026-12-08 to 12-09): the CLI's revived with npm scripts and the preview one split in four (`761f1dc`), the plan-module limiter sized to the module count (`8fdde4b`), React's deleted (`e506dcc`), G26 fixed (core `3336927`), G28 not a gap (N3 pinned, core `7195e4d`), G27 and G29 queued; G25 (found at G20) done and committed (2026-12-09, core `ce334cc` move, `2a654de`), G30 found and queued; SW5's IFC exporter check done (2026-12-09); the switch closed 2026-12-09 (queued: G27, G29, G30; mobile at step 5; A3 held); after it: G29 fixed (2026-12-09, CLI `d29a1a5`), G30 fixed (2026-12-09, core `6cabaeb`), G27 fixed (2026-12-10, core `13b9b39` move, `cd17c06`), the CLI copies answers automatically by default (2026-12-10, CLI `65bd56c`); G31 and G32 found and queued; next G31, G32, then step 6 |
+| Step 6 | Proposals; after G31 and G32, aligned first (diagonals: run and rise and angles) |
 | Step 5 | To do; after step 6, the drag's leftover, the small web items, A3's discussion and the release (2026-12-09) |
 
 ## Open questions

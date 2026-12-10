@@ -3250,3 +3250,32 @@ labels stay translated; before, every required-state update put back the schema'
 `updateFieldRequired` now writes the presented label (`d29a1a5`), with a test failing on HEAD's
 code. CLI 329 of 329. Web and mobile were not affected. Next: G27 and G30, diagnosed together.
 Details in `building-plan-ui.md`, "G29".
+
+### G30: "Keep previous values" after move_wall keeps one shared wall (2026-12-09, hand-tested, committed)
+
+G27 and G30 were diagnosed together; agreed: core's `editingPolicy` keeps every option the CLI's
+Settings offer, both gaps fixed, and the CLI copies answers automatically by default (2a). G30: in
+the CLI preview with "Preview and ask" and "Move the whole wall both ways", "Keep previous values"
+after moving W3.1 up past its width now gives one shared 500 mm wall from either room, not two
+500 mm walls in one band; a kept contact is now matched against every other room (core
+`6cabaeb`), with a test failing on HEAD's code. Core 999 of 999, CLI 329 of 329. Found at its hand
+test: G31, the drag back stops 0.15 m short (magnets), queued. Details in `building-plan-ui.md`,
+"G30".
+
+### G27: the canvas shows a drop while its host asks (2026-12-10, hand-tested, committed)
+
+While a drop's question is open the canvas now shows the edit it asks about, and Cancel draws the
+plan as it was; before, it showed the plan before the drag. Core: the canvas snapshot moved to its
+own module first (`13b9b39`, the controller from 1326 to 940 lines), then the controller keeps the
+proposal's view while the host asks (`cd17c06`), with a test failing on HEAD's code. Web too (the
+same controller). Core 1000 of 1000, CLI 329 of 329, web 640 of 646 (the six known worker
+failures). Found at its hand test: G32, the question's "Keep previous values" reads as "keep the
+plan"; queued, option a (name the wall and its values). Details in `building-plan-ui.md`, "G27".
+
+### The CLI copies custom answers automatically by default (2026-12-10, hand-tested, committed)
+
+A fresh CLI preview starts with "Copy custom answers automatically" ticked, as web and mobile do;
+core sessions still start with it off, and saved Settings win (CLI `65bd56c`, with a test; the
+cancel-preview verify turns copying off itself). Docs updated in four languages (form0-docs-zudoku
+`33569a2`). CLI 332 of 332. Next: G31, then G32, then step 6. Details in `building-plan-ui.md`,
+"The CLI copies custom answers automatically by default".
