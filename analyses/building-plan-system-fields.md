@@ -300,7 +300,7 @@ true`) from one rule its validator uses too, and the CLI reads it; `receiver` we
    chosen with it: only a floor's, room's or wall's own fields can be routed (a route sends a value
    to the elements inside; on the other elements it did nothing, and `wall_beam_offset` was
    accepted while the door's and window's offsets were refused). Core `52e7d0b`, CLI `afe3e8d`,
-   docs repo `f8171a0`; harness `step6-routable/`.
+   docs repo `f8171a0`; harness `step6-routable/`. Found with it and done (2026-12-11, hand-tested): the CLI's form editor listed no wall beams entry, so an author couldn't add their own wall beam fields from it; CLI `4403e8e`, harness `step6-cli-wall-beams/`.
 4. **Ids and wall references:** the `_id` fields, the `_wall_id` and `_wall_label` fields, the band
    kind saved; the unread hidden fields removed with the web and core code that writes them.
 5. **Positions in metres:** columns, room beams and objects; the wall's axis ends.
@@ -352,6 +352,16 @@ language for every element except floors and rooms, which show their full label 
 shortening rules when the room is too small). Short names in P2's style (letters and a number),
 with a couple of letters where one would clash. P3 and P4 agreed. Next: the short names element
 by element, to align.
+
+_Short names, decided (2026-12-11)._ Core computes them (one module) and the snapshot gives them
+to every canvas (web, mobile, the front view); the web's `formatShortLabel` goes. English initials
+in every language, the number from the automatic label ("Door 3" and "Porta 3" are D3): walls W1
+and W4.1, doors D3, windows WN3 (two letters only where one would clash), columns C1, room and
+wall beams B1. Floors and rooms show their full name (a room's cut with "…" when it doesn't fit at
+the smallest size). A label the person typed shows as typed; an emptied one shows nothing. Bands
+keep their words in the selected wall's list ("Ring beam 2.70"). Refusals: "Beam B1".
+Asked next (2026-12-11): since the canvas abbreviates anyway, store words for walls, columns and
+beams too ("Wall 4.1", "Column 1", "Beam 1", in the editor's language), as for doors and windows?
 
 Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to
 add there, to show what a form can do), door swing, column placement, diagonals, sill bands clear
