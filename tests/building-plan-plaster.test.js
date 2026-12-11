@@ -43,13 +43,13 @@ async function twoRooms() {
     values: {
       floor_name: { choice: [{ value: 'ground_floor', label: 'Ground floor' }], other: [] },
       floor_elevation: 0,
-      floor_height: 3,
+      floor_structural_clear_height: 3,
       floor_interior_wall_thickness: 0.2,
       floor_exterior_wall_thickness: 0.2,
-      floor_interior_wall_plaster: plastered,
-      floor_interior_wall_plaster_thickness: 0.015,
-      floor_exterior_wall_plaster: plastered,
-      floor_exterior_wall_plaster_thickness: 0.02,
+      floor_interior_plaster: plastered,
+      floor_interior_plaster_thickness: 0.015,
+      floor_exterior_plaster: plastered,
+      floor_exterior_plaster_thickness: 0.02,
     },
     defaults: { wall_height: 3 },
   }).created.id;

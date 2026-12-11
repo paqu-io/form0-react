@@ -101,7 +101,7 @@ for (const security of ['trusted', 'safe'])
       defaults: { wall_height: 3 },
       values: {
         floor_name: choice('ground_floor', 'Ground Floor'),
-        floor_height: 3,
+        floor_structural_clear_height: 3,
         floor_interior_wall_thickness: 0.2,
         floor_exterior_wall_thickness: 0.2,
         floor_elevation: 0,

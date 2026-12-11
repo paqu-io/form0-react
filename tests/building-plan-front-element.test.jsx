@@ -54,7 +54,7 @@ it("a window's entry opens on Plan; its Front shows it in the accent, its own le
   await open('Windows');
   await waitFor(() => expect(dialogs()).toHaveLength(4));
   const entry = top();
-  await entry.findByLabelText(/Distance from floor/);
+  await entry.findByLabelText(/Sill height/);
   const front = views(entry).getByRole('button', { name: 'Front' });
   await waitFor(() => expect(front.disabled).toBe(false));
   expect(views(entry).getByRole('button', { name: 'Plan' }).getAttribute('aria-pressed')).toBe(

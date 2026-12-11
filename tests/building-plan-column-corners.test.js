@@ -54,7 +54,7 @@ function setup() {
     values: {
       floor_name: { choice: [{ value: 'ground_floor', label: 'Ground floor' }], other: [] },
       floor_elevation: 0,
-      floor_height: 3,
+      floor_structural_clear_height: 3,
       floor_interior_wall_thickness: 0.2,
       floor_exterior_wall_thickness: 0.2,
     },
