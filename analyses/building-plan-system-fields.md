@@ -76,8 +76,8 @@ consistent catalog, settled before the first release while no plan record is pub
   doors, windows and wall beams); `sill_height` for a window; `underside` for a beam's or a band's
   height from the floor; `_x`, `_y` for floor-local metres; `_id` for an element's id; `_wall_id`,
   `_wall_label` for the wall it is on; `_area`, `_perimeter`, `_length` for measures. Every core
-  field's key is `bp_` and its data name (unit 3; 14 were `bp_custom_...`, core's receivers, now
-  marked `receiver: true` in their binding).
+  field's key is `bp_` and its data name (unit 3; 14 were `bp_custom_...`, core's receivers).
+  Which fields an author may route: `routable: true` in the binding (floors, rooms, walls).
 - **Order in a dialog:** label, place along the wall, sizes, height from the floor.
 - **Ids:** core's element id (the one in `*_model`, also used by the model's own references such as
   `wallId`), with every element saving its own id in a plain `<prefix>_id` field, so a reference
@@ -295,8 +295,12 @@ updates the lock list (`UPDATE_STORED_KEYS=1`). Adding a field changes no other 
    `window_offset` as "system routing", but core's validator refuses routing for them (only
    fields in the static blueprint can be routed; the offsets are added later, in the contract).
    The CLI decides from how core made a field (`receiver`), while core decides from its own rule.
-   Proposed, to align: core marks what the author can do (`routable: true`, from the rule its
-   validator uses) and the CLI reads that; `receiver` goes.
+   Decided and done (2026-12-11, hand-tested): core marks what the author can do (`routable:
+true`) from one rule its validator uses too, and the CLI reads it; `receiver` went. The rule,
+   chosen with it: only a floor's, room's or wall's own fields can be routed (a route sends a value
+   to the elements inside; on the other elements it did nothing, and `wall_beam_offset` was
+   accepted while the door's and window's offsets were refused). Core `52e7d0b`, CLI `afe3e8d`,
+   docs repo `f8171a0`; harness `step6-routable/`.
 4. **Ids and wall references:** the `_id` fields, the `_wall_id` and `_wall_label` fields, the band
    kind saved; the unread hidden fields removed with the web and core code that writes them.
 5. **Positions in metres:** columns, room beams and objects; the wall's axis ends.
@@ -312,6 +316,42 @@ updates the lock list (`UPDATE_STORED_KEYS=1`). Adding a field changes no other 
 when an element is created (W1 and W4.1, Door 1, Window 1, Object 1, C#1, B#1, bands by their
 kind) and, separately, what the canvas shows (which labels, when, and its codes when a label is
 empty: F#1, R#1, W#1). An inventory of both, then a proposal.
+
+_Inventory (2026-12-11; code, and the test page's canvas text, harness `step6-3b/canvas-text.mjs`)._
+
+| Element              | Written at creation (core)                                                                       | List row  | Web canvas                                                                                                                  | Mobile canvas     |
+| -------------------- | ------------------------------------------------------------------------------------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Floor                | nothing (the person picks a name)                                                                | its name  | tab: its name, F#n if none                                                                                                  | tab: its name     |
+| Room                 | "Room 2", in the editor's language (an Other answer)                                             | its name  | always, inside the room; English "Room 2" shortened to R#2, "Stanza 2" not; R#n if none                                     | always, as stored |
+| Wall                 | W1, W2; a wall split or copied from W4: W4.1 (kept in the model, follows edits until typed over) | its label | when selected: "W1 · plaster: none"; W#n if none                                                                            | nothing           |
+| Door, window         | "Door 1", "Window 1", in the editor's language, numbered per floor                               | its label | when selected: always D#n or W#n, its place on that wall face, whatever its label (a door labelled "Shared door" shows D#1) | nothing           |
+| Column               | C#1, per floor                                                                                   | its label | when selected: its label (C#n if none)                                                                                      | nothing           |
+| Room beam, wall beam | B#1, one numbering per floor for both                                                            | its label | when selected: its label; a wall's beams and bands listed with their heights ("Ring beam 2.70")                             | nothing           |
+| Band                 | its kind: "Ring beam", "Lintel band", "Sill band"                                                | its label | as beams                                                                                                                    | nothing           |
+| Object               | "Object 1", in the editor's language                                                             | its name  | not drawn                                                                                                                   | not drawn         |
+
+Also: the front view names openings by their label ("A door" if none), columns and beams by
+theirs (C#n, B#n if none), walls by their label; refusals say "Beam B#1". The web canvas shortens
+a label that starts with its kind's English word and holds a number ("Door 3" to D#3, "Column 12"
+to C#12, "Room for guests 2" to R#2), in the canvas code (`formatShortLabel`), not in core.
+
+_Found._ (1) Doors and windows: the canvas never shows their label, and its W#n for a window reads
+as a wall. (2) The shortening works only in English and only on the web. (3) Three styles: words
+(Room 2, Door 1, Object 1), codes with # (C#1, B#1), codes without (W1, W4.1); walls have both
+(W1 stored, W#1 as the canvas's fallback).
+
+_Proposal (to align)._ P1: the canvas shows each element's own label or name, as its list row
+does, doors and windows included; the web's shortening goes; when a label is empty, core's
+snapshot gives the same fallback the list shows. P2: one style for codes: C1, B1 like W1 (the #
+came from the canvas's codes, 2026-11-20, which P1 retires). P3: words stay for rooms, doors,
+windows and objects, in the editor's language, numbered per floor (decided 2026-11-16). P4: what
+shows at rest stays: room names only, the rest when selected (Show has no names switch).
+
+_The user's answers (2026-12-11)._ P1 agreed, changed: the canvas shows short names in every
+language for every element except floors and rooms, which show their full label (a room's with
+shortening rules when the room is too small). Short names in P2's style (letters and a number),
+with a couple of letters where one would clash. P3 and P4 agreed. Next: the short names element
+by element, to align.
 
 Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to
 add there, to show what a form can do), door swing, column placement, diagonals, sill bands clear
