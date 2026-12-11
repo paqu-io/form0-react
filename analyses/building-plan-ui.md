@@ -7651,6 +7651,15 @@ note lost its answer when core added the band fields on 2026-11-24). Keys unique
 lock test on core's stored names. Decided with it: the rule after the release and unit 7 (versions
 when a record opens), `building-plan-system-fields.md`.
 
+Unit 3 (hand-tested, committed 2026-12-11, core `5279f6a`; CLI, React tests, mobile fixtures, IFC
+exporter and docs repo with it): core's plan fields take the catalog's names, labels and order. The
+floor shows "Structural clear height" and "Default status of interior plaster"; doors, windows,
+beams and columns show "Label", objects "Name"; a window's "Distance from floor" is "Sill height";
+an opening's or wall beam's distance from the wall start comes right after its label. Every core
+key is `bp_` and its data name; core's receivers say `receiver: true` in their binding. Captures
+converted. Found with it: the CLI offers routing for `door_offset` and `window_offset`, which core
+refuses (a proposal to align, `building-plan-system-fields.md`).
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"

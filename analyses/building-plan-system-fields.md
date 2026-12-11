@@ -67,12 +67,17 @@ consistent catalog, settled before the first release while no plan record is pub
 
 - **Data names keep the element prefix** (`door_width`, not `width`): exports, connectors and
   calculations show a data name without its dialog, where `width` alone wouldn't say whose.
-- **Words:** `label` for walls, doors, windows, wall beams, columns and room beams (named
-  automatically: W1, Door 1, C#1, B#1); `name` for floors, rooms and objects; `offset` for the
-  distance from the wall's start (shown "Distance from wall start"; the model's word, the same
-  for doors, windows and wall beams); `sill_height` for a window; `underside` for a beam's or a
-  band's height from the floor; `_x`, `_y` for floor-local metres; `_id` for an element's id;
-  `_wall_id`, `_wall_label` for the wall it is on; `_area`, `_perimeter`, `_length` for measures.
+- **Words:** `name` says what an element is, chosen or typed, and can repeat: a floor's and a
+  room's (choices, Bedroom, or an Other answer) and an object's (typed, such as Radiator; "Object 1"
+  is only a placeholder). `label` says which one it is: a code core sets automatically to tell
+  elements apart on the plan, for walls (W1), doors and windows (Door 1), wall beams and room beams
+  (B#1) and columns (C#1) (rule decided 2026-12-10). `offset` for the
+  distance from the wall's start (shown "Distance from wall start"; the model's word, the same for
+  doors, windows and wall beams); `sill_height` for a window; `underside` for a beam's or a band's
+  height from the floor; `_x`, `_y` for floor-local metres; `_id` for an element's id; `_wall_id`,
+  `_wall_label` for the wall it is on; `_area`, `_perimeter`, `_length` for measures. Every core
+  field's key is `bp_` and its data name (unit 3; 14 were `bp_custom_...`, core's receivers, now
+  marked `receiver: true` in their binding).
 - **Order in a dialog:** label, place along the wall, sizes, height from the floor.
 - **Ids:** core's element id (the one in `*_model`, also used by the model's own references such as
   `wallId`), with every element saving its own id in a plain `<prefix>_id` field, so a reference
@@ -87,22 +92,22 @@ of a wall's answers, doors, windows and wall beams, which are never saved).
 
 **Floor** (`floors`)
 
-| Field                                       | Label                                                 | Shown            | Saved | Change                                                         |
-| ------------------------------------------- | ----------------------------------------------------- | ---------------- | ----- | -------------------------------------------------------------- |
-| `floor_id`                                  | –                                                     | no               | yes   | new                                                            |
-| `floor_name`                                | Name                                                  | yes              | yes   |                                                                |
-| `floor_upper_number`                        | Upper floor number                                    | for upper floors | yes   |                                                                |
-| `floor_basement_number`                     | Basement floor number                                 | for basements    | yes   |                                                                |
-| `floor_elevation`                           | Story elevation                                       | yes              | yes   |                                                                |
-| `floor_structural_clear_height`             | Structural clear height                               | yes              | yes   | from `floor_height`                                            |
-| `floor_interior_wall_thickness`             | Interior predominant wall thickness                   | yes              | yes   |                                                                |
-| `floor_interior_wall_plaster`               | Default status of interior wall plaster               | yes              | yes   | label from "Select a default status for interior wall plaster" |
-| `floor_interior_wall_plaster_thickness`     | Interior plaster thickness                            | when plastered   | yes   |                                                                |
-| `floor_exterior_wall_*`                     | the same, exterior                                    |                  |       | the same                                                       |
-| `floor_ring_beam`, `_depth`                 | Ring beam, Ring beam depth                            | yes              | yes   |                                                                |
-| `floor_lintel_band`, `_underside`, `_depth` | Lintel band, Lintel band underside, Lintel band depth | yes              | yes   | from `_distance_from_floor`                                    |
-| `floor_sill_band`, `_underside`, `_depth`   | the same, sill                                        |                  |       | the same                                                       |
-| `floor_model`                               | –                                                     | no               | yes   |                                                                |
+| Field                                       | Label                                                 | Shown            | Saved | Change                                                                                             |
+| ------------------------------------------- | ----------------------------------------------------- | ---------------- | ----- | -------------------------------------------------------------------------------------------------- |
+| `floor_id`                                  | –                                                     | no               | yes   | new                                                                                                |
+| `floor_name`                                | Name                                                  | yes              | yes   |                                                                                                    |
+| `floor_upper_number`                        | Upper floor number                                    | for upper floors | yes   |                                                                                                    |
+| `floor_basement_number`                     | Basement floor number                                 | for basements    | yes   |                                                                                                    |
+| `floor_elevation`                           | Story elevation                                       | yes              | yes   |                                                                                                    |
+| `floor_structural_clear_height`             | Structural clear height                               | yes              | yes   | from `floor_height`                                                                                |
+| `floor_interior_wall_thickness`             | Interior predominant wall thickness                   | yes              | yes   |                                                                                                    |
+| `floor_interior_plaster`                    | Default status of interior plaster                    | yes              | yes   | from `floor_interior_wall_plaster`, "Select a default status for interior wall plaster" (option A) |
+| `floor_interior_plaster_thickness`          | Interior plaster thickness                            | when plastered   | yes   | from `floor_interior_wall_plaster_thickness` (cut to 42 characters with its code)                  |
+| `floor_exterior_plaster`, `_thickness`      | the same, exterior                                    |                  |       | the same                                                                                           |
+| `floor_ring_beam`, `_depth`                 | Ring beam, Ring beam depth                            | yes              | yes   |                                                                                                    |
+| `floor_lintel_band`, `_underside`, `_depth` | Lintel band, Lintel band underside, Lintel band depth | yes              | yes   | from `_distance_from_floor`                                                                        |
+| `floor_sill_band`, `_underside`, `_depth`   | the same, sill                                        |                  |       | the same                                                                                           |
+| `floor_model`                               | –                                                     | no               | yes   |                                                                                                    |
 
 **Room** (`rooms`)
 
@@ -281,7 +286,17 @@ updates the lock list (`UPDATE_STORED_KEYS=1`). Adding a field changes no other 
    band rows, default names, presentation and its translations, review questions, canvas snapshot,
    examples and tests; the IFC exporter (`column_identifier`, `beam_identifier`,
    `wall_beam_identifier`, `beam_distance_from_floor`); the docs repo's
-   `pages/*/core/fields/containers.mdx` (`floor_height`, four languages).
+   `pages/*/core/fields/containers.mdx` (`floor_height`, four languages). Done and hand-tested
+   (2026-12-11): core `5279f6a`, CLI `aeb3aa3` (its authoring tree reads `receiver: true` instead
+   of the `bp_custom_` prefix), React tests `4dc1558`, mobile fixtures `7979295`, IFC exporter
+   `2a96e4b`, docs repo `60a8f59`. 53 captures converted (`migrate-captures.mjs`, with plain
+   renames inside the floor's model); harness `step6-unit3/`.
+   _Found with it (2026-12-11, `step6-unit3/routable-probe.mjs`):_ the CLI shows `door_offset` and
+   `window_offset` as "system routing", but core's validator refuses routing for them (only
+   fields in the static blueprint can be routed; the offsets are added later, in the contract).
+   The CLI decides from how core made a field (`receiver`), while core decides from its own rule.
+   Proposed, to align: core marks what the author can do (`routable: true`, from the rule its
+   validator uses) and the CLI reads that; `receiver` goes.
 4. **Ids and wall references:** the `_id` fields, the `_wall_id` and `_wall_label` fields, the band
    kind saved; the unread hidden fields removed with the web and core code that writes them.
 5. **Positions in metres:** columns, room beams and objects; the wall's axis ends.
@@ -292,6 +307,11 @@ updates the lock list (`UPDATE_STORED_KEYS=1`). Adding a field changes no other 
    by a newer version than the app knows shows a clear message instead of the plan, and its plan
    data is left untouched when the record is saved. Today core throws a bare error for any model
    that isn't version 2.
+
+3b. **Automatic labels** (queued 2026-12-10, after unit 3, aligned first): the formats core writes
+when an element is created (W1 and W4.1, Door 1, Window 1, Object 1, C#1, B#1, bands by their
+kind) and, separately, what the canvas shows (which labels, when, and its codes when a label is
+empty: F#1, R#1, W#1). An inventory of both, then a proposal.
 
 Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to
 add there, to show what a form can do), door swing, column placement, diagonals, sill bands clear

@@ -3322,3 +3322,8 @@ the CLI (`7a7d7c9`); nothing changes on screen.
 
 Unit 2 (hand-tested, committed, core `8eb034e`): stored keys no longer move when a form is edited;
 the test page's captures converted by a harness script. Unit 7 added: versions when a record opens.
+
+Unit 3 (hand-tested, committed, core `5279f6a`): the plan's fields take the catalog's names,
+labels ("Label" for walls, openings, beams and columns; "Name" for floors, rooms and objects;
+"Sill height"; "Default status of interior plaster") and order; the test page's captures
+converted.
