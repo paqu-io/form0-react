@@ -406,7 +406,14 @@ _Found with the 3b hand test (2026-12-12)._
   `SETVALUE`) inside a plan entry, and fields there carry a suffix on their data name
   (`room_name_3a3e1993`), so `ON('change', 'room_name', …)` may not reach them. Queued: what an
   author can write for plan fields today, compared with ordinary repeatable sections, before
-  anything is decided.
+  anything is decided. _Checked (2026-12-12, harness `step6-events/`):_ with the names in the
+  author's schema (`room_note`, `room_name`, `building_plan_rooms`) no handler runs in a plan
+  entry, and nothing says so; with the plan's internal names (`room_note_f32c1c5b`,
+  `building_plan_rooms_689ded79`) `change` and `edit-repeatable` run, as in an ordinary row. Core
+  maps the author's names to the internal ones in calculations and conditions of plan fields
+  (`scopeBuildingPlanExpression`), not in the form's events code. A plan's own fields are unique
+  only within a node (an ordinary form's data names are unique in the form), so `note` can be in
+  rooms and in walls. To decide.
 
 Next, in order (2026-12-12): authors' events in plan entries checked; then unit 4.
 
