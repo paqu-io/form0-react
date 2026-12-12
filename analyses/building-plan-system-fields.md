@@ -387,9 +387,21 @@ _Found with the 3b hand test (2026-12-12)._
   the whole plan (about 100 ms or more), and the entry then takes the plan's values back,
   overwriting the letters typed meanwhile. Affects the room's name, the object's category and an
   author's own choices with Other in plan entries, on web and mobile; text and number fields,
-  and choices outside a plan, don't. Proposed: core treats typing in an Other box like a text
-  field's (a picked option still saves at once); leaving the box saves, as for a text field,
-  without the authors' `blur` event. Asked: what happens to change events and on mobile.
+  and choices outside a plan, don't. Decided and done (2026-12-12, hand-tested on web): core
+  treats typing in an Other box like a text field's (`row-typing.js`; a picked option still
+  saves at once), and leaving the box saves, as for a text field, without the authors' `blur`
+  event (choices send none, here as elsewhere). Change events are unchanged: every key fires
+  them, as for a text field. Core `1189814`, web `484d146`, mobile `954d8a3` (the same hook; its
+  hand test on a device with step 5); harness `step6-other-typing/`.
+- **Authors' events in plan entries** (the user, 2026-12-12: they should work there as they do
+  elsewhere): not checked. No test covers an author's own events (`ON('change', …)`,
+  `SETVALUE`) inside a plan entry, and fields there carry a suffix on their data name
+  (`room_name_3a3e1993`), so `ON('change', 'room_name', …)` may not reach them. Queued: what an
+  author can write for plan fields today, compared with ordinary repeatable sections, before
+  anything is decided.
+
+Next, in order (2026-12-12): openings across a wall junction refused; authors' events in plan
+entries checked; then unit 4.
 
 Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to
 add there, to show what a form can do), door swing, column placement, diagonals, sill bands clear
