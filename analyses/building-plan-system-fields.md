@@ -378,8 +378,16 @@ _Found with the 3b hand test (2026-12-12)._
   wall's entry is view only; hovering its row lights it up, a double-click opens it;
   `buildingPlanLockedSelection` turns click selection on).
 - **An opening across a wall junction:** core doesn't check it. Decided (the user, 2026-12-12):
-  refused, like an opening that doesn't fit its wall, with a message; it counts a wall that joins
-  on either side of the host wall and the corners at its ends. Its own unit, aligned first.
+  refused, like an opening that doesn't fit its wall, counting a wall joining on either side and
+  the corners at its ends. Then set aside the same day, before any code: a survey records an
+  existing building, where a door or window may well run into a joining wall (a partition built
+  later against a window, or a measuring mistake to sort out afterwards), and a refusal would
+  push the person to record something else than what they see. Not refused, not checked for now.
+  If the plan gets non-blocking warnings one day (none exist: plan issues always refuse), this is
+  one to show. The proposal, if it comes back: a model check next to "does not fit on its host
+  wall", in its own module; a joining wall's thickness blocks the host wall where it meets its
+  axis (T, crossing, corners, a bend); a straight continuation (W3, W3.2) doesn't count; wall
+  edits checked too; captures listed first.
 - **Typing in a choice's Other box loses letters** (the room's name: "Living and dining room"
   typed at 60 ms a key kept "Lvn nddnngroom"; at 300 ms all of it; harness
   `step6-3b/typing-probe.mjs`). In a plan entry, text and number fields wait until the person
@@ -400,8 +408,7 @@ _Found with the 3b hand test (2026-12-12)._
   author can write for plan fields today, compared with ordinary repeatable sections, before
   anything is decided.
 
-Next, in order (2026-12-12): openings across a wall junction refused; authors' events in plan
-entries checked; then unit 4.
+Next, in order (2026-12-12): authors' events in plan entries checked; then unit 4.
 
 Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to
 add there, to show what a form can do), door swing, column placement, diagonals, sill bands clear
