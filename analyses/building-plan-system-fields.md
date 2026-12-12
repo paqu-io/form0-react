@@ -510,8 +510,13 @@ copies of `wall_geometry` never read back (role `reference`). (3) The docs repo:
 unit 6, for what a saved record holds for a plan; the full docs review comes at the end of the
 geometry engine work (`building-plan-ui.md`, Status).
 
-Next (2026-12-12): the form0 docs update for what a saved record holds (units 5 and 6), then
-unit 7.
+The form0 docs update (the user, 2026-12-12: units 4 to 6, and the stored key shape documented as
+stable): docs repo `6d33d56`, "What a saved record holds" under BuildingPlanSection
+(`containers.mdx`, four languages: the fields core writes, what it reads back and what is a copy,
+`~bp_` + data name + a suffix that doesn't change between versions), areas in m² or ft², measures
+among the fields the plan writes (events page), a link from the records page. Docs check passes.
+
+Next (2026-12-12): unit 7.
 
 Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to
 add there, to show what a form can do), door swing, column placement, diagonals, sill bands clear
