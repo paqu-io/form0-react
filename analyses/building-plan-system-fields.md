@@ -358,10 +358,38 @@ to every canvas (web, mobile, the front view); the web's `formatShortLabel` goes
 in every language, the number from the automatic label ("Door 3" and "Porta 3" are D3): walls W1
 and W4.1, doors D3, windows WN3 (two letters only where one would clash), columns C1, room and
 wall beams B1. Floors and rooms show their full name (a room's cut with "…" when it doesn't fit at
-the smallest size). A label the person typed shows as typed; an emptied one shows nothing. Bands
-keep their words in the selected wall's list ("Ring beam 2.70"). Refusals: "Beam B1".
-Asked next (2026-12-11): since the canvas abbreviates anyway, store words for walls, columns and
-beams too ("Wall 4.1", "Column 1", "Beam 1", in the editor's language), as for doors and windows?
+0.7: changed with the hand test, it shrank down to 0.4 and was never cut). A label the person
+typed shows as typed; an emptied one shows nothing. Bands keep their words in the selected wall's
+list ("Ring beam 2.70"). Stored labels don't change, so lists, refusals and messages keep them
+("Beam B#1", "C#1 belongs to Bedroom"). Asked (2026-12-11): since the canvas abbreviates anyway,
+store words for walls, columns and beams too ("Wall 4.1", "Column 1", "Beam 1"), as for doors
+and windows? The user: no, keep them as they are for now.
+
+Done and hand-tested (2026-12-12): core `66f0633` (`short-labels.js`, `buildingPlanFittedLabel`),
+web `2ad3587`. Core 1033 of 1033, web 641 of 649 (the known six, a worker flake that passes
+alone, and a front view test that looked up C#1, changed with it), mobile 196 of 196, CLI 334 of
+334, the CLI drawing check 8 of 8; harness `step6-3b/`. Mobile draws only room names, in full; it
+doesn't cut them yet (step 5). The user, with the hand test: the text could shrink less before
+it's cut (0.7 now; a later tweak).
+
+_Found with the 3b hand test (2026-12-12)._
+
+- **A click selects nothing in a wall's entry** (the door in W3): as decided on 2026-11-26 (a
+  wall's entry is view only; hovering its row lights it up, a double-click opens it;
+  `buildingPlanLockedSelection` turns click selection on).
+- **An opening across a wall junction:** core doesn't check it. Decided (the user, 2026-12-12):
+  refused, like an opening that doesn't fit its wall, with a message; it counts a wall that joins
+  on either side of the host wall and the corners at its ends. Its own unit, aligned first.
+- **Typing in a choice's Other box loses letters** (the room's name: "Living and dining room"
+  typed at 60 ms a key kept "Lvn nddnngroom"; at 300 ms all of it; harness
+  `step6-3b/typing-probe.mjs`). In a plan entry, text and number fields wait until the person
+  leaves them (`completeRow` answers `draft`); an Other box is a choice change, so every key saves
+  the whole plan (about 100 ms or more), and the entry then takes the plan's values back,
+  overwriting the letters typed meanwhile. Affects the room's name, the object's category and an
+  author's own choices with Other in plan entries, on web and mobile; text and number fields,
+  and choices outside a plan, don't. Proposed: core treats typing in an Other box like a text
+  field's (a picked option still saves at once); leaving the box saves, as for a text field,
+  without the authors' `blur` event. Asked: what happens to change events and on mobile.
 
 Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to
 add there, to show what a form can do), door swing, column placement, diagonals, sill bands clear
