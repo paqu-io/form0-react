@@ -321,7 +321,18 @@ true`) from one rule its validator uses too, and the CLI reads it; `receiver` we
    the CLI drawing check 8 of 8, the IFC exporter 5 of 5. 47 captures lost the removed fields; a
    capture saved before the unit gets its ids at its first plan edit. Harness `step6-unit4/`
    (`show-record.mjs` prints a saved record's plan rows).
-5. **Positions in metres:** columns, room beams and objects; the wall's axis ends.
+5. **Positions in metres:** columns, room beams and objects; the wall's axis ends. Done and
+   hand-tested (2026-12-12): core `71d7495` (the stored keys lock: 6 out, 12 in). The canvases
+   still talk in fractions of the room's box, converted by core (`canvas-controller.js`,
+   `canvas-snapshot.js`); the new fields are in `building-plan-position-fields.js`. Core 1056 of
+   1056 (the 6 new tests fail on HEAD), web 646 of 652 (the known six), mobile 196 of 196, CLI 334
+   of 334, the CLI drawing check 8 of 8, the IFC exporter 5 of 5 (its output unchanged). 33
+   captures converted from each room's vertices (74 values; originals in
+   `captured/before-unit5/`), none moved when read back; a capture saved before the unit gets its
+   walls' axis ends at its first plan edit. Hand test: an object created at the room's centre
+   stayed at (2.5, 1.5) when the room was resized; no room beam was drawn by hand, so beams rest
+   on the tests and the converted captures. Harness `step6-unit5/` (`show-positions.mjs` prints a
+   saved record's places).
 6. **Measures:** room area and perimeter, the room's wall length (shown), the wall's axis length
    (hidden); the area unit in the presentation.
 7. **Versions when a record opens** (decided 2026-12-10, before the release): a plan saved by an
@@ -477,7 +488,7 @@ copies of `wall_geometry` never read back (role `reference`). (3) The docs repo:
 unit 6, for what a saved record holds for a plan; the full docs review comes at the end of the
 geometry engine work (`building-plan-ui.md`, Status).
 
-Next (2026-12-12): unit 5.
+Next (2026-12-12): unit 6, measures, aligned first.
 
 Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to
 add there, to show what a form can do), door swing, column placement, diagonals, sill bands clear

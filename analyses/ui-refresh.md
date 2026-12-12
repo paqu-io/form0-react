@@ -3332,5 +3332,6 @@ Since unit 3 (hand-tested, committed, 2026-12-11 to 12): routing only for floors
 walls' own fields (core `52e7d0b`); the CLI's wall beams entry (`4403e8e`); 3b, the canvases'
 short names from core (`66f0633`, web `2ad3587`); typing in a choice's Other box waits like a text
 field (core `1189814`); unit 4, ids and wall references (core `8e42b55`); authors' events in plan
-entries use the schema's names (core `a571e6d`, web test `26bf27e`, docs `d638360`). Next: unit 5,
-positions in metres. Details in `building-plan-system-fields.md`.
+entries use the schema's names (core `a571e6d`, web test `26bf27e`, docs `d638360`); unit 5,
+positions in metres (core `71d7495`). Next: unit 6, measures. Details in
+`building-plan-system-fields.md`.
