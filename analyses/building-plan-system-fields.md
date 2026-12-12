@@ -439,8 +439,33 @@ _Found with the 3b hand test (2026-12-12)._
   reported, not silent. Repeatable events target plan elements by their `node_overrides` names
   (`rooms`, `walls`, `doors`…). To check with it: whether `new-repeatable` fires for an element
   drawn on the canvas. After unit 4.
+  _Found while aligning (2026-12-12, harness `step6-events/`, `lifecycle.probe.jsx`):_ people
+  open a room's wall rows (`walls`) and the door, window and beam rows listed in them
+  (`face_doors`…), never the physical walls or their openings, which no entry opens. Lifecycle
+  events: opening an entry runs `load-repeatable`, then `new-repeatable` (create) or
+  `edit-repeatable`; Add in a list and the canvas's Add floor run `new-repeatable`; an element
+  drawn on the canvas (a room, a column) opens no entry and runs nothing, and opening it later
+  runs `edit-repeatable`. Submission runs `validate-repeatable` for every row, physical walls and
+  sides included. The authoring check flagged `$room_name` and never checked the names ON, OFF and
+  SETVALUE give. Decided with the plan (the user, 2026-12-12): element names mean the rows people
+  open (`walls` a room's wall, `doors` the ones listed in it); both a warning when the form loads
+  and the authoring check; `new-repeatable` stays as it is for drawn elements, documented;
+  `event.fieldKey` stays the internal name, documented; `SETVALUE` on a field the plan writes
+  (storage, geometry, derived, reference) is reported. A form with two plans: the names are checked
+  across the form, so the system fields and element names, in each plan, can't be used in its
+  events (the message names both plans); qualified names (`survey.rooms`) could come later.
+  Done and hand-tested (2026-12-12): core `a571e6d` (the expander translates the events code;
+  `event-code-names.js` reads its names and warns once at load; `building-plan-event-names.js`
+  the plan's table and the refusal; `form-event-names.js` for the authoring check;
+  `free-references.js`, the scope walker, shared with the expressions), web `26bf27e` (the test),
+  docs repo `d638360` (`events-overview.mdx` "Events in a building plan" and `containers.mdx`,
+  four languages). Core 1050 of 1050 (9 of the 12 new tests fail on HEAD; the other 3 guard
+  what stays unchanged), web 646 of 652 (the known six; the 3 new ones fail on HEAD's core),
+  mobile 196 of 196, CLI 334 of 334, the CLI drawing check 8 of 8, the IFC exporter 5 of 5. Test
+  page: `?form=plan-events` (harness only). Not done: `getFormEventReferenceCatalog` (the CLI's
+  event reference list) doesn't list plan fields.
 
-Next, in order (2026-12-12): authors' events in plan entries (decided above); then unit 5.
+Next (2026-12-12): unit 5.
 
 Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to
 add there, to show what a form can do), door swing, column placement, diagonals, sill bands clear
