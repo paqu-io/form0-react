@@ -413,9 +413,16 @@ _Found with the 3b hand test (2026-12-12)._
   maps the author's names to the internal ones in calculations and conditions of plan fields
   (`scopeBuildingPlanExpression`), not in the form's events code. A plan's own fields are unique
   only within a node (an ordinary form's data names are unique in the form), so `note` can be in
-  rooms and in walls. To decide.
+  rooms and in walls. Decided (the user, 2026-12-12): core maps the author's names in the events
+  code to the internal ones, as for calculations (the field an `ON(…)` targets, `$field`
+  references, field names given as plain text to `SETVALUE`-style builtins); a name an event uses
+  must be unique across the plan, or the schema is refused with a message naming the elements; a
+  name built while the event runs isn't mapped. An event naming a field the form doesn't have is
+  reported, not silent. Repeatable events target plan elements by their `node_overrides` names
+  (`rooms`, `walls`, `doors`…). To check with it: whether `new-repeatable` fires for an element
+  drawn on the canvas. After unit 4.
 
-Next, in order (2026-12-12): authors' events in plan entries checked; then unit 4.
+Next, in order (2026-12-12): unit 4; then authors' events in plan entries (decided above).
 
 Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to
 add there, to show what a form can do), door swing, column placement, diagonals, sill bands clear
