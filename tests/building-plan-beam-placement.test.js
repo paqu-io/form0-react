@@ -1,7 +1,6 @@
 import { expect, it } from 'vitest';
 import { createBuildingPlanInteraction } from 'form0-core';
 import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
-import { beamWallValues } from '../src/building-plan/beam-placement.js';
 
 // A 10 m square room at 100 canvas units a metre (faces drawn clockwise from the top-left), a
 // 30 × 30 cm column C at (500, 500) and beam B from (200, 300) to (500, 300), 25 cm wide.
@@ -67,32 +66,18 @@ const draft = (c, start, to) => {
   return c.beamDraft.preview;
 };
 
-it("draws a beam through core's snapping: level, onto the face, with the legacy wall fields", () => {
+it("draws a beam through core's snapping: level, onto the face", () => {
   const c = canvas();
   const preview = draft(c, { x: 0, y: 700 }, { x: 996, y: 704 });
   expect(preview.endPoint).toEqual({ x: 1000, y: 700 });
   expect(preview).toMatchObject({ startU: 0, startV: 0.7, endU: 1, endV: 0.7 });
-  // Face to face: no one wall holds it.
-  expect(preview).toMatchObject({ wallSegmentIndex: -1, startRatio: 0, endRatio: 1 });
+  // Unit 4 of step 6, 2: no wall values; core keeps where it is.
+  expect(preview).not.toHaveProperty('wallSegmentIndex');
   // Onto the column's centre (a beam resting on it), whole centimetres near nothing.
   expect(draft(c, { x: 200, y: 200 }, { x: 497, y: 503 }).endPoint).toEqual({ x: 500, y: 500 });
   expect(draft(c, { x: 200, y: 200 }, { x: 640.4, y: 777.7 }).endPoint).toEqual({
     x: 640,
     y: 778,
-  });
-});
-
-it('the legacy wall fields: both ends on one face, that face and where they fall along it', () => {
-  const c = canvas();
-  expect(beamWallValues(c, 'a', { x: 250, y: 0 }, { x: 750, y: 0.0004 })).toEqual({
-    wallSegmentIndex: 0,
-    startRatio: 0.25,
-    endRatio: 0.75,
-  });
-  expect(beamWallValues(c, 'a', { x: 250, y: 0 }, { x: 750, y: 10 })).toEqual({
-    wallSegmentIndex: -1,
-    startRatio: 0,
-    endRatio: 1,
   });
 });
 

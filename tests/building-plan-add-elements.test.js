@@ -164,7 +164,6 @@ it('"Add column": at the room centre, at a room mark, flush against a selected w
   expect(c.controller.createColumn.mock.calls[0][1]).toMatchObject({
     centerU: 0.5,
     centerV: 0.5,
-    wallSegmentIndex: -1,
     width: 0.3,
     height: 0.3,
   });
@@ -176,7 +175,8 @@ it('"Add column": at the room centre, at a room mark, flush against a selected w
   const added = c.controller.createColumn.mock.calls[1][1];
   expect(added.centerU).toBeCloseTo(0.2, 9);
   expect(added.centerV).toBeCloseTo(0.985, 9);
-  expect(added.wallSegmentIndex).toBe(0);
+  // Unit 4 of step 6, 2: no wall values; core keeps where it is.
+  expect(added).not.toHaveProperty('wallSegmentIndex');
 });
 
 it('the commands waiting for a selection, with their hints', () => {

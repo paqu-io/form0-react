@@ -12,9 +12,6 @@ import * as core from 'form0-core';
 import { runLength } from './content-lengths.js';
 import { linearDragClearances } from './element-lengths.js';
 
-/** Closer than this to a wall's face (a millimetre), a beam's end counts as on it. */
-const ON_FACE_M = 0.001;
-
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const tidy = (point) => ({
   x: Math.round(point.x * 1000) / 1000,
@@ -83,48 +80,8 @@ export function snapBeamMove(plan, points, beam) {
 }
 
 /**
- * The legacy wall fields (`beam_wall_segment_index`, `beam_start_ratio`, `beam_end_ratio`), kept
- * with their meaning (3a, B8): both ends on one segment of a room wall's face, within a
- * millimetre, give that segment and where each end falls along it; else -1, 0 and 1. Core doesn't
- * read them.
- * @param {object} plan the legacy canvas
- * @param {string} roomId
- * @param {{ x: number, y: number }} start
- * @param {{ x: number, y: number }} end
- * @returns {{ wallSegmentIndex: number, startRatio: number, endRatio: number }}
- */
-export function beamWallValues(plan, roomId, start, end) {
-  const reach = ON_FACE_M * plan.gridSize;
-  for (const wall of plan.walls || []) {
-    if (wall.roomId !== roomId || !(wall.isBoundary || wall.isCutPortion) || wall.isDimmed)
-      continue;
-    // A Split free wall portion keeps its face here (core gives its centreline since 4a-3).
-    const points = wall.sidePoints || plan.getRenderedWallPoints(wall) || [];
-    for (let index = 0; index < points.length - 1; index += 1) {
-      const [a, b] = [points[index], points[index + 1]];
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const squared = dx * dx + dy * dy;
-      if (!squared) continue;
-      const ratio = (p) => ((p.x - a.x) * dx + (p.y - a.y) * dy) / squared;
-      const off = (p) => {
-        const t = clamp(ratio(p), 0, 1);
-        return Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t));
-      };
-      if (off(start) > reach || off(end) > reach) continue;
-      return {
-        wallSegmentIndex: index,
-        startRatio: clamp(ratio(start), 0, 1),
-        endRatio: clamp(ratio(end), 0, 1),
-      };
-    }
-  }
-  return { wallSegmentIndex: -1, startRatio: 0, endRatio: 1 };
-}
-
-/**
  * What the canvas keeps for a beam being drawn or dragged: its ends as fractions of its room's
- * box (a beam lies in its room), the legacy wall fields, and the ends themselves.
+ * box (a beam lies in its room), and the ends themselves.
  * @param {object} plan the legacy canvas
  * @param {string} roomId
  * @param {{ x: number, y: number }} start
@@ -140,7 +97,6 @@ export function beamPreview(plan, roomId, start, end) {
     startV: v(start),
     endU: u(end),
     endV: v(end),
-    ...beamWallValues(plan, roomId, start, end),
     startPoint: start,
     endPoint: end,
   };

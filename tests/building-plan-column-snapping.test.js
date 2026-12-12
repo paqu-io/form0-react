@@ -65,19 +65,11 @@ function canvas({ withCore = true } = {}) {
 
 const size = { roomId: 'a', columnId: 'c', width: 0.3, height: 0.3 };
 
-it("places a column through core's snapping, flush inside, with the legacy wall fields", () => {
+it("places a column through core's snapping, flush inside", () => {
   const c = canvas();
-  expect(c.snapColumnPoint({ x: 980, y: 250.4 }, size)).toEqual({
-    point: { x: 985, y: 250 },
-    wallSegmentIndex: 0,
-    wallRatio: 0.25,
-  });
-  // Standing free: no wall.
-  expect(c.snapColumnPoint({ x: 500.4, y: 500 }, size)).toEqual({
-    point: { x: 500, y: 500 },
-    wallSegmentIndex: -1,
-    wallRatio: 0,
-  });
+  expect(c.snapColumnPoint({ x: 980, y: 250.4 }, size)).toEqual({ point: { x: 985, y: 250 } });
+  // Standing free.
+  expect(c.snapColumnPoint({ x: 500.4, y: 500 }, size)).toEqual({ point: { x: 500, y: 500 } });
 });
 
 it('drags a column: a click does not move it, a drag past the wall stops', () => {
@@ -99,13 +91,12 @@ it('drags a column: a click does not move it, a drag past the wall stops', () =>
   // Past the wall: it stops flush with the wall's far face (4a-1), its centre in the wall.
   const stopped = drag({ x: 1300, y: 500 });
   expect(stopped.centerU).toBeCloseTo(1.005, 9);
-  expect(stopped).toMatchObject({ centerV: 0.5, wallSegmentIndex: 0, wallRatio: 0.5 });
+  expect(stopped).toEqual({ centerU: stopped.centerU, centerV: 0.5 });
   expect(drag({ x: 978, y: 500 })).toMatchObject({ centerU: 0.985 });
 });
 
 it('without core column snapping, as before: inside the box, the centre onto a near wall', () => {
   const c = canvas({ withCore: false });
   const placed = c.snapColumnPoint({ x: 1200, y: 400 }, size);
-  expect(placed.point).toEqual({ x: 1000, y: 400 });
-  expect(placed.wallSegmentIndex).toBe(0);
+  expect(placed).toEqual({ point: { x: 1000, y: 400 } });
 });

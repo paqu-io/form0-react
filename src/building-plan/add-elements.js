@@ -1,6 +1,5 @@
 import * as core from 'form0-core';
 import { currentMark } from './insertion-mark.js';
-import { columnWallValues } from './column-placement.js';
 
 /**
  * "Add door", "Add window" and "Add column" (3b of the building plan UI round, 2026-11-20):
@@ -79,7 +78,6 @@ export async function addPlanElement(plan, kind, sizes) {
     const created = await controller.createColumn?.(roomId, {
       centerU: (centre.x - rect.x) / rect.width,
       centerV: (centre.y - rect.y) / rect.height,
-      ...columnWallValues(plan, centre, { roomId, width: size.width, height: size.height }),
       width: size.width,
       height: size.height,
       vertical: size.vertical,
