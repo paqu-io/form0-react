@@ -334,7 +334,29 @@ true`) from one rule its validator uses too, and the CLI reads it; `receiver` we
    on the tests and the converted captures. Harness `step6-unit5/` (`show-positions.mjs` prints a
    saved record's places).
 6. **Measures:** room area and perimeter, the room's wall length (shown), the wall's axis length
-   (hidden); the area unit in the presentation.
+   (hidden); the area unit in the presentation. _Found while aligning (2026-12-12, harness
+   `step6-unit6/`):_ a room's outline often has caps, stretches no wall row covers (25 of 69 rooms
+   in the captures, mostly a wall's 0.2 m end at a corner), which the canvas gives to the row they
+   continue; a wall's axis stops at the room's corners (W1 3.71 m, centre to centre 3.91), the axis
+   its saved ends follow and the IFC exporter's `SurveyAxisLength`. Decided (the user,
+   2026-12-12): a room's wall length is what the canvas shows, caps included (a free wall: end to
+   end), so a room's boundary walls add up to its perimeter; area and perimeter from the room's
+   outline, columns and free walls not subtracted nor counted; the axis length from
+   `wall_geometry`; role `reference`, not required (a record saved before the unit gets them at
+   its first plan edit); Area and Perimeter after Structural clear height, a room's wall Length
+   after Label; m² to the hundredth, ft² to the tenth; notes as field descriptions, translated in
+   core's presentation; values cleaned of float noise; `presentation.js` keeps its translations
+   (past 300 lines) for now. Found on the page: web, mobile and the CLI preview hide a field core's
+   `fieldState` calls `managed`, and core said so for every field it writes; now only hidden
+   ones. Done and hand-tested (2026-12-12): core `7bcea51` (`record-measures.js`,
+   `building-plan-measure-fields.js`; the stored keys lock: 4 in), CLI `219b25a` (the authoring
+   tree lists shown references, protected). Core 1065 of 1065 (the 9 new tests fail on HEAD), web
+   646 of 652 (the known six; a non-plan worker test raced under load, passes alone), mobile 196 of
+   196, CLI 335 of 335, the CLI drawing check 8 of 8, the IFC exporter 5 of 5 (its output
+   unchanged). Captures need no conversion. Hand test (web): a resized room 2.98 × 2.97 m read
+   8.8506 m², 11.9 m, its boundary walls summing to it, a free wall 2.46 m. Mobile and the CLI
+   preview show the fields through the same core rule, not checked on screen. Harness
+   `step6-unit6/` (`show-measures.mjs` prints a saved record's measures).
 7. **Versions when a record opens** (decided 2026-12-10, before the release): a plan saved by an
    older version runs its migrations in order (none yet: version 2 is the first released); one saved
    by a newer version than the app knows shows a clear message instead of the plan, and its plan
@@ -488,7 +510,8 @@ copies of `wall_geometry` never read back (role `reference`). (3) The docs repo:
 unit 6, for what a saved record holds for a plan; the full docs review comes at the end of the
 geometry engine work (`building-plan-ui.md`, Status).
 
-Next (2026-12-12): unit 6, measures, aligned first.
+Next (2026-12-12): the form0 docs update for what a saved record holds (units 5 and 6), then
+unit 7.
 
 Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to
 add there, to show what a form can do), door swing, column placement, diagonals, sill bands clear

@@ -3333,5 +3333,5 @@ walls' own fields (core `52e7d0b`); the CLI's wall beams entry (`4403e8e`); 3b, 
 short names from core (`66f0633`, web `2ad3587`); typing in a choice's Other box waits like a text
 field (core `1189814`); unit 4, ids and wall references (core `8e42b55`); authors' events in plan
 entries use the schema's names (core `a571e6d`, web test `26bf27e`, docs `d638360`); unit 5,
-positions in metres (core `71d7495`). Next: unit 6, measures. Details in
-`building-plan-system-fields.md`.
+positions in metres (core `71d7495`); unit 6, measures (core `7bcea51`, CLI `219b25a`). Next: the
+form0 docs update for units 5 and 6, then unit 7. Details in `building-plan-system-fields.md`.
