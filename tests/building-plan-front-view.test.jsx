@@ -174,7 +174,7 @@ async function frontOfW1(props = {}) {
 // is the room's row, so W1's entry opens nothing and its status line names the room.
 it("a double-click on the room's column in a wall's entry says where it opens", async () => {
   const { entry, svg } = await frontOfW1();
-  fireEvent.doubleClick(svg.querySelector('[data-name="C#1"] rect'));
+  fireEvent.doubleClick(svg.querySelector('[data-name="C1"] rect'));
   const lines = () => entry.getAllByRole('status').map((line) => line.textContent);
   // After "View only", which a wall's entry says first (2026-11-26).
   await waitFor(() =>

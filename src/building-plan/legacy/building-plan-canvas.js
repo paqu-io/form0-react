@@ -1,6 +1,6 @@
 import {
   BUILDING_PLAN_ZOOM_LIMITS,
-  buildingPlanLabelPlacement,
+  buildingPlanFittedLabel,
   createBuildingPlanPresentation,
 } from 'form0-core';
 import { DEFAULT_PLAN_THEME } from '../draw/plan-theme.js';
@@ -322,30 +322,6 @@ function inflateRect(rect, amount) {
     width: rect.width + amount * 2,
     height: rect.height + amount * 2,
   };
-}
-
-function formatShortLabel(label, prefix, fallbackNumber = null, longPrefix = null) {
-  const upperPrefix = prefix ? String(prefix).toUpperCase() : '';
-  const expected = (longPrefix || prefix || '').toLowerCase();
-  if (typeof label === 'string' && label.trim() !== '') {
-    const trimmed = label.trim();
-    const lowerTrimmed = trimmed.toLowerCase();
-    const hashMatch = trimmed.match(/#\s*(\d+)/);
-    if (hashMatch && upperPrefix) {
-      return `${upperPrefix}#${hashMatch[1]}`;
-    }
-    if (expected && lowerTrimmed.startsWith(expected)) {
-      const numberMatch = trimmed.match(/(\d+)/);
-      if (numberMatch && upperPrefix) {
-        return `${upperPrefix}#${numberMatch[1]}`;
-      }
-    }
-    return trimmed;
-  }
-  if (fallbackNumber != null && upperPrefix) {
-    return `${upperPrefix}#${fallbackNumber}`;
-  }
-  return label || null;
 }
 
 function roundCoordinate(value, decimals = ROUND_DECIMALS) {
@@ -4098,13 +4074,8 @@ export class BuildingPlanCanvas {
       width: widthPx,
       height: heightPx,
     };
-    const baseLabel = column.displayLabel || column.label;
-    const label = formatShortLabel(
-      baseLabel,
-      'C',
-      typeof column.index === 'number' ? column.index + 1 : null,
-      'column'
-    );
+    // Its short name, from core's snapshot (3b, 2026-12-11).
+    const label = column.displayLabel || column.label;
     const labelAnchor = { x: center.x, y: rect.y - 6 };
 
     column._renderRect = rect;
@@ -4197,13 +4168,7 @@ export class BuildingPlanCanvas {
       4,
       metersToLength(heightMeters || DEFAULT_BEAM_HEIGHT_M, this.gridSize)
     );
-    const baseLabel = beam.displayLabel || beam.label;
-    const label = formatShortLabel(
-      baseLabel,
-      'B',
-      typeof beam.index === 'number' ? beam.index + 1 : null,
-      'beam'
-    );
+    const label = beam.displayLabel || beam.label;
     beam._renderStart = startPoint;
     beam._renderEnd = endPoint;
     const widthPx = Math.max(4, metersToLength(widthMeters || DEFAULT_BEAM_WIDTH_M, this.gridSize));
@@ -4661,14 +4626,8 @@ export class BuildingPlanCanvas {
     ctx.restore();
 
     if (this.shouldShowLabel('rooms')) {
-      const rawLabel =
-        room.displayLabel || (typeof room.index === 'number' ? `R#${room.index + 1}` : null);
-      const labelText = formatShortLabel(
-        rawLabel,
-        'R',
-        typeof room.index === 'number' ? room.index + 1 : null,
-        'room'
-      );
+      // Its full name, from core's snapshot (3b, 2026-12-11).
+      const labelText = room.displayLabel || '';
       if (labelText) {
         // Inside the room, clear of its walls, shrunk when the room is small (form0-core).
         const outline = vertices?.length
@@ -4679,17 +4638,16 @@ export class BuildingPlanCanvas {
               { x: rect.x + rect.width, y: rect.y + rect.height },
               { x: rect.x, y: rect.y + rect.height },
             ];
-        const badge = this.computeLabelRect(
-          labelText,
-          { x: 0, y: 0 },
-          { position: 'center', strong: true }
-        );
-        const placement = buildingPlanLabelPlacement(outline, badge) || {
+        // Cut with "…" when it doesn't fit even at the smallest size (3b).
+        const badgeOf = (text) =>
+          this.computeLabelRect(text, { x: 0, y: 0 }, { position: 'center', strong: true });
+        const placement = buildingPlanFittedLabel(outline, labelText, badgeOf) || {
+          text: labelText,
           x: rect.x + rect.width / 2,
           y: rect.y + rect.height / 2,
           scale: 1,
         };
-        const labelRect = this.drawLabelBadge(labelText, placement, {
+        const labelRect = this.drawLabelBadge(placement.text, placement, {
           position: 'center',
           scale: placement.scale,
           strong: true,
@@ -5149,16 +5107,7 @@ export class BuildingPlanCanvas {
     // A selected wall is named, unless one of its openings is the selection.
     const named = this.selectedWallId === wall.id && !this.selectedDoorId && !this.selectedWindowId;
     if (this.shouldShowLabel('walls') || named) {
-      const rawLabel =
-        wall.displayLabel ||
-        wall.label ||
-        (typeof wall.index === 'number' ? `W#${wall.index + 1}` : null);
-      const labelText = formatShortLabel(
-        rawLabel,
-        'W',
-        typeof wall.index === 'number' ? wall.index + 1 : null,
-        'wall'
-      );
+      const labelText = wall.displayLabel || wall.label;
       if (labelText && lineStart && lineEnd && named) {
         // With its plaster while the plaster shows (step 2, S6).
         const plaster =
@@ -5329,14 +5278,8 @@ export class BuildingPlanCanvas {
       this.openingDragState?.moved && this.openingDragState.openingId === opening.id
     );
     if ((this.shouldShowLabel(labelType) || isSelected) && !isDimmed && !chained) {
-      const baseLabel = opening.displayLabel || opening.label;
-      const fallbackIndex = typeof opening.index === 'number' ? opening.index + 1 : null;
-      const labelText = formatShortLabel(
-        baseLabel,
-        isDoor ? 'D' : 'W',
-        fallbackIndex,
-        isDoor ? 'door' : 'window'
-      );
+      // Its own short name, from core's snapshot (3b, 2026-12-11).
+      const labelText = opening.displayLabel || opening.label;
       if (labelText && isSelected) {
         opening._labelRect = this.drawSelectedName(
           labelText,

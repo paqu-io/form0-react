@@ -187,9 +187,10 @@ export function wallBeamNameAt(entry, { size, pixel, inRoom }) {
 export function wallBeamLines(face, wallBeams, format) {
   const byId = new Map((wallBeams || []).map((entry) => [entry.id, entry]));
   const height = (entry) => (Number.isFinite(entry.underside) ? entry.underside : -Infinity);
+  // An emptied name shows nothing (3b, 2026-12-11).
   return (face?.wallBeams || [])
     .map((id) => byId.get(id))
-    .filter(Boolean)
+    .filter((entry) => entry?.displayLabel)
     .sort((a, b) => height(b) - height(a))
     .map((entry) =>
       Number.isFinite(entry.underside)
