@@ -14,6 +14,7 @@ import { useFieldRegistry } from './field-registry-context.jsx';
 import { useEngineField } from './engine-store.js';
 
 const LABEL_SIDE = 'side';
+const CHOICE_TYPES = ['SingleChoiceField', 'MultiChoiceField'];
 
 const FieldRendererBase = React.forwardRef(function FieldRenderer(
   {
@@ -28,6 +29,9 @@ const FieldRendererBase = React.forwardRef(function FieldRenderer(
     onKeyDown,
     onFocus,
     eventInteractions,
+    // A choice's Other box left: (dataName, event). Plan entries save their row then, as when a
+    // text field is left; the authors' blur event is not sent (2026-12-12).
+    onFinishTyping = null,
     engineStore = null,
     storeMode = 'snapshot',
     showError = true,
@@ -261,6 +265,9 @@ const FieldRendererBase = React.forwardRef(function FieldRenderer(
       inputProps={inputProps}
       className={isLabelField ? undefined : styles.input}
       {...(sourceInDropdown ? { endAdornment: sourceNode } : {})}
+      {...(onFinishTyping && field.allow_other && CHOICE_TYPES.includes(field.type)
+        ? { onOtherBlur: (event) => onFinishTyping(field.data_name, event) }
+        : {})}
     />
   );
 
@@ -499,6 +506,7 @@ export const FieldRenderer = React.memo(FieldRendererBase, (prev, next) => {
       prev.onKeyDown === next.onKeyDown &&
       prev.onFocus === next.onFocus &&
       prev.eventInteractions === next.eventInteractions &&
+      prev.onFinishTyping === next.onFinishTyping &&
       prev.value === next.value &&
       prev.readOnly === next.readOnly &&
       prev.required === next.required &&
@@ -525,6 +533,7 @@ export const FieldRenderer = React.memo(FieldRendererBase, (prev, next) => {
     prev.onKeyDown === next.onKeyDown &&
     prev.onFocus === next.onFocus &&
     prev.eventInteractions === next.eventInteractions &&
+    prev.onFinishTyping === next.onFinishTyping &&
     prev.showError === next.showError &&
     prev.labelTag === next.labelTag &&
     prev.labelTagNote?.title === next.labelTagNote?.title &&

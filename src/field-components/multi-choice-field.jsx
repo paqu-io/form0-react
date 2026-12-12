@@ -31,6 +31,8 @@ export function MultiChoiceFieldComponent({
   readOnly,
   inputProps = {},
   endAdornment = null,
+  // Leaving the Other box (a plan entry saves its row then, as for a text field; 2026-12-12).
+  onOtherBlur,
 }) {
   const presentation = useBuildingPlanPresentation();
   const inputOnFocus = inputProps.onFocus;
@@ -156,6 +158,7 @@ export function MultiChoiceFieldComponent({
             aria-hidden={!otherChecked}
             style={{ display: otherChecked ? 'block' : 'none' }}
             onFocus={inputOnFocus}
+            onBlur={onOtherBlur}
           />
         )}
       </div>
@@ -207,6 +210,7 @@ export function MultiChoiceFieldComponent({
           placeholder="Please specify..."
           aria-label={`${field.label || field.data_name}: ${otherLabel}`}
           onFocus={inputOnFocus}
+          onBlur={onOtherBlur}
         />
       )}
     </div>

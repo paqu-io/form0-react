@@ -25,6 +25,8 @@ export function SingleChoiceFieldComponent({
   readOnly,
   inputProps = {},
   endAdornment = null,
+  // Leaving the Other box (a plan entry saves its row then, as for a text field; 2026-12-12).
+  onOtherBlur,
 }) {
   const presentation = useBuildingPlanPresentation();
   const inputOnFocus = inputProps.onFocus;
@@ -142,6 +144,7 @@ export function SingleChoiceFieldComponent({
               placeholder="Please specify..."
               disabled={readOnly}
               onFocus={inputOnFocus}
+              onBlur={onOtherBlur}
             />
           </div>
         )}
@@ -169,6 +172,7 @@ export function SingleChoiceFieldComponent({
       onPick={(next) => emitChange(next, next === OTHER_OPTION_VALUE ? otherValue || '' : '')}
       onClear={() => emitChange('', '')}
       onOtherChange={handleOtherChange}
+      onOtherBlur={onOtherBlur}
       onKeyDown={onKeyDown}
       endAdornment={endAdornment}
     />
@@ -190,6 +194,7 @@ function SingleChoiceDropdown({
   onPick,
   onClear,
   onOtherChange,
+  onOtherBlur,
   onKeyDown,
   endAdornment,
 }) {
@@ -236,6 +241,7 @@ function SingleChoiceDropdown({
           aria-label={`${field.label || field.data_name}: ${otherLabel}`}
           disabled={readOnly}
           onFocus={inputProps.onFocus}
+          onBlur={onOtherBlur}
         />
       )}
     </div>

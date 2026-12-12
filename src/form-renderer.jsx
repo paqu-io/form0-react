@@ -5221,6 +5221,13 @@ function RepeatableEntryModal({
             () => {}
           );
       },
+      // A choice's Other box left: the plan takes what was typed, as when a text field is left;
+      // choices send no blur event, here as elsewhere (2026-12-12).
+      finishTyping: modal.buildingPlan
+        ? (name, event) => {
+            if (event?.relatedTarget?.dataset?.action !== 'cancel') completePlanRow(name);
+          }
+        : null,
       metadata: entryRepeatableMetadata,
       getInstances: (repeatableKey, parentPath = []) =>
         getEntryRepeatableInstances(repeatableKey, parentPath),
@@ -7402,6 +7409,7 @@ function RepeatableEntryForm({
           labelPosition={labelPosition}
           labelWidthPercent={labelWidthPercent}
           eventInteractions={controller?.eventInteraction}
+          onFinishTyping={controller?.finishTyping}
           onFocus={dataName ? () => onFieldFocus?.(dataName) : undefined}
           engineStore={engineStore}
           storeMode={engineStoreMode}
