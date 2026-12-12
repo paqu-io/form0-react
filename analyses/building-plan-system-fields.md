@@ -465,6 +465,18 @@ _Found with the 3b hand test (2026-12-12)._
   page: `?form=plan-events` (harness only). Not done: `getFormEventReferenceCatalog` (the CLI's
   event reference list) doesn't list plan fields.
 
+_Unit 5 aligned (the user, 2026-12-12)._ Found: core's snapshot already holds every position in
+floor metres; only `records.js` writes columns' and room beams' places as fractions of the room's
+box (and reads them back); objects keep theirs in `objects_model`; a wall's axis is in
+`wall_geometry`, in metres; the IFC exporter reads core's export. Decided: (1) only the saved
+record changes; the canvases (web, CLI preview, mobile) keep talking to core in fractions
+(`centerU`, `startU`), converted by core. (2) `column_center_x/_y`, `beam_start_x/_y`,
+`beam_end_x/_y` replace the fractions and `object_x/_y` the object's position in its model, role
+`geometry` (what core reads the position from); `wall_start_x/_y`, `wall_end_x/_y` on the wall row,
+copies of `wall_geometry` never read back (role `reference`). (3) The docs repo: one update after
+unit 6, for what a saved record holds for a plan; the full docs review comes at the end of the
+geometry engine work (`building-plan-ui.md`, Status).
+
 Next (2026-12-12): unit 5.
 
 Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to
