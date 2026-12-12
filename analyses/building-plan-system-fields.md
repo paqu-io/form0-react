@@ -303,6 +303,24 @@ true`) from one rule its validator uses too, and the CLI reads it; `receiver` we
    docs repo `f8171a0`; harness `step6-routable/`. Found with it and done (2026-12-11, hand-tested): the CLI's form editor listed no wall beams entry, so an author couldn't add their own wall beam fields from it; CLI `4403e8e`, harness `step6-cli-wall-beams/`.
 4. **Ids and wall references:** the `_id` fields, the `_wall_id` and `_wall_label` fields, the band
    kind saved; the unread hidden fields removed with the web and core code that writes them.
+   _Found while aligning (2026-12-12):_ core's `derived` fields are left out of a submitted record,
+   so the removed fields never reached one, and the band kind didn't either. Decided (the user,
+   2026-12-12): a new role, `reference` (core already excluded it from edits, but nothing used
+   it): hidden, read-only, written from the model on every record write, never read back, saved.
+   The ids, the wall references and the band kind take it. The wall label is the one the wall's
+   list shows (typed, else W1, W4.1). The new fields come after each element's own fields, so
+   entries and list titles are unchanged. As a side effect, authors can use them in calculations
+   and conditions (`$door_wall_label`, `$door_id`; checked in trusted and safe mode). Found with
+   it: the CLI preview has its own canvas copy that sent the same wall values; it lost them too,
+   and the CLI's form editor leaves `reference` fields out of an entry's system fields, like the
+   other hidden fields. `column-placement.js` and `beam-placement.js` stay (snapping, previews,
+   drag lengths); only their wall value functions went. Which wall a column stands against comes
+   back with column placement, worked out by core. Done and hand-tested (2026-12-12): core
+   `8e42b55` (the stored keys lock: 14 out, 17 in), web `1387c46`, CLI `aadabd1`. Core 1038 of
+   1038, web 642 of 649 (the known six and the worker flake), mobile 196 of 196, CLI 334 of 334,
+   the CLI drawing check 8 of 8, the IFC exporter 5 of 5. 47 captures lost the removed fields; a
+   capture saved before the unit gets its ids at its first plan edit. Harness `step6-unit4/`
+   (`show-record.mjs` prints a saved record's plan rows).
 5. **Positions in metres:** columns, room beams and objects; the wall's axis ends.
 6. **Measures:** room area and perimeter, the room's wall length (shown), the wall's axis length
    (hidden); the area unit in the presentation.
@@ -422,7 +440,7 @@ _Found with the 3b hand test (2026-12-12)._
   (`rooms`, `walls`, `doors`…). To check with it: whether `new-repeatable` fires for an element
   drawn on the canvas. After unit 4.
 
-Next, in order (2026-12-12): unit 4; then authors' events in plan entries (decided above).
+Next, in order (2026-12-12): authors' events in plan entries (decided above); then unit 5.
 
 Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to
 add there, to show what a form can do), door swing, column placement, diagonals, sill bands clear
