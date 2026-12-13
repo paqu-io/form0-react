@@ -559,6 +559,39 @@ Unit 7, versions when a record opens: done and hand-tested (2026-12-13), see its
 Units. With it every unit of this item is done, the set-aside openings across a wall junction
 apart.
 
-Next (2026-12-13), as agreed: the web template's extra fields (the user wants to discuss which
-manual fields to add there, to show what a form can do), door swing, column placement, diagonals,
-sill bands clear of openings.
+The event reference list (a follow-up of the authors' events, 2026-12-13, core `4a82b8c`):
+`getFormEventReferenceCatalog`, which the CLI's AI assistant gets in its authoring context (no
+other reader in our repos; not in the docs repo), walked the schema as written and listed none of a
+plan's fields (the web template's survey: 28 references, while events can use 103 plan names).
+Decided (the user): core lists them from the table events already use (`buildingPlanEventNames`),
+by the names authors write, with the lists they sit in as `parentPath` (`['floors', 'rooms']`, a
+room's wall rows `walls`, the author's own lists inside them) and `buildingPlan: {plan, element,
+written}`, `written` for the fields the plan writes (SETVALUE refuses them); left out: the plan's
+JSON (`*_model`, `room_vertices`, `wall_geometry`) and a name that belongs to more than one field.
+An already expanded form gives the same list. The survey now has 120 references, 92 of the plan
+(28 written). Core 1077 of 1077 (5 of the 6 new tests fail on HEAD; 1 guards what stays out), CLI
+335 of 335. Harness `step6-followups/` (`show-event-references.mjs` prints a form's list).
+
+Next (2026-12-13): the web template's survey (`form0-web-tmpl-react-vite`,
+`building-condition-survey`). Decided with the user:
+
+- **An example plan to start from**, only in the survey (the other starter forms stay empty: they
+  fill quickly, and their empty start is what shows their required fields and checks). One floor,
+  four rooms sharing walls, an entrance door, two inner doors, three or four windows, a boiler,
+  answers that show the new fields; **Add a building layout** on Yes, the rest of the survey
+  empty. No new control: the survey's registry entry names `start-record.json` (next to its
+  schema), used by every way of opening it (both pages and both overlays); deleting the floor
+  starts from scratch; a developer removes the line for an empty start. A script builds it with
+  core's commands; the sync script copies it to mobile (wired with step 5) and checks core reads
+  it. The template gives the plan's rows new ids each time it opens (the pg and sqlite connectors
+  key child rows by them).
+- **The extra fields**: the floor's typical wall material, passed to its walls (the wall's
+  construction material becomes that choice); the wall's observed condition with a damage
+  description and photos when it isn't good; the wall side's finish as a choice; the room's floor
+  finish with the finish to order from its area; the room's condition and observations; the
+  object's category as a choice with a service date for a boiler; an event asking for a photo when
+  a wall is urgent.
+- **Rooms surveyed** (the list outside the plan) shows only without a layout; with one, rooms are
+  inspected in the plan (their own data names).
+
+Then: door swing, column placement, diagonals, sill bands clear of openings.
