@@ -269,6 +269,18 @@ format are a contract: a change to any of them bumps the plan version and comes 
 core's record reader (unit 7). Before the release such changes are free, and a deliberate one
 updates the lock list (`UPDATE_STORED_KEYS=1`). Adding a field changes no other stored name.
 
+Added with unit 7 (the user, 2026-12-12):
+
+- **Every change after the release bumps the version, additions included** (a new field such as
+  door swing, a new property in a model). An older app that reopens and saves a record drops every
+  value it doesn't know (checked: core's `buildFormRecordSnapshot` and `createStructuredRecord`
+  keep only the fields of the app's own expansion); the version is what makes it refuse instead.
+- **The `*_model` keys and their `version` never change**, so any app can read a plan's version.
+- **Reform needs a minimum app version before it ships a plan version 3** (its mobile app above
+  all: people don't update at once and work offline). An older core also refuses a form with a
+  field type it doesn't know (`Unsupported field type`), so this is Reform's general rule, not a
+  plan one. Reform's docs are left alone for now (see Findings).
+
 ## Units (agreed order; each aligned, tested on HEAD first, hand-tested, its own commit)
 
 1. **Remove the dead controllers** (React, CLI); the "no metadata" fallback mounts nothing. Done
@@ -362,6 +374,33 @@ true`) from one rule its validator uses too, and the CLI reads it; `receiver` we
    by a newer version than the app knows shows a clear message instead of the plan, and its plan
    data is left untouched when the record is saved. Today core throws a bare error for any model
    that isn't version 2.
+   _Found while aligning (2026-12-12, harness `step6-unit7/`):_ a version 3 plan failed the whole
+   record (`record_evaluation_failed`): the plan page showed an empty canvas beside its Floors list,
+   core's developer message in red, Add Floor enabled; Submit saved nothing and said nothing. So it
+   failed safe, without a word. Keeping a newer plan untouched on save would need core to carry the
+   stored rows from reopening to saving (both drop what the app doesn't know). Decided (the user,
+   2026-12-12), option B of three: make the safe failure clear, nothing more; the migration runner
+   comes with version 3, when a migration's shape is known. The record opens read-only with a
+   dialog ("This record opens read-only": the message, then "Plan version 3; this app reads version
+   2."), shown once each time it opens, over the page (no layout shift); the header shows Viewing
+   and keeps Edit, disabled (its tooltip says why on web), and, as on any read-only record, a
+   disabled Submit; the plan shows "This building plan was saved with a newer version of the app.
+   Update the app to see or change it." and the version line in its canvas's box, without tools,
+   floor tabs or Floors list (Add Floor disabled in the header, as on any read-only record). The
+   CLI preview shows core's message on its canvas, unchanged. Web and mobile texts in English
+   (`plan-text.js`, the localization phase later).
+   Done and hand-tested (2026-12-13; core `07b193d`, web `2de940e`, mobile `577ff54`, docs repo
+   `f6984d6`): core (`record-versions.js`: the `newer_plan_version` error with both numbers,
+   `findNewerBuildingPlanVersion` for hosts; the reader, the record evaluator and the canvas
+   controller report the code), web (`newer-plan.jsx`:
+   the check before the engine starts, so the record opens read-only from its first paint; the
+   dialog; the canvas host and the plan page), mobile (the same, `newer-plan.jsx`). Core 1071 of
+   1071 (4 of the 6 new tests fail on HEAD; 2 guard what stays), web 649 of 655 (the known six; 2
+   of the 3 new fail on HEAD), mobile node 196 of 196 (run with the local-core loader,
+   `s4/local-core.mjs`; without it `managed-events` hangs on the installed core, on HEAD too), the
+   mobile renderer fixtures 70 of 71 (2 of the 3 new fail on HEAD; `Native titles a room screen
+with its position on the floor` fails on HEAD too, looking for a row "Rooms 2"), CLI 335 of
+   335, the CLI drawing check 8 of 8, the IFC exporter 5 of 5 (its check unchanged).
 
 3b. **Automatic labels** (queued 2026-12-10, after unit 3, aligned first): the formats core writes
 when an element is created (W1 and W4.1, Door 1, Window 1, Object 1, C#1, B#1, bands by their
@@ -516,8 +555,10 @@ stable): docs repo `6d33d56`, "What a saved record holds" under BuildingPlanSect
 `~bp_` + data name + a suffix that doesn't change between versions), areas in m² or ft², measures
 among the fields the plan writes (events page), a link from the records page. Docs check passes.
 
-Next (2026-12-12): unit 7.
+Unit 7, versions when a record opens: done and hand-tested (2026-12-13), see its entry under
+Units. With it every unit of this item is done, the set-aside openings across a wall junction
+apart.
 
-Then, as agreed: the web template's extra fields (the user wants to discuss which manual fields to
-add there, to show what a form can do), door swing, column placement, diagonals, sill bands clear
-of openings.
+Next (2026-12-13), as agreed: the web template's extra fields (the user wants to discuss which
+manual fields to add there, to show what a form can do), door swing, column placement, diagonals,
+sill bands clear of openings.
