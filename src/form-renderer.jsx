@@ -52,6 +52,11 @@ import {
 import { buildingPlanFieldNote, buildingPlanFieldTag } from './building-plan/field-tag.js';
 import { PLAN_WIDE_WIDTH } from './building-plan/plan-width.js';
 import { BuildingPlanCanvasHost } from './building-plan/canvas-host.jsx';
+import {
+  newerPlanDialog,
+  newerPlanReason,
+  useNewerPlanAtOpen,
+} from './building-plan/newer-plan.jsx';
 import { isElsewhere, nextEntryStep } from './building-plan/entry-chain.js';
 import { DialogPath } from './dialog-path.jsx';
 import { dialogPathParts } from './dialog-path-parts.js';
@@ -1283,6 +1288,8 @@ function FormRendererContent({
   const [hiddenValueRecoveryError, setHiddenValueRecoveryError] = useState(null);
   const [alertQueue, setAlertQueue] = useState([]);
   const [activeAlert, setActiveAlert] = useState(null);
+  // A record holding a plan saved by a newer version of the app opens read-only (unit 7).
+  const newerPlan = useNewerPlanAtOpen(schema, initialSnapshot);
   const [messageBoxInput, setMessageBoxInput] = useState('');
   const pendingQuestions = useRef(new Set());
   const requestMessageBox = useCallback(
@@ -1309,6 +1316,10 @@ function FormRendererContent({
   useEffect(() => {
     setMessageBoxInput('');
   }, [activeAlert]);
+  // Said once each time such a record opens; the dialog covers the page, which doesn't move.
+  useEffect(() => {
+    if (newerPlan) requestMessageBox(newerPlanDialog(newerPlan));
+  }, [newerPlan, requestMessageBox]);
   useEffect(() => {
     if (activeAlert?.resolve && activeAlert.isCurrent && !activeAlert.isCurrent()) {
       activeAlert.resolve({ cancelled: true });
@@ -1371,7 +1382,8 @@ function FormRendererContent({
   const blockingPortalTarget = typeof document !== 'undefined' ? document.body : null;
   const overlayPortalTarget =
     typeof document !== 'undefined' ? formRendererRootRef.current || document.body : null;
-  const normalizedInitialMode = mode === 'readonly' ? 'readonly' : 'edit';
+  // A record holding a newer plan (above) opens read-only.
+  const normalizedInitialMode = mode === 'readonly' || newerPlan ? 'readonly' : 'edit';
   const [interactionMode, setInteractionMode] = useState(normalizedInitialMode);
   const presentation = useMemo(() => {
     if (simplifiedMode) return 'simplified';
@@ -3602,19 +3614,21 @@ function FormRendererContent({
       };
     }
 
+    // A newer plan: Edit stays in its place, disabled, its tooltip saying why (unit 7).
+    const editBlockedReason = newerPlan ? newerPlanReason() : readOnlyEditToggleDisabledReason;
     if (
-      mode === 'readonly' &&
+      (mode === 'readonly' || newerPlan) &&
       isReadOnlyMode &&
-      (allowReadOnlyEditToggle || readOnlyEditToggleDisabledReason)
+      (allowReadOnlyEditToggle || editBlockedReason)
     ) {
       secondaryRightAction = {
         id: 'enter-edit-mode',
         label: 'Edit',
         icon: Pencil,
         variant: 'edit',
-        onClick: readOnlyEditToggleDisabledReason ? undefined : enterEditMode,
-        disabled: Boolean(readOnlyEditToggleDisabledReason),
-        title: readOnlyEditToggleDisabledReason || undefined,
+        onClick: editBlockedReason ? undefined : enterEditMode,
+        disabled: Boolean(editBlockedReason),
+        title: editBlockedReason || undefined,
         shortcutLabel: getAltShortcutLabel('m'),
       };
     }
@@ -3634,6 +3648,7 @@ function FormRendererContent({
     isRootPage,
     isReadOnlyMode,
     mode,
+    newerPlan,
     normalizedSubmitBlockedReason,
     allowReadOnlyEditToggle,
     readOnlyEditToggleDisabledReason,

@@ -148,6 +148,12 @@ const TEXT = {
   'plan.add.noRoomDoor': 'No room for a door on this wall',
   'plan.add.noRoomWindow': 'No room for a window on this wall',
   'plan.add.noRoomColumn': 'No room for a column here',
+  // A plan saved by a newer version of the app (step 6, 2, unit 7): shown in the canvas's place
+  // and in the dialog the record opens with; the record opens read-only.
+  'plan.version.newer':
+    'This building plan was saved with a newer version of the app. Update the app to see or change it.',
+  'plan.version.numbers': 'Plan version {version}; this app reads version {supported}.',
+  'plan.version.readOnly': 'This record opens read-only',
 };
 
 /**

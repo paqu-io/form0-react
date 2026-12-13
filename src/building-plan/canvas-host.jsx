@@ -22,9 +22,10 @@ import { PlanStage } from './plan-stage.jsx';
 import { useFrontView } from './front/use-front-view.js';
 import { ViewSwitch } from './front/view-switch.jsx';
 import { useThemeClass } from '../theme-context.jsx';
+import { withNewerPlanMessage } from './newer-plan.jsx';
 import './canvas-host.css.js';
 
-export function BuildingPlanCanvasHost({
+function PlanCanvasHost({
   section,
   buildingPlanMeta = [],
   repeatableState = {},
@@ -296,3 +297,6 @@ export function BuildingPlanCanvasHost({
     </div>
   );
 }
+
+// A plan saved by a newer version shows a message in the canvas's place (step 6, 2, unit 7).
+export const BuildingPlanCanvasHost = withNewerPlanMessage(PlanCanvasHost);
