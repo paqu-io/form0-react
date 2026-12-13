@@ -7660,6 +7660,90 @@ key is `bp_` and its data name; core's receivers say `receiver: true` in their b
 converted. Found with it: the CLI offers routing for `door_offset` and `window_offset`, which core
 refuses (a proposal to align, `building-plan-system-fields.md`).
 
+### 3D view: approach and units (2026-12-13, agreed, not scheduled)
+
+**In one sentence.** A third option in the view switch, Plan | Front | 3D, shows a room or a whole
+floor in 3D, view only, built from core's live geometry and drawn with Three.js on the web; it
+waits for door swing and the diagonals (step 6), and may come before step 5.
+
+Earlier mentions, none of them a decision: the wall beams round, 2026-11-24 ("a future 3D viewer
+wouldn't make the front view wasted work"; the GitHub issue proposed then was never created, A was
+built instead); the IFC export round with Codex, 2026-11-30 (for web and mobile previews, derive a
+mesh or glTF from the same plan and draw it with a viewer such as Three.js), kept as one line in
+`reform-backend-nestjs/docs/building-plan-export-alignment.md` ("BOT and geometry").
+
+Agreed (2026-12-13):
+
+1. *3D1, the source: core's geometry*, the plan as it is in the editor, unsaved edits included;
+   not the IFC export. The IFC route (core, then IFC text, then an IFC parser, then a mesh) works
+   on saved records only (the converter takes a schema and a saved record), needs an IFC parser in
+   the browser and on mobile (the writer is Node-oriented: `step-file.js` imports `node:crypto`),
+   loses what only the editor has (element ids, unknown heights, problems) and rebuilds a whole
+   file on every edit. What it would give, the shapes Revit receives, matters for the export, not
+   for a view.
+2. *3D2, two definitions of the solids for now*: the view's own (in core, see 3D3) and the IFC
+   exporter's (`form0-exporter-ifc`: `prepareWall` and `wallBeamGeometry` in
+   `building-plan-ifc.js`, `wall-mitres.js`). The view is for looking: a wall of unknown height is
+   drawn to a fallback as in Front, simpler joins are acceptable, and it follows every edit. The
+   exporter writes known facts only, with joins Revit accepts. Both read core's facts, so they can
+   differ in shape (joins, cuts at openings, bands), not in measured dimensions. To revisit when a
+   third consumer appears, a difference between the view and an export is reported, or the
+   exporter's solid rules change; the shared rules would then move into core for both.
+3. *3D3, rendering*: Three.js on the web, in form0-react, loaded only when 3D is first opened.
+   Mobile must work the same, after step 5's work on mobile's geometry engine; its renderer is
+   chosen then. So everything above the renderer lives in core, shared by web and mobile, and each
+   host only hands the result to its graphics library.
+4. *3D4, scope*: view only; a room (in a room's entry) and a floor (on the plan page and in a
+   floor's entry). Not now: floors stacked into the building, selecting or opening an entry from
+   3D, editing in 3D, a glTF download.
+5. *3D5, timing*: after door swing and the diagonals (run and rise, angles; step 6); possibly
+   before step 5 (mobile), placed in the queue then. Before step 5 also means before the release,
+   as ordered on 2026-12-09 ("After the switch: everything before mobile"), unless the release
+   goes first: to decide then.
+
+To settle at its alignment (3D-0, proposed):
+
+- *Where the triangles are made*: in core (proposed: a renderer-free function returning plain
+  arrays of positions and indices grouped by element, with no dependency), so web and mobile draw
+  the same; or by each host from core's solids.
+- *What is drawn*: walls with their openings as holes (doors from the floor, windows between sill
+  and head), wall beams and bands, room beams, columns, free walls, each room's floor outline at
+  its elevation; doors' leaves and swings once step 6 has them; plaster or not. The floor slab is
+  not modelled (deferred in the IFC export too).
+- *Unknown heights*: Front's rule (a room's walls of unknown height drawn to its highest level
+  plus 0.5 m, at least 1 m) and how 3D marks them (Front draws a dashed top and "Height
+  unknown"). A door, window or beam of unknown height isn't drawn, as in Front.
+- *The room's view*: its own walls only, or its neighbours faded (Front's half strength); a room
+  with its own elevation.
+- *The switch*: Plan | Front | 3D, always in view, each option disabled where it doesn't apply
+  with a tooltip saying where it works, as Front today (no layout jumps). 3D enabled in room and
+  floor entries and on the plan page; in a wall's or an element's entry either disabled, or the
+  room with that element in the accent colour, as Front's element entries.
+- *The camera*: orbit, pan and zoom; fit on open and Front's "Fit view"; its own view kept, as
+  Plan and Front keep their own zoom; shortcuts on Alt+Shift.
+- *Three.js in form0-react*: a dependency or an optional peer; what it adds to a host's bundle;
+  the CLI preview and the web template.
+- *Tests*: jsdom has no WebGL, so automated tests cover core's solids and triangles and the
+  switch; the drawing is checked by hand on the test page (headless only if WebGL runs there, one
+  run at a time).
+
+Units (proposed; each hand-tested and committed on its own):
+
+- *3D-0*: the alignment round above, with a mockup.
+- *3D-1, core*: a new module, the 3D view of a room or a floor (name to settle), display only, in
+  metres: each wall piece's footprint (the plan's, openings not cut) with its bottom and top, its
+  openings (position along the wall, sill, head), its wall beams and bands; room beams, columns,
+  free walls; the rooms' floor outlines; every solid with its element's id and kind, unknown
+  heights flagged. Node tests: the example's shared W3 and its door, a diagonal room, a wall of
+  unknown height, a sill band through a door, a free wall.
+- *3D-2, core*: the triangles: a wall built from pieces beside, above and below each opening (no
+  polygon library), beams, bands and columns as boxes; plain arrays grouped by element. Tests on
+  counts, bounds and closed solids. Merged into 3D-1 if small.
+- *3D-3, web*: the switch gets 3D; the room's 3D in a room's entry; Three.js loaded on first use;
+  the theme's colours, light and dark; the camera and Fit view.
+- *3D-4, web*: the floor's 3D on the plan page and in a floor's entry.
+- *3D-5, mobile*: the same, after step 5's geometry engine work, with the renderer chosen then.
+
 ### Next (queue, updated 2026-12-01)
 
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
@@ -7707,6 +7791,10 @@ Order agreed 2026-12-01 (each unit aligned first):
    `split_face`, …) documented (form0-docs-zudoku). No release note on old records: none was
    published with the building plan (SW5, revised 2026-12-07; the note planned at "G17 and G19"
    dropped).
+
+Not yet placed (2026-12-13): **the 3D view** (Plan | Front | 3D, a room and a floor, view only;
+see "3D view: approach and units"): after door swing and the diagonals (item 2); before or after
+step 5, decided then.
 
 Held (2026-12-03, from G12's hand test, to confirm): edge cases when a notch is very small. The 10
 old scratch worktrees of form0-core were lost in a reboot (2026-12-07) before their diffs were

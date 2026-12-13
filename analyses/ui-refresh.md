@@ -3335,3 +3335,12 @@ field (core `1189814`); unit 4, ids and wall references (core `8e42b55`); author
 entries use the schema's names (core `a571e6d`, web test `26bf27e`, docs `d638360`); unit 5,
 positions in metres (core `71d7495`); unit 6, measures (core `7bcea51`, CLI `219b25a`). The form0
 docs update for units 4 to 6: docs repo `6d33d56`. Next: unit 7. Details in `building-plan-system-fields.md`.
+
+### 3D view: approach agreed, not scheduled (2026-12-13)
+
+A third option in the view switch, Plan | Front | 3D, for a room and a floor, view only. Built
+from core's live geometry, not the IFC export; its solids defined separately from the IFC
+exporter's for now; Three.js on the web; mobile the same after step 5's geometry engine work.
+After door swing and the diagonals; before or after step 5, decided then. Decisions 3D1 to 3D5,
+the points to settle and units 3D-0 to 3D-5 in `building-plan-ui.md` ("3D view: approach and
+units").
