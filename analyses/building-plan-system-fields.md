@@ -752,9 +752,35 @@ From the hand test (2026-12-14):
   choose-one questions 98 → 16. Item 3's replay: 4 operations differ, each where the wall there
   has an explicit thickness the lengthened one doesn't.
 
-  Next, in order (2026-12-14): finding 3 (the stale choose-one
-  question on sloped plans, with the 4 drags refused only then); a wall a room shrinks off asks
-  like a buried one; then G34 with G33.
+  Next, in order (2026-12-14 evening, proposed): the required asterisk in red (decided: the
+  palette's `error` red, the CLI preview's own validation red); the pills (G35, below); finding 3
+  (the stale choose-one question on sloped plans, with the 4 drags refused only then); a wall a
+  room shrinks off asks like a buried one; then G34 with G33.
+
+- The tags and pills of a plan field (G35), asked at the hand test: what "Room side", "Whole
+  wall" and "Exterior" mean against what shows inside a field ("This side", Reset, "Floor/Room
+  default"), and whether it is consistent. Two layers today. The tag after the label says where
+  the field sits: Room side; Exterior; Opposite face; Whole wall, or Shared wall with a note
+  naming the other rooms; This side / Other side on a free wall. Inside the field, where the
+  value comes from: inherited (dashed, a link icon: Floor, Room or Form default); Reset (set
+  here, a default behind it); or a chip naming where it is set ("This side", "This wall") when
+  nothing is behind it. Not consistent: "This side" means two things (a free wall's side, and
+  "set on this side", which under "Exterior" reads like the room's side); the own-answer chip
+  repeats the tag; "Exterior" and "Opposite face" are English only (the others go through
+  `plan-text.js`).
+
+  Decided (the user, 2026-12-14): inside a field, only what isn't obvious, the inherited source
+  or Reset; an own answer with no default behind it gets no chip, as an ordinary field, so "This
+  side" only names a free wall's side. And consistent wording: the tags parallel (the user's
+  example: "Room side" / "Exterior side"). Web, mobile and the CLI preview. Agreed order: the
+  modal fix, the side answers' reset, then this unit ("the pills"). It wasn't written here and
+  fell off the queue during the follow-ups; restored 2026-12-14 evening, when the user asked
+  again.
+
+  Seen since (W3.1's entry, 2026-12-14), to settle at its alignment: the tags are small grey
+  capitals but "Shared wall" is blue with an icon (a button for its note); the source tags are
+  sentence case with a link icon; "Calculated" is plain capitals with no tag; the source labels
+  ("Floor default", "This wall", …) are English only on all three platforms, as "Exterior".
 
 - The path collapses by width, the same for every list (an observation's: "Floors › … ›
   Observations › this entry" at 1400 px); the user's retest was fine. At 700 px it keeps the
