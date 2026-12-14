@@ -655,7 +655,17 @@ From the hand test (2026-12-14):
   which was gone. An anchor now keeps the side its row was on, and a wall with no reference row
   takes its direction from another room's row and side. Checks: core 1084 of 1084, the 800-floor
   corpus and item 3's 351 operations unchanged, the web, mobile, CLI, template and IFC suites.
-  Next: points 1 and 3.
+
+  Points 1 and 3, done (hand-tested, committed, core `f5b98e3`, docs `16a7c05`): silently, as
+  decided. Each side remembers the room it faced (`previousSideRooms`, read from the stored
+  walls; a division copy asks its source); after the divisions and before the joins, a side
+  whose room isn't one of its piece's rooms any more loses its overrides, values, rows,
+  properties and records. A split's "Review wall changes" leaves out a side that every copy
+  cleared. Checks: core 1087 of 1087, the corpus and item 3's operations unchanged, web 674,
+  mobile 197, CLI 337, template 25, IFC 5. The user's retest: inside the Living room's entry,
+  5.5 m then 5 m joins W7.1 to W7 again, the Bathroom's side keeps Tiles and the Kitchen's Paint.
+  Next, from the retest: narrowing outside the entry leaves W7.1 under W2's widened end, with an
+  "Exterior" side buried inside W2.
 
 - The path collapses by width, the same for every list (an observation's: "Floors › … ›
   Observations › this entry" at 1400 px); the user's retest was fine. At 700 px it keeps the
