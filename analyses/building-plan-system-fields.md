@@ -707,6 +707,33 @@ From the hand test (2026-12-14):
   didn't lengthen, an answer must not come to cover more of it (the 0.035 case). What it finds
   goes through one shared helper (the room a side faced and faces), not a fix per step.
 
+  The sweep, built (2026-12-14, harness `answer-sweep/`): item 3's 351 distinct operations, both
+  drag policies, one answered side per room (2106 runs) or every side (702), 23 s. Found:
+  1. An answer spreads along a lengthened edge (35 operations, the 0.035 case): a row whose edge
+     is lengthened follows its end over another room's existing wall, the two walls meet on one
+     piece and the merge spreads the answer one of them has (op 21: W3.1's room 35 answer comes to
+     cover W3's 2 m too). A station alone does not separate them (the write-back drops the vertex
+     when the whole line faces one room).
+  2. On plans at an angle, a new jog copying a wall got the room's answer on its outside side
+     (14 operations).
+  3. With every side answered, on sloped plans: a "choose one value" question about a wall the
+     edit's final plan does not have, so answering it gives "stale proposal" (6 operations); 4
+     drags refused only then (not looked at yet).
+
+  Agreed behaviour, not gaps: rule 1 resets, answers dropped after a choose-one question, the
+  point 2 questions, and the refusal when a room shrinks off a whole wall with its own answers.
+
+  Decided (the user, 2026-12-14): finding 2 first, then finding 1 with option b extended (the
+  lengthened row also stops following where the other room's wall began; stretches with
+  different answers stay separate walls, unanswered ones join as today), each its own unit with
+  the sweep rerun; then a wall a room shrinks off asks like a buried one instead of refusing
+  ("W3 removed, with its Wallpaper" / "Keep the previous layout"), its own unit. Finding 3, its
+  own unit, after finding 1.
+
+  Finding 2, done (hand-tested, committed, core `4d9e0fe`): a division copy's direction is read
+  from the rooms on its piece (its row of the room the source's side +1 faced), not inherited
+  across the angle, where rounding decided the sides about half the time.
+
 - The path collapses by width, the same for every list (an observation's: "Floors › … ›
   Observations › this entry" at 1400 px); the user's retest was fine. At 700 px it keeps the
   first part, cut, against Cancel, instead of dropping to the last two.
