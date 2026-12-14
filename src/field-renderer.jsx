@@ -330,7 +330,12 @@ const FieldRendererBase = React.forwardRef(function FieldRenderer(
   const labelContent = (
     <>
       {field.label}
-      {(selectorEnabled ? resolvedRequired : required) ? ' *' : ''}
+      {(selectorEnabled ? resolvedRequired : required) ? (
+        <>
+          {' '}
+          <span className={styles.requiredMark}>*</span>
+        </>
+      ) : null}
     </>
   );
 

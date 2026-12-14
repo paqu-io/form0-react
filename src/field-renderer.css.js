@@ -23,6 +23,12 @@ export const label = style({
   color: vars.color.foreground,
 });
 
+// A required field's asterisk: the form's validation red (the message it announces), not a
+// colour of its own (2026-12-14).
+export const requiredMark = style({
+  color: vars.color.error,
+});
+
 export const labelSideFixed = style({
   width: 'var(--label-width, 30%)',
   textAlign: 'left',
