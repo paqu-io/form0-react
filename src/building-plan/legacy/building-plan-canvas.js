@@ -2634,9 +2634,15 @@ export class BuildingPlanCanvas {
         };
         state.moved = true;
       } else {
+        // As a whole opening: a click doesn't resize it, and the edge moves as far as the pointer
+        // from where it was grabbed, not to the pointer (2026-12-14: a click by a door's edge
+        // made it 8 cm narrower).
+        if (!state.moved && distance(point, state.pointerStart) < this.px(3)) return;
         const segment = getSegmentPoints(renderedPoints, state.originalSegmentIndex);
         if (!segment) return;
-        const ratio = clamp(projectScalarToSegment(point, segment.start, segment.end), 0, 1);
+        const along = (at) => projectScalarToSegment(at, segment.start, segment.end);
+        const grabbed = state.handle === 'start' ? state.originalStart : state.originalEnd;
+        const ratio = clamp(grabbed + along(point) - along(state.pointerStart), 0, 1);
         let startRatio = state.originalStart;
         let endRatio = state.originalEnd;
         // Not past the columns against the wall (3b).

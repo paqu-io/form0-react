@@ -64,7 +64,7 @@ import {
 import { isElsewhere, nextEntryStep } from './building-plan/entry-chain.js';
 import { DialogPath } from './dialog-path.jsx';
 import { dialogPathParts } from './dialog-path-parts.js';
-import { sameEntryData } from './utils/entry-data.js';
+import { engineWrittenNames, sameEntryData } from './utils/entry-data.js';
 import { useDialogStepUp } from './use-dialog-step-up.js';
 import { useBuildingPlanController } from './building-plan/controller.js';
 import { pickOwnedValues } from './utils/value-updates.js';
@@ -5171,14 +5171,21 @@ function RepeatableEntryModal({
 
   // An existing row asks on Cancel only when its data changed: a plan draft's display state and
   // the spelling of empty values don't count (2026-11-22). A new row compares as before.
+  // What only the engine writes (a calculated field) isn't an edit (2026-12-14).
+  const engineWritten = useMemo(
+    () => engineWrittenNames(modal.repInfo?.field),
+    [modal.repInfo?.field]
+  );
   const hasEntryChanges = useMemo(() => {
     const snapshot = initialEntrySnapshot.current;
     if (modal.mode === 'create')
       return (
         !deepEqual(entryValues, snapshot.values) || !deepEqual(entryRepeatable, snapshot.repeatable)
       );
-    return !sameEntryData({ values: entryValues, repeatable: entryRepeatable }, snapshot);
-  }, [entryRepeatable, entryValues, modal.mode]);
+    return !sameEntryData({ values: entryValues, repeatable: entryRepeatable }, snapshot, {
+      ignore: engineWritten,
+    });
+  }, [engineWritten, entryRepeatable, entryValues, modal.mode]);
 
   const buildEntryParentValues = useCallback(
     (path = []) => {
