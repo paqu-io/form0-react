@@ -664,8 +664,30 @@ From the hand test (2026-12-14):
   cleared. Checks: core 1087 of 1087, the corpus and item 3's operations unchanged, web 674,
   mobile 197, CLI 337, template 25, IFC 5. The user's retest: inside the Living room's entry,
   5.5 m then 5 m joins W7.1 to W7 again, the Bathroom's side keeps Tiles and the Kitchen's Paint.
-  Next, from the retest: narrowing outside the entry leaves W7.1 under W2's widened end, with an
-  "Exterior" side buried inside W2.
+  From the retest: narrowing outside the entry left W7.1 under W2's widened end, an "Exterior"
+  side buried inside W2. A stretch wholly inside other walls is a cap (F4, C2) unless its answers
+  differ from its neighbour's; the test read W7.1's Living side Wallpaper, which the reset clears
+  a step later. Decided (the user, 2026-12-14): the cap test leaves out a side that left its
+  room, and compares the stretch's side towards the room with the neighbour's side towards it
+  (point 1: matched by answers alone, the Bathroom's Paint on W7.1 matched the Kitchen's Paint on
+  W7 and was dropped). Then (point 2, option a): a stretch kept a wall only by its room's own
+  answers asks, as a cut door does: keep the previous layout, or remove the answers.
+  Point 1 and the fix, done (hand-tested, committed, core `df090bf`): checks core 1090 of 1090,
+  the corpus and item 3's operations unchanged, web 674, mobile 197, CLI 337, template 25, IFC 5
+  (harness `step6-buried-side/`).
+
+  Why these came one at a time (2026-12-14): the swap, the Paint carried to a new room, the cap
+  test reading answers the reset clears, and the cap test matching by value are one gap. Until
+  `previousSideRooms`, derive kept no link from a side to the room it faced, so each step that
+  moves answers told the sides apart its own way (sign, reference row, answers). Only the reset and
+  the cap test use the link so far; joins, rejoins, division copies (by sign) and the corner block
+  (`end-situations.js`, by answers) don't. The corpus and the replay compare wall structure, not
+  side answers, and the corpus floors carry almost none: the hand test found each one.
+  Decided (the user): after point 2, an answer sweep, harness only. Every side of every corpus
+  floor gets a unique answer naming its room; item 3's operations are replayed; after each, every
+  answer must be on a side facing the room it names (or have faced the outside: rule 2), or have
+  been removed by a rule (the reset) or a question. What it finds goes through one shared helper
+  (the room a side faced and faces), not a fix per step.
 
 - The path collapses by width, the same for every list (an observation's: "Floors › … ›
   Observations › this entry" at 1400 px); the user's retest was fine. At 700 px it keeps the
