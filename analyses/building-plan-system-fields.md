@@ -572,8 +572,8 @@ An already expanded form gives the same list. The survey now has 120 references,
 (28 written). Core 1077 of 1077 (5 of the 6 new tests fail on HEAD; 1 guards what stays out), CLI
 335 of 335. Harness `step6-followups/` (`show-event-references.mjs` prints a form's list).
 
-Next (2026-12-13): the web template's survey (`form0-web-tmpl-react-vite`,
-`building-condition-survey`). Decided with the user:
+The web template's survey (`form0-web-tmpl-react-vite`, `building-condition-survey`): done and
+hand-tested (2026-12-14). Decided with the user (2026-12-13):
 
 - **An example plan to start from**, only in the survey (the other starter forms stay empty: they
   fill quickly, and their empty start is what shows their required fields and checks). One floor,
@@ -593,5 +593,49 @@ Next (2026-12-13): the web template's survey (`form0-web-tmpl-react-vite`,
   a wall is urgent.
 - **Rooms surveyed** (the list outside the plan) shows only without a layout; with one, rooms are
   inspected in the plan (their own data names).
+
+Built as decided. Commits (2026-12-14, nothing pushed): core `faf2a7a`, web `dcf6b8b`, web
+template `6f37321`, CLI `54f4646`, mobile `50d1077`, mobile template `5d570ae`, docs repo
+`9a150c0`. Found on the way and fixed, each with a test that failed first:
+
+- Core: an outside copy's conditions read the outside side; a row's calculated fields and lists
+  are skipped when its values are written (a wall with a calculated field was refused); an
+  author's floor default (`inherit_to`) names no source on the floor, as core's own; a plan list's
+  title field names the author's fields.
+- Web and mobile: a plan row copied into its screen no longer sends the fields only the engine
+  writes ("Invalid value update for finish_to_order_m2"); a room's own fields carry no "Room side"
+  tag; a side's own answer reads "This side", not `wall_face`. The CLI preview's tags and sources
+  read as web's.
+- Web, worker mode: "Maximum update depth exceeded" (each reply's new value copies completed the
+  row again); a root worker's replies for an entry's scope taken as its own state; a window
+  double-clicked on a room's plan, which opens its wall too, failed ("walls requires a versioned
+  model identity": an entry read as empty until its worker answered, older than this unit); fewer
+  round trips (a room's Save 1.1 s to about 0.7 s; the main thread 0.47 s). The six worker tests
+  known to fail were the published core loaded in worker threads: the harness config now loads
+  local core there (web 667 of 667).
+- Web, StrictMode (development): closing a level a canvas double-click opened landed on its
+  parent's fields, not its list: a dialog's "open on its own fields" and its list's mark now run
+  once.
+- Docs: "Your fields on walls: room side, whole wall and defaults from above" (Containers, four
+  languages).
+
+From the hand test, for later (2026-12-14):
+
+- Widening the Living room to 5.5 m on its **bottom** side gave W3.2 beside W3.1: the side's start
+  (T3) is its right corner, so the room grows left, past the Bedroom; W3.2 has the outside beyond
+  it (0.30 m) and W3.1 the Bedroom (0.12 m), so they stay two walls (`rejoinAutomaticPieces`:
+  same rooms, width and answers). On the top side the left corner stays and the room grows right:
+  W3 and W7.1, apart because W7.1 keeps W7's side finishes, the Kitchen's Paint now on the side
+  facing the Living room. Open: whether a side's default kept end should read the same on
+  opposite sides, and whether a side's answers stay when the side comes to face another room.
+- "Discard changes?" on a breadcrumb from an unchanged wall back to its room: not reproduced
+  (every wall of the four rooms, from the list and by double-click, the room's and the Rooms
+  breadcrumb, after a typed width, after focusing a field; workers and main thread). Needs the
+  user's steps.
+- The path collapses by width, the same for every list (an observation's: "Floors › … ›
+  Observations › this entry" at 1400 px). At 700 px it keeps the first part, cut ("Floo… › … ›
+  Observatio…"), against Cancel, instead of dropping to the last two.
+- The mobile template has the survey's example record, unwired (step 5); its review doc,
+  synced word for word, already describes the example start.
 
 Then: door swing, column placement, diagonals, sill bands clear of openings.
