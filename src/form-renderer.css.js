@@ -1,5 +1,5 @@
 // src/form-renderer.css.js
-import { style, globalStyle } from '@vanilla-extract/css';
+import { style, globalStyle, keyframes } from '@vanilla-extract/css';
 import { vars } from './theme.css.js';
 import { derived, control } from './theme-derived.css.js';
 
@@ -778,7 +778,18 @@ export const repeatableEmptyHint = style({ fontSize: '0.8125rem', color: derived
 
 export const repeatableEmptyAdd = style([formNameActionButton, { marginTop: '0.375rem' }]);
 
+// An entry opens with a short fade, backdrop and dialog together (2026-12-14: in one frame it
+// felt abrupt). Opacity only: no movement or zoom; none when the user asks for reduced motion.
+const entryFadeIn = keyframes({
+  from: { opacity: 0 },
+  to: { opacity: 1 },
+});
+
 export const repeatableModalOverlay = style({
+  animation: `${entryFadeIn} 120ms ease-out`,
+  '@media': {
+    '(prefers-reduced-motion: reduce)': { animation: 'none' },
+  },
   position: 'fixed',
   top: 0,
   left: 0,

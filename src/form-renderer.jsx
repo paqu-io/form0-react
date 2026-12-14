@@ -34,6 +34,7 @@ import { NavigationTree } from './navigation-tree';
 import { ThemeProvider } from './theme-context';
 import { useFocusTrap } from './use-focus-trap.js';
 import { isRemoveEntryDialogEvent } from './remove-entry-dialog.jsx';
+import { warnIfOverlayConfined } from './overlay-confinement.js';
 import { isDropdownEvent, isOpenDropdownEvent } from './field-components/choice-dropdown.jsx';
 import { ManagedAlertDialog } from './managed-alert-dialog.jsx';
 import * as styles from './form-renderer.css.js';
@@ -6789,6 +6790,7 @@ function RepeatableEntryModal({
   return (
     <>
       <div
+        ref={warnIfOverlayConfined}
         className={styles.repeatableModalOverlay}
         style={{ zIndex: 60 + (modal.stackIndex || 0) * 2 }}
       >
