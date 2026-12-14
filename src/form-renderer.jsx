@@ -49,7 +49,11 @@ import {
   planRefusalIssues,
   withPlanRefusals,
 } from './building-plan/plan-refusals.js';
-import { buildingPlanFieldNote, buildingPlanFieldTag } from './building-plan/field-tag.js';
+import {
+  buildingPlanFieldNote,
+  buildingPlanFieldTag,
+  buildingPlanSourceLabel,
+} from './building-plan/field-tag.js';
 import { PLAN_WIDE_WIDTH } from './building-plan/plan-width.js';
 import { BuildingPlanCanvasHost } from './building-plan/canvas-host.jsx';
 import {
@@ -1068,15 +1072,6 @@ function buildSectionHierarchy(elements = [], resolveRepeatableKey, isVisible = 
   return { sectionTree, sectionMetadata: metadata, fieldToSectionPath: fieldPathMap };
 }
 
-const PLAN_SOURCE_LABELS = {
-  floor: 'Floor default',
-  room: 'Room default',
-  physical_wall: 'This wall',
-  room_face: 'This room side',
-  construction_segment: 'This wall portion',
-  schema: 'Form default',
-};
-
 // Whether a plan entry's row is a free wall, one standing in its room (its model has a free path).
 function isFreeWallRow(planContext) {
   try {
@@ -1126,7 +1121,7 @@ function buildingPlanFieldPresentation(propertyState, readOnly, controller, refu
     labelTag,
     labelTagNote,
     sourceMode: mode === 'inherit' ? 'inherit' : 'override',
-    sourceLabel: PLAN_SOURCE_LABELS[scope] || scope,
+    sourceLabel: buildingPlanSourceLabel(scope),
     onResetSource: canReset
       ? () => controller.resetBuildingPlanProperty(propertyState.dataName)
       : null,
@@ -5065,9 +5060,12 @@ function RepeatableEntryModal({
     },
     [modal.buildingPlan, modal.engineOptions, getEventBinding, adoptPlanRow]
   );
+  // A worker engine sends new value objects with every reply, reads included, and completing
+  // reads: complete when the values change, not when they are only new copies (2026-12-13).
+  const entryValuesSignature = useMemo(() => JSON.stringify(entryValues ?? null), [entryValues]);
   useEffect(() => {
     completePlanRow();
-  }, [entryValues, entryRepeatable, completePlanRow]);
+  }, [entryValuesSignature, entryRepeatable, completePlanRow]);
 
   useEffect(() => {
     setEntrySubmitCount(0);
@@ -5869,7 +5867,12 @@ function RepeatableEntryModal({
   const planChainMarkRef = useRef(null);
   // The element a dialog opened on the way selects on its canvas: an index path.
   const [planChainSelect, setPlanChainSelect] = useState(null);
+  // Once per list shown: run again (StrictMode, in development) it took the mark before the
+  // jump's list was on screen (2026-12-13).
+  const planListSeen = useRef(undefined);
   useEffect(() => {
+    if (planListSeen.current === planListKey) return;
+    planListSeen.current = planListKey;
     setPlanRowHighlight(null);
     const pending = planChainMarkRef.current;
     planChainMarkRef.current = null;
@@ -5935,7 +5938,13 @@ function RepeatableEntryModal({
     [modal.buildingPlan, modal.buildingPlanLockedSelection, planListKey]
   );
 
+  // A dialog opens on its own fields, once: run again (StrictMode runs effects twice in
+  // development) it hid the list a jump had just shown, and closing the next level landed on these
+  // fields, not that list (2026-12-13).
+  const listResetFor = useRef(null);
   useEffect(() => {
+    if (listResetFor.current === modal.modalId) return;
+    listResetFor.current = modal.modalId;
     setActiveNestedRepeatable(null);
   }, [modal.modalId]);
 

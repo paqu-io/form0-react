@@ -632,6 +632,7 @@ export function useFormEngine(
           if (recordCoordinator) {
             recordCoordinator.setSchema(preparedSchema);
             attachRecordWorker(client, recordCoordinator, [], {
+              initialValues: () => normalizedSeedValues,
               repeatable: () => repeatableStateRef.current,
               setRepeatable: updateRepeatableState,
             });

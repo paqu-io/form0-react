@@ -200,3 +200,15 @@ it('pickOwnedValues keeps only the fields the scope owns', () => {
   });
   expect(pickOwnedValues(undefined, { name: 'A' })).toEqual({});
 });
+
+// A plan entry adopts its row's values when the plan changes (opening a wall): a calculated
+// field's value is the engine's, never written back (2026-12-13, the survey's finish to order).
+it('pickOwnedValues leaves out the fields nobody types into', () => {
+  // An open entry's fields, as core's repeatable metadata lists them.
+  const fields = new Map([
+    ['area', { preferredKey: 'area', field: { type: 'NumericField' } }],
+    ['to_order', { preferredKey: 'to_order', field: { type: 'CalculatedField' } }],
+    ['note', { preferredKey: 'note', field: { type: 'LabelField' } }],
+  ]);
+  expect(pickOwnedValues(fields, { area: 12, to_order: 13.2, note: null })).toEqual({ area: 12 });
+});

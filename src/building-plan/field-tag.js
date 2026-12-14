@@ -39,7 +39,30 @@ export function buildingPlanFieldTag(propertyState, isFreeWall = () => false) {
           ? planText(
               sharedRooms(propertyState).length ? 'plan.tag.sharedWall' : 'plan.tag.wholeWall'
             )
-          : 'Room side';
+          : propertyState.scope === 'wall_face'
+            ? 'Room side'
+            : null; // A room's own field (its elevation) sits on no side (2026-12-13).
+}
+
+// Where a field's value comes from, by core's source scope (moved from `form-renderer.jsx`,
+// 2026-12-13). A side's own answer is `wall_face`, on the room's side or the exterior alike.
+const SOURCE_LABELS = {
+  floor: 'Floor default',
+  room: 'Room default',
+  physical_wall: 'This wall',
+  wall_face: 'This side',
+  room_face: 'This room side',
+  construction_segment: 'This wall portion',
+  schema: 'Form default',
+};
+
+/**
+ * The label inside a building plan field naming where its value comes from.
+ * @param {string} scope core's `source.scope`
+ * @returns {string}
+ */
+export function buildingPlanSourceLabel(scope) {
+  return SOURCE_LABELS[scope] || scope;
 }
 
 /**

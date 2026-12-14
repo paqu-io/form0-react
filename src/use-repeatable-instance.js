@@ -445,6 +445,7 @@ export function useRepeatableInstanceEngine({
           if (recordCoordinator)
             attachRecordWorker(client, recordCoordinator, diagnosticInstancePath, {
               metadata: () => initialInstance,
+              initialValues: () => mergedValues,
               pickValues: (values) => pickFields(values),
               repeatable: () => repeatableStateRef.current,
               setRepeatable: (next) => {

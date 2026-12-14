@@ -2,7 +2,11 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { buildingPlanFieldNote, buildingPlanFieldTag } from '../src/building-plan/field-tag.js';
+import {
+  buildingPlanFieldNote,
+  buildingPlanFieldTag,
+  buildingPlanSourceLabel,
+} from '../src/building-plan/field-tag.js';
 import { PlanFieldTag } from '../src/building-plan/plan-field-tag.jsx';
 
 // Its styles need the build's vanilla-extract step: class names stand in for them here.
@@ -35,10 +39,21 @@ describe('a building plan field’s tag', () => {
     expect(buildingPlanFieldTag({ scope: 'wall_face', outside: true })).toBe('Exterior');
     // A free wall's own field: no tag (nothing shares it).
     expect(buildingPlanFieldTag(whole(), () => true)).toBeNull();
+    // A room's own field following the floor (its elevation, 2026-12-13): it sits on no side.
+    expect(
+      buildingPlanFieldTag({ scope: 'node', source: { mode: 'inherit', scope: 'floor' } })
+    ).toBeNull();
     // A band row's value (bands unit 3): its source shows, no position tag.
     expect(
       buildingPlanFieldTag({ source: { mode: 'inherit', scope: 'floor' }, untagged: true })
     ).toBeNull();
+  });
+
+  // A side's own answer: core names its source `wall_face`, which showed as such (2026-12-13).
+  it('names where a value comes from, a side’s own answer included', () => {
+    expect(buildingPlanSourceLabel('floor')).toBe('Floor default');
+    expect(buildingPlanSourceLabel('physical_wall')).toBe('This wall');
+    expect(buildingPlanSourceLabel('wall_face')).toBe('This side');
   });
 
   it('opens a note naming the rooms that share the wall, and only then', () => {

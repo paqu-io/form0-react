@@ -182,10 +182,11 @@ it('opens a room from an editable floor whose saved row carries container keys',
 // belong to this BuildingPlanSection") and opened nothing. It now opens the floor, whose canvas
 // opens the wall.
 // Submits a plan whose walls need a note, and opens the first wall issue from the Validation list.
-async function openWallIssue() {
+// `strict`: rendered in React's StrictMode, as the templates' dev servers render it.
+async function openWallIssue({ strict = false } = {}) {
   const f = fixture({ walls: { extra_elements: [WALL_NOTE] } });
   const onSubmit = vi.fn(async () => ({}));
-  render(
+  const form = (
     <FormRenderer
       schema={f.schema}
       initialSnapshot={f.snapshot}
@@ -194,6 +195,7 @@ async function openWallIssue() {
       engineOptions={{ events: { recordKind: 'existing' }, diagnostics: { console: false } }}
     />
   );
+  render(strict ? <React.StrictMode>{form}</React.StrictMode> : form);
   fireEvent.click(await screen.findByRole('button', { name: /^Submit/ }));
   fireEvent.click(await screen.findByRole('button', { name: /^Validation/ }));
   const [issue] = await screen.findAllByRole('button', { name: /Wall note/ });
@@ -234,6 +236,27 @@ it('a wall issue opens the floor, the room and the wall, each on the way showing
       .planMarked;
   await waitFor(async () => expect(marked(await listRows('Walls'), wallName)).toBe('true'));
   await waitFor(async () => expect(marked(await listRows('Rooms'), 'Bedroom')).toBe('true'));
+});
+
+// 2026-12-13, the survey template: double-clicking a window on a room's plan opened its wall on
+// the way, and closing the window landed on the wall's fields, not its Windows list. In
+// StrictMode (the templates' dev servers) each dialog's effects run twice, and the second "show
+// the dialog's fields on open" cleared the list the chain had just shown.
+it('in StrictMode too, each level on the way shows its list, and closing lands there', async () => {
+  const { dialog, issueText } = await openWallIssue({ strict: true });
+  const [wallName] = issueText.match(/W\d+/);
+  await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(3));
+  expect(
+    await dialog.findByTitle(`Floors › Ground Floor › Rooms › Bedroom › Walls › ${wallName}`)
+  ).toBeTruthy();
+  const marked = (rows, name) =>
+    rows.find((row) => row.textContent.includes(name))?.closest('[data-plan-marked]')?.dataset
+      .planMarked;
+  await waitFor(async () => expect(marked(await listRows('Walls'), wallName)).toBe('true'));
+  await waitFor(async () => expect(marked(await listRows('Rooms'), 'Bedroom')).toBe('true'));
+  fireEvent.click(dialog.getByRole('button', { name: /^Cancel/ }));
+  await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(2));
+  expect((await listRows('Walls')).length).toBeGreaterThan(0);
 });
 
 it('a wall value source tag sits inside its dropdown, as in text fields', async () => {

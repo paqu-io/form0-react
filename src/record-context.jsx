@@ -125,11 +125,13 @@ export function attachRecordEngine(engine, coordinator, path, source, report) {
 
 /** Worker transport uses the same host coordinator; complete proposals stay in its worker backend. */
 export function attachRecordWorker(client, coordinator, path, source = {}) {
+  // Until its worker answers, an editor reads as the values it was started with
+  // (`source.initialValues`), as a main-thread engine does: read as empty, a wall opened together
+  // with its window lost its row's values in the window's record (2026-12-13).
+  const values = () => client.getState()?.values || source.initialValues?.() || {};
   const read = () => ({
     ...(source.metadata?.() || {}),
-    values: source.pickValues
-      ? source.pickValues(client.getState()?.values || {})
-      : client.getState()?.values || {},
+    values: source.pickValues ? source.pickValues(values()) : values(),
     repeatable: source.repeatable?.() || {},
   });
   const release = coordinator.bind(path, {
@@ -173,6 +175,10 @@ export function attachRecordWorker(client, coordinator, path, source = {}) {
       release: releaseRecord,
       dispose: releaseRecord,
     });
+  // The record the worker last received: it goes again only when it changed, or when a reply
+  // cleared hidden values in the worker's copy (2026-12-13: a plan Save sent it unchanged four or
+  // five times, 276 KB each).
+  let synced = null;
   if (coordinator.hasCollections())
     for (const method of ['eval', 'setValues']) {
       const original = client[method].bind(client);
@@ -182,7 +188,19 @@ export function attachRecordWorker(client, coordinator, path, source = {}) {
           if (!Object.keys(args[0]).length) return original(...args);
         }
         coordinator.changed();
-        await client.syncRecordContext(coordinator.capture(path), path);
+        const snapshot = coordinator.capture(path);
+        const signature = `${client.recordClears ?? 0}:${JSON.stringify(snapshot)}`;
+        if (signature !== synced) {
+          // Remembered before it is sent: a call meanwhile compares with what the worker will
+          // have, not with what it had.
+          synced = signature;
+          try {
+            await client.syncRecordContext(snapshot, path);
+          } catch (error) {
+            synced = null;
+            throw error;
+          }
+        }
         return original(...args);
       };
     }

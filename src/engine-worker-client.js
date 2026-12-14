@@ -49,6 +49,16 @@ const createDefaultWorker = () =>
 
 const createWorkerFromUrl = (workerUrl) => new Worker(workerUrl, { type: 'module' });
 
+// Replies about another scope of the record (the coordinator's backend): their state is that
+// scope's, never this engine's own (2026-12-13).
+const SCOPE_REPLIES = new Set([
+  'RECORD_EVALUATE_SCOPE',
+  'RECORD_INSPECT_HIDDEN',
+  'RECORD_CORRECT_HIDDEN',
+  'RECORD_PREPARE',
+  'RECORD_CHANGES',
+]);
+
 export class EngineWorkerClient {
   constructor({ onState, onWarning, onDiagnostics, createWorker, workerUrl } = {}) {
     if (typeof window === 'undefined' || typeof Worker === 'undefined') {
@@ -83,6 +93,13 @@ export class EngineWorkerClient {
     }
     this.state = null;
     this.stateVersion = 0;
+    // Whether the last reply carried this engine's own state, with nothing asked since: a read
+    // can then answer from it (2026-12-13). This holds because the worker changes its engine only
+    // while handling this client's messages, replying after: work it did after replying would
+    // need a reply (or a message) that clears this.
+    this.stateCurrent = false;
+    // Replies that cleared hidden values, which also changes the worker's copy of the record.
+    this.recordClears = 0;
     this.handleMessage = this.handleMessage.bind(this);
     this.worker.addEventListener('message', this.handleMessage);
   }
@@ -129,6 +146,8 @@ export class EngineWorkerClient {
     const pending = id ? this.pending.get(id) : null;
     if (pending) {
       this.pending.delete(id);
+      this.stateCurrent = false;
+      if (payload?.clearedFields?.length) this.recordClears += 1;
     }
 
     if (error) {
@@ -144,7 +163,11 @@ export class EngineWorkerClient {
       return;
     }
 
-    if (payload?.state && (!payload.scopeId || payload.scopeId === this.scopeId)) {
+    if (
+      payload?.state &&
+      !SCOPE_REPLIES.has(pending.action) &&
+      (!payload.scopeId || payload.scopeId === this.scopeId)
+    ) {
       //console.log('[form0-worker-client] state received');
       const incomingVersion = Number(payload.stateVersion || 0);
       const isStale =
@@ -156,6 +179,7 @@ export class EngineWorkerClient {
           this.stateVersion = incomingVersion;
         }
         this.state = payload.state;
+        this.stateCurrent = true;
         if (pending.retentionContext === this.getRetentionContext?.())
           this.onRetentionClears?.(payload.clearedFields || []);
         if (typeof this.onState === 'function') {
@@ -176,7 +200,12 @@ export class EngineWorkerClient {
     const id = this.nextId++;
     //console.log('[form0-worker-client] call', action, data);
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject, retentionContext: this.getRetentionContext?.() });
+      this.pending.set(id, {
+        action,
+        resolve,
+        reject,
+        retentionContext: this.getRetentionContext?.(),
+      });
       try {
         this.worker.postMessage({ id, action, payload: data });
       } catch (error) {
@@ -313,6 +342,7 @@ export class EngineWorkerClient {
 
   async readState() {
     await this.modeUpdate;
+    if (this.stateCurrent && this.pending.size === 0 && this.state) return this.state;
     const result = await this.call('READ_STATE');
     return result.state;
   }
