@@ -3373,5 +3373,12 @@ buries a wall with answers of its own asks first, "W7.1 inside W2" (core `84ceab
 `53cf3db`). Details: `building-plan-system-fields.md`, "From the hand test (2026-12-14)".
 
 Queued: G34, a question highlights on the canvas the walls and elements it names (the user: no one
-can tell which W7.1 or W2 is meant), to schedule with G33. Next: the answer sweep (harness only),
-then option b for the 0.035 case.
+can tell which W7.1 or W2 is meant), to schedule with G33.
+
+The answer sweep (harness `answer-sweep/`, 2026-12-14) replays item 3's operations with every wall
+side answered and checks each answer stays with its room. Found: an answer spread along a
+lengthened wall (finding 1), sides swapped on a wall copied at an angle (finding 2), and a stale
+"choose one value" question on sloped plans (finding 3). Finding 2 is fixed (core `4d9e0fe`);
+finding 1 too (core `90e7662`, docs `924b669`, hand-tested): a lengthened wall stops where another
+room's wall with different answers was (option b). Next: finding 3, then a wall a room shrinks off asks like a
+buried one instead of refusing. Details: `building-plan-system-fields.md`.

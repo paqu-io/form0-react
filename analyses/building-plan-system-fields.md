@@ -734,6 +734,28 @@ From the hand test (2026-12-14):
   from the rooms on its piece (its row of the room the source's side +1 faced), not inherited
   across the angle, where rounding decided the sides about half the time.
 
+  Finding 1, done (2026-12-14, hand-tested, committed, core `90e7662`, docs `924b669`): a row
+  whose edge an edit lengthens follows its end (the span remap marks the stretch it gained, and so
+  does a corner drag), but where that stretch lies against another room's wall that was there before and the
+  two walls don't answer alike (the rejoin rule's comparison, each side as it faces), that wall
+  continues over it and the row stops there (`derive/lengthened-rows.js`). Decided (the user):
+  only when the answers differ (b); walls that answer alike keep today's result. An entry return
+  is left alone. In the example: Room 2's side of W5 answered Tiles, the Bedroom widened 1 m
+  under Room 2: W3.1 stays without a finish (before, Tiles spread over all of it) and the metre
+  between the rooms is W5.1, Tiles on Room 2's side. Accepted with (b): in the reconciliation test
+  "south-junction contact protects physical inspection records", the shared wall's record no
+  longer spreads; the stretch becomes W8.2, which turns interior and asks about its thickness
+  (`ask`), and with records on both walls the split copies W8's to the piece instead of refusing.
+  Also fixed (found by the sweep, op 476): a buried wall that no single wall's material covers (a
+  corner) was said to lie "inside W1", a far wall; now "inside other walls" (core `fdc0db5`). Sweep:
+  answers spread 108 → 0 (one side per room) and 70 → 2 (every side; both a jog's copy, agreed);
+  choose-one questions 98 → 16. Item 3's replay: 4 operations differ, each where the wall there
+  has an explicit thickness the lengthened one doesn't.
+
+  Next, in order (2026-12-14): finding 3 (the stale choose-one
+  question on sloped plans, with the 4 drags refused only then); a wall a room shrinks off asks
+  like a buried one; then G34 with G33.
+
 - The path collapses by width, the same for every list (an observation's: "Floors › … ›
   Observations › this entry" at 1400 px); the user's retest was fine. At 700 px it keeps the
   first part, cut, against Cancel, instead of dropping to the last two.
