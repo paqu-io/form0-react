@@ -3380,7 +3380,25 @@ side answered and checks each answer stays with its room. Found: an answer sprea
 lengthened wall (finding 1), sides swapped on a wall copied at an angle (finding 2), and a stale
 "choose one value" question on sloped plans (finding 3). Finding 2 is fixed (core `4d9e0fe`);
 finding 1 too (core `90e7662`, docs `924b669`, hand-tested): a lengthened wall stops where another
-room's wall with different answers was (option b). Next (proposed): the required asterisk in red, the pills
+room's wall with different answers was (option b). Next: the required asterisk in red (done, below), the pills
 (G35: decided 2026-12-14, no chip for an own answer and parallel tag wording; it had fallen off the
 queue), finding 3, then a wall a room shrinks off asks like a buried one instead of refusing.
 Details: `building-plan-system-fields.md`.
+
+### The required asterisk in red (2026-12-14, hand-tested, committed)
+
+Asked by the user: a required field's asterisk in red on web, mobile and the CLI preview, a red
+the palette already has, not a destructive one. The palette has one red, `error` (#c4291c light,
+#ff8f80 dark), used for validation and for danger buttons alike. Decided: that red, the one a
+required field turns when left empty (5.7:1 on white; a softer shade mixed from it would fall to
+about 3.5:1); the CLI preview its own validation red (#e74c3c). Only the colour changes: the
+asterisk is its own span (web, CLI preview) or nested Text (mobile), and the label's text and the
+control's accessible name still read "… *". Web `field-renderer.jsx` (`requiredMark`); mobile
+`field-renderer.jsx` (both labels); CLI preview `dom-utils.js` `setFieldLabelText`, used by
+`form-renderer.js` and `form-state-manager.js`, `.required-mark` in `style.css`. Tests: web
+`required-mark.test.jsx` (fails on HEAD), mobile fixture `required-mark.fixture.jsx`, CLI's
+required-label tests on a DOM-like label (`tests/helpers/label-element.js`). Checks: web 675,
+mobile 197 and its fixtures 73 of 74 (the known "Rooms 2"), CLI 337; colours read on the three
+pages, light and dark (harness `form0-required-mark-20261214/`). Committed: web `409849b`, mobile
+`22acce0`, CLI `d4caff5`, docs `4237616` (the theming pages: the `error` color also marks the
+asterisk). Next: the pills (G35), aligned first.

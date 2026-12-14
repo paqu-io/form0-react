@@ -752,8 +752,8 @@ From the hand test (2026-12-14):
   choose-one questions 98 → 16. Item 3's replay: 4 operations differ, each where the wall there
   has an explicit thickness the lengthened one doesn't.
 
-  Next, in order (2026-12-14 evening, proposed): the required asterisk in red (decided: the
-  palette's `error` red, the CLI preview's own validation red); the pills (G35, below); finding 3
+  Next, in order (2026-12-14 evening): the required asterisk in red, done (web `409849b`, mobile
+  `22acce0`, CLI `d4caff5`, docs `4237616`); the pills (G35, below); finding 3
   (the stale choose-one question on sloped plans, with the 4 drags refused only then); a wall a
   room shrinks off asks like a buried one; then G34 with G33.
 
