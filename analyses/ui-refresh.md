@@ -3344,3 +3344,22 @@ exporter's for now; Three.js on the web; mobile the same after step 5's geometry
 After door swing and the diagonals; before or after step 5, decided then. Decisions 3D1 to 3D5,
 the points to settle and units 3D-0 to 3D-5 in `building-plan-ui.md` ("3D view: approach and
 units").
+
+### Entries full screen from the template's modal and drawer (2026-12-14, hand-tested, committed)
+
+From the survey's hand test: starting in the Modal or Spotlight, a plan's floor and room entries
+were smaller than on the standard page, and a wheel over one scrolled the modal behind it too.
+The template's modal box was centred with `translate` and its drawer had `will-change:
+transform`, and either one holds `position: fixed` descendants (the entries, portalled into the
+form's root) to that box. Template `428d097`: the modal is centred with margins, the drawer's
+`will-change` is `auto`, both are 90vw wide (were 60 and 55; the drawer's Floors list stays beside
+its canvas down to 1280 px), and the modal fades in over 120 ms with no zoom. form0-react
+`a48edf1`: a console warning, once per page, naming the element and declaration that holds an
+entry (a hint only; hosts differ), and entries fade in over 120 ms (opacity), none under reduced
+motion. Docs `84f406e`: Placement, four languages. Measurements and probes in the harness,
+`step6-modal/`.
+
+Left: the template modal's fade runs while its form mounts, so the form fills it about 0.3 s
+later all at once, and an entry appears about 0.4 s after its click. The user, 2026-12-14: maybe a
+loading state later. Recommended then: first shorten the mount (worker mode's round trips), then a
+loading state shown only after a short delay, so a fast opening shows none.
