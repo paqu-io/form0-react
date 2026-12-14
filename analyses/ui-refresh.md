@@ -3363,3 +3363,15 @@ Left: the template modal's fade runs while its form mounts, so the form fills it
 later all at once, and an entry appears about 0.4 s after its click. The user, 2026-12-14: maybe a
 loading state later. Recommended then: first shorten the mount (worker mode's round trips), then a
 loading state shown only after a short delay, so a fast opening shows none.
+
+### Step 6: a wall side's answers follow its room; buried walls ask (2026-12-14, hand-tested, committed)
+
+From the survey's hand test. A side's own answers stay with the room it faced: a side that comes to
+face another room or the outside starts from its defaults (core `f5b98e3`, docs `16a7c05`). A
+stretch left inside other walls is judged by its room's answers (core `df090bf`), and an edit that
+buries a wall with answers of its own asks first, "W7.1 inside W2" (core `84ceab3`, docs
+`53cf3db`). Details: `building-plan-system-fields.md`, "From the hand test (2026-12-14)".
+
+Queued: G34, a question highlights on the canvas the walls and elements it names (the user: no one
+can tell which W7.1 or W2 is meant), to schedule with G33. Next: the answer sweep (harness only),
+then option b for the 0.035 case.

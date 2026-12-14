@@ -683,11 +683,29 @@ From the hand test (2026-12-14):
   the cap test use the link so far; joins, rejoins, division copies (by sign) and the corner block
   (`end-situations.js`, by answers) don't. The corpus and the replay compare wall structure, not
   side answers, and the corpus floors carry almost none: the hand test found each one.
+  Point 2, done (hand-tested, committed, core `84ceab3`, docs `53cf3db`): only when the edit
+  buries the stretch (a side faced
+  another room before; one already outside stays a wall, C2), the stretch is a cap all the same
+  and the session asks first ("W7.1 inside W2": "After this edit, W7.1 lies inside W2 and is no
+  longer a wall of its own. Its own answers go with it: Surface finish on Bathroom's side:
+  Wallpaper."; "W7.1 removed, with its Wallpaper" / "Keep the previous layout"). Core only
+  (`derive/caps.js` `lostCapAnswers`, `write-back.js` `buried`, `buried-walls-question.js`,
+  `session.js`); hosts show it through the shared question path. Docs: Containers. From the hand
+  test (the user): the question names W7.1 and W2, but nothing on the canvas shows which walls
+  they are; queued as G34 (switch triage): a question highlights the walls and elements it names.
+
+  The 0.035 case (2026-12-14): without the Bedroom, widening the Living room grows its last edge
+  over the strip, the strip's copy of W7 joins W3.1 on one piece and `mergeWallSides` gives W3.1's
+  unanswered Bathroom side 0.035; with it, the edge gets a corner at 5.12 and the strip stays its
+  own wall. Decided (the user): option b, in the sweep unit: a lengthened edge always gets a
+  corner where another room's wall began, so the rejoin rule decides.
+
   Decided (the user): after point 2, an answer sweep, harness only. Every side of every corpus
   floor gets a unique answer naming its room; item 3's operations are replayed; after each, every
   answer must be on a side facing the room it names (or have faced the outside: rule 2), or have
-  been removed by a rule (the reset) or a question. What it finds goes through one shared helper
-  (the room a side faced and faces), not a fix per step.
+  been removed by a rule (the reset) or a question. And an extent check: on a room line the edit
+  didn't lengthen, an answer must not come to cover more of it (the 0.035 case). What it finds
+  goes through one shared helper (the room a side faced and faces), not a fix per step.
 
 - The path collapses by width, the same for every list (an observation's: "Floors › … ›
   Observations › this entry" at 1400 px); the user's retest was fine. At 700 px it keeps the
