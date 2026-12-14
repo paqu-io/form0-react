@@ -619,22 +619,27 @@ template `6f37321`, CLI `54f4646`, mobile `50d1077`, mobile template `5d570ae`, 
 - Docs: "Your fields on walls: room side, whole wall and defaults from above" (Containers, four
   languages).
 
-From the hand test, for later (2026-12-14):
+From the hand test (2026-12-14):
 
+- "This record has unsaved changes" with nothing changed: found and fixed (web `86f50ac`). An
+  untouched floor counted its rooms' calculated "Finish to order" (not in the record it opened
+  with) as an edit: what only the engine writes is no longer compared. And a click by a door's
+  edge, with no drag, resized the door (the edge went to the pointer): an edge now changes only
+  once dragged, by how far the pointer moved. Mobile compares an entry with a plain deep equal
+  (no display-state or empty-value rules either): with step 5.
 - Widening the Living room to 5.5 m on its **bottom** side gave W3.2 beside W3.1: the side's start
   (T3) is its right corner, so the room grows left, past the Bedroom; W3.2 has the outside beyond
   it (0.30 m) and W3.1 the Bedroom (0.12 m), so they stay two walls (`rejoinAutomaticPieces`:
-  same rooms, width and answers). On the top side the left corner stays and the room grows right:
-  W3 and W7.1, apart because W7.1 keeps W7's side finishes, the Kitchen's Paint now on the side
-  facing the Living room. Open: whether a side's default kept end should read the same on
-  opposite sides, and whether a side's answers stay when the side comes to face another room.
-- "Discard changes?" on a breadcrumb from an unchanged wall back to its room: not reproduced
-  (every wall of the four rooms, from the list and by double-click, the room's and the Rooms
-  breadcrumb, after a typed width, after focusing a field; workers and main thread). Needs the
-  user's steps.
+  same rooms, width and answers). On the top side the room grows right: W3 and W7.1, apart
+  because W7.1 keeps W7's side answers: Tiles on the Bathroom's side (W3's has none, which alone
+  keeps them apart) and the Kitchen's Paint, now on the side facing the Living room. **To decide
+  first in the next round** (the user asked whether a room side's answer should do that): a
+  piece's room-side answers (`wall_face`) following it to a room that never gave them.
+  Recommended: they don't; the side starts from its defaults, as a new side would, and the
+  whole-wall answers stay (the wall is the same). Not chosen yet: keep them (today), or ask.
 - The path collapses by width, the same for every list (an observation's: "Floors › … ›
-  Observations › this entry" at 1400 px). At 700 px it keeps the first part, cut ("Floo… › … ›
-  Observatio…"), against Cancel, instead of dropping to the last two.
+  Observations › this entry" at 1400 px); the user's retest was fine. At 700 px it keeps the
+  first part, cut, against Cancel, instead of dropping to the last two.
 - The mobile template has the survey's example record, unwired (step 5); its review doc,
   synced word for word, already describes the example start.
 
