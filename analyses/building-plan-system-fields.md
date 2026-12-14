@@ -632,11 +632,31 @@ From the hand test (2026-12-14):
   it (0.30 m) and W3.1 the Bedroom (0.12 m), so they stay two walls (`rejoinAutomaticPieces`:
   same rooms, width and answers). On the top side the room grows right: W3 and W7.1, apart
   because W7.1 keeps W7's side answers: Tiles on the Bathroom's side (W3's has none, which alone
-  keeps them apart) and the Kitchen's Paint, now on the side facing the Living room. **To decide
-  first in the next round** (the user asked whether a room side's answer should do that): a
-  piece's room-side answers (`wall_face`) following it to a room that never gave them.
-  Recommended: they don't; the side starts from its defaults, as a new side would, and the
-  whole-wall answers stay (the wall is the same). Not chosen yet: keep them (today), or ask.
+  keeps them apart) and the Kitchen's Paint, now on the side facing the Living room.
+
+  Decided (the user, 2026-12-14): a side's own answers (`wall_face`: the system plaster fields and
+  the author's fields on a room side, their rows included) follow its room, not the piece.
+  1. A side that goes from one room to another starts from its defaults.
+  2. A side that goes from the outside to a room keeps its answers (already the rule, core test
+     `building-plan-v2.test.js`, docs Containers).
+  3. A side that goes from a room to the outside starts from its defaults.
+  4. First, its own commit: a side kept on the wrong room.
+
+  The whole-wall answers stay (the wall is the same). With the reset simulated (keys deleted),
+  inside the Living room's entry, widening to 5.5 m and narrowing back joins W7.1 to W7 again:
+  `mergeWallSides` doesn't take deleted keys as conflicting, and the wrongly worded question about
+  W7.1 ("Bathroom: Wallpaper / Kitchen: Paint") doesn't come up. Outside an entry, narrowing back
+  leaves the Kitchen 5.62 m and W2 0.62 m (the shared wall's `widen` policy, as decided). Harness
+  `step6-side-answers/`.
+
+  Point 4, done (hand-tested, committed, core `4c441ca`): removing a wall's reference room, or
+  narrowing it off a piece, gave its side +1 to the new reference room, so the Bathroom's W7
+  showed the Kitchen's Paint as its own room side. The wall's basis came from its reference row,
+  which was gone. An anchor now keeps the side its row was on, and a wall with no reference row
+  takes its direction from another room's row and side. Checks: core 1084 of 1084, the 800-floor
+  corpus and item 3's 351 operations unchanged, the web, mobile, CLI, template and IFC suites.
+  Next: points 1 and 3.
+
 - The path collapses by width, the same for every list (an observation's: "Floors › … ›
   Observations › this entry" at 1400 px); the user's retest was fine. At 700 px it keeps the
   first part, cut, against Cancel, instead of dropping to the last two.
