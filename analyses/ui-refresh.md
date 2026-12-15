@@ -3402,3 +3402,18 @@ mobile 197 and its fixtures 73 of 74 (the known "Rooms 2"), CLI 337; colours rea
 pages, light and dark (harness `form0-required-mark-20261214/`). Committed: web `409849b`, mobile
 `22acce0`, CLI `d4caff5`, docs `4237616` (the theming pages: the `error` color also marks the
 asterisk). Next: the pills (G35), aligned first.
+
+### The pills (G35, 2026-12-15, hand-tested, committed)
+
+A plan field's tag after its label and the chip inside it read as two approaches: an own-answer
+chip ("This side", "This wall") repeated the tag, "This side" meant two things, "Exterior" and
+the sources were English only, Shared wall was blue and tags were in capitals; mobile and the CLI
+had drifted to their own words. Aligned with a mockup (style C): tags plain muted text in pairs
+(Room side / Exterior side, This side / Other side, Whole wall / Shared wall, its icon and a
+dotted underline opening its note); inside the field only the inherited source (Floor, Room,
+Wall or Form default, kept on empty fields) with its link icon, or Reset; no chip for an answer
+with nothing behind it; fr/it/es words with short source labels. The choice and words moved
+into core (`presentation.fieldTag`, `fieldSource`, `fieldNote`); the three renderers place them
+alike (the user, at the hand test: web, mobile and the CLI aligned). Details and checks:
+`building-plan-system-fields.md` (G35). Committed: core `768958f`, web `d832ee1`, mobile
+`172f974`, CLI `960fac6` and the CLI's calculated-value fix `cd85974`, docs `27f9908`.
