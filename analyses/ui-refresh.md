@@ -3380,9 +3380,10 @@ side answered and checks each answer stays with its room. Found: an answer sprea
 lengthened wall (finding 1), sides swapped on a wall copied at an angle (finding 2), and a stale
 "choose one value" question on sloped plans (finding 3). Finding 2 is fixed (core `4d9e0fe`);
 finding 1 too (core `90e7662`, docs `924b669`, hand-tested): a lengthened wall stops where another
-room's wall with different answers was (option b). Next: the required asterisk in red (done, below), the pills
-(G35: decided 2026-12-14, no chip for an own answer and parallel tag wording; it had fallen off the
-queue), finding 3, then a wall a room shrinks off asks like a buried one instead of refusing.
+room's wall with different answers was (option b). Then the required asterisk in red (done, below), the pills
+(G35, done, below), and finding 3 (done, core `2793075`: straightening a sloped shared wall puts
+the walls back as they were instead of leaving a sliver that asked a choose-one question). Next:
+a wall a room shrinks off asks like a buried one instead of refusing.
 Details: `building-plan-system-fields.md`.
 
 ### The required asterisk in red (2026-12-14, hand-tested, committed)

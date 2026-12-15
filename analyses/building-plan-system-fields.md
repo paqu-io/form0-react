@@ -752,9 +752,22 @@ From the hand test (2026-12-14):
   choose-one questions 98 → 16. Item 3's replay: 4 operations differ, each where the wall there
   has an explicit thickness the lengthened one doesn't.
 
+  Finding 3, done (2026-12-15, committed, core `2793075`): straightening a sloped shared
+  wall left a sliver of wall (the wall's width times the angle: 8 mm in the sweep, about 8 cm for
+  a steep slope) that both walls claimed, so the edit asked which answer applied to it, or named
+  a wall the plan no longer had and answering failed as stale. The slope bends the line across
+  (Room 1's under a dragged Room 2) where its turned line crosses the old one; straightening
+  carried that bend round Room 2's fixed corner, a mitre's length past where it began. Now the
+  bend's end goes back across from the turn's pivot (`derive/turn-ends.js`): the walls come back
+  as before the slope with every answer in place, and nothing is asked. Sweep (every side):
+  stale 12 → 0, choose-one questions 16 → 0; item 3's replay unchanged. Decided (the user): the
+  sliver fix only; the write-back guard first tried (drop a join choice whose wall the rejoin
+  folds away) is dropped, as nothing reaches it once the sliver no longer forms. The 4 clearance refusals are a room shrinking off a wall
+  with its own answer: queue item 3.
+
   Next, in order (2026-12-14 evening): the required asterisk in red, done (web `409849b`, mobile
-  `22acce0`, CLI `d4caff5`, docs `4237616`); the pills (G35, below); finding 3
-  (the stale choose-one question on sloped plans, with the 4 drags refused only then); a wall a
+  `22acce0`, CLI `d4caff5`, docs `4237616`); the pills (G35, below), done; finding 3,
+  fixed (above); a wall a
   room shrinks off asks like a buried one; then G34 with G33.
 
 - The tags and pills of a plan field (G35), asked at the hand test: what "Room side", "Whole
