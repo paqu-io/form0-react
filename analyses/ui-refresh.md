@@ -3383,7 +3383,11 @@ finding 1 too (core `90e7662`, docs `924b669`, hand-tested): a lengthened wall s
 room's wall with different answers was (option b). Then the required asterisk in red (done, below), the pills
 (G35, done, below), and finding 3 (done, core `2793075`: straightening a sloped shared wall puts
 the walls back as they were instead of leaving a sliver that asked a choose-one question). Next:
-a wall a room shrinks off asks like a buried one instead of refusing.
+a wall a room shrinks off asks like a buried one instead of refusing. Aligned 2026-12-15: every
+such refusal asks ("W3 no longer in the plan": "W3 removed, with its Wallpaper" / "Keep the
+previous layout"), closing jog returns included; the 4 clearance refusals the sweep found beside it
+are a slit, rightly refused, left as they are. Done 2026-12-15 (core `39dbd0c`, docs
+`2043eaf`).
 Details: `building-plan-system-fields.md`.
 
 ### The required asterisk in red (2026-12-14, hand-tested, committed)

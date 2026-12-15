@@ -768,7 +768,48 @@ From the hand test (2026-12-14):
   Next, in order (2026-12-14 evening): the required asterisk in red, done (web `409849b`, mobile
   `22acce0`, CLI `d4caff5`, docs `4237616`); the pills (G35, below), done; finding 3,
   fixed (above); a wall a
-  room shrinks off asks like a buried one; then G34 with G33.
+  room shrinks off asks like a buried one, done (below); then G34 with G33.
+
+  A wall a room shrinks off asks (queue item 1), aligned 2026-12-15 (harness `shrunk-off/`). Today
+  `retireSubjects` refuses a wall left with no piece when it has answers or records of its own
+  and no same-answer survivor (`wall_retirement_conflict`: "Reset or remove them in its entry
+  first"); its only site. Decided (the user, 2026-12-15, "ok for all as you recommend"):
+  1. Every such refusal asks instead, not only a room shrinking off: also a closing jog's return
+     with its own height or note and a step's changed finish (reverses G7's "keeps what is its own
+     by refusing", I3 b). Nothing that applied silently before starts asking; what it holds is
+     listed, an automatic piece's stored thickness included. Openings keep their own removal
+     review; `remove_room` never gets there.
+  2. Wording (English until G33): one wall, title "W3 no longer in the plan", message "After this
+     edit, W3 is no longer part of the plan. Its own answers go with it: Surface finish on Living
+     room's side: Wallpaper.", buttons "W3 removed, with its Wallpaper" / "Keep the previous
+     layout". Listed: the whole wall's answers, each side's worded by the room it faced (or "on
+     the outside"), records. Several: "Walls no longer in the plan", "W3 and W3.1 removed, with
+     their answers". With a buried wall: one question, "Walls removed by this edit", a clause per
+     wall. G34 will need the removed wall drawn (the candidate has none).
+  3. Core rename: the write-back's `buried` becomes `removedWalls` (`reason: 'inside' | 'gone'`),
+     `buried-walls-question.js` becomes `removed-walls-question.js`, the decision `remove-walls`.
+  4. The re-derive after a "choose one value" answer (`reconcilePrepared`) still refuses when it
+     would newly remove a wall with answers (a guard; not seen reached).
+  The 4 clearance refusals (ops 295, 325, 355, 385) are not this: with W3.2's and W8.2's room-2
+  sides answered, W3.2's answer keeps its stretch a wall, room 2 keeps a 0.2 m notch its jog's
+  wall fills, and W8.2, outside before (C2), stays a wall by its answer: two of room 2's walls on
+  the same material, rightly refused as a slit. Only W8.2 answered is this unit's case. Left as
+  they are (the user).
+
+  Done 2026-12-15, after the user's hand test on web, mobile and the CLI preview (core
+  `39dbd0c`, docs `2043eaf`): `retireSubjects` lists the
+  wall with all it holds (`caps.js` `heldWallAnswers`) and retires it; the write-back returns
+  `removedWalls` (buried, then gone); `removed-walls-question.js` words one, several or mixed;
+  the session asks first, as for a buried wall. Tests: `building-plan-removed-walls.test.js` (4),
+  the mixed case in `building-plan-cap-answers.test.js`, and the tests that expected the
+  refusal, in six files (G7's returns, a step's finish, a contracting piece's material or
+  records, the write-back alone, an older jog test and a reconciliation test) now expect the
+  question. Checks: core
+  1117 of 1117; sweeps: the refusals 83 and 147 all ask and apply, nothing else changed, except
+  one run (op 512, every side) now refused as a slit, which it already is on HEAD with fewer
+  sides answered (the retirement refusal came first); item 3's replay unchanged; web 674, mobile
+  197, fixtures 75 of 76, CLI 344, template 25, IFC 5. On a test page: the question, Keep and
+  Remove (harness `shrunk-off/`).
 
 - The tags and pills of a plan field (G35), asked at the hand test: what "Room side", "Whole
   wall" and "Exterior" mean against what shows inside a field ("This side", Reset, "Floor/Room
