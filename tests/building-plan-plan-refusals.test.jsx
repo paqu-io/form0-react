@@ -149,7 +149,8 @@ it("a refused typed value is its field's error, and Save stops on it", async () 
   fireEvent.change(underside(), { target: { value: '2.4' } });
   fireEvent.blur(underside());
   await waitFor(() => expect(underside().getAttribute('aria-invalid')).toBeNull());
-  await waitFor(() => expect(source()).toBe('override'));
+  // Set on the row with the floor's behind it: Reset in the source's place (G35).
+  await waitFor(() => expect(source()).toBe('reset'));
   fireEvent.click(save());
   await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(3));
 });

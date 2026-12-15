@@ -1319,17 +1319,14 @@ export const inputAdornmentLead = style({
 });
 globalStyle(`${inputAdorned}[data-adornment="locked"] > ${input}`, { paddingRight: '2.25rem' });
 
-// Building plan fields: where the field sits ("Room side") and where its value comes from.
+// Building plan fields: where the field sits ("Room side"), as plain muted words after the label
+// (G35, style C, 2026-12-15); pills only inside the field, for where its value comes from.
 export const labelTag = style({
   flexShrink: 0,
-  padding: '0.0625rem 0.375rem',
-  borderRadius: '0.3rem',
-  background: derived.fillPress,
   color: derived.muted,
-  fontSize: '0.66rem',
-  fontWeight: 600,
-  letterSpacing: '0.04em',
-  textTransform: 'uppercase',
+  fontSize: '0.75rem',
+  fontWeight: 500,
+  lineHeight: 1.3,
   whiteSpace: 'nowrap',
 });
 
@@ -1354,7 +1351,6 @@ const sourceChipBase = {
   alignItems: 'center',
   gap: '0.3rem',
   height: '1.5rem',
-  maxWidth: '9rem',
   padding: '0 0.5rem',
   borderRadius: '0.3rem',
   fontFamily: vars.fontFamily.base,
@@ -1393,7 +1389,10 @@ export const sourceResetButton = style({
   },
 });
 
-globalStyle(`${inputAdorned}[data-adornment="source"] > ${input}`, { paddingRight: '9.75rem' });
+// Room for the source by its label's length (`--source-chars`): generous for the chip's size.
+globalStyle(`${inputAdorned}[data-adornment="source"] > ${input}`, {
+  paddingRight: 'calc(var(--source-chars, 13) * 0.44rem + 2.5rem)',
+});
 // An inherited value reads as linked, not typed: dashed outline, muted text, until edited.
 globalStyle(`${inputAdorned}[data-source="inherit"] > ${input}:not(:focus):not(:disabled)`, {
   borderStyle: 'dashed',

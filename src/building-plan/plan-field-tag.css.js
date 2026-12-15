@@ -5,18 +5,22 @@ import { control, derived } from '../theme-derived.css.js';
 
 export const root = style({ position: 'relative', display: 'inline-flex', flexShrink: 0 });
 
-// Over the field's tag style: tinted, with its icon, as a button.
+// Over the field's tag style: the same muted words with its icon and a dotted underline, as a
+// button (G35, style C, 2026-12-15; it was tinted blue).
 export const shared = style({
   display: 'inline-flex',
   alignItems: 'center',
   gap: '4px',
-  border: '1px solid transparent',
-  background: derived.primarySoft,
-  color: vars.color.primary,
+  padding: 0,
+  border: 0,
+  borderRadius: '2px',
+  background: 'transparent',
   fontFamily: vars.fontFamily.base,
+  textDecoration: 'underline dotted',
+  textUnderlineOffset: '3px',
   cursor: 'pointer',
   selectors: {
-    '&[aria-expanded="true"]': { borderColor: vars.color.primary },
+    '&:hover, &[aria-expanded="true"]': { color: vars.color.foreground },
     '&:focus-visible': { outline: control.focusOutline, outlineOffset: '2px' },
   },
 });

@@ -210,18 +210,14 @@ describe('outside copies', () => {
       path: findings[1].idPath,
       dataName: 'finish_outside',
       outside: true,
-      freeWall: false,
     });
     states('finish_outside', wallPath);
     expect(made).toEqual([{ floors: record.repeatable.floors }]);
-    // A free wall's row: both its sides face its room.
+    // A free wall's row: core's state says so (G35, 2026-12-15).
     const free = planSideStates({
       metadata: sided,
       record,
-      createEditor: () => ({
-        fieldState: () => ({ opposite: true }),
-        resolveRow: () => ({ model: { freePath: [] } }),
-      }),
+      createEditor: () => ({ fieldState: () => ({ opposite: true, freeWall: true }) }),
     });
     expect(free('finish_outside', wallPath)).toEqual({ opposite: true, freeWall: true });
     // A plan without outside copies makes no editor.

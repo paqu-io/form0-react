@@ -50,11 +50,6 @@ import {
   planRefusalIssues,
   withPlanRefusals,
 } from './building-plan/plan-refusals.js';
-import {
-  buildingPlanFieldNote,
-  buildingPlanFieldTag,
-  buildingPlanSourceLabel,
-} from './building-plan/field-tag.js';
 import { PLAN_WIDE_WIDTH } from './building-plan/plan-width.js';
 import { BuildingPlanCanvasHost } from './building-plan/canvas-host.jsx';
 import {
@@ -1073,59 +1068,60 @@ function buildSectionHierarchy(elements = [], resolveRepeatableKey, isVisible = 
   return { sectionTree, sectionMetadata: metadata, fieldToSectionPath: fieldPathMap };
 }
 
-// Whether a plan entry's row is a free wall, one standing in its room (its model has a free path).
-function isFreeWallRow(planContext) {
-  try {
-    return Array.isArray(planContext?.editor.resolveRow(planContext.path)?.model?.freePath);
-  } catch {
-    return false;
-  }
-}
-
-// In the validation lists, only the outside copy of a wall field is tagged ("Finish ·
-// Exterior"): it has the same label as the face's own field, and the lists show no other tag.
-function buildingPlanSideTag(propertyState, isFreeWall) {
+// In the validation lists, only the outside copy of a wall field is tagged ("Finish · Exterior
+// side"): it has the same label as the face's own field, and the lists show no other tag.
+function buildingPlanSideTag(propertyState, presentation) {
   return propertyState?.outside || propertyState?.opposite
-    ? buildingPlanFieldTag(propertyState, isFreeWall)
+    ? presentation.fieldTag(propertyState)
     : null;
 }
 
 // The side tags of the root form's findings, read through an editor of each plan.
-function buildingPlanFindingTags(metadata, record, locale) {
+function buildingPlanFindingTags(metadata, record, presentation) {
   const states = planSideStates({
     metadata,
     record,
     createEditor: (meta, repeatable) =>
-      createBuildingPlanEditor({ meta, locale, record: { values: {}, repeatable } }),
+      createBuildingPlanEditor({
+        meta,
+        locale: presentation.locale,
+        record: { values: {}, repeatable },
+      }),
   });
-  return (dataName, instancePath) => {
-    const state = states(dataName, instancePath);
-    return buildingPlanSideTag(state, () => state?.freeWall === true);
-  };
+  return (dataName, instancePath) =>
+    buildingPlanSideTag(states(dataName, instancePath), presentation);
 }
 
 // How a building plan field presents its position and the source of its value: a tag after
-// the label, and inside the control either the source or the reset button. A value the plan
-// refused shows neither (2026-11-25): the source is the plan's, not the typed value's, and Reset
-// only ever returns an inherited value.
-function buildingPlanFieldPresentation(propertyState, readOnly, controller, refused = false) {
+// the label, and inside the control the inherited source or the reset button, as core words them
+// in the plan's language (`presentation.fieldTag`, `fieldSource`, `fieldNote`, G35). A value the
+// plan refused shows no source (2026-11-25): the source is the plan's, not the typed value's,
+// and Reset only ever returns an inherited value.
+function buildingPlanFieldPresentation(
+  propertyState,
+  readOnly,
+  controller,
+  presentation,
+  refused = false
+) {
   if (!propertyState) return null;
-  const isFreeWall = () => isFreeWallRow(controller?.buildingPlan);
-  const labelTag = buildingPlanFieldTag(propertyState, isFreeWall);
-  if (!propertyState.source) return labelTag ? { labelTag } : null;
-  // A shared wall's whole-wall field: the note its tag opens (`field-tag.js`).
-  const labelTagNote = buildingPlanFieldNote(propertyState, isFreeWall);
-  if (refused) return { labelTag, labelTagNote };
-  const { mode, scope } = propertyState.source;
-  const canReset = propertyState.inheritable && mode === 'override' && !readOnly;
+  const labelTag = presentation.fieldTag(propertyState);
+  // A shared wall's whole-wall field: the note its tag opens.
+  const labelTagNote = presentation.fieldNote(propertyState);
+  const source = refused ? null : presentation.fieldSource(propertyState, { readOnly });
+  if (!labelTag && !source) return null;
   return {
     labelTag,
     labelTagNote,
-    sourceMode: mode === 'inherit' ? 'inherit' : 'override',
-    sourceLabel: buildingPlanSourceLabel(scope),
-    onResetSource: canReset
-      ? () => controller.resetBuildingPlanProperty(propertyState.dataName)
-      : null,
+    ...(source && {
+      sourceMode: source.mode,
+      sourceLabel: source.label,
+      sourceDescription: source.description,
+      onResetSource:
+        source.mode === 'reset'
+          ? () => controller.resetBuildingPlanProperty(propertyState.dataName)
+          : null,
+    }),
   };
 }
 
@@ -3116,7 +3112,7 @@ function FormRendererContent({
               fieldTag: buildingPlanFindingTags(
                 buildingPlanMeta,
                 recordCoordinator?.capture(),
-                buildingPlanPresentation.locale
+                buildingPlanPresentation
               ),
             }
           )
@@ -5641,7 +5637,7 @@ function RepeatableEntryModal({
                 try {
                   return buildingPlanSideTag(
                     context.editor.fieldState(context.path, dataName),
-                    () => isFreeWallRow(context)
+                    modalPresentation
                   );
                 } catch {
                   return null;
@@ -7077,6 +7073,8 @@ function RepeatableEntryForm({
   submitCount = 0,
   registerFieldNode = () => {},
 }) {
+  // The plan's words for its fields' tags and sources, in its language.
+  const presentation = useBuildingPlanPresentation();
   if (!Array.isArray(elements) || elements.length === 0) {
     return null;
   }
@@ -7431,6 +7429,7 @@ function RepeatableEntryForm({
             propertyState,
             fieldReadOnly,
             controller,
+            presentation,
             Boolean(state.refused?.[dataName])
           )}
           field={shownField}

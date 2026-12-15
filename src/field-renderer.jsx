@@ -36,11 +36,13 @@ const FieldRendererBase = React.forwardRef(function FieldRenderer(
     storeMode = 'snapshot',
     showError = true,
     // Building plan fields only. All optional and presentational.
+    // Words from core's presentation, in the plan's language (G35, 2026-12-15).
     labelTag = null, // where the field sits, e.g. "Room side"
     labelTagNote = null, // { title, body }: the tag opens it (a shared wall's whole-wall field)
-    sourceMode = null, // 'inherit' | 'override'
-    sourceLabel = null, // e.g. "Floor default" or "This wall"
-    onResetSource = null, // present when an overridden value can return to the inherited one
+    sourceMode = null, // 'inherit' (the source, e.g. "Floor default") | 'reset' (Reset)
+    sourceLabel = null, // the source's name, or Reset's
+    sourceDescription = null, // e.g. "Inherited: Floor default", "Reset to inheritance"
+    onResetSource = null, // returns an overridden value to the inherited one
   },
   ref
 ) {
@@ -227,28 +229,27 @@ const FieldRendererBase = React.forwardRef(function FieldRenderer(
     return controls;
   };
 
-  // Where a building plan value comes from. Inherited: a tag naming the source. Set here: the
-  // same place holds the button that returns it to the inherited value.
-  const sourceNode = !sourceMode ? null : sourceMode === 'override' && onResetSource ? (
-    <button
-      type="button"
-      className={styles.sourceResetButton}
-      onClick={onResetSource}
-      aria-label="Reset to inheritance"
-      title="Reset to inheritance"
-    >
-      <RotateCcw size={12} strokeWidth={2} aria-hidden="true" />
-      Reset
-    </button>
-  ) : (
-    <span
-      className={styles.sourceChip}
-      title={`${sourceMode === 'inherit' ? 'Inherited from' : 'Set on'} ${String(sourceLabel || '').toLowerCase()}`}
-    >
-      {sourceMode === 'inherit' ? <Link2 size={12} strokeWidth={2} aria-hidden="true" /> : null}
-      {sourceLabel}
-    </span>
-  );
+  // Where a building plan value comes from, only where it isn't obvious (G35): an inherited
+  // value names its source; a value set here with one behind it holds the button that returns
+  // it. A value set here with nothing behind it shows nothing, as an ordinary field.
+  const sourceNode =
+    sourceMode === 'reset' && onResetSource ? (
+      <button
+        type="button"
+        className={styles.sourceResetButton}
+        onClick={onResetSource}
+        aria-label={sourceDescription || undefined}
+        title={sourceDescription || undefined}
+      >
+        <RotateCcw size={12} strokeWidth={2} aria-hidden="true" />
+        {sourceLabel}
+      </button>
+    ) : sourceMode === 'inherit' ? (
+      <span className={styles.sourceChip} title={sourceDescription || undefined}>
+        <Link2 size={12} strokeWidth={2} aria-hidden="true" />
+        {sourceLabel}
+      </span>
+    ) : null;
   // Inside a dropdown's frame the tag sits before the clear button (ChoiceDropdown's slot).
   const sourceInDropdown =
     Boolean(sourceNode) &&
@@ -284,7 +285,13 @@ const FieldRendererBase = React.forwardRef(function FieldRenderer(
   const fieldControl = sourceInDropdown ? (
     fieldInput
   ) : sourceNode && sourceFitsInside ? (
-    <div className={styles.inputAdorned} data-adornment="source" data-source={sourceMode}>
+    <div
+      className={styles.inputAdorned}
+      data-adornment="source"
+      data-source={sourceMode}
+      // Room for the source: its label's length (translated ones run to 22 characters).
+      style={{ '--source-chars': String(sourceLabel || '').length }}
+    >
       {fieldInput}
       <span className={styles.sourceSlot}>{sourceNode}</span>
     </div>
@@ -522,6 +529,7 @@ export const FieldRenderer = React.memo(FieldRendererBase, (prev, next) => {
       prev.labelTagNote?.body === next.labelTagNote?.body &&
       prev.sourceMode === next.sourceMode &&
       prev.sourceLabel === next.sourceLabel &&
+      prev.sourceDescription === next.sourceDescription &&
       prev.onResetSource === next.onResetSource
     );
   }
@@ -545,6 +553,7 @@ export const FieldRenderer = React.memo(FieldRendererBase, (prev, next) => {
     prev.labelTagNote?.body === next.labelTagNote?.body &&
     prev.sourceMode === next.sourceMode &&
     prev.sourceLabel === next.sourceLabel &&
+    prev.sourceDescription === next.sourceDescription &&
     prev.onResetSource === next.onResetSource
   );
 });
