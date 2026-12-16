@@ -3387,6 +3387,12 @@ revised); the wall leaving the plan takes its bands, their own values listed in 
 beam added by hand there is asked about as a door; a question naming an element and its wall puts
 their labels on the wall's two faces.
 
+G33 done 2026-12-16 (web `2bdb372`, mobile `aa7ce74`, CLI `2927465`, core `7d08cf4`): every plan
+question in the plan's language (fr/it/es), its values in the form's units as the fields show them
+("Chambre (pièce 1) : 8,2 ft"). The renderers give their plan editors the form's measurement system
+beside the locale; the CLI page sends both when it opens its preview session. Refusals stay
+English, next.
+
 The answer sweep (harness `answer-sweep/`, 2026-12-14) replays item 3's operations with every wall
 side answered and checks each answer stays with its room. Found: an answer spread along a
 lengthened wall (finding 1), sides swapped on a wall copied at an angle (finding 2), and a stale

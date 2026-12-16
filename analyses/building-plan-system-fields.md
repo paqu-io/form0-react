@@ -875,6 +875,26 @@ From the hand test (2026-12-14):
   6. G33: question texts only (titles, messages, buttons) in fr/it/es through the plan's
      translations, values in the form's measurement system as the fields show them (the session
      gets `measurementSystem` beside `locale`). The refusals are their own unit right after.
+     Aligned 2026-12-16 (the user): whole-sentence templates in a core `question-texts.js`
+     (fr/it/es keyed by the English, as the tag texts); `measurementSystem` beside `locale` on
+     the editor and session, a locale on the canvas controller (the door question), the CLI
+     preview sending the page's locale and units to its server-side editor; values as the fields
+     show them with the locale's decimal sign (2,6 m); names localized in questions ("Poutre
+     B#1"), refusals still English; every translation in one table for review before the hand
+     test.
+     **Done 2026-12-16** (hand-tested in another language and in imperial on web, mobile and the
+     CLI; the translation table reviewed): core `7d08cf4`, web `2bdb372`, mobile `aa7ce74`, CLI
+     `2927465`, docs (Containers, four languages) `761e8e9`. Each question picks a whole sentence
+     from `question-texts-{fr,it,es}.js` (101 sentences; a test checks every one has all three
+     languages with the same placeholders, and that every sentence a builder says is in the
+     table). Kept as made in the code: names that are answers stay in the language that made them
+     ("Room 1" in an English plan asked in French), fallback names are localized ("Pièce 1"); a
+     band row's own values read to the millimetre, as its fields; the session refuses a
+     measurement system other than si or imperial; the canvas's own session takes the locale and
+     units it has at its start; lists put "; " between parts (" ; " in French). Mobile now gives
+     its canvas the form's units, so drags on an imperial form land on the inch, as on web. Found,
+     not changed: the Shared wall note ("Shared with {rooms}", G35) names rooms in English
+     ("Room 2", "(room 2)"), to word with the refusals. Next: the refusals.
 
 - The tags and pills of a plan field (G35), asked at the hand test: what "Room side", "Whole
   wall" and "Exterior" mean against what shows inside a field ("This side", Reset, "Floor/Room
