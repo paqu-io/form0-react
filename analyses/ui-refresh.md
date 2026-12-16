@@ -3373,7 +3373,12 @@ buries a wall with answers of its own asks first, "W7.1 inside W2" (core `84ceab
 `53cf3db`). Details: `building-plan-system-fields.md`, "From the hand test (2026-12-14)".
 
 Queued: G34, a question highlights on the canvas the walls and elements it names (the user: no one
-can tell which W7.1 or W2 is meant), to schedule with G33.
+can tell which W7.1 or W2 is meant), to schedule with G33. Aligned 2026-12-15: G34 first (core
+names what a question is about; the three canvases highlight it; plan questions docked at the
+bottom of the canvas, a mockup first; the door cut a core question), then G33 (question texts in
+the plan's language and units), then the refusals. G34 done 2026-12-16 (web `3cb3546`, mobile
+`043d701`, CLI `4b0c486`): plan questions dock at the canvas's bottom (a sheet on mobile), the
+rest of the form under a veil, the canvas easing what they name clear of the card.
 
 The answer sweep (harness `answer-sweep/`, 2026-12-14) replays item 3's operations with every wall
 side answered and checks each answer stays with its room. Found: an answer spread along a
