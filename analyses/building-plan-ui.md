@@ -3120,7 +3120,14 @@ form0-react `d9d51af` (3a-3). 3a done; next, wall beams (open question 1, a core
   wall; a room moved away: stays on the wall that stays; Rejoin: moves to the surviving wall;
   Split across a beam: refused, named, as doors (dividing it later if the hand test finds it in
   the way). Revised 2026-11-24 (2c): a Split that crosses no door or window divides the wall and
-  every beam across it.
+  every beam across it. Revised 2026-12-16 (G36, core `cd659ff`): a beam over the whole wall (the
+  floor's bands too) stays over the whole wall however short it gets, never refused (it was held
+  at its middle, and shortening past that refused "Lintel band would be too short."); a beam
+  touching one end keeps the refusal. Its row gone: the wall leaving the plan, its bands go with
+  it, a band row's own values listed in the wall's question as its own answers; a beam added by
+  hand there is asked about as a door ("Beam B#1 no longer in the plan"); a room leaving a shared
+  wall, the beam stays where it was on the wall that stays (and moves with it into the wall it
+  rejoins).
 - *WB9*: the legacy room beam fields move to the plan system fields review (queue 5), with the
   new wall beam fields and Reform's doc's different names (`beam_cross_section_width_m` …).
 - *WB10, the canvas*: no drawing tool or drag in the plan; beams are added and edited in the wall's

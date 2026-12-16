@@ -869,7 +869,7 @@ From the hand test (2026-12-14):
   **Done 2026-12-16**: core `7de1c3d`, web `3cb3546`, mobile `043d701`, CLI `4b0c486`, docs
   (Containers, four languages) `60fdf0e`. Found at its hand test: G36, a band over a whole wall
   refuses an edit that shortens the wall by more than half ("Lintel band would be too short.",
-  `building-plan-switch-triage.md`).
+  `building-plan-switch-triage.md`); fixed 2026-12-16 (core `cd659ff`), G33 next.
   5. The door cut becomes a core question like the others (core words, the openings
      highlighted, the same dialog), in G34.
   6. G33: question texts only (titles, messages, buttons) in fr/it/es through the plan's
