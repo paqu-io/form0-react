@@ -1085,6 +1085,7 @@ function buildingPlanFindingTags(metadata, record, presentation) {
       createBuildingPlanEditor({
         meta,
         locale: presentation.locale,
+        measurementSystem: presentation.measurementSystem,
         record: { values: {}, repeatable },
       }),
   });
@@ -1259,9 +1260,11 @@ function FormRendererContent({
   buildingPlanLockedSelection = false,
   ...rest
 }) {
-  // Automatic names of new plan rows (Room 1, Door 1) follow the renderer's language.
+  // Automatic names of new plan rows (Room 1, Door 1) follow the renderer's language; the plan's
+  // questions are worded in it, their values in the form's measurement system (G33).
   const buildingPlanPresentation = useBuildingPlanPresentation();
   const buildingPlanLocale = buildingPlanPresentation.locale;
+  const buildingPlanMeasurementSystem = buildingPlanPresentation.measurementSystem;
   const submissionDiagnosticsRef = useRef(submissionDiagnostics);
   submissionDiagnosticsRef.current = submissionDiagnostics;
   const submissionReporter = useMemo(
@@ -1843,6 +1846,7 @@ function FormRendererContent({
           createBuildingPlanEditor({
             editingPolicy: { copyCustomAnswersAutomatically: true },
             locale: buildingPlanLocale,
+            measurementSystem: buildingPlanMeasurementSystem,
             meta: planMeta,
             record: {
               values: {},
@@ -1909,6 +1913,7 @@ function FormRendererContent({
       buildingPlanMeta,
       buildingPlanLockedSelection,
       buildingPlanLocale,
+      buildingPlanMeasurementSystem,
       formRepeatableController,
       repeatableMetadata,
       diagnosticGeneration,
@@ -2001,6 +2006,7 @@ function FormRendererContent({
         const editor = createBuildingPlanEditor({
           editingPolicy: { copyCustomAnswersAutomatically: true },
           locale: buildingPlanLocale,
+          measurementSystem: buildingPlanMeasurementSystem,
           meta: planMeta,
           record: { values: {}, repeatable: { [repeatableKey]: instances } },
         });
@@ -2029,7 +2035,14 @@ function FormRendererContent({
         markRootDirty();
       }
     },
-    [formRepeatableController, markRootDirty, eventSession, buildingPlanMeta, buildingPlanLocale]
+    [
+      formRepeatableController,
+      markRootDirty,
+      eventSession,
+      buildingPlanMeta,
+      buildingPlanLocale,
+      buildingPlanMeasurementSystem,
+    ]
   );
 
   const persistRepeatableEntry = useCallback(

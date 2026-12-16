@@ -108,6 +108,10 @@ export function mountPlanCanvas({
     editingPolicy: EDITING_POLICY,
     // An entry shows its own floor (F1), a new floor's included.
     floorId: scope?.floorId || null,
+    // The plan's language and units from the start, for its own session (G33); the canvas keeps
+    // them current (`setPresentation`).
+    locale: presentationRef.current?.locale,
+    measurementSystem: presentationRef.current?.measurementSystem,
     // The door cut, core's question (G34): asked docked on this canvas, the edit shown done.
     confirmOpeningRemoval: async (question) => {
       const ask = repeatableApiRef.current.askQuestion;

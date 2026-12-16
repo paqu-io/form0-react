@@ -394,8 +394,9 @@ export class BuildingPlanCanvas {
     this.findingMarkers = [];
     this.controller = controller;
     this.presentation = presentation || createBuildingPlanPresentation();
-    // The step drags land on, from the plan's units (4c).
+    // The step drags land on, from the plan's units (4c); the door question's language (G33).
     this.controller?.setMeasurementSystem?.(this.presentation.measurementSystem);
+    this.controller?.setLocale?.(this.presentation.locale);
     this.labelSettings = { ...DEFAULT_LABEL_SETTINGS, ...labelSettings };
     this.externalToolbar = externalToolbar;
     this.readOnly = readOnly;
@@ -1097,6 +1098,7 @@ export class BuildingPlanCanvas {
   setPresentation(presentation) {
     this.presentation = presentation;
     this.controller?.setMeasurementSystem?.(presentation?.measurementSystem);
+    this.controller?.setLocale?.(presentation?.locale);
   }
 
   updateCutControls() {
