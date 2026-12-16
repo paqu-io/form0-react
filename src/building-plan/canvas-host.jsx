@@ -13,6 +13,7 @@ import { usePlanTools } from './use-plan-tools.js';
 import { usePlanScope } from './use-plan-scope.js';
 import { useEntryIssues } from './use-entry-issues.js';
 import { usePlanLayers } from './plan-layers.jsx';
+import { useQuestionDock } from './use-question-dock.js';
 import { mountPlanCanvas } from './canvas-host-mount.js';
 import { waitingCommands } from './add-elements.js';
 import { resolvePlanTheme } from './draw/plan-theme.js';
@@ -120,6 +121,14 @@ function PlanCanvasHost({
   const frontOptions = { controllerRef, canvasRef, focus, scope, selected, highlight, section };
   const onEnter = () => tools.handleModeChange(TOOL_MODES.SELECT);
   const front = useFrontView({ ...frontOptions, buildingPlanMeta, onEnter, initialView });
+  // Plan questions about this canvas's floor dock on it (G34); the door cut it asks itself.
+  const questionDockRef = useQuestionDock({
+    hostRef,
+    containerRef,
+    canvasRef,
+    controllerRef,
+    frontOn: Boolean(front.view),
+  });
 
   useEffect(() => {
     repeatableApiRef.current = repeatableApi;
@@ -151,6 +160,7 @@ function PlanCanvasHost({
         findingMarkersRef,
         onSelectRef,
         layersRef,
+        questionDockRef,
       },
       on: { setFloorTabs, setStatus, setActiveToolMode, setZoomLevel, setSelected, reportProblems },
     });

@@ -5,9 +5,11 @@
 // another dialog (an ALERT from its callback) is answered first and the next dialog is queued a
 // little later, once the engine has run the callback; without the lingering backdrop the page
 // showed through for those frames, as a flash. The next dialog reuses the backdrop.
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as styles from './form-renderer.css.js';
+import { findQuestionDock } from './building-plan/question-dock.js';
+import { DockedQuestion, QuestionVeil } from './building-plan/docked-question.jsx';
 
 const LINGER_MS = 200;
 
@@ -35,19 +37,31 @@ export function ManagedAlertDialog({
   onClose,
   onAnswer,
 }) {
-  const [lingering, setLingering] = useState(false);
-  const [previous, setPrevious] = useState(alert);
-  if (previous !== alert) {
-    setPrevious(alert);
-    setLingering(Boolean(previous) && !alert);
+  // A plan question docks on the canvas showing its floor (G34), found once per question; the
+  // one that asked (`askedFrom`, the door cut) first.
+  const dock = useMemo(
+    () => (alert?.focus ? findQuestionDock(alert.focus, alert.askedFrom ?? null) : null),
+    [alert]
+  );
+  // `lingering`: after a dialog closes, `{ dock }` (the canvas a docked one was on, or null).
+  const [lingering, setLingering] = useState(null);
+  const [previous, setPrevious] = useState({ alert, dock });
+  if (previous.alert !== alert) {
+    setPrevious({ alert, dock });
+    setLingering(previous.alert && !alert ? { dock: previous.dock } : null);
   }
   useEffect(() => {
     if (!lingering) return undefined;
-    const timer = setTimeout(() => setLingering(false), LINGER_MS);
+    const timer = setTimeout(() => setLingering(null), LINGER_MS);
     return () => clearTimeout(timer);
   }, [lingering]);
 
   if (!portalTarget || (!alert && !lingering)) return null;
+  // After a docked question, its veil stays instead of the backdrop, for one that follows.
+  if (!alert && lingering.dock)
+    return (
+      <QuestionVeil dock={lingering.dock} portalTarget={portalTarget} themeClass={themeClass} />
+    );
   if (!alert) {
     // The same element as the open overlay, so a dialog that follows keeps the backdrop.
     return createPortal(
@@ -55,6 +69,18 @@ export function ManagedAlertDialog({
       portalTarget
     );
   }
+  if (dock)
+    return (
+      <DockedQuestion
+        alert={alert}
+        dock={dock}
+        portalTarget={portalTarget}
+        themeClass={themeClass}
+        dialogRef={dialogRef}
+        firstButtonRef={firstButtonRef}
+        onAnswer={onAnswer}
+      />
+    );
   return createPortal(
     <div
       className={styles.alertOverlay}

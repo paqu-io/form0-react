@@ -30,6 +30,8 @@ export const planVars = {
   below: createVar(),
   plaster: createVar(),
   plasterFaint: createVar(),
+  keptFill: createVar(),
+  removedFill: createVar(),
 };
 
 export const planTokens = style({
@@ -57,5 +59,8 @@ export const planTokens = style({
     // Plaster on wall faces (step 2): sand over the room, faint outside the room in scope.
     [planVars.plaster]: mix('#b8894a', 55, background),
     [planVars.plasterFaint]: mix(planVars.plaster, 35, section),
+    // What an open plan question names (G34): kept, removed.
+    [planVars.keptFill]: mix(primary, 16, background),
+    [planVars.removedFill]: mix(vars.color.error, 13, background),
   },
 });

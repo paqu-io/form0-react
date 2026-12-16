@@ -4,6 +4,14 @@ import {
   createBuildingPlanPresentation,
 } from 'form0-core';
 import { DEFAULT_PLAN_THEME } from '../draw/plan-theme.js';
+import {
+  closeQuestion,
+  drawQuestion,
+  frameQuestion,
+  openQuestion,
+  questionPointer,
+} from './question-mode.js';
+import { stopViewMotion } from './view-motion.js';
 import { groupPlanMessages } from '../plan-messages.js';
 import { drawFindingMarkers, elementAtPath, findingMarkerAnchors } from '../draw/issue-markers.js';
 import {
@@ -454,6 +462,7 @@ export class BuildingPlanCanvas {
   }
 
   destroy() {
+    stopViewMotion(this);
     cancelLengthEdit(this);
     this.stopEdgePan();
     if (this.moveFrame != null) cancelAnimationFrame(this.moveFrame);
@@ -520,6 +529,7 @@ export class BuildingPlanCanvas {
    * @param {Object} [focalPoint] - Optional point to zoom toward (canvas coordinates)
    */
   setZoom(level, focalPoint = null) {
+    stopViewMotion(this);
     const prevZoom = this.zoomLevel;
     const newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, level));
 
@@ -539,6 +549,21 @@ export class BuildingPlanCanvas {
     this.zoomLevel = newZoom;
     this.notifyZoomChange();
     this.render();
+  }
+
+  /** A plan question opens on the canvas (G34, `question-mode.js`). */
+  openQuestion() {
+    openQuestion(this);
+  }
+
+  /** Pans what the open question names above its card, `inset` screen pixels tall. */
+  frameQuestion(inset) {
+    frameQuestion(this, inset);
+  }
+
+  /** The question is answered: the view and the selection as they were. */
+  closeQuestion() {
+    closeQuestion(this);
   }
 
   /**
@@ -568,6 +593,7 @@ export class BuildingPlanCanvas {
    * Reset zoom to 100% and center the view.
    */
   resetZoom() {
+    stopViewMotion(this);
     this.zoomLevel = 1;
     this.panOffset = { x: 0, y: 0 };
     this.notifyZoomChange();
@@ -1209,6 +1235,10 @@ export class BuildingPlanCanvas {
   attachEvents() {
     this.canvas.style.touchAction = 'none';
     this.boundMouseDown = (event) => {
+      // A press stops the view's move where it is (`view-motion.js`).
+      stopViewMotion(this);
+      // A plan question open on the canvas: a drag pans, nothing else (G34).
+      if (questionPointer(this, 'down', event)) return;
       if (this.activePointerId != null) return;
       // A length typed on the canvas takes the press (step 4, `length-typing.js`).
       if (event.button === 0 && !event.shiftKey && lengthPress(this, this.getCanvasPoint(event)))
@@ -1285,12 +1315,14 @@ export class BuildingPlanCanvas {
     };
     this.flushPointerMove = flushMove;
     this.boundMouseMove = (event) => {
+      if (questionPointer(this, 'move', event)) return;
       this.lastPointerEvent = event;
       this.queueEdgePan(event);
       this.pendingMove = event;
       if (this.moveFrame == null) this.moveFrame = requestAnimationFrame(flushMove);
     };
     this.boundMouseUp = async (event) => {
+      if (questionPointer(this, 'up', event)) return;
       if (this.activePointerId !== event.pointerId) return;
       flushMove();
       this.activePointerId = null;
@@ -1321,6 +1353,7 @@ export class BuildingPlanCanvas {
       }
     };
     this.boundDoubleClick = () => {
+      if (this.questionView) return;
       // Split: a double-click splits at once where its clicks placed the mark (4e).
       if (this.mode === 'split') return void splitAtOnce(this);
       const focus = this.clickFocus;
@@ -1416,6 +1449,8 @@ export class BuildingPlanCanvas {
       this.floorBelow = snapshot.floorBelow || null;
       // Every visible wall face with its plaster (step 2, core), previews included.
       this.plasterSurfaces = snapshot.plasterSurfaces || [];
+      // What an open plan question names (G34), drawn over the plan.
+      this.question = snapshot.question || null;
       this.activeFloorIndex =
         typeof snapshot.activeFloorIndex === 'number' ? snapshot.activeFloorIndex : 0;
       this.hasFloors = this.floors.length > 0;
@@ -1431,8 +1466,14 @@ export class BuildingPlanCanvas {
           };
       }
 
-      // Auto-select a primary room (preferring non-dimmed) when none is selected.
-      if (!this.selectedRoomId && Array.isArray(this.rooms) && this.rooms.length > 0) {
+      // Auto-select a primary room (preferring non-dimmed) when none is selected; none while a
+      // question sets the selection aside (G34).
+      if (
+        !this.questionView &&
+        !this.selectedRoomId &&
+        Array.isArray(this.rooms) &&
+        this.rooms.length > 0
+      ) {
         const primary = this.rooms.find((room) => room && !room.isDimmed) || this.rooms[0];
         if (primary) {
           this.selectedRoomId = primary.id;
@@ -1570,6 +1611,7 @@ export class BuildingPlanCanvas {
    * @returns {boolean} false when there is nothing to fit or the canvas has no size yet
    */
   fitToContent({ render = true } = {}) {
+    stopViewMotion(this);
     const inScope = (this.rooms || []).filter((room) => room && !room.isDimmed);
     const rooms = inScope.length ? inScope : this.rooms || [];
     const roomPoints = rooms.flatMap((room) => {
@@ -1614,6 +1656,11 @@ export class BuildingPlanCanvas {
 
   updateCursor() {
     if (!this.canvas) return;
+    // A plan question open: the canvas only pans (G34).
+    if (this.questionView) {
+      this.canvas.style.cursor = this.questionPan ? 'grabbing' : 'grab';
+      return;
+    }
     if (this.mode !== MODE_SELECT) {
       this.canvas.style.cursor = 'crosshair';
       return;
@@ -3853,7 +3900,9 @@ export class BuildingPlanCanvas {
     this.drawLengths(lengths);
 
     this.drawFindings();
-    this.drawRefusal();
+    // A plan question open: what it names, not the gesture's refused ghost (G34).
+    if (!this.questionView) this.drawRefusal();
+    drawQuestion(this);
 
     // Reset transform for any subsequent operations
     ctx.setTransform(1, 0, 0, 1, 0, 0);

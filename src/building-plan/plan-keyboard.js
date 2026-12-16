@@ -8,6 +8,23 @@
 import { useEffect } from 'react';
 
 const hosts = [];
+// Plan questions docked on a canvas (G34): while one is open, no plan takes the keyboard; Esc
+// and the card's buttons answer it.
+let questionsOpen = 0;
+
+/**
+ * Holds every plan's shortcuts while a docked plan question is open.
+ * @returns {() => void} lets them go again
+ */
+export function holdPlanKeyboard() {
+  questionsOpen += 1;
+  let held = true;
+  return () => {
+    if (!held) return;
+    held = false;
+    questionsOpen -= 1;
+  };
+}
 
 /**
  * Claims the keyboard for the plan host in `hostRef` while it is mounted.
@@ -32,6 +49,7 @@ export function usePlanKeyboard(hostRef) {
  * @returns {boolean}
  */
 export function ownsPlanKeyboard(element) {
+  if (questionsOpen > 0) return false;
   if (!element) return true;
   const host = hosts.find((entry) => entry.contains(element));
   return !host || host === hosts.at(-1);

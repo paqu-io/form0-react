@@ -5295,6 +5295,10 @@ function RepeatableEntryModal({
               editor.apply(operation, { scopeId }),
               modal.engineOptions?.onMessageBox
             ),
+          // A question the canvas asks itself (the door cut, G34), in the same dialog.
+          askQuestion: modal.engineOptions?.onMessageBox
+            ? (question) => modal.engineOptions.onMessageBox(question, { internal: true })
+            : undefined,
           // `view`: double-clicked in Front, every dialog on the way opens on Front (2026-11-26).
           focusRow: (indexPath, { validationFocus = null, view = null } = {}) => {
             const record = editor.getRecord();

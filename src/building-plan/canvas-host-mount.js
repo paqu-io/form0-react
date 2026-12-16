@@ -90,6 +90,7 @@ export function mountPlanCanvas({
     findingMarkersRef,
     onSelectRef,
     layersRef,
+    questionDockRef,
   } = refs;
   const { setFloorTabs, setStatus, setActiveToolMode, setZoomLevel, setSelected, reportProblems } =
     on;
@@ -107,9 +108,14 @@ export function mountPlanCanvas({
     editingPolicy: EDITING_POLICY,
     // An entry shows its own floor (F1), a new floor's included.
     floorId: scope?.floorId || null,
-    confirmOpeningRemoval: (issue) =>
-      globalThis.confirm?.(`${issue.message}\n\nKeep this position and remove the opening(s)?`) ===
-      true,
+    // The door cut, core's question (G34): asked docked on this canvas, the edit shown done.
+    confirmOpeningRemoval: async (question) => {
+      const ask = repeatableApiRef.current.askQuestion;
+      if (typeof ask !== 'function')
+        return globalThis.confirm?.(`${question.title}\n\n${question.message}`) === true;
+      const reply = await ask({ ...question, askedFrom: questionDockRef?.current ?? null });
+      return reply?.value === 'remove-openings';
+    },
     readRecord: () => ({ values: {}, repeatable: repeatableRef.current }),
     writeRecord: (record, command) =>
       repeatableApiRef.current.writeBuildingPlan?.(record, command) ?? false,

@@ -26,6 +26,10 @@ export const DEFAULT_PLAN_THEME = Object.freeze({
   below: '#8b929d', // the floor below's outlines, under this floor (F2)
   plaster: '#d8be9b', // plaster on wall faces, a sand band (step 2)
   plasterFaint: '#ece3d8', // the same outside the room in scope
+  // What an open plan question names (G34): what the edit keeps, a light accent under the
+  // accent's outline; what it removes, a light error under a dashed error outline.
+  keptFill: '#dce4f9',
+  removedFill: '#f7e3e1',
 });
 
 /**
