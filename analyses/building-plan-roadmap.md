@@ -1,0 +1,110 @@
+# Building plan: the big chunks of work left
+
+One short list of what is left, kept current (started 2026-12-17, at the user's request). Each
+handoff keeps the near-term queue and points here; the details stay where they are decided
+(`building-plan-ui.md`, `building-plan-system-fields.md`, the harness READMEs). Update a row the
+same turn a chunk starts, is decided or is done.
+
+Release rule (2026-12-09): nothing is published, and the web template stays off main, until
+everything before step 5 (mobile) is done. Before the release a new plan field costs nothing (no
+record was published with the plan); after it, every addition bumps the plan's version (unit 7's
+rule, `building-plan-system-fields.md`).
+
+## In order (confirmed by the user, 2026-12-17)
+
+| # | Chunk | Size | Status |
+|---|---|---|---|
+| 0 | One sentence once (a refusal's sentence once, not per wall) | S | Done 2026-12-17: core `9cc32d2`, web `7198abb`, mobile `ee57b43`, CLI `20b83c2` |
+| 1 | Door swing | M–L | Next: survey, then a canvas mockup to align (2026-12-17) |
+| 2 | Column placement against a wall | M | Proposal; open points |
+| 3 | Diagonals: the slanted round (G4), then run, rise and angles | L | Agreed in outline (2026-12-02) |
+| 4 | Sill bands clear of openings | S–M | Proposal |
+| 5 | A drag's leftover (caps) | M–L | Core design round, diagnosed with 3 |
+| 6 | The small web items | S each | Listed |
+| 7 | A3 (grid rounding): discuss, or stay held | S | Held since 2026-12-07 |
+| 8 | 3D view (Plan, Front, 3D) | L | Approach agreed (2026-12-13); not placed |
+| 9 | The release | M | After 1 to 7 (and 8, if before mobile) |
+| 10 | Step 5, mobile | XL | After the release |
+| 11 | The localization phase | M | The still-English list is in `localization.md` |
+| 12 | The full docs review | M | At the end of the geometry work |
+
+## 1. Door swing
+
+- **Decided** (`building-plan-ui.md`, "Data proposals"): two system fields on Door,
+  `door_hinge_side` (left, right) and `door_swing` (inward, outward), both as seen from the room
+  that holds the row; a missing value reads as right and inward. A door on a shared wall has a row
+  in each room; core keeps the twin mirrored. Until then doors are drawn as a plain cut.
+- **To align, with a canvas mockup first:** the symbol (leaf and arc, at what weight); how to
+  flip each side on the canvas (Revit's two flip arrows, or a handle dragged along or across the
+  wall, as Chief Architect; research in `ui-refresh.md`); the fields' labels and choices; Front
+  and the 3D view; the IFC exporter (a door's operation type); whether a swing that hits a wall,
+  a column or another door is a plan problem; double and sliding doors in or out of scope.
+- **Why before the release:** adding the fields now changes no saved record.
+
+## 2. Column placement against a wall
+
+- **Proposed** (`building-plan-ui.md`, "Data proposals"): a single-choice system field on the
+  column: flush inside, centred on the wall's midline, flush with the far face, or free. Core
+  keeps the placement when the wall's thickness or the column's size changes (4b does part of
+  this today).
+- **Open:** which wall a corner column refers to; what "centred" does when the column is wider
+  than the wall; the canvas command to change it (a mockup first).
+
+## 3. Diagonals
+
+- **First, the slanted round (G4, `building-plan-ui.md` "G4, diagnosed"):** a slid corner
+  dragged out and back doesn't return. Typed run and rise drive the same corner moves, so this
+  comes first; the drag's leftover (5) is diagnosed alongside.
+- **Then, typed on the canvas (D11):** a diagonal's run and rise (its two right-angle
+  projections) and its angle, for room walls, free walls and beams. Today only a diagonal's true
+  length can be typed. One combined core command (a corner move and a parallel move today).
+- **To align, with a mockup:** where the run, rise and angle pills sit, which end stays (T3's
+  kept-end rule, from the earlier survey, belongs here), how a typed angle is measured (from
+  which wall, which way).
+
+## 4. Sill bands clear of openings
+
+- **Proposed** (`building-plan-ui.md`, "Data proposals"): one rule for doors and windows (today
+  doors have an exception); the clear opening stays open, contact at the sill or jamb allowed;
+  one full-span band whose solid is cut at the opening (as the IFC export does) or separate band
+  extents; the same rule in validation, the editor's preview and the export.
+
+## 5. A drag's leftover
+
+- `building-plan-ui.md`, queue of 2026-12-01, item 3: a drag's leftover that ends as caps can't
+  be clicked (caps have no row); caps should follow their source wall's drags; candidate: a click
+  on a cap selects its source wall. A core design round.
+
+## 6. The small web items (before mobile copies them)
+
+A read-only length's tooltip per reason; Split starting on the selected wall; pills avoiding
+other pills and the room's name; arrow-key nudges; "Room 2 changes too" in the status line;
+Shift on a beam's or free wall's end; `interaction.js` split; the 700 px dialog path keeping its
+first part against Cancel (`dialog-path.jsx`); a loading state for the template modal (later,
+the user).
+
+## 8. 3D view
+
+Agreed (`building-plan-ui.md`, "3D view: approach and units"): view only, a room and a floor,
+from core's live geometry, Three.js on the web loaded on first use, triangles made in core so
+mobile draws the same. Units 3D-0 (alignment with a mockup) to 3D-5 (mobile). After door swing
+and the diagonals; before or after step 5, decided when placed.
+
+## 9. The release
+
+Three long-lived branches merged (core and CLI `experiment/building-plan-model`; React, mobile
+and both templates `feat/ui-refresh`; IFC exporter and docs `development`), packages published,
+the web template on main, the commands an AI can call documented. Each outward step confirmed.
+
+## 10. Step 5, mobile
+
+Everything web-only since the bands, on mobile: the bands' drawing, Front, the click option,
+"View only", the header path, typed lengths (step 4), Shift moves, select-then-add (3b), the
+canvas's message stepping, the plan's problems with the floor's Save held, door swing and
+diagonals once done; "+ Add" settled (open question 4).
+
+## Later, not placed
+
+- A Bluetooth laser meter feeding the length pill (typed lengths stay source-agnostic).
+- Small, any time: see `building-plan-ui.md`, "Next (queue, updated 2026-12-01)", the
+  "Small, any time" and "Deferred" lines.

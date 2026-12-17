@@ -3401,6 +3401,11 @@ works") and committed: core `b7d1c0f`, web `0d2ce31`, mobile `7fd7155`, CLI `803
 `31e501d`. Found there: a refused value lists the same sentence once per wall under its field
 (queued); what stays English until localization is listed in `localization.md`.
 
+One sentence once (2026-12-17): a refused value now says each distinct sentence once under its
+field, in Validation and in the banners, on web, mobile and the CLI preview, through one core
+helper; no count. Hand-tested and committed: core `9cc32d2`, web `7198abb`, mobile `ee57b43`,
+CLI `20b83c2`. The big chunks left are listed, and kept current, in `building-plan-roadmap.md`.
+
 The answer sweep (harness `answer-sweep/`, 2026-12-14) replays item 3's operations with every wall
 side answered and checks each answer stays with its room. Found: an answer spread along a
 lengthened wall (finding 1), sides swapped on a wall copied at an angle (finding 2), and a stale

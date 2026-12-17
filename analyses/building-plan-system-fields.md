@@ -930,6 +930,15 @@ From the hand test (2026-12-14):
      summarized". Every host joins all of a refusal's messages (web `form-renderer.jsx`, mobile
      `form-renderer.jsx`, CLI `static/form-preview.js`). Queued, to align: each sentence once,
      where, and whether a count shows. English until localization: `localization.md`.
+  8. One sentence once (found at 7's hand test), surveyed and aligned 2026-12-17 (harness
+     `one-sentence/README.md`): each distinct sentence once, in order, no count; one core helper
+     (`buildingPlanIssueMessages`, with `groupBuildingPlanIssues`, web's canvas grouping moved
+     to core) on every join: web's field error, Validation, status line and record issues;
+     mobile's alert line, removal warning and record review; the CLI's banner, Save refusal and
+     plan panel line (which showed the first sentence only). Mobile's canvas, first message
+     only, waits for step 5. Hand-tested 2026-12-17 (the user: "It works") and committed: core
+     `9cc32d2`, web `7198abb`, mobile `ee57b43`, CLI `20b83c2`; no docs change. The big chunks
+     left are one list from now on: `building-plan-roadmap.md`.
 
 - The tags and pills of a plan field (G35), asked at the hand test: what "Room side", "Whole
   wall" and "Exterior" mean against what shows inside a field ("This side", Reset, "Floor/Room

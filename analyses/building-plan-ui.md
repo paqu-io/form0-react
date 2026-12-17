@@ -7753,6 +7753,9 @@ Units (proposed; each hand-tested and committed on its own):
 
 ### Next (queue, updated 2026-12-01)
 
+**Superseded (2026-12-17):** what is left, in order, is kept in `building-plan-roadmap.md`;
+this queue stays for its record and details.
+
 Done since the queue of 2026-11-26: step 4, typed lengths (4a to 4g, see "Step 4: decisions"
 and each unit's section), with where closing an entry lands (DL1 to DL5), the dialog's title row
 kept while it shows a list, and Shift for moves (SM1 to SM5).
