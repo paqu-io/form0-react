@@ -15,7 +15,7 @@ rule, `building-plan-system-fields.md`).
 | # | Chunk | Size | Status |
 |---|---|---|---|
 | 0 | One sentence once (a refusal's sentence once, not per wall) | S | Done 2026-12-17: core `9cc32d2`, web `7198abb`, mobile `ee57b43`, CLI `20b83c2` |
-| 1 | Door swing | M–L | Next: survey, then a canvas mockup to align (2026-12-17) |
+| 1 | Door swing | M–L | Aligned 2026-12-17: symbol B, web flip buttons, CLI basic; core `6da7e47`, `6e6e4bd`; web `b73bbd8`; CLI `6b81cbf`; handles found there: CLI `6e6b16d`, web `309e038`; IFC exporter `908d223`; left: the docs unit (harness `door-swing/`) |
 | 2 | Column placement against a wall | M | Proposal; open points |
 | 3 | Diagonals: the slanted round (G4), then run, rise and angles | L | Agreed in outline (2026-12-02) |
 | 4 | Sill bands clear of openings | S–M | Proposal |
@@ -23,7 +23,7 @@ rule, `building-plan-system-fields.md`).
 | 6 | The small web items | S each | Listed |
 | 7 | A3 (grid rounding): discuss, or stay held | S | Held since 2026-12-07 |
 | 8 | 3D view (Plan, Front, 3D) | L | Approach agreed (2026-12-13); not placed |
-| 9 | The release | M | After 1 to 7 (and 8, if before mobile) |
+| 9 | The release | M | After 1 to 7 (and 8, if before mobile); form0-exporter-ifc is published once the geometry engine work is done (the user, 2026-12-17) |
 | 10 | Step 5, mobile | XL | After the release |
 | 11 | The localization phase | M | The still-English list is in `localization.md` |
 | 12 | The full docs review | M | At the end of the geometry work |
@@ -40,6 +40,10 @@ rule, `building-plan-system-fields.md`).
   and the 3D view; the IFC exporter (a door's operation type); whether a swing that hits a wall,
   a column or another door is a plan problem; double and sliding doors in or out of scope.
 - **Why before the release:** adding the fields now changes no saved record.
+- **Aligned 2026-12-17:** the fields as "Hinge side" and "Opens" (into or away from this room),
+  defaults written, one swinging leaf now (kinds later), Front's elevation mark, IFC left/right,
+  clashes later. Web refined and the CLI basic now; mobile's canvas later (its fields come with
+  core).
 
 ## 2. Column placement against a wall
 
