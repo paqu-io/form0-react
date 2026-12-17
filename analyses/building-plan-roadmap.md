@@ -15,18 +15,19 @@ rule, `building-plan-system-fields.md`).
 | # | Chunk | Size | Status |
 |---|---|---|---|
 | 0 | One sentence once (a refusal's sentence once, not per wall) | S | Done 2026-12-17: core `9cc32d2`, web `7198abb`, mobile `ee57b43`, CLI `20b83c2` |
-| 1 | Door swing | M–L | Aligned 2026-12-17: symbol B, web flip buttons, CLI basic; core `6da7e47`, `6e6e4bd`; web `b73bbd8`; CLI `6b81cbf`; handles found there: CLI `6e6b16d`, web `309e038`; IFC exporter `908d223`; left: the docs unit (harness `door-swing/`) |
-| 2 | Column placement against a wall | M | Proposal; open points |
-| 3 | Diagonals: the slanted round (G4), then run, rise and angles | L | Agreed in outline (2026-12-02) |
-| 4 | Sill bands clear of openings | S–M | Proposal |
-| 5 | A drag's leftover (caps) | M–L | Core design round, diagnosed with 3 |
-| 6 | The small web items | S each | Listed |
-| 7 | A3 (grid rounding): discuss, or stay held | S | Held since 2026-12-07 |
-| 8 | 3D view (Plan, Front, 3D) | L | Approach agreed (2026-12-13); not placed |
-| 9 | The release | M | After 1 to 7 (and 8, if before mobile); form0-exporter-ifc is published once the geometry engine work is done (the user, 2026-12-17) |
-| 10 | Step 5, mobile | XL | After the release |
-| 11 | The localization phase | M | The still-English list is in `localization.md` |
-| 12 | The full docs review | M | At the end of the geometry work |
+| 1 | Door swing | M–L | Done 2026-12-17: symbol B, web flip buttons, CLI basic; core `6da7e47`, `6e6e4bd`; web `b73bbd8`; CLI `6b81cbf`; handles found there: CLI `6e6b16d`, web `309e038`; IFC exporter `908d223`; docs `80baa9e` (with a new Exporters section and its IFC page), exporter README `cbd8974` (harness `door-swing/`) |
+| 2 | Windows: how a window opens, single or double sash | M–L | Next (the user, 2026-12-17): as door swing, plus a sash-type field (single or double); to survey |
+| 3 | Column placement against a wall | M | Proposal; open points |
+| 4 | Diagonals: the slanted round (G4), then run, rise and angles | L | Agreed in outline (2026-12-02) |
+| 5 | Sill bands clear of openings | S–M | Proposal |
+| 6 | A drag's leftover (caps) | M–L | Core design round, diagnosed with 4 |
+| 7 | The small web items | S each | Listed |
+| 8 | A3 (grid rounding): discuss, or stay held | S | Held since 2026-12-07 |
+| 9 | 3D view (Plan, Front, 3D) | L | Approach agreed (2026-12-13); not placed |
+| 10 | The release | M | After 1 to 8 (and 9, if before mobile); form0-exporter-ifc is published once the geometry engine work is done (the user, 2026-12-17) |
+| 11 | Step 5, mobile | XL | After the release |
+| 12 | The localization phase | M | The still-English list is in `localization.md` |
+| 13 | The full docs review | M–L | At the end of the geometry work; what it covers is below (the user, 2026-12-17) |
 
 ## 1. Door swing
 
@@ -45,7 +46,21 @@ rule, `building-plan-system-fields.md`).
   clashes later. Web refined and the CLI basic now; mobile's canvas later (its fields come with
   core).
 
-## 2. Column placement against a wall
+## 2. Windows: how a window opens
+
+- **Decided** (the user, 2026-12-17): windows get what doors got, almost the same way: the side
+  it hinges on and the side it opens to, seen from the row's room, stored once and converted per
+  room; drawn and flipped on the canvas; marked in Front; exported to IFC. Plus a third system
+  field, the type: single sash or double sash.
+- **To settle at its survey, with a mockup:** a double sash's hinge field (hidden, or kept and
+  ignored); the defaults (type, side it opens to); the plan symbol and Front's mark for two
+  sashes; what the hinge flip button does on a double sash; IFC (IfcWindow's partitioning, and
+  the hand, which IFC keeps on a window type's or style's panel properties rather than on the
+  window: to check against the spec, as for doors); other kinds (tilt-and-turn, sliding, fixed)
+  later, as more type choices.
+- **Why before the release:** as for doors, adding the fields now changes no saved record.
+
+## 3. Column placement against a wall
 
 - **Proposed** (`building-plan-ui.md`, "Data proposals"): a single-choice system field on the
   column: flush inside, centred on the wall's midline, flush with the far face, or free. Core
@@ -54,11 +69,11 @@ rule, `building-plan-system-fields.md`).
 - **Open:** which wall a corner column refers to; what "centred" does when the column is wider
   than the wall; the canvas command to change it (a mockup first).
 
-## 3. Diagonals
+## 4. Diagonals
 
 - **First, the slanted round (G4, `building-plan-ui.md` "G4, diagnosed"):** a slid corner
   dragged out and back doesn't return. Typed run and rise drive the same corner moves, so this
-  comes first; the drag's leftover (5) is diagnosed alongside.
+  comes first; the drag's leftover (6) is diagnosed alongside.
 - **Then, typed on the canvas (D11):** a diagonal's run and rise (its two right-angle
   projections) and its angle, for room walls, free walls and beams. Today only a diagonal's true
   length can be typed. One combined core command (a corner move and a parallel move today).
@@ -66,20 +81,20 @@ rule, `building-plan-system-fields.md`).
   kept-end rule, from the earlier survey, belongs here), how a typed angle is measured (from
   which wall, which way).
 
-## 4. Sill bands clear of openings
+## 5. Sill bands clear of openings
 
 - **Proposed** (`building-plan-ui.md`, "Data proposals"): one rule for doors and windows (today
   doors have an exception); the clear opening stays open, contact at the sill or jamb allowed;
   one full-span band whose solid is cut at the opening (as the IFC export does) or separate band
   extents; the same rule in validation, the editor's preview and the export.
 
-## 5. A drag's leftover
+## 6. A drag's leftover
 
 - `building-plan-ui.md`, queue of 2026-12-01, item 3: a drag's leftover that ends as caps can't
   be clicked (caps have no row); caps should follow their source wall's drags; candidate: a click
   on a cap selects its source wall. A core design round.
 
-## 6. The small web items (before mobile copies them)
+## 7. The small web items (before mobile copies them)
 
 A read-only length's tooltip per reason; Split starting on the selected wall; pills avoiding
 other pills and the room's name; arrow-key nudges; "Room 2 changes too" in the status line;
@@ -87,25 +102,39 @@ Shift on a beam's or free wall's end; `interaction.js` split; the 700 px dialog 
 first part against Cancel (`dialog-path.jsx`); a loading state for the template modal (later,
 the user).
 
-## 8. 3D view
+## 9. 3D view
 
 Agreed (`building-plan-ui.md`, "3D view: approach and units"): view only, a room and a floor,
 from core's live geometry, Three.js on the web loaded on first use, triangles made in core so
 mobile draws the same. Units 3D-0 (alignment with a mockup) to 3D-5 (mobile). After door swing
 and the diagonals; before or after step 5, decided when placed.
 
-## 9. The release
+## 10. The release
 
 Three long-lived branches merged (core and CLI `experiment/building-plan-model`; React, mobile
 and both templates `feat/ui-refresh`; IFC exporter and docs `development`), packages published,
 the web template on main, the commands an AI can call documented. Each outward step confirmed.
 
-## 10. Step 5, mobile
+## 11. Step 5, mobile
 
 Everything web-only since the bands, on mobile: the bands' drawing, Front, the click option,
 "View only", the header path, typed lengths (step 4), Shift moves, select-then-add (3b), the
 canvas's message stepping, the plan's problems with the floor's Save held, door swing and
 diagonals once done; "+ Add" settled (open question 4).
+
+## 13. The full docs review
+
+At the end of the geometry work. Noted by the user (2026-12-17):
+- **Restructure the plan's docs.** `core/fields/containers.mdx`'s BuildingPlanSection is a wall of
+  text, out of balance with the short summaries of the other containers. Keep a summary there and
+  move the rest to dedicated sections in Core, Bindings / React and Bindings / React Native,
+  including how the canvas works, with screenshots.
+- **Starter apps:** check whether their section needs anything on the plan too.
+- Also found along the way: the Italian CLI live preview page (`it/cli/local-development/live-preview.mdx`)
+  has lagged since 2026-10-31 (no refusals paragraph, no doors sentence); the canvas gestures
+  (opening handles: the middle moves, an end resizes, a click edits nothing) are documented
+  nowhere; the IFC exporter README's line on the CLI's migration is out of date.
+- Exporters: a BOT page (`form0-exporter-bot`, `form0 export bot`) later, at the user's word.
 
 ## Later, not placed
 
