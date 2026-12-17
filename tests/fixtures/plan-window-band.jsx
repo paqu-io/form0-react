@@ -87,10 +87,11 @@ export function fixture(lintel) {
   return { schema, snapshot: { raw_values: {}, repeatable: record.repeatable } };
 }
 
-export async function openFloor(lintel) {
+export async function openFloor(lintel, props = {}) {
   const f = fixture(lintel);
   render(
     <FormRenderer
+      {...props}
       schema={f.schema}
       initialSnapshot={f.snapshot}
       mode="edit"

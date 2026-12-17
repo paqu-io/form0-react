@@ -5672,10 +5672,11 @@ function RepeatableEntryModal({
       modal.buildingPlan,
     ]
   );
-  // A floor entry's problems to fix in the plan (bands 4a): listed first once Save was tried.
+  // A floor entry's problems to fix in the plan (bands 4a): listed first once Save was tried, in
+  // the plan's language and units (refusals unit).
   const floorProblems = useMemo(
-    () => floorPlanProblems(buildingPlanModalContext),
-    [buildingPlanModalContext, buildingPlanRevision]
+    () => floorPlanProblems(buildingPlanModalContext, modalPresentation),
+    [buildingPlanModalContext, buildingPlanRevision, modalPresentation]
   );
   const modalIssues = useMemo(
     () =>
@@ -6222,7 +6223,7 @@ function RepeatableEntryModal({
     }
     setEntrySubmitCount((count) => count + 1);
     // Problems to fix in the plan (bands 4a) keep a floor entry open; read after its values.
-    if (floorPlanProblems(buildingPlanModalContext).length) {
+    if (floorPlanProblems(buildingPlanModalContext, modalPresentation).length) {
       submissionReporter.blocked('Row save');
       failSave();
       return;

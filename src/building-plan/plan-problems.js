@@ -32,17 +32,21 @@ export function planProblemLabel(problem) {
 
 /**
  * The problems of a floor entry's floor, read from its editor (after the entry's own values are
- * applied, so Save sees what it saves). Other entries: none.
+ * applied, so Save sees what it saves), in the plan's language and the form's units as its canvas
+ * says them (refusals unit, 2026-12-16). Other entries: none.
  * @param {object | null} context the entry's plan context (`buildingPlanModalContext`)
+ * @param {{ locale?: string, measurementSystem?: 'si' | 'imperial' }} [speech]
  * @returns {PlanProblem[]}
  */
-export function floorPlanProblems(context) {
+export function floorPlanProblems(context, speech = {}) {
   const editor = context?.repeatableApi?.editor;
   if (context?.mode !== 'floor-modal' || !editor || !context.scope?.floorId) return [];
   try {
     return getBuildingPlanProblems(editor.getSnapshot(), context.scope.floorId, {
       meta: context.metaEntry,
       record: editor.getRecord(),
+      locale: speech.locale,
+      measurementSystem: speech.measurementSystem,
     });
   } catch {
     return [];
