@@ -1,4 +1,4 @@
-// Door swing, control (a) (2026-12-17): the two round buttons over a selected door, a fixed size
+// Door swing, control (a) (2026-12-17): the two round buttons over a selected door or window, a fixed size
 // at any zoom, in the plan's surface with an accent ring, as in the mockup.
 import { style } from '@vanilla-extract/css';
 import { planVars } from './plan-tokens.css.js';
@@ -27,6 +27,17 @@ export const flipButton = style({
       outline: `2px solid ${planVars.accent}`,
       outlineOffset: 2,
     },
+  },
+});
+
+/** A double casement's ⇄ (windows, 2026-12-17): shown, muted, its tooltip saying why. */
+export const flipButtonDisabled = style({
+  borderColor: `color-mix(in srgb, ${planVars.accent} 35%, ${planVars.room})`,
+  color: `color-mix(in srgb, ${planVars.accent} 35%, ${planVars.room})`,
+  cursor: 'not-allowed',
+  boxShadow: 'none',
+  selectors: {
+    '&:hover': { background: planVars.room },
   },
 });
 

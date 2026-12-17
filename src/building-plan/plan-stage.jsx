@@ -6,7 +6,7 @@ import { planText } from './plan-text.js';
 import { FrontView } from './front/front-view.jsx';
 import { FRONT_ZOOM } from './front/front-camera.js';
 import { LengthField } from './length-field.jsx';
-import { DoorFlipButtons } from './door-flip-buttons.jsx';
+import { OpeningFlipButtons } from './opening-flip-buttons.jsx';
 
 /** Opens a part's entry from Front: the canvas marks the double-click's view while it runs. */
 function openFromFront(canvasRef, controllerRef, ref) {
@@ -65,7 +65,11 @@ export function PlanStage({
         {/* A length typed on the plan (step 4): its field over its pill. */}
         <LengthField containerRef={containerRef} canvasRef={canvasRef} />
         {/* A selected door's flip buttons (door swing, control (a)); none in Front. */}
-        <DoorFlipButtons containerRef={containerRef} canvasRef={canvasRef} hidden={Boolean(view)} />
+        <OpeningFlipButtons
+          containerRef={containerRef}
+          canvasRef={canvasRef}
+          hidden={Boolean(view)}
+        />
         {view && (
           <FrontView
             view={view}

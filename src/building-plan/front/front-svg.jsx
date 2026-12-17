@@ -65,7 +65,9 @@ function Element({ shape, className, labelClass, part, cross = false }) {
         />
       )}
       {shape.unknown && <line className={styles.unknownTop} x1={x} y1={y} x2={x + w} y2={y} />}
-      {/* A door's elevation mark (door swing): solid toward the viewer, dashed away. */}
+      {/* A door's or window's elevation mark: solid toward the viewer, dashed away; a double
+          casement's centre line, where its sashes meet, always solid. */}
+      {shape.swing?.centre && <path className={styles.swingMark} d={shape.swing.centre} />}
       {shape.swing && (
         <path
           className={

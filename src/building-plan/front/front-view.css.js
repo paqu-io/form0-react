@@ -58,7 +58,8 @@ export const cross = style({
   pointerEvents: 'none',
 });
 export const opening = style({ fill: planVars.room, stroke: planVars.symbol, strokeWidth: 1.25 });
-// A door's elevation mark (door swing, 2026-12-17): thin, the clicks going to its box.
+// A door's or window's elevation mark (door swing and windows, 2026-12-17): thin, the clicks
+// going to its box.
 export const swingMark = style({
   fill: 'none',
   stroke: planVars.symbol,

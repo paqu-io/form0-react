@@ -35,6 +35,8 @@ const TEXT = {
   // A selected door's two buttons (door swing, control (a), 2026-12-17), Alt+Shift+H and F.
   'plan.door.flipHinge': 'Flip hinge side',
   'plan.door.flipSwing': 'Flip the side it opens to',
+  // Windows (2026-12-17): a double casement's ⇄, disabled.
+  'plan.window.doubleHinge': 'A double casement hinges on both sides',
   'plan.floor.add': 'Add floor',
   'plan.floor.none': 'No floors yet',
   'plan.floor.tabs': 'Floors',

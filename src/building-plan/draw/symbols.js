@@ -9,8 +9,9 @@
  *   perpendicular: {x:number,y:number} }} OpeningGeometry
  * @typedef {{ thickness: number, theme: Record<string,string>, selected?: boolean,
  *   pixel: number, swing?: DoorSwing | null }} SymbolOptions
- * @typedef {{ hinge: 'start' | 'end', side: 1 | -1 }} DoorSwing core's, in the drawn door's
- *   frame: the hinge at its start or end point, the leaf along `perpendicular` (1) or not (-1)
+ * @typedef {{ hinge: 'start' | 'end' | null, side: 1 | -1, sashes?: 1 | 2 }} DoorSwing core's,
+ *   in the drawn door's or window's frame: the hinge at its start or end point (none on a double
+ *   casement), the leaf or sashes along `perpendicular` (1) or not (-1); a window's sashes
  */
 
 function line(ctx, a, b) {
@@ -39,6 +40,33 @@ function cut(ctx, geometry, { thickness, theme, selected, pixel }) {
 }
 
 /**
+ * A leaf or sash open square to the wall from its hinge jamb (`hinge`), on the face of the side it
+ * opens to (`n`, a unit normal), `length` long, and a thin quarter arc from its tip to `latch` on
+ * that face, the short way round (door swing, symbol B, and windows, 2026-12-17).
+ */
+function drawLeaf(ctx, { hinge, latch, n, length, thickness, selected, pixel }) {
+  const pivot = offset(hinge, n, thickness / 2);
+  const tip = offset(pivot, n, length);
+  const jamb = offset(latch, n, thickness / 2);
+  ctx.lineCap = 'butt';
+  ctx.lineWidth = (selected ? 2 : 1.25) * pixel;
+  line(ctx, pivot, tip);
+  const from = Math.atan2(tip.y - pivot.y, tip.x - pivot.x);
+  const to = Math.atan2(jamb.y - pivot.y, jamb.x - pivot.x);
+  const turn = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  ctx.lineWidth = (selected ? 1.25 : 0.75) * pixel;
+  ctx.beginPath();
+  ctx.arc(pivot.x, pivot.y, length, from, to, turn < 0);
+  ctx.stroke();
+}
+
+/** The swing's normal: the drawn axis's perpendicular, or the other way. */
+const swingNormal = (geometry, swing) => ({
+  x: geometry.perpendicular.x * swing.side,
+  y: geometry.perpendicular.y * swing.side,
+});
+
+/**
  * A door: the cut, a dashed threshold line, and its leaf and swing (door swing, symbol B,
  * 2026-12-17): the leaf open square to the wall from the hinge jamb, on the face of the side it
  * opens to, as long as the door is wide, and a thin quarter arc from its tip to the other jamb.
@@ -60,31 +88,18 @@ export function drawDoorSymbol(ctx, geometry, options) {
   const { startPoint, endPoint } = geometry;
   const width = Math.hypot(endPoint.x - startPoint.x, endPoint.y - startPoint.y);
   if (swing && width > 0) {
-    const n = {
-      x: geometry.perpendicular.x * swing.side,
-      y: geometry.perpendicular.y * swing.side,
-    };
     const [hinge, latch] = swing.hinge === 'end' ? [endPoint, startPoint] : [startPoint, endPoint];
-    const pivot = offset(hinge, n, thickness / 2);
-    const tip = offset(pivot, n, width);
-    const jamb = offset(latch, n, thickness / 2);
-    ctx.lineCap = 'butt';
-    ctx.lineWidth = (selected ? 2 : 1.25) * pixel;
-    line(ctx, pivot, tip);
-    // The quarter from the leaf's tip to the latch jamb, the short way round.
-    const from = Math.atan2(tip.y - pivot.y, tip.x - pivot.x);
-    const to = Math.atan2(jamb.y - pivot.y, jamb.x - pivot.x);
-    const turn = Math.atan2(Math.sin(to - from), Math.cos(to - from));
-    ctx.lineWidth = (selected ? 1.25 : 0.75) * pixel;
-    ctx.beginPath();
-    ctx.arc(pivot.x, pivot.y, width, from, to, turn < 0);
-    ctx.stroke();
+    const n = swingNormal(geometry, swing);
+    drawLeaf(ctx, { hinge, latch, n, length: width, thickness, selected, pixel });
   }
   ctx.restore();
 }
 
 /**
- * A window: the cut, two glass lines and a thin middle line.
+ * A window: the cut, two glass lines and a thin middle line, all solid; with a `swing` (windows,
+ * 2026-12-17), its sash drawn as a door's leaf: a single casement's from the hinge jamb, the
+ * window's width long; a double casement's two (`sashes` 2, no `hinge`) from both jambs, half the
+ * width each, their arcs meeting in the middle.
  * @param {CanvasRenderingContext2D} ctx
  * @param {OpeningGeometry} geometry
  * @param {SymbolOptions} options
@@ -92,7 +107,7 @@ export function drawDoorSymbol(ctx, geometry, options) {
 export function drawWindowSymbol(ctx, geometry, options) {
   ctx.save();
   cut(ctx, geometry, options);
-  const { theme, selected, pixel, thickness } = options;
+  const { theme, selected, pixel, thickness, swing } = options;
   const n = geometry.perpendicular;
   ctx.strokeStyle = selected ? theme.accent : theme.symbol;
   ctx.lineWidth = (selected ? 2 : 1.25) * pixel;
@@ -104,6 +119,22 @@ export function drawWindowSymbol(ctx, geometry, options) {
     );
   ctx.lineWidth = 0.75 * pixel;
   line(ctx, geometry.startPoint, geometry.endPoint);
+  const { startPoint, endPoint } = geometry;
+  const width = Math.hypot(endPoint.x - startPoint.x, endPoint.y - startPoint.y);
+  if (swing && width > 0) {
+    const normal = swingNormal(geometry, swing);
+    const leaf = (hinge, latch, length) =>
+      drawLeaf(ctx, { hinge, latch, n: normal, length, thickness, selected, pixel });
+    if (swing.sashes === 2) {
+      const middle = {
+        x: (startPoint.x + endPoint.x) / 2,
+        y: (startPoint.y + endPoint.y) / 2,
+      };
+      leaf(startPoint, middle, width / 2);
+      leaf(endPoint, middle, width / 2);
+    } else if (swing.hinge === 'end') leaf(endPoint, startPoint, width);
+    else leaf(startPoint, endPoint, width);
+  }
   ctx.restore();
 }
 

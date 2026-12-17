@@ -1,16 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  DOOR_FLIPS_EVENT,
-  doorFlipPlaces,
-  flipSelectedDoor,
-  reportDoorFlips,
-} from '../src/building-plan/door-flips.js';
+  OPENING_FLIPS_EVENT,
+  flipSelectedOpening,
+  openingFlipPlaces,
+  reportOpeningFlips,
+} from '../src/building-plan/opening-flips.js';
 
 // Door swing, control (a) (chosen 2026-12-17): two buttons on one selected door in a plan that
 // edits doors. ⇄ (the hinge side) at the door's middle on the side without the leaf, ⇅ (the side
 // it opens to) just past the drawn door's end on the wall line; a fixed size at any zoom, so
 // they stand a fixed number of screen pixels out. The canvas tells the overlay where
-// (`DOOR_FLIPS_EVENT`), as the length field is told.
+// (`OPENING_FLIPS_EVENT`), as the length field is told. Windows (2026-12-17): the same two on one
+// selected window; a double casement hinges at both jambs, so its ⇄ shows disabled.
 
 const GAP = 26;
 
@@ -36,6 +37,7 @@ function canvasWith(overrides = {}) {
       canEdit: () => true,
       toolbarState: { canMove: true },
       flipDoor: vi.fn(async () => ({ status: 'applied' })),
+      flipWindow: vi.fn(async () => ({ status: 'applied' })),
     },
     getOpeningGeometry: () => ({
       startPoint: { x: 100, y: 200 },
@@ -60,8 +62,10 @@ describe('where the flip buttons stand', () => {
     const canvas = canvasWith();
     // The wall's face is 10 world units out (half of 0.2 m at 100 px a metre); the button GAP
     // screen pixels beyond it: GAP / zoom world units. The leaf goes +y, so ⇄ stands at -y.
-    expect(doorFlipPlaces(canvas)).toEqual({
+    expect(openingFlipPlaces(canvas)).toEqual({
       id: 'face-1:door-1',
+      kind: 'door',
+      hingeDisabled: false,
       hinge: { x: 145 * 2 + 10, y: (200 - 10 - GAP / 2) * 2 + 5 },
       swing: { x: (190 + GAP / 2) * 2 + 10, y: 200 * 2 + 5 },
       angle: 0,
@@ -71,7 +75,7 @@ describe('where the flip buttons stand', () => {
   it('⇄ moves across when the door opens the other way; ⇅ stays', () => {
     const canvas = canvasWith();
     canvas.doors[0].swing = { hinge: 'end', side: -1 };
-    const places = doorFlipPlaces(canvas);
+    const places = openingFlipPlaces(canvas);
     expect(places.hinge).toEqual({ x: 145 * 2 + 10, y: (200 + 10 + GAP / 2) * 2 + 5 });
     expect(places.swing).toEqual({ x: (190 + GAP / 2) * 2 + 10, y: 200 * 2 + 5 });
   });
@@ -79,7 +83,7 @@ describe('where the flip buttons stand', () => {
   it('turns with the wall, never upside down', () => {
     const geometry = canvasWith().getOpeningGeometry();
     const along = (unit) =>
-      doorFlipPlaces(
+      openingFlipPlaces(
         canvasWith({
           getOpeningGeometry: () => ({
             ...geometry,
@@ -94,7 +98,7 @@ describe('where the flip buttons stand', () => {
   });
 
   it('none without one selected door that this plan edits, nor while it is dragged', () => {
-    const none = (overrides) => expect(doorFlipPlaces(canvasWith(overrides))).toBeNull();
+    const none = (overrides) => expect(openingFlipPlaces(canvasWith(overrides))).toBeNull();
     none({ selectedDoorId: null });
     none({ readOnly: true });
     none({ mode: 'door' });
@@ -109,14 +113,14 @@ describe('where the flip buttons stand', () => {
 describe('telling the overlay', () => {
   it('once per change, and null when the buttons go', () => {
     const canvas = canvasWith();
-    reportDoorFlips(canvas);
-    reportDoorFlips(canvas);
+    reportOpeningFlips(canvas);
+    reportOpeningFlips(canvas);
     expect(canvas.canvas.dispatchEvent).toHaveBeenCalledTimes(1);
     const [event] = canvas.canvas.dispatchEvent.mock.calls[0];
-    expect(event.type).toBe(DOOR_FLIPS_EVENT);
+    expect(event.type).toBe(OPENING_FLIPS_EVENT);
     expect(event.detail.id).toBe('face-1:door-1');
     canvas.selectedDoorId = null;
-    reportDoorFlips(canvas);
+    reportOpeningFlips(canvas);
     expect(canvas.canvas.dispatchEvent).toHaveBeenCalledTimes(2);
     expect(canvas.canvas.dispatchEvent.mock.calls[1][0].detail).toBeNull();
   });
@@ -125,8 +129,8 @@ describe('telling the overlay', () => {
 describe('flipping', () => {
   it("asks core to flip the selected door's hinge or swing", async () => {
     const canvas = canvasWith();
-    await flipSelectedDoor(canvas, 'hinge');
-    await flipSelectedDoor(canvas, 'swing');
+    await flipSelectedOpening(canvas, 'hinge');
+    await flipSelectedOpening(canvas, 'swing');
     expect(canvas.controller.flipDoor.mock.calls).toEqual([
       ['face-1:door-1', 'hinge'],
       ['face-1:door-1', 'swing'],
@@ -135,7 +139,60 @@ describe('flipping', () => {
 
   it('does nothing where the buttons are not shown', async () => {
     const canvas = canvasWith({ readOnly: true });
-    expect(await flipSelectedDoor(canvas, 'hinge')).toBeNull();
+    expect(await flipSelectedOpening(canvas, 'hinge')).toBeNull();
     expect(canvas.controller.flipDoor).not.toHaveBeenCalled();
+  });
+});
+
+/** The same canvas with one selected window instead (`swing`: core's, with its sashes). */
+function windowCanvas(swing, overrides = {}) {
+  const window = { id: 'face-1:window-1', swing, physical: { thickness: 0.2 } };
+  return canvasWith({
+    doors: [],
+    selectedDoorId: null,
+    windows: [window],
+    selectedWindowId: window.id,
+    ...overrides,
+  });
+}
+
+describe('on a window', () => {
+  it('a single casement: the two buttons where a door has them', () => {
+    expect(openingFlipPlaces(windowCanvas({ hinge: 'start', side: 1, sashes: 1 }))).toEqual({
+      id: 'face-1:window-1',
+      kind: 'window',
+      hingeDisabled: false,
+      hinge: { x: 145 * 2 + 10, y: (200 - 10 - GAP / 2) * 2 + 5 },
+      swing: { x: (190 + GAP / 2) * 2 + 10, y: 200 * 2 + 5 },
+      angle: 0,
+    });
+  });
+
+  it('a double casement: ⇄ disabled, on the side without the sashes', () => {
+    const places = openingFlipPlaces(windowCanvas({ hinge: null, side: -1, sashes: 2 }));
+    expect(places.hingeDisabled).toBe(true);
+    expect(places.hinge).toEqual({ x: 145 * 2 + 10, y: (200 + 10 + GAP / 2) * 2 + 5 });
+  });
+
+  it("asks core to flip the selected window; not a double casement's hinge", async () => {
+    const single = windowCanvas({ hinge: 'end', side: 1, sashes: 1 });
+    await flipSelectedOpening(single, 'hinge');
+    await flipSelectedOpening(single, 'swing');
+    expect(single.controller.flipWindow.mock.calls).toEqual([
+      ['face-1:window-1', 'hinge'],
+      ['face-1:window-1', 'swing'],
+    ]);
+    expect(single.controller.flipDoor).not.toHaveBeenCalled();
+    const double = windowCanvas({ hinge: null, side: 1, sashes: 2 });
+    expect(await flipSelectedOpening(double, 'hinge')).toBeNull();
+    await flipSelectedOpening(double, 'swing');
+    expect(double.controller.flipWindow.mock.calls).toEqual([['face-1:window-1', 'swing']]);
+  });
+
+  it('none for a window without a swing, nor where the plan does not edit it', () => {
+    expect(openingFlipPlaces(windowCanvas(null))).toBeNull();
+    expect(
+      openingFlipPlaces(windowCanvas({ hinge: 'start', side: 1, sashes: 1 }, { readOnly: true }))
+    ).toBeNull();
   });
 });

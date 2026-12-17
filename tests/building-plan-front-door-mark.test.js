@@ -58,8 +58,8 @@ describe("a door's elevation mark", () => {
     });
   });
 
-  it('none for a window, nor a door without its swing', () => {
+  // A window's mark: building-plan-front-window-mark.test.js (windows, 2026-12-17).
+  it('none for a door without its swing', () => {
     expect(markOf(null)).toBeNull();
-    expect(markOf({ hinge: 'left', toward: true }, 'window')).toBeNull();
   });
 });
