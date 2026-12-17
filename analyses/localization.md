@@ -55,6 +55,18 @@ form0-cli's own preview renderer, which has its own translations.
   `band-removal-question.js`: "Openings in the way", "Bands with values of their own", their
   messages with lengths in metres, their buttons), as are the joining walls' question's words
   ("Lintel band underside"); they go with the same task.
+  **Done since, ahead of this task (2026-12-16):** the plan's questions (G33) and its refusals
+  and problems (the refusals unit) speak the plan's language and its units, in core: tables
+  keyed by the English sentence (`question-texts-*.js`, `refusal-texts-*.js`), each refusal
+  keeping its English `message` with `text` and `params`, said at core's exits; integrator
+  errors stay English. Whether those tables move into the catalog is the open question below.
+- **Still English after the plan's words (the user's list at the refusals hand test,
+  2026-12-17), for this task:** "This field is required" (core validation); the Record Metadata
+  section and its field labels; the room names drawn on the canvas ("Bedroom" while the room's
+  field and the Shared wall note say "Chambre": core's `sayRoomName` already says a choice name
+  in the plan's language, the canvas labels don't use it); the canvas's own words ("1 issue",
+  `building-plan/plan-text.js`); the page's buttons and tabs (Save, Cancel, Navigation,
+  Validation, Walls).
 - **Inventory (rough).** form0-react about 180 texts in 30 files (most in
   `building-plan/legacy/building-plan-canvas.js`, `form-renderer.jsx`,
   `field-components/signature-field.jsx`, `utils/managed-events.js`, `navigation-tree.jsx`);

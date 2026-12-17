@@ -3391,7 +3391,15 @@ G33 done 2026-12-16 (web `2bdb372`, mobile `aa7ce74`, CLI `2927465`, core `7d08c
 question in the plan's language (fr/it/es), its values in the form's units as the fields show them
 ("Chambre (pièce 1) : 8,2 ft"). The renderers give their plan editors the form's measurement system
 beside the locale; the CLI page sends both when it opens its preview session. Refusals stay
-English, next.
+English, next: surveyed 2026-12-16 (about 112 sentences a person can meet, 38 integrator errors;
+harness `refusals/README.md`); aligned the same day: core words them in the plan's language and
+units where they leave it, integrator errors stay English. The plan's problems come to mobile at
+step 5; the CLI preview leaves them out on purpose, said in the docs. English pass accepted the
+same day (37 rewordings, rooms by name, problems with their heights); review table: artifact
+"Plan refusal translations". Hand-tested 2026-12-17 on web, mobile and the CLI ("Everything
+works") and committed: core `b7d1c0f`, web `0d2ce31`, mobile `7fd7155`, CLI `80339fb`, docs repo
+`31e501d`. Found there: a refused value lists the same sentence once per wall under its field
+(queued); what stays English until localization is listed in `localization.md`.
 
 The answer sweep (harness `answer-sweep/`, 2026-12-14) replays item 3's operations with every wall
 side answered and checks each answer stays with its room. Found: an answer spread along a

@@ -895,6 +895,41 @@ From the hand test (2026-12-14):
      its canvas the form's units, so drags on an imperial form land on the inch, as on web. Found,
      not changed: the Shared wall note ("Shared with {rooms}", G35) names rooms in English
      ("Room 2", "(room 2)"), to word with the refusals. Next: the refusals.
+  7. The refusals (with the plan's problems and the Shared wall note), surveyed 2026-12-16
+     (harness `refusals/README.md`): 199 sites in 50 core files, about 112 distinct sentences a
+     person can meet (about 145 once composed ones are whole), 38 integrator errors; three carry
+     values (thicknesses, the facing walls' overlap); rooms named by position ("Room 2") even
+     when named; the hosts show core's `message` and already give core locale and units, except
+     web's `getBuildingPlanProblems` call; the note also leaves a choice room name untranslated.
+     Ten points to align, proposals there. Found: mobile and the CLI preview don't show the
+     plan's problems.
+     Aligned 2026-12-16 (the user): all ten as proposed. Refusals keep their English `message`
+     and carry their sentence and raw parts (`text`, `params`); core words them in the plan's
+     language and units where issues leave it (session, editor, canvas controller, problems);
+     integrator errors stay English; names as questions give them (rooms by their name, in
+     English too); thicknesses as their field, the overlap's distance as the canvas writes
+     lengths; rewordings proposed in the review table before translating; the plan's problems
+     gain their lengths (4a's agreement); the Shared wall note worded by the presentation. The
+     plan's problems: on mobile at step 5; the CLI preview leaves them out on purpose (same core
+     behaviour, not every feature), said in form0-docs-zudoku.
+     English pass accepted 2026-12-16 (the user, harness `refusals/english-pass.md`): rooms by
+     name, "0.10 m", problems with their heights, a made-up name in lower case mid-sentence, 37
+     rewordings (no "partition", "row", "face", "editor", "physical", "Move rejected"), 71
+     English-only sentences. Core done, not committed: 136 sentences and 3 part words in fr/it/es
+     (`refusal-texts-{fr,it,es}.js`), French "de"/"que" elided before a vowel in refusals and
+     questions alike (`sentence-fill.js`); a band or room keeps the name it was given (an
+     answer). Review table: artifact "Plan refusal translations"
+     (https://claude.ai/artifact/F6iqi2QiLxHJ4xkYEokAMn). Hosts, not committed: web gives the
+     floor entry's problems the plan's locale and units (`floorPlanProblems(context, speech)`, the
+     Validation panel was English); mobile and the CLI need no code since G33 (a test each).
+     Hand-tested 2026-12-17 (the user: "Everything works") and committed: core `b7d1c0f`, web
+     `0d2ce31`, mobile `7fd7155`, CLI `80339fb`, docs repo `31e501d` (the CLI preview leaves the
+     plan's problems out, so its Save row accepts such a floor; web keeps the entry open).
+     Found at the hand test: a refused value shows the same sentence once per wall under its
+     field (floor clear height 0: nine times, plus one for an opening); the user: "it should be
+     summarized". Every host joins all of a refusal's messages (web `form-renderer.jsx`, mobile
+     `form-renderer.jsx`, CLI `static/form-preview.js`). Queued, to align: each sentence once,
+     where, and whether a count shows. English until localization: `localization.md`.
 
 - The tags and pills of a plan field (G35), asked at the hand test: what "Room side", "Whole
   wall" and "Exterior" mean against what shows inside a field ("This side", Reset, "Floor/Room
