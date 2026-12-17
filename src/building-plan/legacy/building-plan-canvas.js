@@ -2,6 +2,7 @@ import {
   BUILDING_PLAN_ZOOM_LIMITS,
   buildingPlanFittedLabel,
   createBuildingPlanPresentation,
+  groupBuildingPlanIssues,
 } from 'form0-core';
 import { DEFAULT_PLAN_THEME } from '../draw/plan-theme.js';
 import {
@@ -12,7 +13,6 @@ import {
   questionPointer,
 } from './question-mode.js';
 import { stopViewMotion } from './view-motion.js';
-import { groupPlanMessages } from '../plan-messages.js';
 import { drawFindingMarkers, elementAtPath, findingMarkerAnchors } from '../draw/issue-markers.js';
 import {
   drawRefusalMarks,
@@ -926,7 +926,7 @@ export class BuildingPlanCanvas {
    * gesture would have put the element, until the next gesture, × or Esc (1e).
    */
   receiveIssues(issues) {
-    const messages = groupPlanMessages(issues);
+    const messages = groupBuildingPlanIssues(issues);
     if (!messages.length && !this.messages.length) return;
     const same =
       messages.length === this.messages.length &&

@@ -1,3 +1,4 @@
+import { buildingPlanIssueMessages } from 'form0-core';
 import { planText } from './plan-text.js';
 
 /**
@@ -6,7 +7,8 @@ import { planText } from './plan-text.js';
  * only in the canvas status line, and Save did nothing visible. Now it is the field's error at
  * once, like the engine's, and once Save was tried a Validation finding (a click focuses the
  * field); Save stops while it is there. Core names the fields (`refusedFields`); a refusal it
- * can't tie to a field is listed under "Plan" (key '').
+ * can't tie to a field is listed under "Plan" (key ''). Each field keeps each distinct sentence
+ * once (2026-12-17): a refusal carries one issue per wall it touches, often with one sentence.
  */
 
 export const NO_PLAN_REFUSALS = Object.freeze({});
@@ -21,7 +23,7 @@ export function nextPlanRefusals(current, result) {
   if (!result) return current;
   if (['applied', 'unchanged'].includes(result.status)) return NO_PLAN_REFUSALS;
   if (result.status !== 'conflict') return current;
-  const messages = (issues = []) => issues.map((issue) => issue.message).filter(Boolean);
+  const messages = (issues = []) => buildingPlanIssueMessages(issues);
   const fields = result.refusedFields || [];
   if (!fields.length) return { '': messages(result.issues) };
   return Object.fromEntries(fields.map(({ dataName, issues }) => [dataName, messages(issues)]));

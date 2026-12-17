@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupPlanMessages, planIssueTargets } from '../src/building-plan/plan-messages.js';
+import { planIssueTargets } from '../src/building-plan/plan-messages.js';
 import {
   drawRefusalMarks,
   refusalArrowStart,
@@ -16,30 +16,7 @@ const square = (x, y, size) => [
 ];
 
 describe('messages', () => {
-  it('groups twin issues under one message, in the order they came', () => {
-    const groups = groupPlanMessages([
-      {
-        code: 'a',
-        message: 'Two openings overlap on this wall.',
-        subject: { type: 'door', id: 'd1' },
-      },
-      { code: 'b', message: 'The proposed rooms overlap.' },
-      {
-        code: 'a',
-        message: 'Two openings overlap on this wall.',
-        subject: { type: 'door', id: 'd2' },
-      },
-      { code: 'empty' },
-    ]);
-    expect(groups.map((group) => group.message)).toEqual([
-      'Two openings overlap on this wall.',
-      'The proposed rooms overlap.',
-      'empty',
-    ]);
-    expect(groups[0].issues).toHaveLength(2);
-    expect(groupPlanMessages(null)).toEqual([]);
-  });
-
+  // Grouping by message moved to core (`groupBuildingPlanIssues`, 2026-12-17), tested there.
   it('names the elements in the way: the subject, roomIds and openingIds', () => {
     const targets = planIssueTargets([
       { subject: { type: 'room', id: 'r1' }, roomIds: ['r1', 'r2', null] },

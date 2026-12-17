@@ -154,3 +154,44 @@ it("a refused typed value is its field's error, and Save stops on it", async () 
   fireEvent.click(save());
   await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(3));
 });
+
+// One sentence once (aligned 2026-12-17): the floor's clear height at 0 is refused once per wall
+// with the same sentence; the field and the Validation panel said it four times (nine on the
+// example). Each distinct sentence now shows once.
+const ZERO = "A wall's sizes must be above zero.";
+const copies = (text) => text.split(ZERO).length - 1;
+
+it("a refusal's sentence shows once under its field and once in Validation", async () => {
+  const f = fixture();
+  render(
+    <FormRenderer
+      schema={f.schema}
+      initialSnapshot={f.snapshot}
+      mode="edit"
+      repeatableEntryMode="edit"
+      engineOptions={{ events: { recordKind: 'existing' }, diagnostics: { console: false } }}
+    />
+  );
+  fireEvent.click(await screen.findByRole('button', { name: 'View', exact: true }));
+  fireEvent.click((await listRows('Floors'))[0]);
+  const entry = within(await screen.findByRole('dialog'));
+  const height = () => entry.getByLabelText(/Structural clear height/);
+  await waitFor(() => expect(height()).toBeTruthy());
+  fireEvent.change(height(), { target: { value: '0' } });
+  fireEvent.blur(height());
+  await waitFor(() => expect(height().getAttribute('aria-invalid')).toBe('true'));
+  // The field's error: the nearest element around the field that holds the sentence.
+  let around = height();
+  while (around && !around.textContent.includes(ZERO)) around = around.parentElement;
+  expect(around).toBeTruthy();
+  expect(copies(around.textContent)).toBe(1);
+
+  const save = () => entry.getByRole('button', { name: /^Save/ });
+  fireEvent.click(save());
+  await waitFor(() => expect(save().dataset.failed).toBe('true'));
+  const sidebar = within(entry.getByRole('navigation', { name: 'Form sidebar' }));
+  await waitFor(() =>
+    expect(sidebar.getByRole('button', { name: /^Validation/ }).dataset.active).toBe('true')
+  );
+  expect(sidebar.getAllByText(ZERO)).toHaveLength(1);
+});

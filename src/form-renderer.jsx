@@ -98,6 +98,7 @@ import {
   createRecordEvaluator,
   resolveBuildingPlanRow,
   isBuildingPlanInternalCollection,
+  buildingPlanIssueMessages,
 } from 'form0-core';
 
 const SECTION_LIKE_TYPES = new Set(['Section', 'RepeatableSection', 'BuildingPlanSection']);
@@ -4145,7 +4146,7 @@ function FormRendererContent({
           {...rest}
         >
           {rootEvents.issues?.length ? (
-            <p role="alert">{rootEvents.issues.map((issue) => issue.message).join('\n')}</p>
+            <p role="alert">{buildingPlanIssueMessages(rootEvents.issues).join('\n')}</p>
           ) : null}
           <SubmissionReview
             state={submissionReview}
@@ -4682,7 +4683,7 @@ function FormRendererContent({
         style={{ maxWidth: pageWidth, width: '100%' }}
       >
         {rootEvents.issues?.length ? (
-          <p role="alert">{rootEvents.issues.map((issue) => issue.message).join('\n')}</p>
+          <p role="alert">{buildingPlanIssueMessages(rootEvents.issues).join('\n')}</p>
         ) : null}
         {hiddenValueRecoveryError ? <p role="alert">{hiddenValueRecoveryError}</p> : null}
         <SubmissionReview
@@ -6820,7 +6821,7 @@ function RepeatableEntryModal({
           {/* An entry with a canvas shows them in its status line (wall beams, 2026-11-24). */}
           {buildingPlanIssues.length > 0 && !buildingPlanModalContext && (
             <div role="status" className={styles.buildingPlanConflict}>
-              {buildingPlanIssues.map((issue) => issue.message).join(' ')}
+              {buildingPlanIssueMessages(buildingPlanIssues).join(' ')}
             </div>
           )}
           <div className={`${styles.repeatableModalHeader} ${styles.headerSection} ${themeClass}`}>

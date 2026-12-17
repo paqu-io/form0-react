@@ -1,28 +1,13 @@
 /**
- * What the canvas says when core refuses an edit (1e, M1): the issues grouped by message, and the
- * plan elements an issue names, so the canvas can outline the element in the way.
+ * What the canvas outlines when core refuses an edit (1e, M1): the plan elements an issue names,
+ * so the canvas can outline the element in the way. Grouping the issues by message moved to core
+ * (`groupBuildingPlanIssues`, 2026-12-17), shared with mobile and the CLI.
  *
  * Core issues are `{ code, message, subject: { type, id } | null, ...details }`. Twin faces of
  * one wall report the same refusal, so one message can carry several issues.
  */
 
 /** @typedef {{ code?: string, message?: string, subject?: { type?: string, id?: string } | null, roomIds?: Array<string | null>, openingIds?: string[], columnIds?: string[] }} PlanIssue */
-
-/**
- * The issues grouped by their text, in the order they came.
- * @param {PlanIssue[]} issues
- * @returns {Array<{ message: string, issues: PlanIssue[] }>}
- */
-export function groupPlanMessages(issues) {
-  const groups = new Map();
-  for (const issue of Array.isArray(issues) ? issues : []) {
-    const message = String(issue?.message || issue?.code || '').trim();
-    if (!message) continue;
-    if (!groups.has(message)) groups.set(message, { message, issues: [] });
-    groups.get(message).issues.push(issue);
-  }
-  return [...groups.values()];
-}
 
 // Subject types by the canvas collection they point at. Property issues use a node key.
 const SUBJECT_KINDS = {
