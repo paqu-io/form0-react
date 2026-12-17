@@ -5301,8 +5301,10 @@ export class BuildingPlanCanvas {
       selected: isSelected,
       pixel: 1 / this.zoomLevel,
       // Its leaf or sashes and swing (door swing and windows, 2026-12-17): core's, in this
-      // drawn opening's frame.
+      // drawn opening's frame; a window's only with `windowSwing` (`FormRenderer`'s
+      // `buildingPlanWindowSwing`, off by default), a double casement's middle line either way.
       swing: opening.swing || null,
+      showSwing: isDoor || this.windowSwing === true,
     });
     ctx.restore();
 

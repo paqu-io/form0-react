@@ -144,7 +144,10 @@ describe('flipping', () => {
   });
 });
 
-/** The same canvas with one selected window instead (`swing`: core's, with its sashes). */
+/**
+ * The same canvas with one selected window instead (`swing`: core's, with its sashes), windows'
+ * swings shown (`FormRenderer`'s `buildingPlanWindowSwing`, off by default).
+ */
 function windowCanvas(swing, overrides = {}) {
   const window = { id: 'face-1:window-1', swing, physical: { thickness: 0.2 } };
   return canvasWith({
@@ -152,6 +155,7 @@ function windowCanvas(swing, overrides = {}) {
     selectedDoorId: null,
     windows: [window],
     selectedWindowId: window.id,
+    windowSwing: true,
     ...overrides,
   });
 }
@@ -194,5 +198,14 @@ describe('on a window', () => {
     expect(
       openingFlipPlaces(windowCanvas({ hinge: 'start', side: 1, sashes: 1 }, { readOnly: true }))
     ).toBeNull();
+  });
+
+  it("none while windows' swings are not shown (the option off, its default)", async () => {
+    const canvas = windowCanvas({ hinge: 'start', side: 1, sashes: 1 }, { windowSwing: false });
+    expect(openingFlipPlaces(canvas)).toBeNull();
+    expect(await flipSelectedOpening(canvas, 'swing')).toBeNull();
+    expect(canvas.controller.flipWindow).not.toHaveBeenCalled();
+    const unset = windowCanvas({ hinge: 'start', side: 1, sashes: 1 }, { windowSwing: undefined });
+    expect(openingFlipPlaces(unset)).toBeNull();
   });
 });

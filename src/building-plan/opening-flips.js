@@ -2,8 +2,9 @@
  * Door swing, control (a) (chosen 2026-12-17): two buttons on one selected door, ⇄ flipping its
  * hinge side and ⇅ the side it opens to (Alt+Shift+H, Alt+Shift+F). ⇄ stands at the door's middle
  * on the side without the leaf, ⇅ just past the drawn door's end on the wall line, as in the
- * mockup; both a fixed size at any zoom. Windows (2026-12-17): the same on one selected window; a
- * double casement hinges at both jambs, so its ⇄ shows disabled (`hingeDisabled`). The canvas
+ * mockup; both a fixed size at any zoom. Windows (2026-12-17): the same on one selected window,
+ * while windows' swings show (`canvas.windowSwing`, off by default); a double casement hinges at
+ * both jambs, so its ⇄ shows disabled (`hingeDisabled`). The canvas
  * tells the overlay (`opening-flip-buttons.jsx`) where, through `OPENING_FLIPS_EVENT` on its
  * element, when that changed; core flips (`flipDoor`, `flipWindow`: stored terms, the same from
  * either room).
@@ -40,7 +41,9 @@ function flippable(canvas) {
     ? ['door', canvas.doors, canvas.selectedDoorId]
     : ['window', canvas.windows, canvas.selectedWindowId];
   if (!id) return null;
-  if (kind === 'window' && typeof canvas.controller.flipWindow !== 'function') return null;
+  // A window's only while windows' swings show (`FormRenderer`'s `buildingPlanWindowSwing`).
+  if (kind === 'window' && (canvas.windowSwing !== true || !canvas.controller.flipWindow))
+    return null;
   const opening = (list || []).find((entry) => entry.id === id);
   return opening?.swing && !opening.isDimmed ? { kind, opening } : null;
 }

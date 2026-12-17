@@ -1259,6 +1259,12 @@ function FormRendererContent({
   // selects nothing, as before (a selectable element looked openable). Code only, no UI; the test
   // page turns it on with `&lockedSelection=on`. See `building-plan/canvas-selection.js`.
   buildingPlanLockedSelection = false,
+  // OPTION, off by default (decided 2026-12-17): true shows how windows open, on the plan (their
+  // sashes and quarter arcs, with the flip buttons) and in Front (their marks); off, a window
+  // draws without them, a double casement's middle line either way. The fields stay in the form
+  // and the export. Code only, no UI (the CLI's Settings has its own); the test page turns it on
+  // with `&windowSwing=on`.
+  buildingPlanWindowSwing = false,
   ...rest
 }) {
   // Automatic names of new plan rows (Room 1, Door 1) follow the renderer's language; the plan's
@@ -1905,6 +1911,7 @@ function FormRendererContent({
           buildingPlan,
           buildingPlanMeta,
           buildingPlanLockedSelection,
+          buildingPlanWindowSwing,
           layoutOverrides: buildModalLayoutOverrides(repeatableKey),
         },
       ]);
@@ -1913,6 +1920,7 @@ function FormRendererContent({
       buildModalLayoutOverrides,
       buildingPlanMeta,
       buildingPlanLockedSelection,
+      buildingPlanWindowSwing,
       buildingPlanLocale,
       buildingPlanMeasurementSystem,
       formRepeatableController,
@@ -4461,6 +4469,7 @@ function FormRendererContent({
         onRemoveFloor={handleRemoveFloor}
         readOnly={isReadOnlyMode}
         lockedSelection={buildingPlanLockedSelection}
+        windowSwing={buildingPlanWindowSwing}
       />
     );
   }
@@ -6894,6 +6903,7 @@ function RepeatableEntryModal({
                     toolbarState={buildingPlanModalController?.toolbarState}
                     readOnly={readOnly}
                     lockedSelection={modal.buildingPlanLockedSelection === true}
+                    windowSwing={modal.buildingPlanWindowSwing === true}
                     viewOnly={buildingPlanModalContext.viewOnly === true}
                     initialView={modal.buildingPlanView || null}
                     highlight={planRowHighlight || buildingPlanModalContext.highlight || null}

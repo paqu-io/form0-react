@@ -35,8 +35,10 @@ function openFromFront(canvasRef, controllerRef, ref) {
  *   selection: { collection: string, id: string } | null,
  *   markers: Array<Array<{ key: string, index: number }>>,
  *   access?: 'view' | 'read' | null,
+ *   windowSwing?: boolean,
  * }} props `zoomLevel`, `tools`: the plan's zoom and the zoom pill's handlers for it; `access`:
- *   a canvas that edits nothing, said first in the status line
+ *   a canvas that edits nothing, said first in the status line; `windowSwing`: windows' marks in
+ *   Front (`FormRenderer`'s `buildingPlanWindowSwing`)
  */
 export function PlanStage({
   containerRef,
@@ -50,6 +52,7 @@ export function PlanStage({
   selection,
   markers,
   access = null,
+  windowSwing = false,
 }) {
   const format = useCallback((metres) => formatLength(metres, presentation), [presentation]);
   const view = front.view;
@@ -89,6 +92,7 @@ export function PlanStage({
             onStep={front.step}
             onShow={front.show}
             subject={front.subject}
+            windowSwing={windowSwing}
           />
         )}
       </div>

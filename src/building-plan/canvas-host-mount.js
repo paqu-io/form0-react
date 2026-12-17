@@ -58,6 +58,8 @@ function capturePlan(controller, read) {
  * @param {boolean} options.locked
  * @param {boolean} [options.lockedSelection] true: a click selects on a locked canvas
  *   (`canvas-selection.js`; an option, off by default)
+ * @param {boolean} [options.windowSwing] true: windows' sashes and arcs show, and their flip
+ *   buttons (an option, off by default; windows, 2026-12-17)
  * @param {Record<string, { current: any }>} options.refs repeatableRef, repeatableApiRef,
  *   canvasRef, presentationRef, highlightRef, focusRef, findingMarkersRef, onSelectRef,
  *   layersRef (the Show menu's layers, step 2)
@@ -77,6 +79,7 @@ export function mountPlanCanvas({
   toolbarState,
   locked,
   lockedSelection = false,
+  windowSwing = false,
   refs,
   on,
 }) {
@@ -181,6 +184,7 @@ export function mountPlanCanvas({
   });
   if (earlyIssues) canvas.receiveIssues(earlyIssues);
   canvas.lockedSelection = lockedSelection === true;
+  canvas.windowSwing = windowSwing === true;
   canvas.setTheme(resolvePlanTheme(host, planVars));
   canvas.setHighlight(highlightRef.current || null);
   canvas.setFocus(focusRef.current || null);

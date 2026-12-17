@@ -99,18 +99,22 @@ export function drawDoorSymbol(ctx, geometry, options) {
  * A window: the cut, two glass lines and a thin middle line, all solid; with a `swing` (windows,
  * 2026-12-17), its sash drawn as a door's leaf: a single casement's from the hinge jamb, the
  * window's width long; a double casement's two (`sashes` 2, no `hinge`) from both jambs, half the
- * width each, their arcs meeting in the middle.
+ * width each, their arcs meeting in the middle. A double casement also gets a line square to the
+ * wall at its middle, across the band face to face, at the glass lines' weight, where the sashes
+ * meet, so it reads apart from a single. `showSwing` false (`FormRenderer`'s
+ * `buildingPlanWindowSwing` off, its default): no sash nor arc, the double's line still drawn.
  * @param {CanvasRenderingContext2D} ctx
  * @param {OpeningGeometry} geometry
- * @param {SymbolOptions} options
+ * @param {SymbolOptions & { showSwing?: boolean }} options
  */
 export function drawWindowSymbol(ctx, geometry, options) {
   ctx.save();
   cut(ctx, geometry, options);
-  const { theme, selected, pixel, thickness, swing } = options;
+  const { theme, selected, pixel, thickness, swing, showSwing = true } = options;
   const n = geometry.perpendicular;
+  const glass = (selected ? 2 : 1.25) * pixel;
   ctx.strokeStyle = selected ? theme.accent : theme.symbol;
-  ctx.lineWidth = (selected ? 2 : 1.25) * pixel;
+  ctx.lineWidth = glass;
   for (const side of [-1, 1])
     line(
       ctx,
@@ -121,15 +125,20 @@ export function drawWindowSymbol(ctx, geometry, options) {
   line(ctx, geometry.startPoint, geometry.endPoint);
   const { startPoint, endPoint } = geometry;
   const width = Math.hypot(endPoint.x - startPoint.x, endPoint.y - startPoint.y);
-  if (swing && width > 0) {
+  if (!swing || width <= 0) {
+    ctx.restore();
+    return;
+  }
+  const middle = { x: (startPoint.x + endPoint.x) / 2, y: (startPoint.y + endPoint.y) / 2 };
+  if (swing.sashes === 2) {
+    ctx.lineWidth = glass;
+    line(ctx, offset(middle, n, -thickness / 2), offset(middle, n, thickness / 2));
+  }
+  if (showSwing) {
     const normal = swingNormal(geometry, swing);
     const leaf = (hinge, latch, length) =>
       drawLeaf(ctx, { hinge, latch, n: normal, length, thickness, selected, pixel });
     if (swing.sashes === 2) {
-      const middle = {
-        x: (startPoint.x + endPoint.x) / 2,
-        y: (startPoint.y + endPoint.y) / 2,
-      };
       leaf(startPoint, middle, width / 2);
       leaf(endPoint, middle, width / 2);
     } else if (swing.hinge === 'end') leaf(endPoint, startPoint, width);

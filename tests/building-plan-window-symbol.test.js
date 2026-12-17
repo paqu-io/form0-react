@@ -8,7 +8,11 @@ import { drawWindowSymbol } from '../src/building-plan/draw/symbols.js';
 // the window's width long, and a thin quarter arc to the other jamb; a double casement, two
 // sashes half the width from both jambs, their arcs meeting in the middle. Core gives the swing
 // in the drawn window's frame (`hinge`: its start or end point, null on a double; `side`: along
-// `perpendicular` or not; `sashes`).
+// `perpendicular` or not; `sashes`). Before the CLI unit (aligned 2026-12-17): a double casement
+// also gets a solid line square to the wall at its middle, across the band face to face, where its
+// arcs meet, so it reads apart from a single; and the sashes and arcs only show with
+// `showSwing` (`FormRenderer`'s `buildingPlanWindowSwing`, off by default), the double's line
+// either way.
 
 /** Records solid and dashed lines, arcs, and each solid line's width. */
 function recordingContext() {
@@ -57,9 +61,16 @@ const geometry = {
   endPoint: { x: 120, y: 0 },
   perpendicular: { x: 0, y: 1 },
 };
-const draw = (swing) => {
+const draw = (swing, { showSwing = true, selected = false } = {}) => {
   const ctx = recordingContext();
-  drawWindowSymbol(ctx, geometry, { thickness: 20, theme: DEFAULT_PLAN_THEME, pixel: 1, swing });
+  drawWindowSymbol(ctx, geometry, {
+    thickness: 20,
+    theme: DEFAULT_PLAN_THEME,
+    pixel: 1,
+    swing,
+    showSwing,
+    selected,
+  });
   return ctx;
 };
 const round = (point) => ({
@@ -80,6 +91,11 @@ const arcOf = ({ x, y, radius, from, to, anticlockwise }) => {
 // Today's window: the cut (the band cleared, two jambs), two glass lines, the middle line.
 const TODAY = 6;
 const sashes = (ctx) => ctx.lines.slice(TODAY).map((path) => path.map(round));
+// A double casement's line where its sashes meet: across the band at the middle, face to face.
+const MEETING = [
+  { x: 60, y: -10 },
+  { x: 60, y: 10 },
+];
 
 describe('the window symbol', () => {
   it('without a swing, today’s solid lines only', () => {
@@ -145,6 +161,7 @@ describe('the window symbol', () => {
   it('a double casement: two half sashes from both jambs, their arcs meeting in the middle', () => {
     const ctx = draw({ hinge: null, side: 1, sashes: 2 });
     expect(sashes(ctx)).toEqual([
+      MEETING,
       [
         { x: 0, y: 10 },
         { x: 0, y: 70 },
@@ -181,5 +198,23 @@ describe('the window symbol', () => {
     for (const swing of swings)
       for (const arc of draw(swing).arcs.map(arcOf))
         expect(arc.turn, JSON.stringify(swing)).toBe(0.5);
+  });
+
+  it("a double casement's line at the glass lines' weight, the accent's when selected", () => {
+    const ctx = draw({ hinge: null, side: -1, sashes: 2 });
+    expect(ctx.lines[TODAY].map(round)).toEqual(MEETING);
+    expect(ctx.widths[TODAY]).toBe(1.25);
+    expect(draw({ hinge: null, side: 1, sashes: 2 }, { selected: true }).widths[TODAY]).toBe(2);
+    // A single casement has none: after today's lines, only its sash.
+    expect(sashes(draw({ hinge: 'start', side: 1, sashes: 1 }))).toHaveLength(1);
+  });
+
+  it('with the swing not shown: no sash nor arc; a double casement keeps its line', () => {
+    const single = draw({ hinge: 'start', side: 1, sashes: 1 }, { showSwing: false });
+    expect(single.lines).toHaveLength(TODAY);
+    expect(single.arcs).toEqual([]);
+    const double = draw({ hinge: null, side: 1, sashes: 2 }, { showSwing: false });
+    expect(sashes(double)).toEqual([MEETING]);
+    expect(double.arcs).toEqual([]);
   });
 });

@@ -6,7 +6,9 @@ import { frontShapes } from '../src/building-plan/front/front-shapes.js';
 // from the handle side's top and bottom corners meeting at the middle of the hinge side; a double
 // casement two half marks meeting at the outer jambs, and a thin centre line where its sashes
 // meet. Solid when it opens toward the viewer (into this room), dashed when away; the centre
-// line always solid. Core gives the swing as seen from inside the room (`swing: { hinge: 'left' |
+// line always solid. Before the CLI unit (aligned 2026-12-17): the marks only with the option
+// (`FormRenderer`'s `buildingPlanWindowSwing`, off by default); without it a double casement
+// keeps its centre line. Core gives the swing as seen from inside the room (`swing: { hinge: 'left' |
 // 'right' | null, toward, sashes }`). A 5 × 3 m wall in a 960 × 484 panel draws at 100 px/m from
 // x 210, the floor at y 348; a window 1–2.2 m along, from 0.9 to 2.1 m, is the box x 310..430,
 // y 138..258.
@@ -40,9 +42,9 @@ function wall(swing) {
     fit: { length: 5, height: 3 },
   };
 }
-const markOf = (swing) => {
+const markOf = (swing, windowSwing = true) => {
   const view = wall(swing);
-  return frontShapes(view, frontTransform(view, BOX)).openings[0].swing;
+  return frontShapes(view, frontTransform(view, BOX), { windowSwing }).openings[0].swing;
 };
 
 describe("a window's elevation mark", () => {
@@ -70,5 +72,15 @@ describe("a window's elevation mark", () => {
 
   it('none without its swing', () => {
     expect(markOf(null)).toBeNull();
+  });
+
+  it('without the option: none for a single casement; a double keeps its centre line', () => {
+    expect(markOf({ hinge: 'left', toward: true, sashes: 1 }, false)).toBeNull();
+    expect(markOf({ hinge: null, toward: false, sashes: 2 }, false)).toEqual({
+      centre: 'M370 138 L370 258',
+    });
+    // Off by default.
+    const view = wall({ hinge: 'left', toward: true, sashes: 1 });
+    expect(frontShapes(view, frontTransform(view, BOX)).openings[0].swing).toBeNull();
   });
 });

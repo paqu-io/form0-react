@@ -110,12 +110,14 @@ export function FrontView({
   onShow = null,
   lit = null,
   subject = null,
+  // Windows' marks (`FormRenderer`'s `buildingPlanWindowSwing`, off by default; 2026-12-17).
+  windowSwing = false,
 }) {
   const rootRef = useRef(null);
   const box = useBoxSize(rootRef);
   const [panning, setPanning] = useState(null);
   const t = frontTransform(view, box, camera);
-  const shapes = frontShapes(view, t, { selection, markers, subject });
+  const shapes = frontShapes(view, t, { selection, markers, subject, windowSwing });
   const chains = frontChains(view, t, format, subject);
   const openable = [
     ...shapes.pieces,

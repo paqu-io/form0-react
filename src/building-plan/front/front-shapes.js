@@ -19,10 +19,16 @@ const OPENING_LABEL_LEAST = 16;
  * handle side's top and bottom corners meeting at the middle of the hinge side, as core sees it
  * from inside the room; `away` (dashed) when it opens away from the viewer. A double casement:
  * two half marks meeting at the outer jambs, and `centre`, the line where its sashes meet (drawn
- * solid). Null for an opening without a swing.
+ * solid). Null for an opening without a swing. A window's marks only with `windowSwing`
+ * (`FormRenderer`'s `buildingPlanWindowSwing`, off by default); without it a double casement
+ * keeps its centre line.
  */
-function swingMark(opening, { x, y, w, h }) {
+function swingMark(opening, { x, y, w, h }, windowSwing) {
   if (!opening.swing) return null;
+  if (opening.kind === 'window' && !windowSwing) {
+    const middle = x + w / 2;
+    return opening.swing.sashes === 2 ? { centre: `M${middle} ${y} L${middle} ${y + h}` } : null;
+  }
   const away = !opening.swing.toward;
   const mark = (hinge, handle) => `M${handle} ${y} L${hinge} ${y + h / 2} L${handle} ${y + h}`;
   if (opening.swing.sashes === 2) {
@@ -63,11 +69,16 @@ export const subjectPart = (view, subject) =>
  * @param {{ scale: number, x: (m: number) => number, y: (m: number) => number }} t
  * @param {{ selection?: { collection: string, id: string } | null,
  *   markers?: Array<Array<{ key: string, index: number }>>,
- *   subject?: { collection: string, id: string, name?: string } | null }} [marks] the plan's
- *   selected element (the shown wall's isn't drawn: in a wall's entry it is the entry's own), the
- *   rows with issues and an element's entry's element (A4)
+ *   subject?: { collection: string, id: string, name?: string } | null,
+ *   windowSwing?: boolean }} [marks] the plan's selected element (the shown wall's isn't drawn:
+ *   in a wall's entry it is the entry's own), the rows with issues, an element's entry's element
+ *   (A4) and whether windows' swings show (`FormRenderer`'s `buildingPlanWindowSwing`)
  */
-export function frontShapes(view, t, { selection = null, markers = [], subject = null } = {}) {
+export function frontShapes(
+  view,
+  t,
+  { selection = null, markers = [], subject = null, windowSwing = false } = {}
+) {
   const rect = (from, to, bottom, top) => ({
     x: t.x(from),
     y: t.y(top),
@@ -124,7 +135,7 @@ export function frontShapes(view, t, { selection = null, markers = [], subject =
       ...emphasis(opening),
       selected: isSelected(opening, selection),
       label: fits ? { x: box.x + box.w / 2, y: box.y + box.h / 2 + 4, anchor: 'middle' } : null,
-      swing: swingMark(opening, box),
+      swing: swingMark(opening, box, windowSwing),
       ref: opening.ref,
     };
   });

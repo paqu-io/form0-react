@@ -55,6 +55,9 @@ function PlanCanvasHost({
   issues = null,
   // True: a click selects on a locked canvas (`canvas-selection.js`; an option, off by default).
   lockedSelection = false,
+  // True: windows' sashes and arcs show, on the plan and in Front, with their flip buttons
+  // (`FormRenderer`'s `buildingPlanWindowSwing`; an option, off by default; windows, 2026-12-17).
+  windowSwing = false,
 }) {
   const onSelectRef = useRef(onSelectElement);
   onSelectRef.current = onSelectElement;
@@ -150,6 +153,7 @@ function PlanCanvasHost({
       toolbarState,
       locked,
       lockedSelection,
+      windowSwing,
       refs: {
         repeatableRef,
         repeatableApiRef,
@@ -180,6 +184,14 @@ function PlanCanvasHost({
       setStatus(NO_STATUS);
     };
   }, [section, buildingPlanMeta]);
+
+  // The option changed after the canvas was made: drawn again with it.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || canvas.windowSwing === (windowSwing === true)) return;
+    canvas.windowSwing = windowSwing === true;
+    canvas.render?.();
+  }, [windowSwing]);
 
   // When repeatable state changes, refresh the controller snapshot without full re-init
   useEffect(() => {
@@ -301,6 +313,7 @@ function PlanCanvasHost({
           selection={selected}
           markers={planIssues.markers}
           access={readOnly ? 'read' : viewOnly ? 'view' : null}
+          windowSwing={windowSwing === true}
         />
       </div>
       <PlanTooltip hostRef={hostRef} />

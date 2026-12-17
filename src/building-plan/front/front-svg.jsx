@@ -68,7 +68,7 @@ function Element({ shape, className, labelClass, part, cross = false }) {
       {/* A door's or window's elevation mark: solid toward the viewer, dashed away; a double
           casement's centre line, where its sashes meet, always solid. */}
       {shape.swing?.centre && <path className={styles.swingMark} d={shape.swing.centre} />}
-      {shape.swing && (
+      {shape.swing?.d && (
         <path
           className={
             shape.swing.away ? `${styles.swingMark} ${styles.swingMarkAway}` : styles.swingMark
