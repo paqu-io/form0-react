@@ -65,6 +65,16 @@ function Element({ shape, className, labelClass, part, cross = false }) {
         />
       )}
       {shape.unknown && <line className={styles.unknownTop} x1={x} y1={y} x2={x + w} y2={y} />}
+      {/* A door's elevation mark (door swing): solid toward the viewer, dashed away. */}
+      {shape.swing && (
+        <path
+          className={
+            shape.swing.away ? `${styles.swingMark} ${styles.swingMarkAway}` : styles.swingMark
+          }
+          d={shape.swing.d}
+          data-door-swing={shape.swing.away ? 'away' : 'toward'}
+        />
+      )}
       {(shape.selected || shape.subject) && (
         <rect className={styles.selected} x={x} y={y} width={w} height={h} />
       )}

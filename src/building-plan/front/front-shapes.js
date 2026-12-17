@@ -14,6 +14,20 @@ const MARKER_OFFSET = 11; // px up and to the right of an element's top right co
 const BAND_LABEL_LEAST = 12; // px: a band or beam this tall names itself inside
 const OPENING_LABEL_LEAST = 16;
 
+/**
+ * A door's elevation mark (door swing, 2026-12-17): two lines from the handle side's top and
+ * bottom corners meeting at the middle of the hinge side, as core sees it from inside the room;
+ * `away` (dashed) when it opens away from the viewer. Null for a window or a door without one.
+ */
+function doorMark(opening, { x, y, w, h }) {
+  if (opening.kind !== 'door' || !opening.swing) return null;
+  const [hinge, handle] = opening.swing.hinge === 'right' ? [x + w, x] : [x, x + w];
+  return {
+    d: `M${handle} ${y} L${hinge} ${y + h / 2} L${handle} ${y + h}`,
+    away: !opening.swing.toward,
+  };
+}
+
 /** About how wide a text is at a font size (no DOM to measure in a layout). */
 export const textWidth = (text, size) => String(text).length * size * 0.6;
 
@@ -101,6 +115,7 @@ export function frontShapes(view, t, { selection = null, markers = [], subject =
       ...emphasis(opening),
       selected: isSelected(opening, selection),
       label: fits ? { x: box.x + box.w / 2, y: box.y + box.h / 2 + 4, anchor: 'middle' } : null,
+      swing: doorMark(opening, box),
       ref: opening.ref,
     };
   });

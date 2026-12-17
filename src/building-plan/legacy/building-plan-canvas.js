@@ -124,6 +124,7 @@ import {
   drawPlanLabel,
   drawWindowSymbol,
 } from '../draw/symbols.js';
+import { reportDoorFlips } from '../door-flips.js';
 const MODE_SELECT = 'select';
 const MODE_DRAW_ROOM = 'draw-room';
 const MODE_DRAW_WALL = 'draw-wall';
@@ -3908,6 +3909,8 @@ export class BuildingPlanCanvas {
 
     // Reset transform for any subsequent operations
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    // A selected door's flip buttons (door swing, 2026-12-17): told where, when that changed.
+    reportDoorFlips(this);
   }
 
   computeLabelRect(
@@ -5296,6 +5299,8 @@ export class BuildingPlanCanvas {
       theme: levelTheme(this.planTheme, this.levelOf(isDoor ? 'doors' : 'windows', opening)),
       selected: isSelected,
       pixel: 1 / this.zoomLevel,
+      // Its leaf and swing (door swing, 2026-12-17): core's, in this drawn door's frame.
+      swing: isDoor ? opening.swing || null : null,
     });
     ctx.restore();
 
