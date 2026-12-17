@@ -5405,17 +5405,19 @@ export class BuildingPlanCanvas {
       if (opening?.isDimmed) continue;
       const geometry = this.getOpeningGeometry(opening);
       if (!geometry) continue;
-      const startDist = distance(point, geometry.startPoint);
-      if (startDist <= this.px(OPENING_HANDLE_RADIUS)) {
-        return { type, openingId: opening.id, handle: 'start', geometry };
-      }
-      const endDist = distance(point, geometry.endPoint);
-      if (endDist <= this.px(OPENING_HANDLE_RADIUS)) {
-        return { type, openingId: opening.id, handle: 'end', geometry };
-      }
-      const centerDist = distance(point, geometry.centerPoint);
-      if (centerDist <= this.px(OPENING_HANDLE_RADIUS)) {
-        return { type, openingId: opening.id, handle: 'center', geometry };
+      // The nearest of the three in reach (2026-12-17): where they overlap (a narrow opening,
+      // zoomed out) its middle moves it rather than resizing it from its start.
+      const reach = this.px(OPENING_HANDLE_RADIUS);
+      const nearest = [
+        ['center', geometry.centerPoint],
+        ['start', geometry.startPoint],
+        ['end', geometry.endPoint],
+      ]
+        .map(([handle, at]) => ({ handle, gap: distance(point, at) }))
+        .filter(({ gap }) => gap <= reach)
+        .sort((a, b) => a.gap - b.gap)[0];
+      if (nearest) {
+        return { type, openingId: opening.id, handle: nearest.handle, geometry };
       }
     }
 

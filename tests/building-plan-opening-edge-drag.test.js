@@ -19,8 +19,8 @@ const wall = {
 };
 const door = { id: 'd', wallId: 'w', segmentIndex: 0, startRatio: 0.4, endRatio: 0.48, width: 0.8 };
 
-function grabbedAt(x) {
-  const c = Object.assign(Object.create(BuildingPlanCanvas.prototype), {
+function canvas(zoomLevel = 1) {
+  return Object.assign(Object.create(BuildingPlanCanvas.prototype), {
     rooms: [{ id: 'a', vertices: [] }],
     walls: [wall],
     doors: [door],
@@ -28,7 +28,7 @@ function grabbedAt(x) {
     columns: [],
     beams: [],
     mode: 'select',
-    zoomLevel: 1,
+    zoomLevel,
     gridSize: 100,
     lengthStep: 0.01,
     render() {},
@@ -37,6 +37,10 @@ function grabbedAt(x) {
     setHoverState() {},
     getCanvasPoint: (event) => ({ x: event.x, y: event.y }),
   });
+}
+
+function grabbedAt(x) {
+  const c = canvas();
   const geometry = c.getOpeningGeometry(door);
   c.grabOpening({ type: 'door', openingId: 'd', geometry }, 'start', { x, y: 0 });
   return c;
@@ -57,4 +61,18 @@ it('a dragged edge moves as far as the pointer, from where it was grabbed', () =
   expect(c.openingDragState.moved).toBe(true);
   expect(c.openingDragState.preview.startRatio).toBeCloseTo(0.42, 9);
   expect(c.openingDragState.preview.endRatio).toBeCloseTo(0.48, 9);
+});
+
+// 2026-12-17, found in the CLI's door swing hand test: where an opening's handles overlap (a
+// narrow opening, zoomed out), the start was checked first and took its middle, so a drag there
+// resized it. The nearest handle in reach wins: its middle moves it, as the CLI's.
+it('a narrow opening’s middle is its centre handle, its ends its edges', () => {
+  // At zoom 0.2 the handles reach 50 canvas units (10 screen pixels); the door is 80 long.
+  const c = canvas(0.2);
+  const handle = (x) => c.findOpeningHandle({ x, y: 0 })?.handle ?? null;
+  expect(handle(440)).toBe('center');
+  expect(handle(425)).toBe('center');
+  expect(handle(412)).toBe('start');
+  expect(handle(470)).toBe('end');
+  expect(handle(340)).toBe(null);
 });
