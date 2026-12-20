@@ -17,8 +17,8 @@ rule, `building-plan-system-fields.md`).
 | 0 | One sentence once (a refusal's sentence once, not per wall) | S | Done 2026-12-17: core `9cc32d2`, web `7198abb`, mobile `ee57b43`, CLI `20b83c2` |
 | 1 | Door swing | M–L | Done 2026-12-17: symbol B, web flip buttons, CLI basic; core `6da7e47`, `6e6e4bd`; web `b73bbd8`; CLI `6b81cbf`; handles found there: CLI `6e6b16d`, web `309e038`; IFC exporter `908d223`; docs `80baa9e` (with a new Exporters section and its IFC page), exporter README `cbd8974` (harness `door-swing/`) |
 | 2 | Windows: how a window opens, single or double sash | M–L | Done 2026-12-20: surveyed and aligned 2026-12-17 (no mockup; Single casement / Double casement; the door's lines); core `86325af`; web `cf99e25`, `d2ead34` (a double's centre line; window swings behind `buildingPlanWindowSwing`, off by default); CLI `1afe3c5` (Settings "Window swings", off by default); IFC exporter `f9609d1` (a shared IfcWindowType / IfcWindowStyle per kind); docs `d1f0aec`, exporter README `9f54716` (harness `windows/`); mobile's canvas swings and its switch come with mobile's canvas work |
-| 3 | Column placement against a wall | M | Next (the user, 2026-12-17): survey, then a mockup to align; proposal and open points below |
-| 4 | Diagonals: the slanted round (G4), then run, rise and angles | L | Agreed in outline (2026-12-02) |
+| 3 | Column placement against a wall | S–M | Done 2026-12-20: surveyed and decided 2026-12-20 (option B: core records the column's wall and placement, hidden like doors' wall fields, nothing to edit; no mockup); core `7ff02b1` (the six fields, and a midline's guide while a column is centred on it); CLI `7d23855` (columns through core's snapping); docs `5ceaff2` (harness `columns/`); the web needed no change (it draws core's guides); mobile has no canvas yet |
+| 4 | Diagonals: the slanted round (G4), then run, rise and angles | L | Next (2026-12-20): the slanted round (G4) first; agreed in outline (2026-12-02) |
 | 5 | Sill bands clear of openings | S–M | Proposal |
 | 6 | A drag's leftover (caps) | M–L | Core design round, diagnosed with 4 |
 | 7 | The small web items | S each | Listed |
@@ -74,11 +74,26 @@ rule, `building-plan-system-fields.md`).
   column: flush inside, centred on the wall's midline, flush with the far face, or free. Core
   keeps the placement when the wall's thickness or the column's size changes (4b does part of
   this today).
-- **Open:** which wall a corner column refers to; what "centred" does when the column is wider
-  than the wall; the canvas command to change it (a mockup first).
+- **Settled:** a corner column saves both walls, in the wall list's order (`column_second_*`);
+  "centred" on a wall narrower than the column was settled at 4a-1 (it stands out of the wall on
+  both sides); a canvas command to change the placement is not built (option B), and can come
+  later without changing data.
+- **Surveyed 2026-12-20** (harness `columns/README.md`): dragging into each placement and core
+  keeping it (4b-2) are built; the field, the column's wall, changing it without a drag and IFC
+  are not. Gaps: centring on a midline is caught only within ± a quarter of (column − wall); the
+  CLI places and drags columns without core's snapping.
+- **Decided 2026-12-20 (the user): option B.** Core writes the column's wall and placement into
+  its row, hidden like doors' and windows' wall fields; nothing to edit, no canvas command, no
+  mockup; plus the two gaps. An editable choice can come later without changing data.
+- **Done 2026-12-20:** core `7ff02b1` (the six reference fields; gap A, a midline's guide while
+  a column is centred on it); CLI `7d23855` (gap B, columns through core's snapping: placement,
+  midline guides, standing in a wall, Alt); docs `5ceaff2` (the row in "What a saved record
+  holds"). All hand-tested by the user.
 
 ## 4. Diagonals
 
+- **Next (2026-12-20):** the slanted round, surveyed first, then proposed and aligned before
+  code (harness `handoff-2026-12-20-diagonals.md`).
 - **First, the slanted round (G4, `building-plan-ui.md` "G4, diagnosed"):** a slid corner
   dragged out and back doesn't return. Typed run and rise drive the same corner moves, so this
   comes first; the drag's leftover (6) is diagnosed alongside.

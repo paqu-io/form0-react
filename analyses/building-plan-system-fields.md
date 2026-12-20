@@ -191,7 +191,12 @@ gets Single casement / Right / Into this room.
 | removed                                         |                      |       |       | `column_wall_segment_index`, `column_wall_ratio` |
 
 Column placement (its wall, `column_wall_id` and `column_wall_label`, and how it stands against
-it) comes with its own unit.
+it) comes with its own unit: decided 2026-12-20 as hidden, read-only fields core writes, like
+doors' wall fields (option B, harness `columns/README.md`). Done (2026-12-20, core `7ff02b1`,
+docs `5ceaff2`): `column_wall_id`, `column_wall_label`, `column_placement` (Flush inside,
+Centred, Flush with the far face, In the wall), and `column_second_wall_id`, `column_second_wall_label`,
+`column_second_placement` for a column touching two walls, in the wall list's order; all empty
+for a column touching none. Role `reference`, saved (`column-walls.js`).
 
 **Room beam** (`beams`)
 

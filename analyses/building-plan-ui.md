@@ -8080,6 +8080,12 @@ with the far face (and none, for a column standing free). Core keeps the placeme
 wall's thickness changes and when the column's size changes. Later, a canvas command to change
 it (a mockup first). To settle when proposed: which wall it refers to (a corner column touches
 two), and what "centred" does when the column is wider than the wall.
+Decided 2026-12-20 (the user, option B; harness `columns/README.md`): core records the column's
+wall and placement in its row, hidden and read-only like doors' wall fields, from 4b's contacts;
+nothing to edit and no canvas command for now (they can come later without changing data); plus
+two gaps found in the survey (centring on a midline hard to hit; the CLI placing and dragging
+columns without core's snapping). Done 2026-12-20: core `7ff02b1` (the fields; a midline's guide
+while a column is centred on it), CLI `7d23855` (core's column snapping), docs `5ceaff2`.
 
 **Plaster.** No new data. Thickness drawn to scale (2 px minimum on screen), with its value as a
 label when the wall is selected.
