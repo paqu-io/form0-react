@@ -156,10 +156,15 @@ of a wall's answers, doors, windows and wall beams, which are never saved).
 | `doors_model`                     | –                        | no    | yes   |                                                                                   |
 | removed                           |                          |       |       | `door_segment_index`, `door_start_ratio`, `door_end_ratio`, `door_wall_reference` |
 
-Door swing (`door_hinge_side`, `door_swing`) comes with its own unit.
+Door swing (2026-12-17), after Height: `door_hinge_side` (Hinge side: Left, Right) and
+`door_swing` (Opens: Into this room, Away from this room), shown, saved and required, seen from
+the row's room and stored once in the wall's side 1 terms; a new door gets Right / Into this room.
 
 **Window** (`windows`): as a door, plus `window_sill_height` (Sill height, from
-`window_distance_from_floor`), after Height.
+`window_distance_from_floor`), after Height. Windows (2026-12-17), after Sill height:
+`window_type` (Type: Single casement, Double casement), `window_hinge_side` and `window_swing` as
+the door's; Hinge side hidden and not required on a double casement, its value kept; a new window
+gets Single casement / Right / Into this room.
 
 **Wall beam** (`wall_beams`: ring beams, bands, beams added by hand)
 

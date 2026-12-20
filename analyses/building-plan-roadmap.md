@@ -16,8 +16,8 @@ rule, `building-plan-system-fields.md`).
 |---|---|---|---|
 | 0 | One sentence once (a refusal's sentence once, not per wall) | S | Done 2026-12-17: core `9cc32d2`, web `7198abb`, mobile `ee57b43`, CLI `20b83c2` |
 | 1 | Door swing | M–L | Done 2026-12-17: symbol B, web flip buttons, CLI basic; core `6da7e47`, `6e6e4bd`; web `b73bbd8`; CLI `6b81cbf`; handles found there: CLI `6e6b16d`, web `309e038`; IFC exporter `908d223`; docs `80baa9e` (with a new Exporters section and its IFC page), exporter README `cbd8974` (harness `door-swing/`) |
-| 2 | Windows: how a window opens, single or double sash | M–L | Next (the user, 2026-12-17): as door swing, plus a sash-type field (single or double); to survey |
-| 3 | Column placement against a wall | M | Proposal; open points |
+| 2 | Windows: how a window opens, single or double sash | M–L | Done 2026-12-20: surveyed and aligned 2026-12-17 (no mockup; Single casement / Double casement; the door's lines); core `86325af`; web `cf99e25`, `d2ead34` (a double's centre line; window swings behind `buildingPlanWindowSwing`, off by default); CLI `1afe3c5` (Settings "Window swings", off by default); IFC exporter `f9609d1` (a shared IfcWindowType / IfcWindowStyle per kind); docs `d1f0aec`, exporter README `9f54716` (harness `windows/`); mobile's canvas swings and its switch come with mobile's canvas work |
+| 3 | Column placement against a wall | M | Next (the user, 2026-12-17): survey, then a mockup to align; proposal and open points below |
 | 4 | Diagonals: the slanted round (G4), then run, rise and angles | L | Agreed in outline (2026-12-02) |
 | 5 | Sill bands clear of openings | S–M | Proposal |
 | 6 | A drag's leftover (caps) | M–L | Core design round, diagnosed with 4 |
@@ -59,6 +59,14 @@ rule, `building-plan-system-fields.md`).
   window: to check against the spec, as for doors); other kinds (tilt-and-turn, sliding, fixed)
   later, as more type choices.
 - **Why before the release:** as for doors, adding the fields now changes no saved record.
+- **Surveyed 2026-12-17** (harness `windows/README.md`): IFC keeps the opening side in the
+  placement, as for doors, but the hand only on a window type's (IFC4) or style's (IFC2x3) panel
+  properties, never on the window; a double's hinge field can hide as the floor's conditional
+  fields do (one contract exception). Nine points proposed, to align, then the mockup.
+- **Aligned 2026-12-17:** no mockup (the user: very similar to doors); the door's lines for the
+  sash and arc; Type "Single casement" / "Double casement"; the hinge field hidden on a double;
+  defaults Single casement, Right, Into this room; IFC with the hand on a shared window type or
+  style per kind.
 
 ## 3. Column placement against a wall
 
@@ -131,7 +139,9 @@ At the end of the geometry work. Noted by the user (2026-12-17):
   including how the canvas works, with screenshots.
 - **Starter apps:** check whether their section needs anything on the plan too.
 - Also found along the way: the Italian CLI live preview page (`it/cli/local-development/live-preview.mdx`)
-  has lagged since 2026-10-31 (no refusals paragraph, no doors sentence); the canvas gestures
+  has lagged since 2026-10-31 (no refusals paragraph, no doors or windows sentence); FormRenderer's
+  `buildingPlanLockedSelection` prop is documented nowhere (windows' `buildingPlanWindowSwing` is,
+  2026-12-20); the canvas gestures
   (opening handles: the middle moves, an end resizes, a click edits nothing) are documented
   nowhere; the IFC exporter README's line on the CLI's migration is out of date.
 - Exporters: a BOT page (`form0-exporter-bot`, `form0 export bot`) later, at the user's word.
