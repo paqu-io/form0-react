@@ -18,7 +18,7 @@ rule, `building-plan-system-fields.md`).
 | 1 | Door swing | M–L | Done 2026-12-17: symbol B, web flip buttons, CLI basic; core `6da7e47`, `6e6e4bd`; web `b73bbd8`; CLI `6b81cbf`; handles found there: CLI `6e6b16d`, web `309e038`; IFC exporter `908d223`; docs `80baa9e` (with a new Exporters section and its IFC page), exporter README `cbd8974` (harness `door-swing/`) |
 | 2 | Windows: how a window opens, single or double sash | M–L | Done 2026-12-20: surveyed and aligned 2026-12-17 (no mockup; Single casement / Double casement; the door's lines); core `86325af`; web `cf99e25`, `d2ead34` (a double's centre line; window swings behind `buildingPlanWindowSwing`, off by default); CLI `1afe3c5` (Settings "Window swings", off by default); IFC exporter `f9609d1` (a shared IfcWindowType / IfcWindowStyle per kind); docs `d1f0aec`, exporter README `9f54716` (harness `windows/`); mobile's canvas swings and its switch come with mobile's canvas work |
 | 3 | Column placement against a wall | S–M | Done 2026-12-20: surveyed and decided 2026-12-20 (option B: core records the column's wall and placement, hidden like doors' wall fields, nothing to edit; no mockup); core `7ff02b1` (the six fields, and a midline's guide while a column is centred on it); CLI `7d23855` (columns through core's snapping); docs `5ceaff2` (harness `columns/`); the web needed no change (it draws core's guides); mobile has no canvas yet |
-| 4 | Diagonals: the slanted round (G4), then run, rise and angles | L | In progress. G4 done 2026-12-21 (option B: the bend where a shared wall ends acts as its end; with it the squared corner, the closed step, drag stops and the shared face's snap): core `fac50b2`, `30f046e` (harness `diagonals/`). Next: run, rise and angles (D11), with a mockup to align |
+| 4 | Diagonals: the slanted round (G4), then run, rise and angles | L | In progress. G4 done 2026-12-21 (option B: the bend where a shared wall ends acts as its end; with it the squared corner, the closed step, drag stops and the shared face's snap): core `fac50b2`, `30f046e` (harness `diagonals/`). G37 (a G4 regression D11's survey found) done 2026-12-21: core `0960817`. Run, rise and angles (D11): aligned on a mockup 2026-12-21, next to build (harness `d11/`) |
 | 5 | Sill bands clear of openings | S–M | Proposal |
 | 6 | A drag's leftover (caps) | M–L | Core design round, diagnosed with 4 |
 | 7 | The small web items | S each | Listed |
@@ -131,9 +131,22 @@ rule, `building-plan-system-fields.md`).
 - **Next (2026-12-21), typed on the canvas (D11):** a diagonal's run and rise (its two right-angle
   projections) and its angle, for room walls, free walls and beams. Today only a diagonal's true
   length can be typed. One combined core command (a corner move and a parallel move today).
-- **To align, with a mockup:** where the run, rise and angle pills sit, which end stays (T3's
-  kept-end rule, from the earlier survey, belongs here), how a typed angle is measured (from
-  which wall, which way).
+- **Decided (2026-12-21):** run and rise are along the plan's x and y, for all three kinds.
+- **Survey:** done 2026-12-21 (harness `d11/README.md`; `building-plan-ui.md` "D11"). Found G37,
+  a G4 regression: on the c1 plan the Bedroom's slanted W3.1, typed with its default end kept,
+  keeps its length and steps W3 instead. Decided 2026-12-21: G37 first, as its own unit (the bend
+  never moves for a typed length; a guard refuses a typed value not reached), then D11's mockup.
+  G37 built, hand-tested and committed 2026-12-21: core `0960817`.
+- **To align, with a mockup:** where the run, rise and angle pills sit and how the projections
+  show, which end stays (T3's kept-end rule, from the earlier survey, belongs here), how a typed
+  angle is measured (from which wall, which way). Mockup made 2026-12-21
+  (https://claude.ai/artifact/DeMswAHfwn8159GZHGn13v; `building-plan-ui.md` "D11" lists the 14
+  points and the recommendations). **Aligned 2026-12-21:** the user agreed to all 14
+  recommendations (A1 triangle from the kept end; T3 ends; a typed run keeps the rise and the
+  reverse; the angle from the run, 0° to 90°, keeping the length; 0 straightens; whole sides only;
+  room sides, free walls and beams, a wall-to-wall beam read-only; web only, the CLI preview
+  without typed lengths and the docs saying so, mobile with step 5; one core command by ids).
+- **Next:** the build, failing tests first: core's command, then the web's triangle and pills.
 
 ## 5. Sill bands clear of openings
 

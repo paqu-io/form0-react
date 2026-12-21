@@ -6450,6 +6450,94 @@ corpus of 800 floors and item 3's replay unchanged; web 726, CLI 375, mobile 205
 2026-12-21: works. Commits: core `fac50b2` (G4 with the first three), `30f046e` (the snap). The
 public docs need no change.
 
+### D11: typed run, rise and angle on a diagonal (aligned 2026-12-21)
+
+Roadmap chunk 4's second part; the survey and the open points are in the harness's
+`d11/README.md`. What: a diagonal room wall's, free wall's or beam's run and rise (its two
+right-angle projections) and its angle, typed on the canvas, through one combined core command
+(today the same edit takes a corner move and a parallel move). Not in it: a corner-to-corner
+diagonal measurement (magicplan's "Set Diagonal").
+
+Decided 2026-12-21: **the run and rise are along the plan's x and y**, for all three kinds (a
+free wall or a beam often has no neighbouring wall to measure from). The rest was aligned on the
+mockup below: the user agreed to all 14 recommendations (2026-12-21).
+
+Mockup 2026-12-21: https://claude.ai/artifact/DeMswAHfwn8159GZHGn13v ("Run, rise and angle
+(D11)", private; sources in the harness's `d11/mockup/`). A live board (A1 on c1's Room 2 top
+wall and on a free wall: click a pill, type, Tab), the placements A1–A3, the angle references,
+what each typed value moves (c1 numbers), and a table of 14 points. Decided 2026-12-21 (the
+user agreed to every recommendation, points 1 to 14):
+- **Placement A1:** while a diagonal is selected, a dashed right triangle from the kept end,
+  inside the room (on a free wall or beam its run leg starts at the kept end), with run, rise and
+  angle pills on it. Not chosen in the mockup: A2 dimension lines outside (they cross the
+  neighbour), A3 values under the canvas (off the plan).
+- **Labels and keys:** numbers only; projection pills dashed; the open field tagged (Run · x,
+  Rise · y, Angle · from x). Tab: length → run → rise → angle, round again; Shift+Tab back.
+- **Ends:** T3 for all four values, same marks; G37's bend and T4's split points stay.
+- **What moves:** a typed run keeps the rise, a typed rise keeps the run; the diagonal turns about
+  the kept end, the wall beyond slides parallel, a neighbour on the shared wall follows (c1: rise
+  0.600 → 0.300 takes the Bedroom's W2 from 2.759 to 2.880).
+- **Angle:** from the run (the plan's x), 0° to 90°, its arc where the run leg meets the wall; a
+  typed angle keeps the length. Alternatives shown: nearer axis (flips at 45°), the corner's inside
+  angle (no corner on free walls and beams), a bearing (needs a direction and a north); keeping
+  the run.
+- **Run or rise 0:** allowed, it straightens the wall; negative refused.
+- **Side, not piece:** one triangle per side, corner to corner; pieces between stations keep only
+  their length pills (c1's Room 2 top side has two stations along it).
+- **Elements and hosts:** room sides, free walls, beams; a wall-to-wall beam read-only;
+  clearances unchanged. Web all of it; the CLI preview has no typed lengths, so D11 stays out with
+  them (form0-docs-zudoku to say so); mobile with step 5. One core command by ids, like
+  `set_length`, with G37's reach guard.
+- **Laser meter (a note):** every field goes through the same edit call and takes a number with or
+  without its unit, ended by Enter or Tab; a meter measures true lengths, so it feeds the length
+  pill.
+
+Surveyed 2026-12-21 (core `30f046e`; details and probes in `d11/README.md`):
+- Today the web types a diagonal's true length only (its direction kept: the corner slides along
+  it, the wall beyond moves parallel). The CLI preview has no typed lengths at all, and mobile has
+  none until step 5.
+- A typed run or rise is today, in general, two edits: the wall beyond moved parallel to meet the
+  new corner, and the diagonal turned about the kept end. `move_corner` alone along x turns the
+  wall beyond about its far corner, so it stops being square (not T3). A shared diagonal turns its
+  neighbour's side too, as a drag does. A free wall's or a beam's free end just moves.
+- **G37 (found, a G4 regression).** In one sentence: on the c1 plan, typing a new length for the
+  top-left Bedroom's slanted W3.1 (2.33) leaves it 2.026 m and steps its bottom-left wall W3 down
+  36 mm instead. `set_length` moves the wall beyond the bend (W3) parallel and expects the bend to
+  slide; since G4 (option B) the bend is the shared wall's end, so W3 steps at it. Before G4
+  (`7ff02b1`) the typed value landed. With the bend kept, it lands.
+
+### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
+
+In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the
+far end kept) moved the bend where the shared wall ends, and the wall stepped instead of reaching
+the typed value; now the bend stays, as a split point does, and the other end moves.
+
+Found by D11's survey (`d11/README.md`; `probe-g37-ids.mjs`: every whole-side length of the
+square, c0 and c1 plans typed ±0.3 from either end, 104 of 108 reached; the 4 misses are W3.1 and
+W3 moving the bend). Decided 2026-12-21 (the user: G37 first, then D11's mockup), option 1:
+
+- A side's corner that is a station (a vertex marked where another room's wall meets, which a
+  neighbour's slant bent, G4) moves nothing when a length is typed: core's sides give it no rows
+  (`moves: []`) and mark it `bend`, so the default keeps it and its end can't be swapped to move
+  (the web needs no change). Asked to move by a command, `set_length` refuses it
+  (`length_end_fixed`, "keep it and type the other end").
+- A guard: a typed room-side length that the edit doesn't reach (within half a millimetre, T10)
+  is refused, so a case missed here can't land silently. It also guards D11's command.
+- Not chosen: the pre-G4 slide for typed lengths only (it brings back the slanted leftover).
+- `length-commands.js`, `room-sides.js` and the session, not `derive/`: no corpus check.
+
+Built 2026-12-21: `room-sides.js` (a side's corner that is a station: no
+rows, `bend`), `length-commands.js` (`set_length` refuses moving a bend; `buildingPlanLengthReached`,
+the guard), `session.js` (the guard after the edit: `length_not_reached`), the two sentences in
+fr/it/es. Test first: `building-plan-set-length-bends.test.js`, 6 tests, 4 failing before (the
+default end, W3.1 typed, the refusal, the guard; W3 typed and c0's drawn corner passed, kept as
+guards). Tests: core 1236 (1234 pass, 2 todo, as before plus 6), web 726, CLI 375, mobile 205.
+The sweep (`probe-g37-ids.mjs`): every whole-side length offered reaches its value (104); the
+bend's four are no longer offered. On the page (`web-type.mjs 2.33`): W3.1 2.330, the bend kept
+(a square), W2 out to x 5.301, no page error. Web, CLI and mobile need no change.
+Hand-tested 2026-12-21 (the user: "works perfectly"); commit core `0960817`. The public docs need
+no change (they don't document typed lengths).
+
 ### G2: walls an edit creates are written in the record reader's shape (2026-12-02, committed)
 
 Diagnosed on HEAD after G4: 12 of the 15 tests already passed (junctions ×8, corners ×4: the walls
@@ -7445,7 +7533,8 @@ items are done. Then comes the release, then step 5 (mobile).
   come back after item 4.
 - Asked: does step 6 cover typing a diagonal's projections? Yes: run and rise (D11) and angles, for
   room walls, free walls and beams (agreed 2026-12-02), after the round on slanted plans. To settle
-  at its alignment: the axes (the plan's x and y, or the neighbouring wall), which end stays (T3:
+  at its alignment: the axes (the plan's x and y, or the neighbouring wall; settled 2026-12-21:
+  the plan's x and y, see "D11"), which end stays (T3:
   the "0" end; the other wall slides parallel, one combined core command), what an angle is
   measured from, and how the projections show on the canvas. A corner-to-corner diagonal
   measurement (magicplan's "Set Diagonal") is not in step 6.
