@@ -25,6 +25,8 @@ const READ_ONLY_GAP = 4;
 const EXTENSION_GAP = 3;
 // Angles this close to vertical count as vertical.
 const UPRIGHT = 1e-6;
+// A length faded behind a diagonal's run, rise and angle (D11, decided 2026-12-21).
+const FADED = 0.3;
 
 /** @typedef {{ x: number, y: number }} Point */
 
@@ -56,7 +58,9 @@ export function formatLength(metres, presentation, options = {}) {
  *   the line stands off along; `offset` in screen pixels; `hot`: a length you can type under the
  *   pointer, ringed (step 4, T2); `editing`: the length being typed, its line in the accent and
  *   no pill (its field stands there); `readOnly`: one that can't be typed on a canvas that types
- *   lengths, drawn without its pill, its value muted in a gap of its line (4d-4)
+ *   lengths, drawn without its pill, its value muted in a gap of its line (4d-4); `faded`: one
+ *   behind a diagonal's run, rise and angle while they show (D11), line, pill and value at about
+ *   30%, unless it changes
  * @param {{ theme: Readonly<Record<string, string>>, pixel: number,
  *   isInside?: ((point: Point) => boolean) | null }} style `isInside`: whether a point is in the
  *   room the lengths are about, for the pills that don't fit
@@ -85,7 +89,7 @@ export function drawDimensions(ctx, dimensions, { theme, pixel, isInside = null 
 // A length's line, standing off what it measures, and its pill's angle (upright).
 function lineOf(dimension, pixel) {
   const { from, to, normal: n, text, changing = false, offset = DIMENSION_OFFSET } = dimension;
-  const { hot = false, editing = false, readOnly = false } = dimension;
+  const { hot = false, editing = false, readOnly = false, faded = false } = dimension;
   const length = Math.hypot(to.x - from.x, to.y - from.y);
   if (!length) return null;
   const u = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
@@ -108,6 +112,7 @@ function lineOf(dimension, pixel) {
     hot,
     editing,
     readOnly: readOnly && !changing && !editing,
+    faded: faded && !changing && !editing,
   };
 }
 
@@ -120,6 +125,7 @@ function strokeLine(ctx, line, spot, { theme, pixel }) {
     ctx.lineTo(q.x, q.y);
   };
   ctx.save();
+  ctx.globalAlpha = line.faded ? FADED : 1;
   ctx.strokeStyle = changing ? theme.accent : theme.labelMuted;
   // The length being typed stands out from the rest (4a hand test).
   ctx.lineWidth = editing ? 2 * pixel : pixel;
@@ -184,8 +190,11 @@ export function pillWidth(ctx, text) {
 export function drawPill(ctx, line, centre, { theme, pixel }) {
   const { text, changing, angle, width, hot, editing, readOnly, dashed = false } = line;
   if (editing) return;
+  // Faded behind a diagonal's run, rise and angle (D11).
+  const alpha = line.faded ? FADED : 1;
   if (readOnly) {
     ctx.save();
+    ctx.globalAlpha = alpha;
     ctx.translate(centre.x, centre.y);
     ctx.rotate(angle);
     ctx.scale(pixel, pixel);
@@ -198,6 +207,7 @@ export function drawPill(ctx, line, centre, { theme, pixel }) {
     return;
   }
   ctx.save();
+  ctx.globalAlpha = alpha;
   ctx.translate(centre.x, centre.y);
   ctx.rotate(angle);
   ctx.scale(pixel, pixel);
@@ -206,13 +216,13 @@ export function drawPill(ctx, line, centre, { theme, pixel }) {
   ctx.fillStyle = changing ? theme.accent : theme.room;
   ctx.fill();
   if (!changing) {
-    ctx.globalAlpha = dashed ? 0.9 : 0.55;
+    ctx.globalAlpha = alpha * (dashed ? 0.9 : 0.55);
     ctx.strokeStyle = theme.labelMuted;
     ctx.lineWidth = dashed ? 1 : 0.75;
     if (dashed) ctx.setLineDash([3, 2]);
     ctx.stroke();
     if (dashed) ctx.setLineDash([]);
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = alpha;
   }
   if (hot) {
     roundedRect(

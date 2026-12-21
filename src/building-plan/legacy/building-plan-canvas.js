@@ -73,7 +73,7 @@ import {
   startColumnCorner,
 } from '../column-corners.js';
 import { changedSince, shownReadOnly } from '../length-pills.js';
-import { elementSlopeFor, roomSlopeFor, slopeShownKey } from '../slope-lengths.js';
+import { elementSlopeFor, roomSlopeFor, slopeFades, slopeShownKey } from '../slope-lengths.js';
 import { drawSlopeTriangle } from '../draw/slope-triangle.js';
 import {
   afterSplitDrawn,
@@ -4790,24 +4790,29 @@ export class BuildingPlanCanvas {
   }
 
   /**
-   * A diagonal's triangle and its run, rise and angle pills (D11, `draw/slope-triangle.js`)
-   * while its length or one of them is open, or Tab or a pressed pill opens one next (decided
-   * 2026-12-21 after the hand test), from the open edit's kept end; its pills clear of the
+   * The diagonal whose run, rise and angle show (D11): while its length or one of them is open,
+   * or Tab or a pressed pill opens one next (decided 2026-12-21 after the hand test), from the
+   * open edit's kept end; null for none.
+   */
+  shownSlope(lengths) {
+    const key = slopeShownKey(this);
+    if (!key || lengths.drag.length || !lengths.slope) return null;
+    return lengths.slope(key, this.lengthEdit?.keep);
+  }
+
+  /**
+   * The shown diagonal's triangle and its pills (`draw/slope-triangle.js`), clear of the
    * lengths' (`pills`).
    * @returns {Array<object>} its pills
    */
-  drawSlope(lengths, hot, pills) {
-    const key = slopeShownKey(this);
-    if (!key || lengths.drag.length || !lengths.slope) return [];
-    const edit = this.lengthEdit;
-    const slope = lengths.slope(key, edit?.keep);
+  drawSlope(slope, hot, pills) {
     if (!slope) return [];
     return drawSlopeTriangle(this.ctx, slope, {
       theme: this.planTheme,
       pixel: this.px(1),
       presentation: this.presentation,
       hot,
-      editing: edit?.key ?? null,
+      editing: this.lengthEdit?.key ?? null,
       changing: (dimension) => changedSince(this.lengthBaseline, dimension, this.gridSize),
       avoid: pills,
     });
@@ -4892,6 +4897,8 @@ export class BuildingPlanCanvas {
     const roomId = lengths.roomId || this.controller?.scope?.roomId;
     const inside = (this.rooms || []).find((room) => room.id === roomId);
     const hot = this.hoverState?.type === 'length' ? this.hoverState.key : null;
+    // While a diagonal's run, rise and angle show, the other lengths fade (D11, 2026-12-21).
+    const slope = this.shownSlope(lengths);
     const pills = drawDimensions(
       this.ctx,
       dimensions.map((dimension) => ({
@@ -4914,6 +4921,7 @@ export class BuildingPlanCanvas {
             this.splitEdit?.key === dimension.key ||
             this.drawEdit?.key === dimension.key),
         readOnly: shownReadOnly(this, dimension, { gesture: lengths.drag.length > 0 }),
+        faded: slopeFades(slope, dimension),
       })),
       {
         theme: this.planTheme,
@@ -4932,7 +4940,7 @@ export class BuildingPlanCanvas {
       ? []
       : [
           ...pills.map((pill, index) => ({ ...pill, dimension: dimensions[index] })),
-          ...this.drawSlope(lengths, hot, pills),
+          ...this.drawSlope(slope, hot, pills),
         ];
     this.lengthPillsRoomId = lengths.roomId;
     afterLengthsDrawn(this);

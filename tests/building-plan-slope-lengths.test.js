@@ -5,6 +5,7 @@ import {
   formatAngle,
   parseTypedAngle,
   roomSlopeFor,
+  slopeFades,
   slopeLengths,
   slopePillSpots,
   slopeShownKey,
@@ -115,6 +116,17 @@ describe('a diagonal’s triangle and values (D11)', () => {
     const group = 'corner:a:>corner:b:';
     expect(elementSlopeFor(entry, group, { gridSize: 100 }).corner).toEqual({ x: 300, y: 100 });
     expect(elementSlopeFor(entry, 'other', { gridSize: 100 })).toBeNull();
+  });
+
+  it('while it shows, every other length fades: not its own length, nor its values', () => {
+    const slope = slopeLengths(side, { gridSize: 100 });
+    const group = slope.dimensions[0].group;
+    expect(slopeFades(slope, { key: group })).toBe(false);
+    expect(slopeFades(slope, slope.dimensions[1])).toBe(false);
+    expect(slopeFades(slope, { key: 'corner:x:>opening:d:start' })).toBe(true);
+    expect(slopeFades(slope, { key: null })).toBe(true);
+    // None shown: none fade.
+    expect(slopeFades(null, { key: 'corner:x:>opening:d:start' })).toBe(false);
   });
 
   it('what is open: the field’s length, else the one Tab or a press opens next', () => {

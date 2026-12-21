@@ -92,6 +92,19 @@ export function slopeShownKey({ lengthEdit, pendingLengthStep }) {
   return lengthEdit?.key ?? pendingLengthStep?.key ?? pendingLengthStep?.target ?? null;
 }
 
+/**
+ * Whether a length fades behind a diagonal's run, rise and angle while they show (D11, decided
+ * 2026-12-21): every length but the diagonal's own and its values (`draw/dimensions.js` keeps one
+ * the typed value changes at full strength).
+ * @param {ReturnType<typeof slopeLengths> | null} slope the triangle shown, if any
+ * @param {{ key?: string | null, group?: string | null }} dimension
+ */
+export function slopeFades(slope, dimension) {
+  const group = slope?.dimensions[0].group;
+  if (!group) return false;
+  return dimension?.key !== group && dimension?.group !== group;
+}
+
 // The triangle whose length or values `key` names; null for any other key.
 const ownedBy = (slope, key) => {
   const group = slope?.dimensions[0].group;
