@@ -73,6 +73,8 @@ import {
   startColumnCorner,
 } from '../column-corners.js';
 import { changedSince, shownReadOnly } from '../length-pills.js';
+import { elementSlope, selectedSlope } from '../slope-lengths.js';
+import { drawSlopeTriangle } from '../draw/slope-triangle.js';
 import {
   afterSplitDrawn,
   cancelSplit,
@@ -4749,25 +4751,75 @@ export class BuildingPlanCanvas {
         ? null
         : own.reduce((best, dim) => (dim.offset > (best?.offset ?? 0) ? dim : best), null);
       const name = deepest ? { reach: deepest.offset + PILL_HEIGHT / 2, side: deepest.normal } : {};
-      return { ...none, room: own, roomId: target.room.id, note: 'shown', ...name };
+      // A diagonal free wall's or beam's run, rise and angle (D11); none for a bent free wall.
+      const rows = target.freeWall
+        ? (this.walls || []).filter(
+            (entry) => entry.sidePoints && entry.physicalWallId === target.freeWall.physicalWallId
+          )
+        : [];
+      const slope = target.column
+        ? null
+        : (keep) =>
+            target.freeWall
+              ? rows.length === 1
+                ? elementSlope(rows[0], { gridSize: this.gridSize, keep })
+                : null
+              : elementSlope(target.roomBeam, { gridSize: this.gridSize, keep });
+      return { ...none, room: own, roomId: target.room.id, note: 'shown', slope, ...name };
     }
     // A door or window on a free wall: the room's sides and that free wall's chain (4d-3, F1).
     const chain = freeWallChainLengths(target.openingWall, pixel);
+    // A corner whose side beyond is pinned stays when a length is typed (step 4, 4b).
+    const pinnedFaceIds = (this.walls || []).filter((wall) => wall.pinned).map((wall) => wall.id);
     const { dimensions, reach } = roomLengths(target.room, {
       faceId: target.faceId,
       openingId: target.openingId,
       beamId: target.beamId,
       minLength: this.gridSize / 200,
-      // A corner whose side beyond is pinned stays when a length is typed (step 4, 4b).
-      pinnedFaceIds: (this.walls || []).filter((wall) => wall.pinned).map((wall) => wall.id),
+      pinnedFaceIds,
     });
+    // The selected wall row's side, when diagonal: its run, rise and angle (D11).
+    const slope = (keep) =>
+      selectedSlope(target.room, {
+        faceId: target.faceId,
+        gridSize: this.gridSize,
+        pinnedFaceIds,
+        keep,
+      });
     return {
       ...none,
       room: [...dimensions, ...chain],
       roomId: target.room.id,
       reach,
       note: 'shown',
+      slope,
     };
+  }
+
+  /**
+   * A selected diagonal's triangle and its run, rise and angle pills (D11,
+   * `draw/slope-triangle.js`), from the kept end of the edit open on it, if one is; its pills
+   * clear of the lengths' (`pills`).
+   * @returns {Array<object>} its pills
+   */
+  drawSlope(lengths, hot, pills) {
+    if (lengths.drag.length || !lengths.slope) return [];
+    let slope = lengths.slope();
+    const group = slope?.dimensions[0].group;
+    const edit = this.lengthEdit;
+    if (!slope) return [];
+    if (group && edit && (edit.key === group || edit.dimension.group === group))
+      slope = lengths.slope(edit.keep) ?? slope;
+    return drawSlopeTriangle(this.ctx, slope, {
+      theme: this.planTheme,
+      pixel: this.px(1),
+      presentation: this.presentation,
+      hot,
+      editing: edit?.key ?? null,
+      changing: (dimension) => changedSince(this.lengthBaseline, dimension, this.gridSize),
+      readOnly: shownReadOnly(this, slope.dimensions[0], { gesture: false }),
+      avoid: pills,
+    });
   }
 
   /** Split's mark's two distances to its row's ends (4e), in the row's room. */
@@ -4883,10 +4935,14 @@ export class BuildingPlanCanvas {
     );
     this.lengthsShown = lengths.drag.length > 0;
     this.lengthsNote = lengths.note;
-    // What a press on a pill types (step 4, `length-typing.js`): the room's lengths only.
+    // What a press on a pill types (step 4, `length-typing.js`): the room's lengths only, and a
+    // selected diagonal's run, rise and angle (D11).
     this.lengthPills = this.lengthsShown
       ? []
-      : pills.map((pill, index) => ({ ...pill, dimension: dimensions[index] }));
+      : [
+          ...pills.map((pill, index) => ({ ...pill, dimension: dimensions[index] })),
+          ...this.drawSlope(lengths, hot, pills),
+        ];
     this.lengthPillsRoomId = lengths.roomId;
     afterLengthsDrawn(this);
     afterSplitDrawn(this, pills, dimensions);

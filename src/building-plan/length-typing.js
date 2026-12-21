@@ -8,6 +8,7 @@ import {
 } from './length-pills.js';
 import { drawLengthEnds, onLengthArrow, onLengthSquare } from './draw/length-ends.js';
 import { formatLength } from './draw/dimensions.js';
+import { formatAngle } from './slope-lengths.js';
 
 /**
  * Typing a length on the plan canvas (step 4, 4a), wired into the legacy canvas: a click on a
@@ -15,7 +16,8 @@ import { formatLength } from './draw/dimensions.js';
  * (`length-field.jsx`, told through `LENGTH_EDIT_EVENT` on the canvas element), the canvas draws
  * its ends and keeps the status line. Enter applies, Esc cancels, Tab applies and opens the next
  * length (T12); a press elsewhere applies too (4a hand test: a refused value is dropped); the
- * moving end's arrow swaps the ends. Typing previews when it pauses.
+ * moving end's arrow swaps the ends. Typing previews when it pauses. A diagonal's run, rise and
+ * angle (D11, `slope-lengths.js`) are pills like the rest: the field is tagged with which.
  * The canvas holds `lengthPills` (what it drew, `drawLengths`) and `lengthEdit`.
  */
 
@@ -28,6 +30,20 @@ export const LENGTH_EDIT_EVENT = 'plan-length-edit';
 export const LENGTH_PREVIEW_DELAY = 250;
 
 const gap = (p, q) => Math.hypot(q.x - p.x, q.y - p.y);
+
+/**
+ * What a pill shows, and how: a length's (or a diagonal's run's or rise's, D11) in metres from its
+ * line or value, an angle's in degrees.
+ * @returns {{ value: number, text: string }}
+ */
+export function pillValue(dimension, { gridSize, presentation }) {
+  const value = dimension.value ?? gap(dimension.from, dimension.to) / gridSize;
+  const text =
+    dimension.measure === 'angle'
+      ? formatAngle(value, presentation)
+      : formatLength(value, presentation);
+  return { value, text };
+}
 
 /**
  * What the pointer is over, for `hoverAt`: while a length is typed, its moving end's arrow when
@@ -77,14 +93,14 @@ export function lengthPress(canvas, point) {
 /** Opens the edit of a pill's length, its text selected in the field. */
 export function startLengthEdit(canvas, pill) {
   const { dimension } = pill;
-  const metres = gap(dimension.from, dimension.to) / canvas.gridSize;
+  const { value, text } = pillValue(dimension, canvas);
   canvas.lengthEdit = new LengthEdit({
     controller: canvas.controller,
     presentation: canvas.presentation,
     roomId: canvas.lengthPillsRoomId,
     dimension,
-    text: formatLength(metres, canvas.presentation),
-    metres,
+    text,
+    metres: value,
   });
   canvas.lengthEditAnchor = pill.centre;
   // What the lengths show now: those a typed value changes are marked (4e-0).
@@ -194,7 +210,7 @@ export function afterLengthsDrawn(canvas) {
   const pending = canvas.pendingLengthStep;
   if (!pending || canvas.lengthEdit) return;
   const applied = (canvas.lengthPills || []).find((pill) => pill.dimension.key === pending.key);
-  const shown = applied && gap(applied.dimension.from, applied.dimension.to) / canvas.gridSize;
+  const shown = applied && pillValue(applied.dimension, canvas).value;
   // The plan may draw once more before it shows the change; a few renders at most.
   if (applied && pending.metres != null && Math.abs(shown - pending.metres) > 1e-6) {
     pending.renders += 1;
@@ -242,7 +258,9 @@ function showLengthHint(canvas) {
   if (!edit) return;
   const invalid = edit.status === 'invalid';
   canvas.hintOverride = invalid
-    ? 'plan.status.lengthInvalid'
+    ? edit.measure === 'angle'
+      ? 'plan.status.angleInvalid'
+      : 'plan.status.lengthInvalid'
     : edit.canSwap
       ? 'plan.status.lengthTypingSwap'
       : 'plan.status.lengthTyping';
@@ -261,7 +279,12 @@ function reportLengthEdit(canvas) {
         text: edit.text,
         status: edit.status,
         // Feet and inches need ' and ": a phone's full keyboard, not its number pad.
-        imperial: canvas.presentation?.measurementSystem === 'imperial',
+        imperial: canvas.presentation?.measurementSystem === 'imperial' && edit.measure !== 'angle',
+        // A diagonal's length, run, rise or angle (D11): the field is tagged with which.
+        ...(edit.measure !== 'length' ||
+        (canvas.lengthPills || []).some((pill) => pill.dimension?.group === edit.key)
+          ? { measure: edit.measure }
+          : {}),
         x: Math.round(at.x * 10) / 10,
         y: Math.round(at.y * 10) / 10,
       }

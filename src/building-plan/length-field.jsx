@@ -1,5 +1,6 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { lengthField } from './length-field.css.js';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { lengthField, lengthFieldTag } from './length-field.css.js';
+import { planText } from './plan-text.js';
 import { LENGTH_EDIT_EVENT } from './length-typing.js';
 import { fieldKey, fieldLeft, fieldTyped } from './field-typing.js';
 
@@ -18,6 +19,7 @@ export function LengthField({ containerRef, canvasRef }) {
   const [edit, setEdit] = useState(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const inputRef = useRef(null);
+  const fieldId = useId();
 
   useEffect(() => {
     const container = containerRef.current;
@@ -93,26 +95,41 @@ export function LengthField({ containerRef, canvasRef }) {
   if (!edit) return null;
   // Red when not a length or refused; not while core would only ask first (4d-3b).
   const invalid = edit.status !== 'ready' && edit.status !== 'asks';
+  // A diagonal's length, run, rise or angle (D11): which, tagged over the field.
+  const tag = edit.measure ? planText(`plan.length.${edit.measure}`) : null;
   return (
-    <input
-      ref={inputRef}
-      className={lengthField}
-      style={{
-        left: offset.x + edit.x,
-        top: offset.y + edit.y,
-        width: `${Math.max(5, edit.text.length + 1)}ch`,
-      }}
-      value={edit.text}
-      onChange={(event) => {
-        typed.current = true;
-        fieldTyped(canvasRef.current, event.target.value);
-      }}
-      onBlur={onBlur}
-      aria-invalid={invalid ? 'true' : 'false'}
-      inputMode={edit.imperial ? 'text' : 'decimal'}
-      autoComplete="off"
-      spellCheck={false}
-      data-plan-length-field=""
-    />
+    <>
+      {tag && (
+        <label
+          htmlFor={fieldId}
+          className={lengthFieldTag}
+          style={{ left: offset.x + edit.x, top: offset.y + edit.y }}
+          data-plan-length-tag=""
+        >
+          {tag}
+        </label>
+      )}
+      <input
+        id={fieldId}
+        ref={inputRef}
+        className={lengthField}
+        style={{
+          left: offset.x + edit.x,
+          top: offset.y + edit.y,
+          width: `${Math.max(5, edit.text.length + 1)}ch`,
+        }}
+        value={edit.text}
+        onChange={(event) => {
+          typed.current = true;
+          fieldTyped(canvasRef.current, event.target.value);
+        }}
+        onBlur={onBlur}
+        aria-invalid={invalid ? 'true' : 'false'}
+        inputMode={edit.imperial ? 'text' : 'decimal'}
+        autoComplete="off"
+        spellCheck={false}
+        data-plan-length-field=""
+      />
+    </>
   );
 }

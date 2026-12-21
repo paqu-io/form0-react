@@ -28,3 +28,19 @@ export const lengthField = style({
     },
   },
 });
+
+// A diagonal's length, run, rise or angle (D11): which, on a tag over the field (mockup A1).
+export const lengthFieldTag = style({
+  position: 'absolute',
+  zIndex: 3,
+  transform: 'translate(-50%, calc(-100% - 13px))',
+  padding: '1px 6px',
+  borderRadius: 4,
+  background: planVars.accent,
+  color: planVars.handle,
+  font: '600 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+  textTransform: 'uppercase',
+  letterSpacing: '0.06em',
+  whiteSpace: 'nowrap',
+  pointerEvents: 'none',
+});

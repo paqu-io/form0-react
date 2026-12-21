@@ -94,7 +94,9 @@ function pillAt(pills, point, pixel, accepts) {
 
 /**
  * The typeable pill `step` after the one with `key` (Tab, Shift+Tab; T12), in drawing order,
- * wrapping; the first when `key` is gone.
+ * wrapping; the first when `key` is gone. A diagonal's length and its run, rise and angle (D11,
+ * `slope-lengths.js`: their `group` is the length's key) go round among themselves; from any
+ * other length, Tab skips its run, rise and angle (reached from its length).
  * @param {Pill[]} pills
  * @param {string} key
  * @param {1 | -1} step
@@ -102,10 +104,16 @@ function pillAt(pills, point, pixel, accepts) {
  */
 export function nextTypeablePill(pills, key, step) {
   const typeable = (pills || []).filter((pill) => pill.dimension?.ends);
-  if (!typeable.length) return null;
-  const index = typeable.findIndex((pill) => pill.dimension.key === key);
-  if (index < 0) return typeable[0];
-  return typeable[(index + step + typeable.length) % typeable.length];
+  const group =
+    typeable.find((pill) => pill.dimension.key === key)?.dimension.group ??
+    (typeable.some((pill) => pill.dimension.group === key) ? key : null);
+  const ring = group
+    ? typeable.filter((pill) => pill.dimension.key === group || pill.dimension.group === group)
+    : typeable.filter((pill) => !pill.dimension.group);
+  if (!ring.length) return null;
+  const index = ring.findIndex((pill) => pill.dimension.key === key);
+  if (index < 0) return ring[0];
+  return ring[(index + step + ring.length) % ring.length];
 }
 
 /**
@@ -127,8 +135,13 @@ export function lengthLineEnds(dimension, pixel) {
 // A shown length that differs from when the field opened by this much (metres) has changed.
 const CHANGED = 0.0005;
 
+// What a length shows: a run's, rise's or angle's own value (D11), else its line's length.
+const shownValue = (dimension, gridSize) =>
+  dimension.value ?? gap(dimension.from, dimension.to) / gridSize;
+
 /**
- * What the lengths showed when a field opened (4e-0): each length's value by its id, in metres.
+ * What the lengths showed when a field opened (4e-0): each length's value by its id, in metres
+ * (a diagonal's angle in degrees, D11).
  * @param {Pill[]} pills
  * @param {number} gridSize canvas units per metre
  * @returns {Map<string, number>}
@@ -136,7 +149,7 @@ const CHANGED = 0.0005;
 export function lengthBaseline(pills, gridSize) {
   const values = new Map();
   for (const { dimension } of pills || [])
-    if (dimension?.id) values.set(dimension.id, gap(dimension.from, dimension.to) / gridSize);
+    if (dimension?.id) values.set(dimension.id, shownValue(dimension, gridSize));
   return values;
 }
 
@@ -144,11 +157,11 @@ export function lengthBaseline(pills, gridSize) {
  * Whether a length shown while a value is typed differs from what it showed when the field
  * opened (drawn as changing, as a drag's lengths are).
  * @param {Map<string, number> | null | undefined} baseline
- * @param {{ id?: string | null, from: Point, to: Point }} dimension
+ * @param {{ id?: string | null, from: Point, to: Point, value?: number }} dimension
  * @param {number} gridSize
  */
 export function changedSince(baseline, dimension, gridSize) {
   const before = dimension?.id ? baseline?.get(dimension.id) : undefined;
   if (before === undefined) return false;
-  return Math.abs(gap(dimension.from, dimension.to) / gridSize - before) >= CHANGED;
+  return Math.abs(shownValue(dimension, gridSize) - before) >= CHANGED;
 }

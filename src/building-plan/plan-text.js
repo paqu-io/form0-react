@@ -115,6 +115,13 @@ const TEXT = {
   'plan.status.lengthTypingSwap':
     '{enter} applies · {tab} next length · {esc} cancels · click the arrow to keep that end',
   'plan.status.lengthInvalid': 'Not a length: type it like {example}',
+  // A diagonal's length, run, rise and angle (D11): the tag over the field, and an angle
+  // mistyped.
+  'plan.length.length': 'Length',
+  'plan.length.run': 'Run · x',
+  'plan.length.rise': 'Rise · y',
+  'plan.length.angle': 'Angle · from x',
+  'plan.status.angleInvalid': 'Not an angle: type it like {example}',
   // A length that can't be typed, in the plan's tooltip on its value (4d-4).
   'plan.length.readOnly': "Can't be typed: this length follows from the rest of the plan",
   // A pinned wall's badge on the canvas (step 3).

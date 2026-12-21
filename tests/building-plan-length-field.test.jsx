@@ -4,7 +4,10 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 // Its styles need the build's vanilla-extract step: a class name stands in for them here.
-vi.mock('../src/building-plan/length-field.css.js', () => ({ lengthField: 'lengthField' }));
+vi.mock('../src/building-plan/length-field.css.js', () => ({
+  lengthField: 'lengthField',
+  lengthFieldTag: 'lengthFieldTag',
+}));
 const typing = vi.hoisted(() => ({
   applyLengthEdit: vi.fn(),
   cancelLengthEdit: vi.fn(),
@@ -112,4 +115,14 @@ it('a press outside the plan applies what was typed; one on the canvas is the ca
   fireEvent.pointerDown(screen.getByText('Elsewhere'));
   expect(typing.commitLengthEdit).toHaveBeenCalledTimes(1);
   expect(typing.cancelLengthEdit).not.toHaveBeenCalled();
+});
+
+it("a diagonal's run, rise or angle (D11): tagged with which; a plain length, not", () => {
+  render(<Stage />);
+  open({ key: 'a', text: '1.00', status: 'ready', imperial: false, x: 120, y: 40 });
+  expect(screen.queryByText('Run · x')).toBeNull();
+  open({ key: 'b', text: '5.00', status: 'ready', imperial: false, measure: 'run', x: 120, y: 40 });
+  expect(screen.getByLabelText('Run · x')).toBe(field());
+  open({ key: 'c', text: '6.8°', status: 'ready', imperial: false, measure: 'angle', x: 9, y: 9 });
+  expect(screen.getByLabelText('Angle · from x')).toBe(field());
 });

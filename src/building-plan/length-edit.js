@@ -1,11 +1,14 @@
 import { parseBuildingPlanLength } from 'form0-core';
+import { parseTypedAngle } from './slope-lengths.js';
 
 /**
  * Typing a length (step 4, 4a): one edit, from the click on its pill to Enter, Esc or Tab. It
  * holds what was typed and which end stays, and turns each keystroke into core's `set_length`
  * preview (T9: the plan follows as in a drag; a refusal is core's, reported by the controller).
  * It knows nothing of the DOM: the canvas draws from it, the field types into it, and anything
- * else that measures (a laser meter later) can call `type` and `apply` the same way.
+ * else that measures (a laser meter later) can call `type` and `apply` the same way. A diagonal's
+ * run, rise or angle (D11, `slope-lengths.js`) is typed the same way: its `measure` names what the
+ * value is (an angle in degrees), and core's command carries it in place of `length`.
  */
 export class LengthEdit {
   /**
@@ -13,11 +16,12 @@ export class LengthEdit {
    *   controller: { previewLength: Function, applyLength: Function, clearPreview: Function },
    *   presentation?: { parseLength?: Function, measurementSystem?: string, locale?: string },
    *   roomId: string,
-   *   dimension: { key: string, ends: { from: object, to: object, keep: 'from' | 'to',
-   *     movable: { from: boolean, to: boolean } } },
+   *   dimension: { key: string, measure?: 'run' | 'rise' | 'angle', ends: { from: object,
+   *     to: object, keep: 'from' | 'to', movable: { from: boolean, to: boolean } } },
    *   text: string,
    *   metres: number,
-   * }} options `text`: the pill's, shown first; `metres`: the length as it is
+   * }} options `text`: the pill's, shown first; `metres`: the value as it is (an angle's in
+   *   degrees)
    */
   constructor({ controller, presentation, roomId, dimension, text, metres }) {
     this.controller = controller;
@@ -25,6 +29,8 @@ export class LengthEdit {
     this.roomId = roomId;
     this.dimension = dimension;
     this.key = dimension.key;
+    /** 'length', or a diagonal's 'run', 'rise' or 'angle' (D11). */
+    this.measure = dimension.measure || 'length';
     this.initial = text;
     this.metres = metres;
     this.text = text;
@@ -106,14 +112,19 @@ export class LengthEdit {
     this.controller.clearPreview({ clearIssues: true });
   }
 
-  /** The command core runs (`set_length`, by ids; the floor is the controller's). */
+  /**
+   * The command core runs (`set_length`, by ids; the floor is the controller's), the value under
+   * its measure's name (`length`, `run`, `rise` or `angle`).
+   */
   command() {
     const { from, to } = this.dimension.ends;
-    return { roomId: this.roomId, from, to, keep: this.keep, length: this.value };
+    return { roomId: this.roomId, from, to, keep: this.keep, [this.measure]: this.value };
   }
 
   parse(text) {
-    return parseTypedLength(this.presentation, text);
+    return this.measure === 'angle'
+      ? parseTypedAngle(this.presentation, text)
+      : parseTypedLength(this.presentation, text);
   }
 }
 

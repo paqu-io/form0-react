@@ -159,9 +159,30 @@ function gapAt(line, centre, pixel) {
   return [at(Math.max(0, along - half)), at(Math.min(span, along + half))];
 }
 
-// The pill, upright, in screen pixels; a read-only length's value without it (4d-4).
-function drawPill(ctx, line, centre, { theme, pixel }) {
-  const { text, changing, angle, width, hot, editing, readOnly } = line;
+/**
+ * A pill's width in screen pixels for its text, in the pills' face.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {string} text
+ */
+export function pillWidth(ctx, text) {
+  ctx.save();
+  ctx.font = FONT;
+  const width = ctx.measureText(text).width + 2 * PILL_PADDING;
+  ctx.restore();
+  return width;
+}
+
+/**
+ * The pill, upright, in screen pixels; a read-only length's value without it (4d-4). A diagonal's
+ * run, rise and angle (D11) are drawn with it, their border dashed.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {{ text: string, angle: number, width: number, changing?: boolean, hot?: boolean,
+ *   editing?: boolean, readOnly?: boolean, dashed?: boolean }} line
+ * @param {Point} centre
+ * @param {{ theme: Readonly<Record<string, string>>, pixel: number }} style
+ */
+export function drawPill(ctx, line, centre, { theme, pixel }) {
+  const { text, changing, angle, width, hot, editing, readOnly, dashed = false } = line;
   if (editing) return;
   if (readOnly) {
     ctx.save();
@@ -185,10 +206,12 @@ function drawPill(ctx, line, centre, { theme, pixel }) {
   ctx.fillStyle = changing ? theme.accent : theme.room;
   ctx.fill();
   if (!changing) {
-    ctx.globalAlpha = 0.55;
+    ctx.globalAlpha = dashed ? 0.9 : 0.55;
     ctx.strokeStyle = theme.labelMuted;
-    ctx.lineWidth = 0.75;
+    ctx.lineWidth = dashed ? 1 : 0.75;
+    if (dashed) ctx.setLineDash([3, 2]);
     ctx.stroke();
+    if (dashed) ctx.setLineDash([]);
     ctx.globalAlpha = 1;
   }
   if (hot) {
