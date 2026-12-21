@@ -73,7 +73,7 @@ import {
   startColumnCorner,
 } from '../column-corners.js';
 import { changedSince, shownReadOnly } from '../length-pills.js';
-import { elementSlope, selectedSlope } from '../slope-lengths.js';
+import { elementSlopeFor, roomSlopeFor, slopeShownKey } from '../slope-lengths.js';
 import { drawSlopeTriangle } from '../draw/slope-triangle.js';
 import {
   afterSplitDrawn,
@@ -4751,20 +4751,17 @@ export class BuildingPlanCanvas {
         ? null
         : own.reduce((best, dim) => (dim.offset > (best?.offset ?? 0) ? dim : best), null);
       const name = deepest ? { reach: deepest.offset + PILL_HEIGHT / 2, side: deepest.normal } : {};
-      // A diagonal free wall's or beam's run, rise and angle (D11); none for a bent free wall.
+      // A diagonal free wall's or beam's run, rise and angle (D11), while its length or one of
+      // them is open; none for a bent free wall.
       const rows = target.freeWall
         ? (this.walls || []).filter(
             (entry) => entry.sidePoints && entry.physicalWallId === target.freeWall.physicalWallId
           )
         : [];
+      const entry = target.freeWall ? (rows.length === 1 ? rows[0] : null) : target.roomBeam;
       const slope = target.column
         ? null
-        : (keep) =>
-            target.freeWall
-              ? rows.length === 1
-                ? elementSlope(rows[0], { gridSize: this.gridSize, keep })
-                : null
-              : elementSlope(target.roomBeam, { gridSize: this.gridSize, keep });
+        : (key, keep) => elementSlopeFor(entry, key, { gridSize: this.gridSize, keep });
       return { ...none, room: own, roomId: target.room.id, note: 'shown', slope, ...name };
     }
     // A door or window on a free wall: the room's sides and that free wall's chain (4d-3, F1).
@@ -4778,14 +4775,10 @@ export class BuildingPlanCanvas {
       minLength: this.gridSize / 200,
       pinnedFaceIds,
     });
-    // The selected wall row's side, when diagonal: its run, rise and angle (D11).
-    const slope = (keep) =>
-      selectedSlope(target.room, {
-        faceId: target.faceId,
-        gridSize: this.gridSize,
-        pinnedFaceIds,
-        keep,
-      });
+    // A diagonal side's run, rise and angle (D11), while its length or one of them is open,
+    // whether the room or one of the side's rows is selected.
+    const slope = (key, keep) =>
+      roomSlopeFor(target.room, key, { gridSize: this.gridSize, pinnedFaceIds, keep });
     return {
       ...none,
       room: [...dimensions, ...chain],
@@ -4797,19 +4790,18 @@ export class BuildingPlanCanvas {
   }
 
   /**
-   * A selected diagonal's triangle and its run, rise and angle pills (D11,
-   * `draw/slope-triangle.js`), from the kept end of the edit open on it, if one is; its pills
-   * clear of the lengths' (`pills`).
+   * A diagonal's triangle and its run, rise and angle pills (D11, `draw/slope-triangle.js`)
+   * while its length or one of them is open, or Tab or a pressed pill opens one next (decided
+   * 2026-12-21 after the hand test), from the open edit's kept end; its pills clear of the
+   * lengths' (`pills`).
    * @returns {Array<object>} its pills
    */
   drawSlope(lengths, hot, pills) {
-    if (lengths.drag.length || !lengths.slope) return [];
-    let slope = lengths.slope();
-    const group = slope?.dimensions[0].group;
+    const key = slopeShownKey(this);
+    if (!key || lengths.drag.length || !lengths.slope) return [];
     const edit = this.lengthEdit;
+    const slope = lengths.slope(key, edit?.keep);
     if (!slope) return [];
-    if (group && edit && (edit.key === group || edit.dimension.group === group))
-      slope = lengths.slope(edit.keep) ?? slope;
     return drawSlopeTriangle(this.ctx, slope, {
       theme: this.planTheme,
       pixel: this.px(1),
@@ -4817,7 +4809,6 @@ export class BuildingPlanCanvas {
       hot,
       editing: edit?.key ?? null,
       changing: (dimension) => changedSince(this.lengthBaseline, dimension, this.gridSize),
-      readOnly: shownReadOnly(this, slope.dimensions[0], { gesture: false }),
       avoid: pills,
     });
   }

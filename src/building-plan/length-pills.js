@@ -64,6 +64,26 @@ export function typeablePillAt(pills, point, pixel) {
 }
 
 /**
+ * While a diagonal's length or one of its values is typed (D11), another of them under a point:
+ * they show only then, so they are hovered then too (other lengths aren't while one is typed).
+ * @param {Pill[]} pills
+ * @param {Point} point canvas units
+ * @param {number} pixel one screen pixel in canvas units
+ * @param {string} key the typed length's
+ * @returns {Pill | null}
+ */
+export function slopeSiblingAt(pills, point, pixel, key) {
+  const groupOf = (dimension) => dimension?.group ?? dimension?.key;
+  const typed = (pills || []).find((pill) => pill.dimension?.key === key)?.dimension;
+  const group = groupOf(typed);
+  const siblings = (pills || []).filter(
+    (pill) => pill.dimension?.key !== key && groupOf(pill.dimension) === group
+  );
+  if (!group || !siblings.some((pill) => pill.dimension.group)) return null;
+  return typeablePillAt(siblings, point, pixel);
+}
+
+/**
  * The read-only length's value under a point (4d-4: drawn without its pill, its box the same), the
  * last drawn first; none where a typeable pill is.
  * @param {Pill[]} pills

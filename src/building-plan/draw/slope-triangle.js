@@ -3,11 +3,12 @@ import { drawPill, formatLength, pillWidth } from './dimensions.js';
 import { arcRadius, formatAngle, slopePillSpots } from '../slope-lengths.js';
 
 /**
- * A selected diagonal's run, rise and angle on the plan canvas (D11, mockup A1): the dashed right
- * triangle under it, the square of its right angle, the angle's arc, and a pill on each value,
- * upright, its border dashed (a length's is solid). The value being typed: its leg (or arc)
- * solid and in the accent, no pill (its field stands there). Sizes are screen pixels (`pixel`
- * is one in canvas units), as `dimensions.js` draws lengths.
+ * A diagonal's run, rise and angle on the plan canvas while its length or one of them is open
+ * (D11, mockup A1; decided 2026-12-21 after the hand test): the dashed right triangle under it,
+ * the square of its right angle, the angle's arc, and a pill on each value, upright, its border
+ * dashed (a length's is solid). The value being typed: its leg (or arc) solid and in the accent,
+ * no pill (its field stands there). Sizes are screen pixels (`pixel` is one in canvas units), as
+ * `dimensions.js` draws lengths.
  */
 
 const LEG_DASH = [5, 4];
@@ -20,15 +21,14 @@ const SQUARE = 8;
  * @param {NonNullable<ReturnType<typeof import('../slope-lengths.js').slopeLengths>>} slope
  * @param {{ theme: Readonly<Record<string, string>>, pixel: number, presentation: object,
  *   hot: string | null, editing: string | null, changing: (dimension: object) => boolean,
- *   readOnly: boolean, avoid?: Array<object> }} style `hot`: the key under the pointer (`length:<key>`); `editing`:
- *   the key being typed; `readOnly`: the values drawn without pills (a canvas that types
- *   lengths, the side's own read-only); `avoid`: the pills drawn already, its own kept clear
+ *   avoid?: Array<object> }} style `hot`: the key under the pointer (`length:<key>`);
+ *   `editing`: the key being typed; `avoid`: the pills drawn already, its own kept clear
  *   of them
  * @returns {Array<{ centre: object, angle: number, width: number, height: number,
  *   dimension: object }>} the pills, for `lengthPills`
  */
 export function drawSlopeTriangle(ctx, slope, style) {
-  const { theme, pixel, presentation, hot, editing, changing, readOnly, avoid = [] } = style;
+  const { theme, pixel, presentation, hot, editing, changing, avoid = [] } = style;
   const texts = Object.fromEntries(
     slope.dimensions.map((dimension) => [
       dimension.measure,
@@ -103,7 +103,6 @@ export function drawSlopeTriangle(ctx, slope, style) {
       changing: accent(measure) && typed !== measure,
       hot: Boolean(dimension.key) && hot === `length:${dimension.key}`,
       editing: typed === measure,
-      readOnly,
       dashed: true,
     };
     drawPill(ctx, line, spots[measure], { theme, pixel });

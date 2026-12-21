@@ -7,12 +7,20 @@ import {
   writeBuildingPlanRecord,
 } from 'form0-core';
 import { roomLengths } from '../src/building-plan/room-lengths.js';
-import { elementSlope, selectedSlope, slopePillSpots } from '../src/building-plan/slope-lengths.js';
+import { linearRestLengths } from '../src/building-plan/element-lengths.js';
+import {
+  elementSlopeFor,
+  roomSlopeFor,
+  slopePillSpots,
+  slopeShownKey,
+} from '../src/building-plan/slope-lengths.js';
 import {
   LENGTH_EDIT_EVENT,
   LENGTH_PREVIEW_DELAY,
   afterLengthsDrawn,
   applyLengthEdit,
+  cancelLengthEdit,
+  lengthHover,
   lengthEditMarks,
   lengthPress,
   typeLength,
@@ -20,9 +28,10 @@ import {
 
 // D11 (2026-12-21): a diagonal's run, rise and angle typed on the plan, through core's canvas
 // controller (`set_length` with `run`, `rise` or `angle`), with a stand-in for the legacy canvas
-// (it draws the room's lengths and the selected side's triangle pills, 40 × 18 px, at 100%).
+// (it draws the room's lengths and, while a diagonal's length or one of its values is open, its
+// triangle's pills, 40 × 18 px, at 100%; decided 2026-12-21 after the hand test).
 // A 5 × 3.6 m room whose top-right corner is lowered 0.6 m: its top side slants from (0, 0) to
-// (5, 0.6), run 5, rise 0.6; that side's row is selected.
+// (5, 0.6), run 5, rise 0.6; the room is selected, no wall row.
 
 const SCHEMA = {
   form: {
@@ -106,20 +115,12 @@ function setup({ beam = null } = {}) {
     updateStatusLine: noop,
     render: () => draw(),
   };
-  // The slanted top side's row: the one whose side starts at the room's top-left corner.
-  const topRow = () => {
-    const shown = controller.getSnapshot().rooms[0];
-    const side = shown.sides.find(
-      (entry) => entry.start.y !== entry.end.y && entry.start.x !== entry.end.x
-    );
-    return side.pieces[0].faceId;
-  };
+  const beamNow = () => controller.getSnapshot().beams.find((entry) => entry.id === beamId);
   function draw() {
     const shown = controller.getSnapshot().rooms[0];
-    const faceId = beamId ? null : topRow();
-    const { dimensions } = beamId
-      ? { dimensions: [] }
-      : roomLengths(shown, { faceId, minLength: 0.5 });
+    const dimensions = beamId
+      ? linearRestLengths(beamNow(), { pixel: 1 })
+      : roomLengths(shown, { minLength: 0.5 }).dimensions;
     const pills = dimensions.map((dimension) => ({
       centre: {
         x: (dimension.from.x + dimension.to.x) / 2 + dimension.normal.x * dimension.offset,
@@ -130,13 +131,11 @@ function setup({ beam = null } = {}) {
       height: 18,
       dimension,
     }));
-    const keep = canvas.lengthEdit?.dimension.group ? canvas.lengthEdit.keep : undefined;
+    const key = slopeShownKey(canvas);
+    const options = { gridSize: 100, keep: canvas.lengthEdit?.keep };
     const slope = beamId
-      ? elementSlope(
-          controller.getSnapshot().beams.find((entry) => entry.id === beamId),
-          { gridSize: 100, keep }
-        )
-      : selectedSlope(shown, { faceId, gridSize: 100, keep });
+      ? elementSlopeFor(beamNow(), key, options)
+      : roomSlopeFor(shown, key, options);
     if (slope) {
       const spots = slopePillSpots(slope, { pixel: 1, widths: { run: 40, rise: 40, angle: 40 } });
       for (const dimension of slope.dimensions)
@@ -154,8 +153,29 @@ function setup({ beam = null } = {}) {
   }
   draw();
   const pillOf = (measure) => canvas.lengthPills.find((pill) => pill.dimension.measure === measure);
-  return { canvas, controller, events, pillOf };
+  // The diagonal's own length: the slanted side's, or the beam's.
+  const size = (d) => Math.hypot(d.to.x - d.from.x, d.to.y - d.from.y);
+  const lengthPill = () =>
+    canvas.lengthPills
+      .filter(
+        ({ dimension: d }) =>
+          !d.measure && d.ends && Math.abs(d.from.x - d.to.x) > 1 && Math.abs(d.from.y - d.to.y) > 1
+      )
+      .sort((a, b) => size(b.dimension) - size(a.dimension))[0];
+  return { canvas, controller, events, pillOf, lengthPill };
 }
+
+// A press that applies runs on: what it starts settles.
+const settle = async () => {
+  for (let i = 0; i < 20; i += 1) await Promise.resolve();
+};
+// The diagonal's length opened, then one of its values pressed (nothing typed: none applied).
+const open = async (t, measure) => {
+  lengthPress(t.canvas, t.lengthPill().centre);
+  if (!measure) return;
+  lengthPress(t.canvas, t.pillOf(measure).centre);
+  await settle();
+};
 
 const type = (t, text) => {
   typeLength(t.canvas, text);
@@ -174,11 +194,33 @@ beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
 describe('typing a diagonal’s run, rise and angle (D11)', () => {
+  it('none at rest; the diagonal’s length opened, the room selected: its run, rise and angle', () => {
+    const t = setup();
+    expect(t.pillOf('run')).toBeUndefined();
+    expect(lengthPress(t.canvas, t.lengthPill().centre)).toBe(true);
+    expect(t.events.at(-1)).toMatchObject({ text: '5.036', measure: 'length' });
+    expect(['run', 'rise', 'angle'].map((m) => Boolean(t.pillOf(m)))).toEqual([true, true, true]);
+    // Its values hovered while its length is open (they can be clicked); other lengths not, as
+    // while any length is typed.
+    expect(lengthHover(t.canvas, t.pillOf('rise').centre)).toEqual({
+      type: 'length',
+      key: `length:${t.pillOf('rise').dimension.key}`,
+    });
+    const other = t.canvas.lengthPills.find(
+      (pill) => !pill.dimension.measure && pill.dimension.ends && pill !== t.lengthPill()
+    );
+    expect(lengthHover(t.canvas, other.centre)).toBeNull();
+    cancelLengthEdit(t.canvas);
+    t.canvas.render();
+    expect(t.pillOf('run')).toBeUndefined();
+  });
+
   it('the run pill opens a run edit, tagged; typed and applied, the far corner moves along x', async () => {
     const t = setup();
+    lengthPress(t.canvas, t.lengthPill().centre);
     const run = t.pillOf('run');
-    expect(run).toBeTruthy();
     expect(lengthPress(t.canvas, run.centre)).toBe(true);
+    await settle();
     expect(t.events.at(-1)).toMatchObject({ text: '5.00', status: 'ready', measure: 'run' });
     // The marks: the kept end's square at the side's start, the arrow at its end.
     expect(lengthEditMarks(t.canvas)).toMatchObject({
@@ -190,18 +232,20 @@ describe('typing a diagonal’s run, rise and angle (D11)', () => {
     expect(t.canvas.lengthEdit.command().length).toBeUndefined();
     await applyLengthEdit(t.canvas);
     expect(t.canvas.lengthEdit).toBeNull();
+    // Closed with its field: the triangle too.
+    expect(t.pillOf('run')).toBeUndefined();
     expect(corners(t)).toContainEqual([4.5, 0.6]);
     expect(corners(t)).toContainEqual([4.5, 3.6]);
   });
 
   it('a rise keeps the run; an angle keeps the length, typed in degrees', async () => {
     let t = setup();
-    lengthPress(t.canvas, t.pillOf('rise').centre);
+    await open(t, 'rise');
     type(t, '1');
     await applyLengthEdit(t.canvas);
     expect(corners(t)).toContainEqual([5, 1]);
     t = setup();
-    lengthPress(t.canvas, t.pillOf('angle').centre);
+    await open(t, 'angle');
     expect(t.events.at(-1)).toMatchObject({ text: '6.8°', measure: 'angle' });
     type(t, '10°');
     expect(t.canvas.lengthEdit.status).toBe('ready');
@@ -212,9 +256,9 @@ describe('typing a diagonal’s run, rise and angle (D11)', () => {
     expect(corners(t)).toContainEqual([x, y]);
   });
 
-  it('not an angle: the field says so with an example', () => {
+  it('not an angle: the field says so with an example', async () => {
     const t = setup();
-    lengthPress(t.canvas, t.pillOf('angle').centre);
+    await open(t, 'angle');
     type(t, 'abc');
     expect(t.events.at(-1)).toMatchObject({ status: 'invalid', measure: 'angle' });
     expect(t.canvas.lengthEdit.example).toBe('30.0°');
@@ -222,7 +266,7 @@ describe('typing a diagonal’s run, rise and angle (D11)', () => {
 
   it('Tab from the run opens the rise once the plan shows the change', async () => {
     const t = setup();
-    lengthPress(t.canvas, t.pillOf('run').centre);
+    await open(t, 'run');
     type(t, '4.5');
     await applyLengthEdit(t.canvas, 1);
     for (let i = 0; i < 5; i += 1) t.canvas.render();
@@ -232,7 +276,8 @@ describe('typing a diagonal’s run, rise and angle (D11)', () => {
 
   it('a diagonal beam: its rise typed, its free end moves', async () => {
     const t = setup({ beam: { start: { x: 1, y: 1 }, end: { x: 4, y: 2.5 } } });
-    lengthPress(t.canvas, t.pillOf('rise').centre);
+    expect(t.pillOf('rise')).toBeUndefined();
+    await open(t, 'rise');
     expect(t.events.at(-1)).toMatchObject({ text: '1.50', measure: 'rise' });
     type(t, '1');
     await applyLengthEdit(t.canvas);

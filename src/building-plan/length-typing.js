@@ -4,6 +4,7 @@ import {
   lengthBaseline,
   lengthLineEnds,
   nextTypeablePill,
+  slopeSiblingAt,
   typeablePillAt,
 } from './length-pills.js';
 import { drawLengthEnds, onLengthArrow, onLengthSquare } from './draw/length-ends.js';
@@ -52,9 +53,10 @@ export function pillValue(dimension, { gridSize, presentation }) {
 export function lengthHover(canvas, point) {
   if (canvas.lengthEdit) {
     const marks = lengthEditMarks(canvas);
-    return marks?.swappable && onLengthArrow(marks, point, canvas.px(1))
-      ? { type: 'length-end', key: 'length-end' }
-      : null;
+    if (marks?.swappable && onLengthArrow(marks, point, canvas.px(1)))
+      return { type: 'length-end', key: 'length-end' };
+    const sibling = slopeSiblingAt(canvas.lengthPills, point, canvas.px(1), canvas.lengthEdit.key);
+    return sibling ? { type: 'length', key: `length:${sibling.dimension.key}` } : null;
   }
   if (!canTypeLengths(canvas)) return null;
   const pill = typeablePillAt(canvas.lengthPills, point, canvas.px(1));

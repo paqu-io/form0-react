@@ -2,14 +2,16 @@ import { buildingPlanLengthEnds, buildingPlanSlope } from 'form0-core';
 import { lengthKey } from './room-lengths.js';
 
 /**
- * A selected diagonal's run, rise and angle (D11, 2026-12-21, mockup A1): a dashed right triangle
- * with a pill on each, typed like a length (`length-typing.js`, core's `set_length` with `run`,
- * `rise` or `angle`). The run is along the plan's x, the rise along its y, the angle from the run,
- * 0° to 90° (core's `buildingPlanSlope`). In a room the triangle stands on the room's inside; on a
- * free wall or beam its run leg starts at the kept end. Its values carry the whole side's ends
- * (its two corners, core's `buildingPlanLengthEnds`: T3, G37's bend), a key each from the side's
- * length's (`group`), so Tab goes length → run → rise → angle and round. Pure: canvas units,
- * pill offsets in screen pixels.
+ * A diagonal's run, rise and angle (D11, 2026-12-21, mockup A1), shown while its length or one of
+ * them is open (decided after the hand test: shown whenever the diagonal was selected, the side
+ * read packed with its door's gaps): a dashed right triangle with a pill on each, typed like a
+ * length (`length-typing.js`, core's `set_length` with `run`, `rise` or `angle`). The run is along
+ * the plan's x, the rise along its y, the angle from the run, 0° to 90° (core's
+ * `buildingPlanSlope`). In a room the triangle stands on the room's inside; on a free wall or beam
+ * its run leg starts at the kept end. Its values carry the whole side's ends (its two corners,
+ * core's `buildingPlanLengthEnds`: T3, G37's bend), a key each from the side's length's
+ * (`group`), so Tab goes length → run → rise → angle and round. Pure: canvas units, pill offsets
+ * in screen pixels.
  */
 
 /** @typedef {{ x: number, y: number }} Point */
@@ -80,44 +82,64 @@ export function slopeLengths(line, { gridSize, keep }) {
 }
 
 /**
- * The selected row's side's triangle, when that side is a diagonal: its two corners' ends.
- * @param {{ sides?: Array<object> } | null | undefined} room the canvas snapshot's room
- * @param {{ faceId: string | null, gridSize: number, pinnedFaceIds?: Iterable<string>,
- *   keep?: 'from' | 'to' }} options
+ * Which length's triangle shows (decided 2026-12-21): the one open in the field, else the one Tab
+ * or a press on a pill opens next (`length-typing.js`), so it stays up between two of its values.
+ * @param {{ lengthEdit?: { key: string } | null,
+ *   pendingLengthStep?: { key: string | null, target?: string | null } | null }} canvas
+ * @returns {string | null}
  */
-export function selectedSlope(room, { faceId, gridSize, pinnedFaceIds = [], keep }) {
-  if (faceId == null) return null;
-  const side = (room?.sides || []).find((entry) =>
-    entry.pieces.some((piece) => piece.faceId === faceId)
-  );
-  if (!side) return null;
-  const corner = (station) => ({
-    refs: (station?.refs || []).filter((ref) => ref.kind === 'corner'),
-    moves: station?.moves,
-  });
-  const [a, b] = [corner(side.stations?.[0]), corner(side.stations?.at(-1))];
-  const ends =
-    a.refs.length && b.refs.length
-      ? buildingPlanLengthEnds(a, b, { pinnedFaceIds: [...pinnedFaceIds] })
-      : null;
-  return slopeLengths(
-    { from: side.start, to: side.end, ends, inside: side.normal },
-    { gridSize, keep }
-  );
+export function slopeShownKey({ lengthEdit, pendingLengthStep }) {
+  return lengthEdit?.key ?? pendingLengthStep?.key ?? pendingLengthStep?.target ?? null;
+}
+
+// The triangle whose length or values `key` names; null for any other key.
+const ownedBy = (slope, key) => {
+  const group = slope?.dimensions[0].group;
+  return group && key && (key === group || key.startsWith(`${group}#`)) ? slope : null;
+};
+
+/**
+ * The triangle of a room's diagonal whole side whose length or values `key` names (whether the
+ * room or one of the side's rows is selected); null for a piece's length or any other.
+ * @param {{ sides?: Array<object> } | null | undefined} room the canvas snapshot's room
+ * @param {string | null} key the open length's (`slopeShownKey`)
+ * @param {{ gridSize: number, pinnedFaceIds?: Iterable<string>, keep?: 'from' | 'to' }} options
+ */
+export function roomSlopeFor(room, key, { gridSize, pinnedFaceIds = [], keep }) {
+  if (!key) return null;
+  for (const side of room?.sides || []) {
+    const corner = (station) => ({
+      refs: (station?.refs || []).filter((ref) => ref.kind === 'corner'),
+      moves: station?.moves,
+    });
+    const [a, b] = [corner(side.stations?.[0]), corner(side.stations?.at(-1))];
+    if (!a.refs.length || !b.refs.length) continue;
+    const ends = buildingPlanLengthEnds(a, b, { pinnedFaceIds: [...pinnedFaceIds] });
+    if (!ends || !ownedBy({ dimensions: [{ group: lengthKey(ends) }] }, key)) continue;
+    return slopeLengths(
+      { from: side.start, to: side.end, ends, inside: side.normal },
+      { gridSize, keep }
+    );
+  }
+  return null;
 }
 
 /**
  * A free wall's or beam's triangle (one straight run: a bent free wall has none), from its whole
- * length in the canvas snapshot (after a free wall's chain, 4d-3).
+ * length in the canvas snapshot (after a free wall's chain, 4d-3), when `key` names it.
  * @param {{ lengths?: Array<object> } | null | undefined} entry a free wall row or a beam
+ * @param {string | null} key the open length's (`slopeShownKey`)
  * @param {{ gridSize: number, keep?: 'from' | 'to' }} options
  */
-export function elementSlope(entry, { gridSize, keep }) {
+export function elementSlopeFor(entry, key, { gridSize, keep }) {
   const whole = (entry?.lengths || []).filter((length) => length.kind === 'length').at(-1);
-  if (!whole) return null;
-  return slopeLengths(
-    { from: whole.from, to: whole.to, ends: whole.ends, inside: null },
-    { gridSize, keep }
+  if (!whole?.ends || !key) return null;
+  return ownedBy(
+    slopeLengths(
+      { from: whole.from, to: whole.to, ends: whole.ends, inside: null },
+      { gridSize, keep }
+    ),
+    key
   );
 }
 

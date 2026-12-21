@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createBuildingPlanPresentation } from 'form0-core';
 import {
+  elementSlopeFor,
   formatAngle,
   parseTypedAngle,
-  selectedSlope,
+  roomSlopeFor,
   slopeLengths,
   slopePillSpots,
+  slopeShownKey,
 } from '../src/building-plan/slope-lengths.js';
 import { nextTypeablePill } from '../src/building-plan/length-pills.js';
 
@@ -74,7 +76,7 @@ describe('a diagonal’s triangle and values (D11)', () => {
     expect(fixed.dimensions.map((dimension) => dimension.key)).toEqual([null, null, null]);
   });
 
-  it('the selected row’s whole side, from the canvas snapshot’s room', () => {
+  it('only while its length or one of its values is open: a room’s side', () => {
     const room = {
       sides: [
         {
@@ -94,9 +96,34 @@ describe('a diagonal’s triangle and values (D11)', () => {
         },
       ],
     };
-    const slope = selectedSlope(room, { faceId: 'own', gridSize: 100 });
+    const group = 'corner:a:>corner:b:';
+    const slope = roomSlopeFor(room, group, { gridSize: 100 });
     expect(slope.dimensions[0].ends).toMatchObject({ from: ends.from, to: ends.to, keep: 'from' });
-    expect(selectedSlope(room, { faceId: 'other', gridSize: 100 })).toBeNull();
+    expect(roomSlopeFor(room, `${group}#rise`, { gridSize: 100 }).dimensions[0].group).toBe(group);
+    // A piece's length, another side's, none open: no triangle.
+    expect(roomSlopeFor(room, 'corner:a:>corner:s:', { gridSize: 100 })).toBeNull();
+    expect(roomSlopeFor(room, null, { gridSize: 100 })).toBeNull();
+  });
+
+  it('a free wall’s or beam’s: its whole length open', () => {
+    const entry = {
+      lengths: [
+        { kind: 'length', from: { x: 100, y: 100 }, to: { x: 300, y: 200 }, ends },
+        { kind: 'clearance', from: { x: 100, y: 100 }, to: { x: 0, y: 100 }, ends: null },
+      ],
+    };
+    const group = 'corner:a:>corner:b:';
+    expect(elementSlopeFor(entry, group, { gridSize: 100 }).corner).toEqual({ x: 300, y: 100 });
+    expect(elementSlopeFor(entry, 'other', { gridSize: 100 })).toBeNull();
+  });
+
+  it('what is open: the field’s length, else the one Tab or a press opens next', () => {
+    expect(slopeShownKey({ lengthEdit: { key: 'a' }, pendingLengthStep: null })).toBe('a');
+    expect(slopeShownKey({ lengthEdit: null, pendingLengthStep: { key: 'a#run' } })).toBe('a#run');
+    expect(
+      slopeShownKey({ lengthEdit: null, pendingLengthStep: { key: null, target: 'a#rise' } })
+    ).toBe('a#rise');
+    expect(slopeShownKey({ lengthEdit: null, pendingLengthStep: null })).toBeNull();
   });
 
   it('the pills: run beside its leg, rise beside its leg on the triangle’s side, angle by the arc', () => {
