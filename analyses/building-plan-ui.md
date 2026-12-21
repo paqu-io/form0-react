@@ -6419,6 +6419,37 @@ W5.1 on x = 5 (2.538 to 2.84). `captured/state-g4b-pushed.json` is that result; 
 Hand-tested 2026-12-02: works (Room 2 pushed, further and partly back, back to the start; the
 Bedroom's side out and back). Commits: core `0190dd0` (the extraction), `d89f946` (G4b).
 
+### The slanted round (G4), surveyed, fixed and committed (2026-12-20, 2026-12-21)
+
+Roadmap chunk 4's first part; the survey and the open points are in the harness's
+`diagonals/README.md`. In one sentence: with Room 2's north-east corner raised to (8, 2.6), the
+shared wall pushed 0.3 m into the Bedroom and dragged back leaves the Bedroom's W3 0.47 m long
+(it was 2.99 m), a 2.5 m W3.3 and a 0.3 m step W3.2, because the Bedroom's line bends 6.8° where
+the shared wall ends: out, that bend slides as a corner; back, the dragged stretch steps. The
+drags the other way refuse on that plan; the north-west variant returns everywhere since G4b.
+Chunk 6 (a drag's leftover) is a different cause; the survey's sweep found three of its cap
+leftovers, square plans included.
+
+Fixed (aligned 2026-12-20, option B): the bend where a shared wall ends acts as that wall's end.
+A stretch moved up to it ends as at a straight station: the shared wall's stretch with a return
+along the other room's wall, the room's own wall beyond it with a step square to it (core
+`contact-bends.js`). A short drag (2 cm) still slides the bend. The first hand test (2026-12-20)
+found four more, fixed with it:
+- A room growing into the other squares its corner up where the contact ends (it left a 12 mm
+  W3.3 beside the return).
+- The Bedroom's W3 stepped up and dragged back past its start closes the step at the bend and
+  goes on as a direct drag (it slid along W3.1, shortening it until the Shared door's question).
+- A drag back within 0.15 mm of a stop lands on it (`drag-stops.js`): the web's point rounding
+  made such drags refuse with a thickness mismatch, square plans too.
+- The snap no longer holds a shared wall's face with the other room's faces in line with that
+  wall's far face: the Bedroom's W3.1 needed Alt to go into Room 2.
+
+The cap leftovers, and with answers a 12 mm W5.1 after a 0.1 m push, stay in chunk 6 (a `todo`
+in core's `building-plan-derived-oblique-rounds`). Tests: core 1230, 1228 pass, 2 todo; the
+corpus of 800 floors and item 3's replay unchanged; web 726, CLI 375, mobile 205. Hand-tested
+2026-12-21: works. Commits: core `fac50b2` (G4 with the first three), `30f046e` (the snap). The
+public docs need no change.
+
 ### G2: walls an edit creates are written in the record reader's shape (2026-12-02, committed)
 
 Diagnosed on HEAD after G4: 12 of the 15 tests already passed (junctions ×8, corners ×4: the walls
@@ -7780,7 +7811,8 @@ Order agreed 2026-12-01 (each unit aligned first):
    it); run and rise (D11) and angles are not, for any of the three. Step 6 covers all three
    kinds, run and rise and angles, details at its alignment. Before it, as its first core unit,
    **the round on slanted plans**: a slid corner dragged out and back doesn't return ("G4,
-   diagnosed"); typed run and rise drive the same corner moves.
+   diagnosed"); typed run and rise drive the same corner moves. Done 2026-12-21 (core `fac50b2`,
+   `30f046e`; "The slanted round (G4), surveyed, fixed and committed").
 3. **A drag's leftover** (core design round, on one engine): see item 2 of the queue of
    2026-11-23; caps must follow their source wall's drags first. Also seen at G8 (2026-12-02):
    a drag's leftover that ends as caps can't be clicked (caps have no row); candidate: a click on

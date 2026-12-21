@@ -18,7 +18,7 @@ rule, `building-plan-system-fields.md`).
 | 1 | Door swing | M–L | Done 2026-12-17: symbol B, web flip buttons, CLI basic; core `6da7e47`, `6e6e4bd`; web `b73bbd8`; CLI `6b81cbf`; handles found there: CLI `6e6b16d`, web `309e038`; IFC exporter `908d223`; docs `80baa9e` (with a new Exporters section and its IFC page), exporter README `cbd8974` (harness `door-swing/`) |
 | 2 | Windows: how a window opens, single or double sash | M–L | Done 2026-12-20: surveyed and aligned 2026-12-17 (no mockup; Single casement / Double casement; the door's lines); core `86325af`; web `cf99e25`, `d2ead34` (a double's centre line; window swings behind `buildingPlanWindowSwing`, off by default); CLI `1afe3c5` (Settings "Window swings", off by default); IFC exporter `f9609d1` (a shared IfcWindowType / IfcWindowStyle per kind); docs `d1f0aec`, exporter README `9f54716` (harness `windows/`); mobile's canvas swings and its switch come with mobile's canvas work |
 | 3 | Column placement against a wall | S–M | Done 2026-12-20: surveyed and decided 2026-12-20 (option B: core records the column's wall and placement, hidden like doors' wall fields, nothing to edit; no mockup); core `7ff02b1` (the six fields, and a midline's guide while a column is centred on it); CLI `7d23855` (columns through core's snapping); docs `5ceaff2` (harness `columns/`); the web needed no change (it draws core's guides); mobile has no canvas yet |
-| 4 | Diagonals: the slanted round (G4), then run, rise and angles | L | Next (2026-12-20): the slanted round (G4) first; agreed in outline (2026-12-02) |
+| 4 | Diagonals: the slanted round (G4), then run, rise and angles | L | In progress. G4 done 2026-12-21 (option B: the bend where a shared wall ends acts as its end; with it the squared corner, the closed step, drag stops and the shared face's snap): core `fac50b2`, `30f046e` (harness `diagonals/`). Next: run, rise and angles (D11), with a mockup to align |
 | 5 | Sill bands clear of openings | S–M | Proposal |
 | 6 | A drag's leftover (caps) | M–L | Core design round, diagnosed with 4 |
 | 7 | The small web items | S each | Listed |
@@ -92,12 +92,43 @@ rule, `building-plan-system-fields.md`).
 
 ## 4. Diagonals
 
-- **Next (2026-12-20):** the slanted round, surveyed first, then proposed and aligned before
-  code (harness `handoff-2026-12-20-diagonals.md`).
-- **First, the slanted round (G4, `building-plan-ui.md` "G4, diagnosed"):** a slid corner
-  dragged out and back doesn't return. Typed run and rise drive the same corner moves, so this
+- **Started 2026-12-20** with the slanted round, surveyed first, then proposed and aligned
+  before code (harness `handoff-2026-12-20-diagonals.md`).
+- **Surveyed 2026-12-20** (harness `diagonals/README.md`): reproduced on HEAD. Only the plan whose
+  shared wall leans down towards the Bedroom's own wall fails: the Bedroom's bottom side bends
+  6.8° exactly where the shared wall ends, so a push slides that bend 2.5 m along the Bedroom's
+  W3 (a new W3.3 with the shared wall's answers) and the drag back steps instead (a 0.3 m W3.2,
+  W3 left 0.47 m). The drags the other way refuse there (the slide would cut the Shared door or
+  pass the Bedroom's right wall). Proposed: "returns" as outline, corners, rows and answers; the
+  bend acts as the shared wall's end (a return, as on a square plan), recommended over making
+  the drag back slide too. Chunk 6 is a different cause; the sweep found three of its cap
+  leftovers (square plans too), recorded there.
+- **Aligned 2026-12-20 (the user):** the seven points as recommended, option B; W3's own drags
+  step at the bend too; core only.
+- **Implemented 2026-12-20, waiting for the hand test:** pushed into the Bedroom, its end returns
+  along Room 2's west wall (x 2.8) and W3 stays; the drags the other way apply, with a 12 mm notch
+  on Room 2's west wall line (x 3); W3 steps at the bend; every wall of the three plans dragged
+  out and back returns, with answers too. Two kinds of leftover remain, both on HEAD and both
+  chunk 6: the cap leftovers, and, with answers, a 12 mm piece at the shared wall's other end
+  after a 0.1 m push. Corpus and item 3's replay unchanged. A short drag (2 cm) slides the bend
+  along W3 as before, until the slide would pass Room 2's wall. Hand-tested 2026-12-20: works.
+  The user decided the second and third findings below are fixed inside G4 before the commit. Two
+  more are fixed with them (aligned 2026-12-20): the 12 mm W3.3 left when the Bedroom grows (its
+  corner squares up), and W3 dragged up then down past its start, which slides along W3.1 (the step
+  closes at the bend). The Alt hold gets its own commit. All implemented 2026-12-20; hand-tested
+  again 2026-12-21: works. **Done 2026-12-21:** core `fac50b2` (G4 with the squared corner, the
+  closed step and the drag stops), `30f046e` (the shared face's snap: no Alt needed). The public
+  docs need no change ("Alt bypasses snapping" still holds). Findings from the page, all fixed:
+  - The Bedroom's own shared wall into Room 2 needs Alt, because the snap holds it (on the square
+    plan too).
+  - A drag back that misses its start by under 0.15 mm is refused (on the square plan and HEAD
+    too). The web's point rounding can cause it.
+  - On the slanted plan, a drag back that leaves the notch's return 0.15 to 4.5 mm long is
+    refused (only reachable with Alt).
+- **First, the slanted round (G4, `building-plan-ui.md` "G4, diagnosed"; done 2026-12-21):** a
+  slid corner dragged out and back didn't return. Typed run and rise drive the same corner moves, so this
   comes first; the drag's leftover (6) is diagnosed alongside.
-- **Then, typed on the canvas (D11):** a diagonal's run and rise (its two right-angle
+- **Next (2026-12-21), typed on the canvas (D11):** a diagonal's run and rise (its two right-angle
   projections) and its angle, for room walls, free walls and beams. Today only a diagonal's true
   length can be typed. One combined core command (a corner move and a parallel move today).
 - **To align, with a mockup:** where the run, rise and angle pills sit, which end stays (T3's
@@ -116,6 +147,18 @@ rule, `building-plan-system-fields.md`).
 - `building-plan-ui.md`, queue of 2026-12-01, item 3: a drag's leftover that ends as caps can't
   be clicked (caps have no row); caps should follow their source wall's drags; candidate: a click
   on a cap selects its source wall. A core design round.
+- Reproductions found by the G4 survey's sweep (2026-12-20, harness `diagonals/README.md`,
+  `probe-g4-sweep.mjs`), each a wall dragged out and back that leaves a cap where a wall was: the
+  example's top-left Bedroom's right wall W2 +0.1 m and back (the bottom-right room's top wall W5
+  comes back 2.9 m, a 0.1 m cap at its left end; square plan); its W3 +0.1 and back the same; on
+  the G4 c0 plan the bottom-right room's left wall W8 +0.3 and back (W8 0.2 m short).
+- With answers (G4's implementation, 2026-12-20, `probe-g4-sweep-answers.mjs`: W3 brick, W3.1
+  concrete), more leftovers come back as walls of their own instead of caps, all on HEAD too. On
+  the c1 plan, the shared wall pushed 0.1 m into the Bedroom and back leaves a 12 mm W5.1 at
+  its other end (the Bedroom's corner with W2; a `todo` in core's
+  `building-plan-derived-oblique-rounds` test). On the square plan, the Bedroom's W2 −0.3 m and
+  back leaves a W3.2 with W3.1's answer in both rooms. The sweep's full list:
+  `sweep-answers-change.log`.
 
 ## 7. The small web items (before mobile copies them)
 
