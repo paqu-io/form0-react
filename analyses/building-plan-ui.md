@@ -6639,7 +6639,8 @@ free wall's or beam's run, rise and angle). The web canvas's typed lengths have 
 (the full docs review, roadmap chunk 13). Found writing them: the Italian live-preview page lacks
 two paragraphs the English, French and Spanish ones gained (refused edits and the plan's problems
 list, 31e501d; doors and windows, 80baa9e and d1f0aec), so it is behind since those commits.
-Mobile gets D11 in step 5.
+Backfilled 2026-12-21 (form0-docs-zudoku `1f9e647`, labels from the CLI's Italian locale); no
+other page of those commits lags in any language. Mobile gets D11 in step 5.
 
 Surveyed 2026-12-21 (core `30f046e`; details and probes in `d11/README.md`):
 - Today the web types a diagonal's true length only (its direction kept: the corner slides along

@@ -160,8 +160,8 @@ rule, `building-plan-system-fields.md`).
   selected (web `895b302`), and the other lengths fade to 30% meanwhile, the ones the typed value
   changes at full (web `3140dfa`). Docs: the CLI live-preview page says the preview draws no
   lengths, so none can be typed there (form0-docs-zudoku `fabd43c`, four languages). Found: the
-  Italian live-preview page is behind by two paragraphs (refusals and problems; doors and
-  windows), from earlier units. Next: chunk 5 (sill bands), or chunk 6 (a drag's leftover).
+  Italian live-preview page was behind by two paragraphs (refusals and problems; doors and
+  windows), from earlier units; backfilled (form0-docs-zudoku `1f9e647`). Next: chunk 5 (sill bands), or chunk 6 (a drag's leftover).
 
 ## 5. Sill bands clear of openings
 
