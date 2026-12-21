@@ -43,9 +43,9 @@ this file is the plan and the current state.
 | Commits | One per unit, so each can be reverted on its own | 2026-11-18 |
 | Step 2 layers | A Show menu (Lengths, Plaster, Floor below), the plaster's real thickness to scale, the selected room's lengths: S1 to S12, see "Step 2: decisions" | 2026-11-22 |
 
-Still open (mockups page, "Open decisions"): D3, D5 to D7, D11 to D15, D17, D18, D21 (D8 settled
-by step 2's S2 and S8; D9 and D10 by step 4's T1 and T3, 2026-11-30; D11 is step 6's, D12 later),
-and the questions at the end.
+Still open (mockups page, "Open decisions"): D3, D5 to D7, D12 to D15, D17, D18, D21 (D8 settled
+by step 2's S2 and S8; D9 and D10 by step 4's T1 and T3, 2026-11-30; D11 done 2026-12-21, see
+"D11"; D12 later), and the questions at the end.
 
 ## Approach
 
@@ -6450,7 +6450,7 @@ corpus of 800 floors and item 3's replay unchanged; web 726, CLI 375, mobile 205
 2026-12-21: works. Commits: core `fac50b2` (G4 with the first three), `30f046e` (the snap). The
 public docs need no change.
 
-### D11: typed run, rise and angle on a diagonal (aligned 2026-12-21)
+### D11: typed run, rise and angle on a diagonal (done 2026-12-21)
 
 Roadmap chunk 4's second part; the survey and the open points are in the harness's
 `d11/README.md`. What: a diagonal room wall's, free wall's or beam's run and rise (its two
@@ -6491,6 +6491,155 @@ user agreed to every recommendation, points 1 to 14):
 - **Laser meter (a note):** every field goes through the same edit call and takes a number with or
   without its unit, ended by Enter or Tab; a meter measures true lengths, so it feeds the length
   pill.
+
+Build plan, decided 2026-12-21 (the user agreed to both recommendations and the units): `set_length` takes exactly one of
+`length`, `run`, `rise`, `angle` (degrees from the plan's x); core runs a typed run, rise or angle
+as today's two edits in one preview (`set_length` along the side, then `move_corner` along the wall
+beyond's line), with no `derive/` change. `d11/probe-d11-compose.mjs` gives the mockup's c1
+numbers exactly (W2 2.732, 2.880, 2.644). Units: core's command (room sides, free walls, beams),
+then the web's triangle and pills, one hand test, separate commits; then the docs.
+
+Core unit built 2026-12-21 (uncommitted; waiting for the web unit and one hand test):
+`slope.js` (`buildingPlanSlope`, exported: a line's run, rise and angle, null within half a
+millimetre of x or y; `slopeTarget`), `slope-commands.js` (`resolveBuildingPlanTypedLength`: one
+value of `length`, `run`, `rise`, `angle`; a room side's chain), `linear-length-commands.js`
+(`resolveLinearSlope`: a free wall's or beam's free end moves; both ends resting, refused),
+`length-commands.js` (the reach check reads run, rise and angle; `locateEnds` exported), the
+session (a chain only a typed command makes, its steps in turn on one candidate, a length step
+resolved on the plan the step before left, the other order if refused, "Keep previous values"
+prepares it again from what was typed), `derive/derived-edit.js` (the self-facing check reads a
+chain's steps) and `derive/entry-return.js` (a chain counts as a drag), neither touching how a
+floor is derived, so no corpus check; five refusal sentences in fr/it/es. Order found while
+building (`d11/probe-d11-compose.mjs`, `ORDER=turn`): **turn first** (the corner along the wall
+beyond's line, then along the new line), else slide first: with Room 2's left corner moving
+(run 4.5), sliding first left the Bedroom a 6 cm step and a leftover slant at x 3.5, turning first
+one clean slant; with the Bedroom's bend kept (its default end), turning first is refused
+(`wall_clearance_conflict`) and sliding first lands. Test first: `building-plan-set-length-slopes.test.js`,
+10 tests, all red before. Core 1246 (1244 pass, 2 todo, as before plus 10); format and lint
+clean. Sweep (`probe-d11-sweep.mjs`, every whole diagonal side of c1 and c0, each end kept, run
+±0.3, rise ±0.1, angle ±3°): every applied value reached; refused only by the plan (c1: the bend
+moved, 6; the shared door's cut question, 2; Room 2 into the Bedroom, 1; c0: `uncovered_edge` once,
+the Bedroom's notch wall moved 0.3 out). Neighbours: with the Bedroom's slanted side typed (bend
+kept), Room 2's straight top wall steps where it stops being shared (inherent: its own W5 stays),
+and some values leave a few-cm kink by the Bedroom's corner or the step at the old shared end
+(x 5.0): the same as dragging that corner today (G4's family, chunk 6), not new with D11.
+
+Core fix found while building the web unit (2026-12-21, uncommitted, in the core unit): a free
+wall with a door or window took its chain's first piece for its length (`.find(kind ===
+'length')`; the whole length follows the chain), so a run typed on a free wall resting on the
+room's wall at its far end moved that end. Now its whole length decides. Test first (red: applied,
+not refused); core 1247 (1245 pass, 2 todo).
+
+Web unit built 2026-12-21 (uncommitted; waiting for one hand test with the core unit):
+`slope-lengths.js` (pure: the triangle from the kept end, its right angle on the room's inside or,
+on a free wall or beam, below the run from the kept end; the three values keyed from the side's
+length's key, `group`, so Tab goes length → run → rise → angle and round, and from any other
+length skips them; where the pills stand; an angle's text, one decimal and °, typed with or without
+it), `draw/slope-triangle.js` (the dashed legs, the arc, the right angle's square, the pills with a
+dashed border; the value typed solid in the accent, the values it changes in the accent),
+`LengthEdit` with a `measure` (the command carries `run`, `rise` or `angle` in place of `length`;
+an angle parsed in degrees), `length-typing.js` (a pill's value from its dimension, the field told
+which measure is open), the field's tag over it ("Length", "Run · x", "Rise · y", "Angle · from
+x"; a plain length has none), `length-pills.js` (Tab's ring; a value's change read from its own
+value), the canvas (`planLengths` gives the selected diagonal room row's, free wall's or beam's
+triangle; `drawSlope` draws it after the lengths). Finding while driving it headless: in a room the
+selected row's own chain stands inside the room too, so the run pill met the side's whole length
+and the angle's met the door's gap; each pill now slides along its own leg, within it, to the
+nearest spot clear of the pills drawn before it (else stays). Tests first: `building-plan-slope-
+lengths.test.js` (10), `building-plan-slope-typing.test.js` (5: a run, a rise, an angle in degrees,
+not an angle, Tab; a beam's rise), the field's tag (1). Web 742 of 742 (127 files) on local
+core; CLI 375, mobile 205; format clean. Headless on c1 (`d11/web-slope.mjs`): the bottom-right
+Bedroom's slanted top row selected, run 5.00 → 4.5, rise 0.60 → 0.3, angle 6.8° → 10 give core's
+numbers (the top-left Bedroom's W2 2.732, 2.880, 2.644); Tab run → rise → angle → length → run;
+Esc puts the plan back.
+
+Hand-tested 2026-12-21 (the user: "Everything works, we can commit"); committed core `76a3b54`,
+web `32ec5ee`. Open (the user, at the hand test, for a short discussion): with the bottom-right
+Bedroom's W3.1 selected everything shows, but it is packed (the side's length, the run, rise and
+angle, the gaps either side of the door and its width); all of it is needed, so the question is
+whether it can read more easily. The docs commit waits for that.
+
+Decided 2026-12-21 (the user, no mockup): **quieter at rest, full when used.** The triangle and
+its pills are drawn quieter until one of the side's values (its length, run, rise or angle) is
+hovered or typed, then at full strength; nothing hidden, A1 unchanged. If that is still too
+packed, the next step is the triangle only on demand (shown while the side's length is hovered or
+typed, Tab reaching run, rise and angle). Options weighed: a split by selection (the wall its
+shape, the door its gaps; changes S9 for every side) and the triangle outside the room (crosses
+the room next door on a shared wall; reverses A1).
+
+Built 2026-12-21 (uncommitted, waiting for the hand test): `slopeInUse` (`slope-lengths.js`: one
+of the side's own values under the pointer or typed; read-only values never), the triangle's
+legs, arc and square at rest 0.75 px at 55% (1 px in use), its pills' values muted with a fainter
+dashed border (`drawPill`'s `quiet`). Tests first: `building-plan-slope-triangle.test.js` (2) and
+one in `building-plan-slope-lengths.test.js`, red before. Web 744 of 745 (the one,
+`worker-diagnostics.test.jsx`'s numeric setters, an engine worker terminated under the full run's
+load; 32 of 32 alone, twice). Seen headless on c1 (`d11/web-slope.mjs PIECE=0 AT=0.9`, W3.1
+selected beside its door): the door's gaps and the side's 5.036 read first, the run, rise and
+angle behind them; full again with a value open.
+
+Hand test 2026-12-21: still too evident. The user asked why clicking 5.036 with only the room
+selected (no wall row) shows no run, rise or angle (as built: A1 shows them for a selected
+diagonal row only), and proposed showing them only when a diagonal's length is opened (option 2's
+direction).
+
+Decided 2026-12-21 (the user agreed to all five points; A1 changed): **run, rise and angle only
+while a diagonal's length is open.** (1) Opened by a click on a diagonal whole side's length, or
+Tab into it, whether the room or the wall row is selected; a free wall's or beam's the same; not
+on hover (pills appearing under a moving pointer; no hover on mobile); a piece's length never.
+(2) While open, as hand-tested: the triangle at full strength, its values clicked or reached by
+Tab, Enter or Esc closes it with the field, and it stays up after a Tab-apply for the next value.
+(3) The quieter style goes (never seen at rest). (4) Accepted: run, rise and angle aren't seen
+without opening the length, so never on a view-only canvas or a read-only diagonal (a beam wall to
+wall). (5) A1 now reads "shown while the diagonal's length is open" instead of "shown when the
+diagonal is selected"; where it stands, its look, the tags and the end marks stay. The laser
+meter is unaffected (it feeds the length pill, which opens the triangle).
+
+Built 2026-12-21 (uncommitted, waiting for the hand test; the quieter style dropped, never
+committed): `slope-lengths.js` `slopeShownKey` (the field's length, else the one Tab or a pressed
+pill opens next, so the triangle stays up between two of its values), `roomSlopeFor` (any
+diagonal whole side of the room whose length or values that key names, the room or a row
+selected) and `elementSlopeFor` (a free wall's or beam's), in place of `selectedSlope` and
+`elementSlope`; the canvas's `drawSlope` asks for the triangle only then; `draw/slope-triangle.js`
+loses its read-only option (only a typeable length opens it). Found while driving it: while a
+length is typed no other pill is hovered (step 4), so the triangle's pills, shown only then, had
+no hover cue; `length-pills.js` `slopeSiblingAt` hovers the diagonal's own pills while one of them
+is typed (the text cursor and ring), other lengths as before. Tests first: `building-plan-slope-
+lengths.test.js` (`roomSlopeFor`, `elementSlopeFor`, `slopeShownKey`), `building-plan-slope-
+typing.test.js` (now opens the length first, the room selected, no row; none at rest; the hover;
+gone with its field). Web 745 of 745 on local core; format clean. Headless on c1
+(`d11/web-slope.mjs`, the room selected; `ROW=1 PIECE=0 AT=0.9` W3.1 beside its door): at rest W3.1
+reads as before D11 (the door's gaps and width, 5.036); 5.036 opened shows the triangle; run 4.5,
+rise 0.3, angle 10 give core's numbers; Tab run → rise → angle → length → run.
+
+Hand-tested 2026-12-21 ("it works now"). The user then asked whether the other lengths could fade,
+more than the dropped quieter style did, while a diagonal's length is open. Committed web
+`895b302` (the open-length trigger), then decided 2026-12-21 (the user agreed to the three
+points): **the other lengths fade while a diagonal's triangle is shown**, to about 30%, pill and
+line together; the open diagonal, its triangle and the lengths the typed value changes (in the
+accent, 4e-0) stay at full strength; faded pills stay clickable (a press applies the open value
+and opens that one, as today). Only while the triangle is shown: typing a straight length (step
+4, hand-tested) is unchanged; one rule for every typed length was weighed (consistent, but it
+changes approved behaviour on a screen that isn't packed).
+
+Built 2026-12-21 (uncommitted, waiting for the hand test): `draw/dimensions.js` takes `faded` per
+length (line, pill and value at 30%; not while it changes or is typed), `slope-lengths.js`
+`slopeFades` (every length but the shown diagonal's own and its values), the canvas works out the
+shown triangle (`shownSlope`) before drawing the lengths, then draws it (`drawSlope`). Tests
+first: `building-plan-faded-lengths.test.js` (3) and one in `building-plan-slope-lengths.test.js`,
+red before. Web 749 of 749; format clean. Headless on c1 (`d11/web-slope.mjs ROW=1 PIECE=0
+AT=0.9`): with 5.036 open the door's gaps and width and the piece's 2.998 fade behind the
+triangle; with run 4.5 previewing, what it changes (0.618, 0.520, 2.495, 4.54, 4.50, 7.6°) stays
+full in the accent, the rest (0.90, 3.00, 3.60) faded.
+
+**Done 2026-12-21** (hand-tested: "it works"): core `76a3b54`; web `32ec5ee` (the triangle and
+pills), `895b302` (only while the length is open), `3140dfa` (the other lengths fade); docs
+form0-docs-zudoku `fabd43c` (the CLI live-preview page, in four languages: the preview draws no
+lengths, so none can be typed there; the React renderer types a length, and a slanted wall's,
+free wall's or beam's run, rise and angle). The web canvas's typed lengths have no docs page yet
+(the full docs review, roadmap chunk 13). Found writing them: the Italian live-preview page lacks
+two paragraphs the English, French and Spanish ones gained (refused edits and the plan's problems
+list, 31e501d; doors and windows, 80baa9e and d1f0aec), so it is behind since those commits.
+Mobile gets D11 in step 5.
 
 Surveyed 2026-12-21 (core `30f046e`; details and probes in `d11/README.md`):
 - Today the web types a diagonal's true length only (its direction kept: the corner slides along

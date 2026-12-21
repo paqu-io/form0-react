@@ -18,7 +18,7 @@ rule, `building-plan-system-fields.md`).
 | 1 | Door swing | M–L | Done 2026-12-17: symbol B, web flip buttons, CLI basic; core `6da7e47`, `6e6e4bd`; web `b73bbd8`; CLI `6b81cbf`; handles found there: CLI `6e6b16d`, web `309e038`; IFC exporter `908d223`; docs `80baa9e` (with a new Exporters section and its IFC page), exporter README `cbd8974` (harness `door-swing/`) |
 | 2 | Windows: how a window opens, single or double sash | M–L | Done 2026-12-20: surveyed and aligned 2026-12-17 (no mockup; Single casement / Double casement; the door's lines); core `86325af`; web `cf99e25`, `d2ead34` (a double's centre line; window swings behind `buildingPlanWindowSwing`, off by default); CLI `1afe3c5` (Settings "Window swings", off by default); IFC exporter `f9609d1` (a shared IfcWindowType / IfcWindowStyle per kind); docs `d1f0aec`, exporter README `9f54716` (harness `windows/`); mobile's canvas swings and its switch come with mobile's canvas work |
 | 3 | Column placement against a wall | S–M | Done 2026-12-20: surveyed and decided 2026-12-20 (option B: core records the column's wall and placement, hidden like doors' wall fields, nothing to edit; no mockup); core `7ff02b1` (the six fields, and a midline's guide while a column is centred on it); CLI `7d23855` (columns through core's snapping); docs `5ceaff2` (harness `columns/`); the web needed no change (it draws core's guides); mobile has no canvas yet |
-| 4 | Diagonals: the slanted round (G4), then run, rise and angles | L | In progress. G4 done 2026-12-21 (option B: the bend where a shared wall ends acts as its end; with it the squared corner, the closed step, drag stops and the shared face's snap): core `fac50b2`, `30f046e` (harness `diagonals/`). G37 (a G4 regression D11's survey found) done 2026-12-21: core `0960817`. Run, rise and angles (D11): aligned on a mockup 2026-12-21, next to build (harness `d11/`) |
+| 4 | Diagonals: the slanted round (G4), then run, rise and angles | L | Done 2026-12-21. G4 done 2026-12-21 (option B: the bend where a shared wall ends acts as its end; with it the squared corner, the closed step, drag stops and the shared face's snap): core `fac50b2`, `30f046e` (harness `diagonals/`). G37 (a G4 regression D11's survey found) done 2026-12-21: core `0960817`. Run, rise and angles (D11) done 2026-12-21: core `76a3b54`, web `32ec5ee`, `895b302` (only while a diagonal's length is open), `3140dfa` (the other lengths fade meanwhile), docs `fabd43c` (harness `d11/`) |
 | 5 | Sill bands clear of openings | S–M | Proposal |
 | 6 | A drag's leftover (caps) | M–L | Core design round, diagnosed with 4 |
 | 7 | The small web items | S each | Listed |
@@ -146,7 +146,22 @@ rule, `building-plan-system-fields.md`).
   reverse; the angle from the run, 0° to 90°, keeping the length; 0 straightens; whole sides only;
   room sides, free walls and beams, a wall-to-wall beam read-only; web only, the CLI preview
   without typed lengths and the docs saying so, mobile with step 5; one core command by ids).
-- **Next:** the build, failing tests first: core's command, then the web's triangle and pills.
+- **Build plan, decided 2026-12-21:** `set_length` takes one of `length`, `run`, `rise`, `angle`;
+  core runs a typed run, rise or angle as today's two edits (`set_length` along the side, then
+  `move_corner`) in one preview, with no `derive/` change. Units: core's command (tests first),
+  then the web's triangle and pills, one hand test, separate commits, then the docs.
+- **Built, hand-tested and committed 2026-12-21 (core `76a3b54`, web `32ec5ee`):** the core unit (`slope.js`,
+  `slope-commands.js`, the session's chain, turn first else slide first; a free wall's whole
+  length, not its chain's, decides) and the web unit (`slope-lengths.js`, `draw/slope-triangle.js`,
+  `LengthEdit`'s measure, the field's tag; the pills slide clear of the side's own lengths).
+  Core 1247 (1245 pass, 2 todo), web 742, CLI 375, mobile 205. `building-plan-ui.md` "D11".
+- **Done 2026-12-21.** After the hand test (a selected diagonal with a door read packed): the
+  triangle shows only while the diagonal's length or one of its values is open, the room or a row
+  selected (web `895b302`), and the other lengths fade to 30% meanwhile, the ones the typed value
+  changes at full (web `3140dfa`). Docs: the CLI live-preview page says the preview draws no
+  lengths, so none can be typed there (form0-docs-zudoku `fabd43c`, four languages). Found: the
+  Italian live-preview page is behind by two paragraphs (refusals and problems; doors and
+  windows), from earlier units. Next: chunk 5 (sill bands), or chunk 6 (a drag's leftover).
 
 ## 5. Sill bands clear of openings
 
