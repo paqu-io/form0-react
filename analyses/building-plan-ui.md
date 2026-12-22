@@ -6879,7 +6879,7 @@ end gets shorter and shorter, down to nothing, instead of keeping its length.
 - *Since when:* the same on `76a3b54`, before chunk 6. On `7ff02b1`, before the diagonal work, the drag asked about the Shared door.
 - *Nothing stops W3 at that corner:* a dragged wall is pulled only to walls parallel to it, to the floor below's corners and to its
   own start. W3.1 is slanted. Landing there by a typed distance (0.625) leaves a wall row that reads 0.00 m.
-- *Agreed (the user, 2026-12-22), done with unit D:* W3 keeps its length and leaves a step at x 2.8, as on the other plans, and the way back
+- *Agreed (the user, 2026-12-22), done with unit D:* W3 keeps its length and leaves a step at x 2.8 (x 3.0 since `e573e0a`, below), and the way back
   is exact; a pull to the corner where a step closes, as its own small commit after it.
 
 **Unit D (surveyed and agreed 2026-12-22 on core `d5bc2c0`; hand-tested the same day, core `1357060`).** In one sentence: a wall dragged
@@ -6920,6 +6920,66 @@ one way and then back past where it started now ends up as if it had been dragge
   (`standing-steps.test.js`, the default policy one): it made its step by W3 down 0.4 and up 0.8 in one entry; now each drag has its own.
 - *N3, to decide after unit D (the user asked for more explanation, 2026-12-22):* on the page, W3.1 up 0.45 (the wall widens) then down 0.6 takes 0.6 m from Room 2, where 0.15 down directly takes 0.15;
   down 0.45 doesn't come back either. Left out on purpose on 2026-11-22, since coming back must drop the width the drag stored.
+  Measured (`corner-pull/n3.mjs`): start, Bedroom to y 3.00, Room 2 from 3.20, wall 0.20. Up 0.45: 2.55, 3.20, 0.65. Then down 0.6: 3.15, 3.80, 0.65
+  (directly 0.15 down: 3.15, 3.35, 0.20). Up 0.45 then down 0.45: 3.00, 3.65, 0.65, so Room 2 is 0.45 smaller though the wall is "back".
+
+**The pull to the corner where a step closes (2026-12-22, agreed with unit D; hand-tested the same day, core `ccce075`; the drag from the
+corner with it, `e573e0a`).** In one sentence: on a slanted plan, a wall dragged near the place where its step closes now goes exactly there, and from there it
+can be dragged on or back like any other wall.
+
+- *On the page, before:* on c0 (`state-unit-d-c0.json`), the top-left Bedroom's W3 (bottom left) dragged up to W3.1's left end stopped on the
+  centimetre, 0.62 or 0.63, and kept a step of a few millimetres: a wall beyond a step pulls only when it runs parallel. Landed exactly there
+  (typed), W3 was stuck: up, it slid along the slant; down, it was refused ("This edit would collapse a wall").
+- *From the corner first (`contact-bends.js`):* W3 standing on the corner just past the slanted shared wall's end now leaves a step, up or
+  down, as at the bend on c1. Only at a bend, less than 45 degrees off the wall: the same place at a real corner is the room's own corner, which
+  slides (Room 2's W8 on c1). That settles what unit D left open.
+- *Found with it, fixed with it:* on c1 (`state-corner-pull-c1.json`), W3.1 pushed 0.3 down, then W3 down level with its end: W3 couldn't go
+  back. A 24 mm wall of Room 2's own appears at its corner there, and the shared wall no longer counted as reaching it.
+- *The pull (`derive/step-corners.js`, `interaction.js`):* the usual one, 8 px, held to 13, Alt drops it; the guide runs along the wall up to the
+  corner. Core finds the corner once per drag with the rule the edit itself goes by (about 1.5 ms), so web, the CLI preview and mobile
+  share it. Only a room's own wall beside a slanted shared wall has one.
+- *Not done:* the slanted shared wall itself pulled down onto W3's end. Landed there it never came back as it was, and was mostly refused
+  (`corners-1.log`): it goes with the slanted drags that still don't come back.
+- *Measured* (`leftover/corner-pull/corners.mjs`: the three plans, and each after any one wall moved 0.3): 27 corners found, none on the square
+  plan. 25 land, come back and go on as a direct drag. The other 2 are Room 2's 0.3 m step walls on c0, dragged 0.6 m or more: refused
+  there, or stuck after, before and now alike.
+- *Checked 2026-12-22:* plan tests 1320 (9 new), the other 37 core scripts, web 762, CLI 386, mobile 205. The sweeps: 13 of 14 the same as
+  `baseline-668b69e/`, `long.txt` as unit D's. 990 drags and 360 rounds on c0 and c1 are the same as before; of 204 drags from W3 on the corner
+  only W3's own change, 7 of them refused before. The page, headless: `web-pull.mjs`, no errors. The CLI preview and mobile weren't driven by hand.
+- *Seen, as designed (4c-2):* a drag moves by whole centimetres from where the wall is, so from the corner (y 2.375) W3 dragged back by hand lands
+  at y 2.995, not 3.000. Undo goes back exactly. A pull to where the wall started, across drags: not proposed yet, the user to say.
+
+**W3's step isn't in line with Room 2's left wall on c0 (the user, at the pull's hand test, 2026-12-22; the rest of that test passes).** In one
+sentence: on the plan with Room 2's top-left corner raised, W3 dragged up past the corner leaves its step one wall's thickness (0.2 m) to the left
+of Room 2's left wall W8, where on the square plan the same drag leaves it in line.
+
+- *Not a regression, but unit D's shortfall* (`corner-pull/step-line.mjs`, five cores): on c0 it was never in line. Before unit D there was no step
+  there (W3 slid, or before the diagonal work the drag asked about the Shared door). Unit D put it at x 2.8, its wall x 2.6 to 2.8; W8's is 2.8 to
+  3.0. "At x 2.8, as on the other plans", as proposed for unit D, was wrong for a drag up: there it is x 3.000 on the square plan and 2.988 on c1.
+- *What the user remembered:* unit D did put this step in line on the square plan and c1, for W3 down 0.4 then up 0.8 (0.2 m off before).
+- *c1 is 12 mm off* (2.788 to 2.988) since G4: the step stands where the shared wall ends. Older, not part of this.
+- *Built 2026-12-22 (the user: before the commits), hand-tested, core `e573e0a`, `derive/step-in-line.js`:* W3 above W8's room side: the
+  step stands on that side, W3 3.00 m; below W8's outer side: on that side, W3 2.80 m, as on the square plan. In the 24 mm of height between the
+  two there is no step, W3 ends on W3.1's line. So only where W3 is counts, not where it was dragged from, and every way back is exact. The 0.22 m
+  W9 beside W3.1 no longer appears past the corner. The pull still goes to the lower of the two places (y 2.375).
+- *Found with it, an older bug, its own commit (core `03d4b89`, `derive/jog-retreat.js`):* the step itself (W3.2) couldn't be dragged left ("This edit would break
+  the room outline"), nor back after a drag right. A growing wall's end keeps clear of the other room's walls within two wall widths (0.4 m); on
+  a shorter step that search went past the step's other end and met Room 2's corner there. It already did on the square plan (W3 up 0.4, then
+  the step). The search now ends with the stretch, at the wall its other end slides along.
+- *Found on the page, headless, fixed:* W3 pulled back onto the corner from above was stuck ("Captured faces and accepted wall thickness
+  disagree"). The page saves lengths to 0.01 mm, so W3 stood 5 µm off the corner; on the slant that put its end 40 µm off Room 2's wall, and the
+  next step was built there. The step now goes to its exact place, and "at the corner" is measured along the slant (`corner-pull/hair.mjs`: 576
+  landings up to 0.3 mm off either place, then on: all as the direct drag).
+- *Checked again on the final source, 2026-12-22 (`corner-pull/checks/final/summary.txt`):* plan tests 1322, the other 37 core scripts, web 762, CLI
+  386, mobile 205; the sweeps as before (13 of 14 the baseline's, `long.txt` unit D's). Of 990 drag sequences on c0 and c1, 8 end differently from
+  `1357060`, all W3 past the corner. On the page, headless, every step of the hand test, no errors. CLI preview and mobile not driven by hand.
+- *Seen, older, left:* with W3 on the corner, W9 dragged down (into Room 2's wall right behind it) says applied and moves nothing.
+- *W9 on the corner isn't intended (the user asked at the second hand test, 2026-12-22; not fixed, next).* With W3 exactly on the corner the 0.22 m
+  between W3 and W3.1 is a wall of its own; a millimetre and a half lower, or anywhere above, it is part of W3.1 (`corner-pull/w9-when.mjs`). `caps.js` counts a
+  stretch as part of the wall beside it only when other walls cover all of its thickness; on the corner a sliver of 12 by 1.4 mm (8.6 mm²) between
+  the walls' outer faces stays open, at (2.788..2.8, 2.5746..2.576). It was so before unit D. The rule also reads plans nobody touched: check a
+  change with the 800-floor corpus.
+- *`contact-bends.js` is 346 lines: not split for now (the user, 2026-12-22).*
 
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
