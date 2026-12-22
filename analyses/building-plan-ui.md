@@ -6865,6 +6865,23 @@ shared wall, the plaster could stop short at the wall's covered end, or a whole 
 - Core only (`plaster-surfaces.js`); display only, no geometry, nothing in the record. Tests: `plaster-surfaces` (every piece lies
   along a wall; the slanted case), `cap-extents` (each stretch's plaster is its wall's). Harness: `leftover/README.md`, "Plaster".
 
+**W3 slides along the slanted wall when dragged up past its end** (the user, at the plaster hand test, 2026-12-22; not fixed). In one
+sentence: on the plan with Room 2's top-left corner raised (c0), the top-left Bedroom's W3 (bottom left) dragged up past W3.1's left
+end gets shorter and shorter, down to nothing, instead of keeping its length.
+
+- *What happens:* W3.1's line is carried on to the left and W3 is cut where it meets it, about 0.4 m shorter per 5 cm: 2.80 m at
+  0.60 up, 2.18 at 0.70, 0.51 at 0.90, then refused. On the square plan, and with Room 2's top-right corner raised (c1), the same drag
+  keeps W3's length and leaves a step at its right end.
+- *The way back isn't exact:* up 0.65 then down 0.65 is refused ("This edit would collapse a wall"); up 0.6, up 0.3, down 0.3
+  leaves W3 3.01 m instead of 2.80. Undo works as usual.
+- *The earlier fix:* G4's third point, the same slide on c1 with W3 dragged down. It covers a step that ends at the bend where the shared
+  stretch ends. Here the step ends at W3.1's covered stretch instead, probably why it isn't covered (not diagnosed).
+- *Since when:* the same on `76a3b54`, before chunk 6. On `7ff02b1`, before the diagonal work, the drag asked about the Shared door.
+- *Nothing stops W3 at that corner:* a dragged wall is pulled only to walls parallel to it, to the floor below's corners and to its
+  own start. W3.1 is slanted. Landing there by a typed distance (0.625) leaves a wall row that reads 0.00 m.
+- *Recommended, the user to decide:* in unit D, W3 keeps its length and leaves a step at x 2.8, as on the other plans, and the way back
+  is exact; a pull to the corner where a step closes, as its own small commit after it.
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the
