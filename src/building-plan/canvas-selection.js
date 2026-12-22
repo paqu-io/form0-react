@@ -10,6 +10,8 @@
  * as before (a selectable element looked openable, though an entry opens only its own rows).
  */
 
+import { pickWall } from './wall-pick.js';
+
 /** Whether the canvas picks: locked, and the host turned picks on. */
 export const picksOn = (canvas) => Boolean(canvas.readOnly) && canvas.lockedSelection === true;
 
@@ -89,7 +91,7 @@ function hitAt(canvas, point) {
   if (column) return { collection: 'columns', id: column.id, roomId: column.roomId || null };
   const beam = canvas.findBeamHit?.(point)?.beam;
   if (beam) return { collection: 'beams', id: beam.id, roomId: beam.roomId || null };
-  const wall = canvas.findWallNearPoint?.(point)?.wall;
+  const wall = pickWall(canvas, point)?.wall;
   if (wall) return { collection: 'walls', id: wall.id, roomId: wall.roomId || null };
   const room = canvas.findRoomAtPoint?.(point);
   return room ? { collection: 'rooms', id: room.id, roomId: room.id } : null;

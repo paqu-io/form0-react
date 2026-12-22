@@ -40,6 +40,7 @@ import {
   snapBeamMove,
 } from '../beam-placement.js';
 import { markFromClick } from '../insertion-mark.js';
+import { handleWalls, litWallPoints, openingWallAt, pickWall } from '../wall-pick.js';
 import { columnStretch, keepInStretch } from '../opening-clear.js';
 import { addPlanElement } from '../add-elements.js';
 import { drawInsertionMark } from '../draw/insertion-mark.js';
@@ -1810,10 +1811,11 @@ export class BuildingPlanCanvas {
     const openingHit = this.findOpeningNearPoint(point);
     if (openingHit)
       return { type: 'opening', openingType: openingHit.type, openingId: openingHit.openingId };
-    if (this.isFadedAt(point)) return FADED_HOVER;
-    // Bodies, for the cursor: a wall moves where structure moves, a room on a Floor canvas.
-    const wall = this.findWallNearPoint(point)?.wall;
+    // Bodies, for the cursor: a wall moves where structure moves, a room on a Floor canvas. The
+    // wall first, as a press does: a faded wall's material can lie behind a covered stretch.
+    const wall = pickWall(this, point)?.wall;
     if (wall) return { type: 'wall', wallId: wall.id };
+    if (this.isFadedAt(point)) return FADED_HOVER;
     const room = this.findRoomAtPoint(point);
     return room ? { type: 'room', roomId: room.id } : null;
   }
@@ -1982,7 +1984,7 @@ export class BuildingPlanCanvas {
     if (this.mode === 'pin') {
       this.pendingFocus = null;
       this.pinTarget = this.cutAllowed()
-        ? this.findWallNearPoint(point, this.controller.scope?.roomId)?.wall.id
+        ? pickWall(this, point, this.controller.scope?.roomId)?.wall.id
         : null;
       return;
     }
@@ -2056,7 +2058,7 @@ export class BuildingPlanCanvas {
     if (this.mode === MODE_DRAW_DOOR || this.mode === MODE_DRAW_WINDOW) {
       if (this.mode === MODE_DRAW_DOOR && !caps.canDrawDoor) return;
       if (this.mode === MODE_DRAW_WINDOW && !caps.canDrawWindow) return;
-      const wallHit = this.findWallNearPoint(point);
+      const wallHit = openingWallAt(this, point);
       if (wallHit && wallHit.wall) {
         await this.placeOpening(this.mode === MODE_DRAW_DOOR ? 'door' : 'window', wallHit);
         this.updateButtonStates();
@@ -2304,8 +2306,7 @@ export class BuildingPlanCanvas {
       return;
     }
 
-    const wallHit = this.findWallNearPoint(point);
-    const wall = wallHit ? wallHit.wall : null;
+    const wall = pickWall(this, point)?.wall || null;
     const room = this.findRoomAtPoint(point);
 
     if (this.mode === MODE_SELECT && wall) {
@@ -3530,7 +3531,11 @@ export class BuildingPlanCanvas {
     return null;
   }
 
-  findWallNearPoint(point, roomId = null) {
+  /**
+   * The nearest wall to `point`, along its row; `lineOf` gives another line for each wall (a press
+   * picks along the line it lights up over, `wall-pick.js`).
+   */
+  findWallNearPoint(point, roomId = null, lineOf = (wall) => this.getRenderedWallPoints(wall)) {
     let bestMatch = null;
     let bestDistance = this.px(WALL_HIT_TOLERANCE);
 
@@ -3539,7 +3544,7 @@ export class BuildingPlanCanvas {
       if (roomId && wall.roomId !== roomId) {
         return;
       }
-      const renderedPoints = this.getRenderedWallPoints(wall);
+      const renderedPoints = lineOf(wall);
       if (!Array.isArray(renderedPoints) || renderedPoints.length < 2) {
         return;
       }
@@ -3550,6 +3555,7 @@ export class BuildingPlanCanvas {
         bestDistance = 0;
         bestMatch = {
           wall,
+          onName: true,
           segmentIndex: 0,
           distance: 0,
           ratio: 0.5,
@@ -3686,23 +3692,13 @@ export class BuildingPlanCanvas {
 
   findWallHandle(point) {
     if (!point) return null;
-    const testWalls = [];
-    if (this.selectedWallId) {
-      const selected = this.walls.find((wall) => wall.id === this.selectedWallId);
-      if (selected) {
-        testWalls.push(selected);
-      }
-    }
-    this.walls.forEach((wall) => {
-      if (!this.selectedWallId || wall.id !== this.selectedWallId) {
-        testWalls.push(wall);
-      }
-    });
+    const testWalls = handleWalls(this, point);
 
     for (let i = 0; i < testWalls.length; i += 1) {
       const wall = testWalls[i];
       if (wall && wall.isDimmed) continue;
-      const points = this.getRenderedWallPoints(wall);
+      // Where a selected wall's end marks are drawn.
+      const points = litWallPoints(this, wall);
       if (!Array.isArray(points) || points.length < 2) continue;
       for (let index = 0; index < 2; index += 1) {
         const handlePoint = points[index];
@@ -5149,10 +5145,7 @@ export class BuildingPlanCanvas {
     const heavy = (selected && !freeWall) || ownEntry;
     // A selected room wall runs on over the caps next to it, up to the room's corner (core's
     // `extentPoints`; not while it is previewed).
-    const extent =
-      heavy && !freeWall && points === wall.points && wall.extentPoints?.length > 1
-        ? wall.extentPoints
-        : line;
+    const extent = heavy && !freeWall ? litWallPoints(this, wall) : line;
     ctx.strokeStyle = heavy ? this.planTheme.accent : tones.wall;
     ctx.lineWidth = heavy ? (freeWall ? this.px(4) : 6) : 3;
     // A selected room wall's stroke keeps to the wall's side of its face, as wide as before, so

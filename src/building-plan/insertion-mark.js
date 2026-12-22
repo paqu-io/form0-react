@@ -80,7 +80,7 @@ export function markFromClick(plan, point) {
 const ON_WALL_M = 0.0005;
 
 /** How far `point` lies from the line through `points`. */
-function offLine(points, point) {
+export function offLine(points, point) {
   let best = Infinity;
   for (let index = 0; index < points.length - 1; index += 1) {
     const a = points[index];
