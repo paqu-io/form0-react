@@ -6829,6 +6829,34 @@ W3.2; now everything comes back as it was.
 - Why it was missed: the wide sweep skips dragging a shared wall away from its room under `widen` (N3), and
   `long-rounds.mjs` was never compared with the core from before the chunk (`long-rounds-head.log` now).
 
+**Unit C: a click on a covered stretch picks its wall** (2026-12-22, hand-tested, committed).
+In one sentence: a stretch of wall that another wall's end stands against, such as the last 0.2 m at a room's inner corner,
+looked like part of the wall but a click there selected nothing on the web, and in the CLI preview it could take the wrong wall.
+
+- *The rule, on both:* a wall is picked along the line it lights up over (core's `extentPoints`), the nearest line first.
+  So click, double-click, hover, drag, Pin and the locked canvas treat the stretch as its wall. Over 1137 stretches in the
+  corpus each belongs to exactly one wall. No core change; core has a test of that invariant.
+- *What stays on the row:* doors and windows (a click with their tool on a stretch places nothing; before, the CLI put the
+  door on the nearest row, and the web let it start up to 6 px past the row's end), and beam and column snapping. "Add door"
+  after a click on a stretch still uses the wall itself, at the row's nearest end when there is room.
+- *The corner handle* still comes first within 9 px, so at a low zoom it takes the clicks on a short stretch.
+- *Found while building, fixed with it:* a selected wall's end marks were drawn at the end of the stretch but pressed at the
+  row's end (web); an unselected wall's end, whose mark isn't drawn, took presses meant for the wall beside it (both); the CLI's
+  end marks reached 8 plan units (0.4 m) at any zoom, now 8 screen pixels as on the web; the pointer said "faded" where the
+  click selects, over another room's wall behind a stretch (web). The CLI's red line now runs over the stretch.
+- *Left as it is:* the CLI picks walls within 0.3 m at any zoom, those of the open room first.
+- *Code:* web `wall-pick.js`, CLI `building-plan-wall-pick.js`; `findWallNearPoint` takes the line to test per wall. Mobile
+  follows with its canvas. Checks and drivers: the harness's `leftover/README.md`, "Unit C". Committed: web `8ad77c1`, CLI
+  `32e2d5c`, core's test `9966e0c`.
+- *Asked at the hand test, open (the user to decide):*
+  - *Pin has no Undo.* A pin isn't an edit: it is never written in the record, and it goes when the entry closes or the floor
+    changes. So after a drag and a pin, Undo takes back the drag and the pin stays. Clicking the wall again with Pin unpins it.
+    Recommended: leave it out of Undo.
+  - *Plaster on these stretches.* The web draws it already. Its owner is chosen by D2 (the neighbour in line first, whichever
+    comes first), not by the stretch's own wall: over the corpus 1104 of 1133 take their own wall's plaster, 29 the
+    neighbour's (the same value in all 29). With different plaster, such a stretch would show the neighbour's while a click
+    selects its own wall. Recommended: core gives it its own wall's. The CLI preview draws no plaster at all.
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the
