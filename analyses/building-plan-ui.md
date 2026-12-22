@@ -6656,6 +6656,56 @@ Surveyed 2026-12-21 (core `30f046e`; details and probes in `d11/README.md`):
   slide; since G4 (option B) the bend is the shared wall's end, so W3 steps at it. Before G4
   (`7ff02b1`) the typed value landed. With the bend kept, it lands.
 
+### A drag's leftover, surveyed (2026-12-21, proposal agreed)
+
+Roadmap chunk 6. In one sentence: a wall dragged out and back can leave the wall next to it
+shorter, with a stub at the corner that can't be clicked; and once walls have answers, a small drag
+can ask about a wall that isn't going away. Survey, probes and numbers: the harness's
+`leftover/README.md` (core `76a3b54`).
+
+Causes:
+1. The stub: a stretch covered by another wall's end becomes a cap (`caps.js`) before the rule that
+   joins alike walls in line runs, so it can't rejoin the wall it came from.
+2. The false question ("W3.1 lies inside W2 and is no longer a wall of its own") and the 0.2 m
+   leftover row of 2026-11-23: the cap test never asks whether the wall goes on elsewhere. This is
+   rule (b), reverted then.
+3. Why rule (b) was reverted: a step beside a cap is placed again from the shared wall's end when
+   that wall moves (`face-plans.js` `planEnd`), so it jumps 0.2 m. It happens without answers too.
+4. Identity: the shared wall counts for its first room only, so it can come back renamed; a cap that
+   is a wall again starts blank; a corner dragged back takes a station's marker, and typing that
+   side's length is then refused.
+5. The canvases' hit test ignores a row's caps, though the highlight covers them.
+
+Agreed 2026-12-21, in units A (1 and 4), B (3, then 2), C (5) and D (6), without undoing the
+diagonal work (G4, G37, D11): (1) a covered stretch in line with an outside wall of the same room, alike and with no
+Split between, is part of that wall; (2) rule (b) again; (3) a remaining step stays where it stands,
+built before (2); (4) the three identity fixes; (5) a click on a cap selects its wall, on web and
+the CLI together, mobile with its canvas; (6) a drag past the start closes at the start and goes on
+as a direct drag, its own unit; (7) corner drags that can't be dragged back, logged as their own item.
+
+**Unit A, done 2026-12-21** (hand-tested; core `2119420`). In one sentence: a wall dragged out and back
+now leaves the plan as it was, the walls beside it with their full length, names and answers.
+- A covered stretch in line with an outside wall of its room joins it on write-back, when it has no
+  answers of its own beside that wall and the wall is no thicker (F4 amended;
+  `derive/covered-stretches.js`, `caps.js`). Beside shared walls only, it stays a cap.
+- A stretch the edit uncovers goes to the wall it goes on from, whatever that wall holds. First
+  tried: back to the wall that covered it; on the slanted plans that gave W5's end to W3.1.
+- A shared wall counts for both its rooms when walls join (`subject-joins.js`).
+- A corner landing on a station that lay straight on its line stays the corner
+  (`boundary-rebuild.js`). The bend where a slanted shared wall ends isn't straight, so it stays
+  (G4, G37), as a Split point does.
+
+Tests first: `building-plan-derived-drag-leftovers.test.js` (19 with the slanted file's failed
+before); G4's two `todo`s are plain tests now, its helpers in `tests/helpers/example-rounds.js`.
+Core 1259, no todo; web 749, CLI 375, mobile 205. Wide sweep, 960 rounds each: 870 to 956 return
+without answers, 776 to 918 with (left: c0's four, and unit B's 38 questions). G4's sweeps: every
+round returns. The 800-floor corpus: 9 floors change, the 9 surveyed. Item 3's replay: 8 more drags
+give the old engine's walls, none fewer. The slanted drags on the web page: the same log as G4's.
+
+Found, not changed (its own small item, after unit B): with a **Split on W5**, W2 out 0.3 m and back leaves a 0.3 m W3.2,
+on HEAD too (0.1 m now returns). A wall that touches a Split never joins a neighbour again, even at
+its other end. Lifting that outright fails 5 tests and changes 20 corpus floors.
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the

@@ -20,7 +20,7 @@ rule, `building-plan-system-fields.md`).
 | 3 | Column placement against a wall | S–M | Done 2026-12-20: surveyed and decided 2026-12-20 (option B: core records the column's wall and placement, hidden like doors' wall fields, nothing to edit; no mockup); core `7ff02b1` (the six fields, and a midline's guide while a column is centred on it); CLI `7d23855` (columns through core's snapping); docs `5ceaff2` (harness `columns/`); the web needed no change (it draws core's guides); mobile has no canvas yet |
 | 4 | Diagonals: the slanted round (G4), then run, rise and angles | L | Done 2026-12-21. G4 done 2026-12-21 (option B: the bend where a shared wall ends acts as its end; with it the squared corner, the closed step, drag stops and the shared face's snap): core `fac50b2`, `30f046e` (harness `diagonals/`). G37 (a G4 regression D11's survey found) done 2026-12-21: core `0960817`. Run, rise and angles (D11) done 2026-12-21: core `76a3b54`, web `32ec5ee`, `895b302` (only while a diagonal's length is open), `3140dfa` (the other lengths fade meanwhile), docs `fabd43c` (harness `d11/`) |
 | 5 | Sill bands clear of openings | S–M | Proposal |
-| 6 | A drag's leftover (caps) | M–L | Core design round, diagnosed with 4 |
+| 6 | A drag's leftover (caps) | M–L | In progress: agreed 2026-12-21 in units A to D (harness `leftover/`); unit A (the stub, names, corners) done, core `2119420`; unit B (the false question) next |
 | 7 | The small web items | S each | Listed |
 | 8 | A3 (grid rounding): discuss, or stay held | S | Held since 2026-12-07 |
 | 9 | 3D view (Plan, Front, 3D) | L | Approach agreed (2026-12-13); not placed |
@@ -187,6 +187,11 @@ rule, `building-plan-system-fields.md`).
   `building-plan-derived-oblique-rounds` test). On the square plan, the Bedroom's W2 −0.3 m and
   back leaves a W3.2 with W3.1's answer in both rooms. The sweep's full list:
   `sweep-answers-change.log`.
+- **Surveyed 2026-12-21** on core `76a3b54` (harness `leftover/README.md`; `building-plan-ui.md`,
+  "A drag's leftover, surveyed"): all of the above reproduced, five causes, a proposal of seven
+  points. Agreed the same day in units A to D, keeping the diagonal work as it is.
+- **Unit A done 2026-12-21** (hand-tested): core `2119420`. Next: unit B, then a wall with a Split
+  that never rejoins a neighbour (found there, its own small item), C, D, the corner drags.
 
 ## 7. The small web items (before mobile copies them)
 
