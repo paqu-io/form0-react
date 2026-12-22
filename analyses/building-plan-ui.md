@@ -6706,6 +6706,53 @@ Found, not changed (its own small item, after unit B): with a **Split on W5**, W
 on HEAD too (0.1 m now returns). A wall that touches a Split never joins a neighbour again, even at
 its other end. Lifting that outright fails 5 tests and changes 20 corpus floors.
 
+**Unit B, done 2026-12-21** (hand-tested; core `ebe4e59`). In one sentence:
+a small drag no longer asks about a wall that isn't going away, and a step in a wall stays where it
+stands when the wall beside it moves.
+- *The step first (point 3).* With the top-left Bedroom's W3 out 0.3 m and then in 0.6 m, moving
+  W3.1 moved W3's step from x 2.8 to 3. A step that remains is now placed at the end of the moved
+  line, so the covered stretch before it moves with that line (`face-plans.js` `planEnd`). An
+  outward step stands farther only where the other room's wall would reach it (`clearStation`,
+  `junction-allowance.js`). Beyond a slanted shared wall's bend the step slides on its own line
+  (`standingStep`, `contact-bends.js`): before, W3 lost its step there and came out tilted. Corner
+  drags are as they were.
+- *Then rule (b) (point 2).* A covered stretch whose wall goes on elsewhere in the same room is a
+  cap and loses nothing, whatever that wall holds: no question, no copied wall
+  (`wallGoesOn`, `covered-stretches.js`). The question stays for a wall that really ends up inside
+  another.
+- *A stretch with other answers stays a cap* until the wall that left it takes it back
+  (`wasCapOf`). First tried: recognise such stretches from the plan before the edit. That broke
+  option b of 2026-12-14 (a wall's inspection record spread over its neighbour), so it was removed.
+- Decided rules kept: option b (W8.2/W5.1), F4, C2. Three tests that described the old leftover row
+  now describe the agreed result (`plaster-surfaces`, `room-sides`).
+
+Tests first: `building-plan-derived-standing-steps.test.js` (new, 16, on the square and both slanted
+plans, and under `widen`, the canvas’s policy), four more in `…-drag-leftovers`, one in `cap-answers`.
+Core plan tests 1280, web 749, CLI 375, mobile 205. Wide sweep with answers: 918 to 956 of 960
+return, questions 38 to 0; without answers 956, as before. Steps moved by the shared wall (720
+cases): exact returns 396 to 552, none worse. The corpus: no floor changes against unit A. Item 3's
+replay: one more drag as the old engine. The diagonals: G4's sweeps all return, G37 and D11's tests
+pass, and the slanted drags on the web page give the same log as G4's.
+
+Known, not changed:
+- On c0, W5's step leans over the end of the Bedroom's W2. When W3.1 moves away from the Bedroom,
+  W2 gets longer and the step moves 12 mm per 0.1 m to clear it. Before, when the Bedroom's side was
+  dragged, it stayed and W2's end was cut to 188 or 176 mm instead of 200, and 0.45 m was refused.
+  After W3.1 comes back the step is 12 mm per 0.1 m off, before and now alike: the plan doesn't
+  record where it stood (`c0-step-clear.mjs`). Not a regression; left as it is (the user, 2026-12-21).
+- W3 down 0.4 m then up 0.8 m leaves its step at x 2.8, one wall left of Room 2's left wall W8, where
+  a direct drag up 0.4 m puts it at x 3, in line with W8 (`step-aligned.mjs`; asked at the hand test).
+  Not from this unit: the second drag keeps the step the first one made. Moving W3.1 used to jump it
+  to x 3 by accident. **Unit D** settles it (the drag closes at the start, then goes on as a direct one).
+- On c1, W3's 0.19 m flat piece by the bend doesn't come back once W3.1 has gone up over it (23 mm),
+  and W3 out 0.3 m then W3.1 down is refused, as before.
+- When W3.1 passes the step's own line, the step has to turn over and can change ends, as before.
+- With different answers, W5 reads 3.00 m after W2 in 0.1 m and the 0.1 m inside W2's end has no row
+  (unit C: a click on it).
+- *The pull back to a wall's own line* hides short drags on the page: at 97% zoom about 0.13 m, and
+  0.33 m for W3 and W3.1 (0.2 m of wall band on top; `interaction.js`, not changed; Alt drops it).
+- `caps.js` is 319 lines; the user: no split for now (2026-12-21).
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the
