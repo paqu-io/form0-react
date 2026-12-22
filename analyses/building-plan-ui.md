@@ -6753,6 +6753,67 @@ Known, not changed:
   0.33 m for W3 and W3.1 (0.2 m of wall band on top; `interaction.js`, not changed; Alt drops it).
 - `caps.js` is 319 lines; the user: no split for now (2026-12-21).
 
+**A wall with a Split** (surveyed, agreed and built 2026-12-21; hand-tested 2026-12-22, core `df7c668`). In one
+sentence: once a wall had a Split, dragging the wall next to it out and back left a short extra wall;
+now that piece joins its wall again.
+- Cause: the write-back marks every wall touching a Split (`explicitPhysicalSeparation`), and
+  `rejoins` (`subject-joins.js`) kept a marked wall apart at both its ends. The meeting point
+  itself is already checked for a Split (`touching`), so the mark only mattered away from it.
+- Rule (agreed): the mark no longer keeps apart a wall and a piece an edit divided from it
+  (`dividedFromWallId`), or a piece this edit made; the wall it was divided from survives, so it
+  keeps its name. The Split's two sides, and two settled walls side by side, stay apart as before
+  (G1, G12, the normalization tests).
+- It also helps without a Split: a wall dragged so far that more than half of its neighbour leaves
+  (W2 1.9 m out and back, W3.1 answered) gave the neighbour's name to the longer piece (W5 came back
+  as W5.1). 41 of 1024 long drags came back renamed, now 15 (`long-rounds.mjs`).
+- Tests: `building-plan-derived-split-rejoin.test.js` (5, each failing before). Core 1285 plan
+  tests and the rest, web 749, CLI 375, mobile 205 pass.
+- Measured: a Split on every wall in turn, every wall out and back (`sweep-splits.mjs`, 8208 rounds
+  now with c0 answered): no extra wall left (75 in the 6632 rounds measured before); the wide and G4
+  sweeps the same; the replay the same; 6 of the 800 corpus floors change, each a 0.01 to 0.5 m stub
+  joining its own wall, every Split kept. On the page: `web-split.mjs`.
+- Other rules tried: lifting the mark (5 tests fail); by whether the piece existed (6 left on the
+  square plan alone); by the rooms it faces (3 normalization tests fail, or 6 left).
+
+**Names after a drag** (found with the Split item; agreed and built 2026-12-22; waiting for the hand
+test). In one sentence: a wall could change name while it was dragged, or come back
+with another one; now it keeps its name.
+1. *More than half of a wall leaves and comes back.* W3.1 with an answer of its own, Room 2's left
+   wall W8 right 1.5 m and back: W3.1 came back as W3.2. Cause: `keptPiece` gave the name to the longer
+   returning piece, where the newer wall already stood, and `joinPieceSubjects` kept the wall that wasn't
+   divided. Now the wall the other was divided from survives there too, as in the Split item.
+2. *A portion dragged further than it is wide.* W1 split 0.5 m from its left end, that portion 0.7 m
+   out: the dragged wall became W1.2 and its new side step took W1.1. Older than this chunk. Cause:
+   `keptPiece` took the longest piece, and the new step's row copies the wall's identity. Now a step the
+   edit adds (marked `step` in `run-edits.js` while the edit runs, never stored) comes after the
+   wall's own rows, however long it is.
+- Tests: `building-plan-derived-names-after-drag.test.js` (4, each failing before); the round helpers moved to
+  `helpers/example-rounds.js`. Core 1289 plan tests and the rest, web 749, CLI 375, mobile 205 pass.
+- Measured: a portion 0.3, 0.5 or 0.8 m wide of every wall dragged 0.4 to 1.1 m and back (`portions.mjs`,
+  six runs): its step took its name in 172 to 184 of about 625 drags a run, now none, but for 3 on c0 (its
+  0.4 m W8.1, below). Long drags without a Split: 15 renamed to 7. Replay: 12 drags closer to the
+  reference, none further. The 800 corpus floors, the wide and the G4 sweeps: the same as with the Split item.
+- `subject-divisions.js` is 315 lines (306 before): `retireSubjects` and its helpers could move to a
+  file of their own. Not done, to be asked.
+- Left: c0's 0.4 m W8.1 with a Split in it (a drag past a Split takes it along on that side, G1; or the
+  portion is 0.1 to 0.2 m); walls that really go away while the drag is out (covered, or closed) and come
+  back as new ones.
+
+**The shared wall's side dragged 0.5 m or more into its room** (found 2026-12-22, **a regression of unit A**,
+next, agreed 2026-12-22). In one sentence: when W3 and W3.1 have different answers, dragging W3.1's
+side 0.5 m or more into its room and back leaves W3 0.2 m short.
+- Under `widen` the shared wall widens up to 0.5 m; further, it becomes two walls. Before unit A the
+  0.2 m beyond Room 2's left wall was a cap of the dragged wall and closed on the way back. Since unit
+  A it is part of the dragged wall (2.2 m), and on the way back it stays: a 0.2 m W3.3 after unit A, a
+  cap since unit B. From Room 2's side: a 0.2 m W3.2 beside W5. Without different answers it
+  returns. c0 with answers from the Bedroom's side got better at the same time (it didn't return before).
+- Why it was missed: the wide sweep skips dragging a shared wall away from its room under `widen` (N3), and
+  `long-rounds.mjs` was never compared with the core from before the chunk (`long-rounds-head.log` now).
+- The same drag also renames the wall: W3.1 comes back as W3.2 (older than the chunk). The Bedroom's
+  side and Room 2's become two walls, W3.1 stays with Room 2's, which joins W5 when their answers agree.
+- `widen-back.mjs`, `widen-back-row.mjs`; on the page `web-split.mjs widen-back`. The slanted c1 returns when
+  the wall that stands there is grabbed (before the chunk it left a 0.18 m cap without answers).
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the
