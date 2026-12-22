@@ -6775,8 +6775,8 @@ now that piece joins its wall again.
 - Other rules tried: lifting the mark (5 tests fail); by whether the piece existed (6 left on the
   square plan alone); by the rooms it faces (3 normalization tests fail, or 6 left).
 
-**Names after a drag** (found with the Split item; agreed and built 2026-12-22; waiting for the hand
-test). In one sentence: a wall could change name while it was dragged, or come back
+**Names after a drag** (found with the Split item; built and hand-tested 2026-12-22, core
+`cc4dfc7`). In one sentence: a wall could change name while it was dragged, or come back
 with another one; now it keeps its name.
 1. *More than half of a wall leaves and comes back.* W3.1 with an answer of its own, Room 2's left
    wall W8 right 1.5 m and back: W3.1 came back as W3.2. Cause: `keptPiece` gave the name to the longer
@@ -6799,20 +6799,35 @@ with another one; now it keeps its name.
   portion is 0.1 to 0.2 m); walls that really go away while the drag is out (covered, or closed) and come
   back as new ones.
 
-**The shared wall's side dragged 0.5 m or more into its room** (found 2026-12-22, **a regression of unit A**,
-next, agreed 2026-12-22). In one sentence: when W3 and W3.1 have different answers, dragging W3.1's
-side 0.5 m or more into its room and back leaves W3 0.2 m short.
+**The shared wall's side dragged 0.5 m or more into its room** (found 2026-12-22, a regression of unit A; fixed
+and hand-tested 2026-12-22, core `668b69e`). In one sentence: with different answers on W3 and W3.1, dragging
+W3.1's side 0.5 m or more into its room and back left W3 0.2 m short, and without them W3.1 came back as
+W3.2; now everything comes back as it was.
 - Under `widen` the shared wall widens up to 0.5 m; further, it becomes two walls. Before unit A the
   0.2 m beyond Room 2's left wall was a cap of the dragged wall and closed on the way back. Since unit
-  A it is part of the dragged wall (2.2 m), and on the way back it stays: a 0.2 m W3.3 after unit A, a
-  cap since unit B. From Room 2's side: a 0.2 m W3.2 beside W5. Without different answers it
-  returns. c0 with answers from the Bedroom's side got better at the same time (it didn't return before).
+  A it is part of the dragged wall (2.2 m), and on the way back it stayed: a 0.2 m cap beside W3, or
+  a 0.2 m W3.2 beside W5 from Room 2's side.
+- *The leftover:* a covered stretch that the edit itself moved, whose wall goes on along the same line,
+  is part of the wall it now lies in line with, whatever it holds (`movedWithWall`, `covered-stretches.js`; the
+  edges an edit moves: `movedEdges`, `run-edits.js`, never stored). One that stood still while its wall left
+  it stays a cap, as in unit B.
+- *The name* (older than the chunk): when the walls part, W3.1 stays with Room 2's side (the room that didn't
+  move). Without answers of its own that side joins W5, so the name was free and the new step took it. Now a
+  wall divided from one that goes away in the same edit takes its label (`wall-labels.js`): the dragged side
+  is W3.1, the step W3.2. With answers of its own, Room 2's side keeps W3.1 while the walls are apart.
+- Tests: `building-plan-derived-divided-shared-wall.test.js` (4, three failing before; the fourth guards the last
+  sentence). Core 1293 plan tests and the rest, web 749, CLI 375, mobile 205 pass. The Split, wide and G4
+  sweeps, the 800 corpus floors and the replay: the same as with the names fix. On the page: `web-split.mjs`.
+- Measured (`widen-parted.mjs`: three plans, five sets of answers, both sides, 0.5 to 2.3 m, back in one go or
+  two): 270 of 480 came back before the chunk, 276 with unit B, 412 now; no leftover stretch and no rename is
+  left. The other 68, all before the chunk too: on the slanted plans, Room 2's side with an answer on W3.1 or
+  W5 leaves a kink (58), and c1's Bedroom side 1.9 m or more in can't be dragged back (10).
+  Not diagnosed. Recommended: with the corner drags that can't be dragged back, after unit D, in this chunk.
+  `long-rounds.mjs`: 837 to 852 of 1024, no rename or leftover left.
+- First tried: counting the room's own row in `wallGoesOn` for every plan. It changed one stored floor of the
+  800 without a drag, so the rule looks only at stretches the edit moved.
 - Why it was missed: the wide sweep skips dragging a shared wall away from its room under `widen` (N3), and
   `long-rounds.mjs` was never compared with the core from before the chunk (`long-rounds-head.log` now).
-- The same drag also renames the wall: W3.1 comes back as W3.2 (older than the chunk). The Bedroom's
-  side and Room 2's become two walls, W3.1 stays with Room 2's, which joins W5 when their answers agree.
-- `widen-back.mjs`, `widen-back-row.mjs`; on the page `web-split.mjs widen-back`. The slanted c1 returns when
-  the wall that stands there is grabbed (before the chunk it left a 0.18 m cap without answers).
 
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
