@@ -6848,14 +6848,22 @@ looked like part of the wall but a click there selected nothing on the web, and 
 - *Code:* web `wall-pick.js`, CLI `building-plan-wall-pick.js`; `findWallNearPoint` takes the line to test per wall. Mobile
   follows with its canvas. Checks and drivers: the harness's `leftover/README.md`, "Unit C". Committed: web `8ad77c1`, CLI
   `32e2d5c`, core's test `9966e0c`.
-- *Asked at the hand test, open (the user to decide):*
-  - *Pin has no Undo.* A pin isn't an edit: it is never written in the record, and it goes when the entry closes or the floor
-    changes. So after a drag and a pin, Undo takes back the drag and the pin stays. Clicking the wall again with Pin unpins it.
-    Recommended: leave it out of Undo.
-  - *Plaster on these stretches.* The web draws it already. Its owner is chosen by D2 (the neighbour in line first, whichever
-    comes first), not by the stretch's own wall: over the corpus 1104 of 1133 take their own wall's plaster, 29 the
-    neighbour's (the same value in all 29). With different plaster, such a stretch would show the neighbour's while a click
-    selects its own wall. Recommended: core gives it its own wall's. The CLI preview draws no plaster at all.
+- *Asked at the hand test: Pin has no Undo.* A pin isn't an edit: it is never written in the record, and it goes when the entry
+  closes or the floor changes. So after a drag and a pin, Undo takes back the drag and the pin stays; clicking the wall
+  again with Pin unpins it. Left as it is for now (the user, 2026-12-22).
+- *Asked at the hand test: is plaster drawn on these stretches?* Yes on the web (the CLI preview draws none), but see next.
+
+**Plaster on slanted walls and their covered stretches** (2026-12-22, hand-tested, core `d5bc2c0`). In one sentence: with a slanted
+shared wall, the plaster could stop short at the wall's covered end, or a whole wall's plaster could be drawn crooked.
+
+- *The stretch:* it took the plaster of the wall beside it (D2: the neighbour in line first); at a slant, often a step with none. Now a
+  room's covered stretch has its own wall's (the edge's `profile`), the wall a click selects there. D2 stays for corners and wall
+  ends outside. With every side plastered differently, 16 of 222 stretches were wrong on the c0 plan, none on straight plans; over the
+  corpus 29 of 1133 took another wall's, now none.
+- *Found with it, older:* pieces "on one line" were joined by one end only, so a wall at a small slant was drawn level, on the line of a
+  2 cm corner piece, up to 15 cm off the wall (7 of 28,000 pieces in the corpus). Now both ends count: none is off a wall.
+- Core only (`plaster-surfaces.js`); display only, no geometry, nothing in the record. Tests: `plaster-surfaces` (every piece lies
+  along a wall; the slanted case), `cap-extents` (each stretch's plaster is its wall's). Harness: `leftover/README.md`, "Plaster".
 
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 

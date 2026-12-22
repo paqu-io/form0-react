@@ -1393,10 +1393,13 @@ during that session, which adds load. So Chromium (and other bursts across all c
 is at most a trigger, not the cause; the cause is on the host (CPU stability
 under sudden load, power or undervolt profile, firmware, or the WSL kernel/Hyper-V).
 
+A fifth crash, the same machine check, on 2026-12-22: one second after two test suites were started side by
+side. Run one after another, all of them finished.
+
 How commands are run since: one at a time, pinned and lowered (`taskset -c 0-3 nice -n 10`),
 Vitest with `--maxWorkers=2`, `node --test --test-concurrency=2`, screenshots with Playwright's
 `chrome-headless-shell` and `--disable-gpu --renderer-process-limit=1`, one browser launch per
-batch, and the preview servers stopped before tests. No crash since (signature, tests, template
+batch, and the preview servers stopped before tests. No crash that way (signature, tests, template
 screenshots and the mockup render all ran this way).
 
 ### Review of steps 3, 4, 6, 7, 8 and 12 (2026-11-18, reviewed; fixes to test)
