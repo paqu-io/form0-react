@@ -6743,7 +6743,7 @@ Known, not changed:
 - W3 down 0.4 m then up 0.8 m leaves its step at x 2.8, one wall left of Room 2's left wall W8, where
   a direct drag up 0.4 m puts it at x 3, in line with W8 (`step-aligned.mjs`; asked at the hand test).
   Not from this unit: the second drag keeps the step the first one made. Moving W3.1 used to jump it
-  to x 3 by accident. **Unit D** settles it (the drag closes at the start, then goes on as a direct one).
+  to x 3 by accident. **Unit D** settled it (core `1357060`: the drag closes at the start, then goes on as a direct one).
 - On c1, W3's 0.19 m flat piece by the bend doesn't come back once W3.1 has gone up over it (23 mm),
   and W3 out 0.3 m then W3.1 down is refused, as before.
 - When W3.1 passes the step's own line, the step has to turn over and can change ends, as before.
@@ -6879,8 +6879,47 @@ end gets shorter and shorter, down to nothing, instead of keeping its length.
 - *Since when:* the same on `76a3b54`, before chunk 6. On `7ff02b1`, before the diagonal work, the drag asked about the Shared door.
 - *Nothing stops W3 at that corner:* a dragged wall is pulled only to walls parallel to it, to the floor below's corners and to its
   own start. W3.1 is slanted. Landing there by a typed distance (0.625) leaves a wall row that reads 0.00 m.
-- *Recommended, the user to decide:* in unit D, W3 keeps its length and leaves a step at x 2.8, as on the other plans, and the way back
+- *Agreed (the user, 2026-12-22), done with unit D:* W3 keeps its length and leaves a step at x 2.8, as on the other plans, and the way back
   is exact; a pull to the corner where a step closes, as its own small commit after it.
+
+**Unit D (surveyed and agreed 2026-12-22 on core `d5bc2c0`; hand-tested the same day, core `1357060`).** In one sentence: a wall dragged
+one way and then back past where it started now ends up as if it had been dragged there directly; before, it often didn't.
+
+- *On the page, before:* W3 down 0.4 then up 0.8 was 2.80 m with its step at x 2.8; up 0.4 directly, 3.00 m and x 3. On c0, W3.1 down 0.4 then up
+  0.8 left an extra wall W3.2 and a 48 mm W3.3. c0's W3 (raised 0.6) up 0.3 more shrank to 0.51 m, and back down read 3.01 m, not 2.80.
+- *How the start is known:* core already keeps, per open entry, the plan it opened on and the plan after each change, with whether it was
+  a drag (`entry-plans.js`); the kept notch reads it (`entry-return.js`). The canvas's preview and the saved edit both have it. So the start is
+  where the wall stood when the entry opened, or after the last change other than a drag that moved it. Save and reopen: a new start.
+- *Measured before the change* (`leftover/unit-d/ways.mjs`, 192 drags past the start a run, against the direct drag). Under `move_wall`: today 111 without
+  answers and 100 with; stopping at the start first, as separate drags, 192 and 192. Under `widen`, the page's policy: today 123 and 109;
+  stopping, 168 and 168. The 24 left in each `widen` run are all a shared wall widened first (N3, below).
+- *With another wall moved in between* (`between.mjs`, `ideal.mjs`, square and c0, 864 sequences): the two ways differ in 295; stopping
+  gives the plan without the first drag in 186 where one drag doesn't, one drag in 6 where stopping doesn't, neither in 103. Stopping passes 19
+  that are refused today and is refused in 2 that pass, on a halfway position.
+- *Agreed:* run such a drag as two edits in one, to the start and then on, written back in between (as a typed run or rise, D11, already
+  does), one Undo, only the end result checked; if that can't be done, today's single drag. Two passes without the write-back between them
+  aren't enough: that is what the entry return does, and c0's W3.1 above is its result.
+- *Not done:* closing wherever a step comes in line, without the history. It would move a step someone drew, and covers no slanted wall.
+- *The slide (c0's W3), by reading, not tried:* `closedReturn` takes W8.1's line for a return to close. Its guard for a room's own wall
+  (`stepToBend`, `contact-bends.js`) only knows a step that ends at the bend; here W3.1's covered stretch lies between. The guard should take the
+  corner before a covered stretch too. The user, 2026-12-22: fix it with unit D; the pull to that corner after it, its own commit.
+- *Built (core):* `derive/past-start.js` finds the start and makes the two edits; `session.js` runs them, and goes in one when the way by the
+  start is refused (4 of 2,647 sequences needed it). Three limits the tests found: a shared wall a drag has widened has no start (N3 stays as
+  it was); at the start, a typed length moves only the row it moved before, not the ones in line with it there; a typed length that moves
+  several rows in line has no start.
+- *The slide, built:* `stepToBend` also takes the corner on the outside of the other room's adjoining wall, just past the shared wall's end, but
+  only where a step stands on it. Without a step that corner is a corner like any other (Room 2's W8 on c1 is the same drawing mirrored, and
+  must slide), so W3 landed *exactly* on the corner and dragged on still slides: to settle with the pull to the corner, which would land it there.
+- *Seen, older than this unit, left as it is:* once W3 is above Room 2's corner the 0.22 m beside W3.1 is a wall of its own (W9), and the step
+  that comes back is a new wall, W8.1 or, by some ways, W9 or W3.2 (from 0.4 m up on, on the old core too). And a wall with a thickness of its
+  own doesn't always come back (`own-thickness.mjs`: 5 of 60 rounds, the same 5 before; past the start 49 of 60 are as direct, 36 before).
+- *Checked 2026-12-22:* against the direct drag, 384 of 384 now match under `move_wall` (211 before) and 336 of 384 under `widen` (232 before;
+  the 48 left are all N3). 2,647 sequences on both cores: 75 refused before now go through, none the other way. In the 6 where stopping was worse,
+  only the name of a step differs (W9 for W3.2). Sweeps: 13 of 14 the same as `baseline-668b69e/`, `long.txt` better (c0's W3). Plan tests 1311, the
+  other 37 core scripts, web 762, CLI 386, mobile 205; the page, 3 sequences and Undo (`web-unit-d.mjs`). One older test changed its setup only
+  (`standing-steps.test.js`, the default policy one): it made its step by W3 down 0.4 and up 0.8 in one entry; now each drag has its own.
+- *N3, to decide after unit D (the user asked for more explanation, 2026-12-22):* on the page, W3.1 up 0.45 (the wall widens) then down 0.6 takes 0.6 m from Room 2, where 0.15 down directly takes 0.15;
+  down 0.45 doesn't come back either. Left out on purpose on 2026-11-22, since coming back must drop the width the drag stored.
 
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
