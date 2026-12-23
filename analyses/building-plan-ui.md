@@ -7065,6 +7065,46 @@ is; pulled up further, in one drag or several, the rooms part at 0.70 m, and dra
   1 is refused in other words. The page, five sequences (`n3/web-n3.mjs`): right, no errors.
 - *An Undo in between* starts anew, as for the kept notch (G26): up 0.2, up 0.2, Undo, then down moves the 0.40 wall whole.
 
+**Drags that don't come back, slanted walls and corners, surveyed (2026-12-22, on core `6391e8c`; the user agreed to unit 1 first, unit 2 after its hand test).** In one sentence: some walls and corners
+dragged out and back in the same entry are refused on the way back, or leave a piece behind, one of them on the plain square plan.
+
+- *Seen on the page (`slanted/web-slanted.mjs`), four cases:*
+  1. Square, Room 2's top-right corner down 0.1, then up 0.1: refused, "The wall would run into Bedroom". The first drag leaves the Bedroom a W3.2 of 2 mm. Up to 0.15 m; from
+     0.2 m on there is no W3.2 and the corner comes back. The Bedroom's bottom-left corner up 0.1 is the same.
+  2. c1, W3.1 up 1.7 by the Bedroom's face, then down 1.7: refused, "This edit would collapse a wall". From 1.58 m on.
+  3. c0 with Room 2's side of W5 plastered, W3.1 down 0.7 by Room 2's face (the rooms part), then up 0.7: a spike 0.69 m deep stays in Room 2. The first drag gives the last
+     0.31 m of the moved side to W5 (W5.1, in line with W3.2); on the square plan all of it is W3.1's (2.20 m). The way back moves only W3.2.
+  4. c1 with W5 plastered, W3.1 up 0.3 by the Bedroom's face, then down 0.3: a wall W5.1 of 36 mm, still 0.50 m thick, stays. It is there after the first drag.
+- *How often:* two drags of the same wall or corner against one (`slanted/as-one.mjs`, square, c0, c1, with and without an answer on W5). Out and back: 9 of 254 wall drags and 21 of 398
+  corner drags don't return, 14 of the 21 refused. On or partly back: 45 of 256 and 30 of 398 differ (most in a name), 3 of them refused where one drag goes. The shared wall's own drags
+  (`widen-parted.mjs`): 84 of 600.
+- *Causes:* at least six, unrelated: the three pieces above, c1's refusal, a corner pulled across the Shared door on c0, a corner crossing on c0.
+- *Proposal, unit 1:* in one entry, drags of the same wall or corner in a row run as one drag from the plan before the first. Out and back is then the start itself, whatever the first drag
+  left. Anything in between (another wall's drag, a typed length, an answer, a question answered, Undo, Save) ends the row. If the one drag is refused, it runs as today. Each
+  drag stays its own Undo step.
+- *Proposal, unit 2:* the three pieces one drag leaves (cases 1, 3, 4), since they show before any drag back, and after a Save or another wall's drag the way back still meets them.
+
+**Unit 1 built: drags of the same wall or corner in a row are one drag (2026-12-22, core `3d6424e`, hand test passed 2026-12-23).** In one sentence: a wall or corner dragged out and back in the same
+entry is where it was, with nothing left behind and no refusal, and dragged on or partly back it ends as one drag would.
+
+- *How (`derive/drags-in-a-row.js`, `session.js` `preview`):* the entry already kept the plans it went through; each now also keeps the drag that made it. A drag that goes on with it
+  runs on the plan before the first of the row, by the distance from there. Refused, it runs from the plan as it is, as before, with that refusal's words.
+- *What ends a row:* another wall's or corner's drag, a typed length or thickness, an answer, a question the drag asked, Undo or Redo, Save, an opening taken away, a wall pinned
+  in between, another way of dragging the shared wall (the preference changed).
+- *What you grab moves, no more and no less:* when the drag joined the wall to another in line (W3 and W3.1 parted, W3 up to it: one wall of 5 m) or another room it reached divides it (W2 against a
+  third room: W2.1, W12, W2), the row ends too and the wall moves as it stands, as before. Dragging such a piece back still moves only that piece.
+- *Two sessions:* the canvas previews in its own session and the entry commits in the form's. Both work the row out from their own plans; the commit's result says `asked` when it asked
+  something, and the web and mobile hosts already hand it back whole. No host code changed.
+- *Side effect:* what the first drag made (a step's corner, W5.1) has new ids after the second, as in one drag. Nothing in the plan or the record refers to them by then.
+- *Measured (`slanted/as-one.mjs`):* out and back, 254 of 254 wall drags and 398 of 398 corner drags return (245 and 377 before); on or partly back, all end as one drag (45 and 30 differed), but 2 where one
+  drag is refused and two still go. `widen-parted.mjs`: 600 of 600 (516 before). A live preview costs the same (8 to 14 ms, up to 20 drags in a row).
+- *The page (`slanted/web-slanted.mjs`):* the four cases above and a fifth, c1 with W5 plastered, W3.1 down 0.9 by Room 2, up 0.3, up 0.6, then Undo three times: right, no errors. N3's five
+  sequences as at its hand test.
+- *Checks:* plan tests 1,358, other core scripts 37, web 762, CLI 386, mobile 205, all pass; format and lint clean. Sweeps: 7 of 14 as the baseline, `replay-each.out` as N3's; in the 6 others every
+  changed line is a drag that now comes back. The 18 "conflict back" left in `long.txt` are the probe's: it holds a row id that goes as the rooms part (`slanted/row/stale.mjs`: grabbed by place, all return).
+  Against `6391e8c` on c0 and c1 (`unit-d/digest.mjs`): 856 with another wall's drag in between the same; 18 of 996 with one wall only differ, all as one drag.
+- *Unit 2 still to do:* the three pieces one drag leaves are still there after the first drag.
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the
