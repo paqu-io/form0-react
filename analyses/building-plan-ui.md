@@ -7024,6 +7024,47 @@ down or up, leaves W3 straight with a square step, and comes back.
   shorter. Not touched: the user decides it next.
 - *Driving the page:* W3.1 has a door up to about x 4.6; a drag that starts there slides the door. Grab the wall at x 4.7, or 4.85 once it has moved up.
 
+**N3 surveyed (2026-12-22, on core `9bad51d`; the user chose B the same day, "but this needs to work with the logic we have" of widening, parting and joining again).** In one sentence: the shared wall pulled up by the Bedroom's face gets
+thicker, and pulling it back down keeps it that thick and pushes Room 2 away instead.
+
+- *Measured, square plan, one entry (`n3/cases.mjs`):* up 0.45 then down 0.45: Bedroom y 3.00, Room 2 y 3.65 (3.20 at the start), wall 0.65. Up 0.45 then down 0.2: 2.75, 3.40, 0.65.
+- *The other order comes back:* down 0.45 then up 0.45: 3.00, 3.20, 0.20 (the entry return, 2026-11-22). Down 0.45 then up 0.6: as up 0.15 directly.
+- *A longer drag comes back too:* up 0.6 is past the widest wall (0.70), so the rooms part, 0.80 between them; down 0.6 gives 3.00, 3.20, 0.20. Only a wall
+  that is still shared, 0.70 or less, stays thick.
+- *From Room 2's face the same, mirrored:* down 0.3 then up 0.3 takes 0.3 m from the Bedroom. Undo after the first drag restores all of it.
+- *After a Save* neither order comes back: a saved wall is as thick as it is, and moves whole.
+- *Options:* A, leave it. B (recommended), until the entry is saved, a drag back first thins the wall to the thickness it had when the entry opened, with the
+  neighbour standing still, then moves it whole. C, always thin first: a wall meant to be thick would get thinner whenever it is moved, so no.
+- *What B costs:* in the same entry, the Bedroom's face can no longer push the thickened wall whole into Room 2; Save first, or type the thickness. N3's pinned test (`7195e4d`) changes for the entry
+  and stays for outside one.
+
+**N3 built, option B (2026-12-22, hand-tested, committed: core `6391e8c`).** In one sentence: the shared wall pulled up and dragged back gets thin again and Room 2 stays where it
+is; pulled up further, in one drag or several, the rooms part at 0.70 m, and dragged back they share one wall again.
+
+- *The rule (`derive/entry-widening.js`):* until the entry is saved, a thickness that dragging gave the wall isn't its own. So several drags end as one would, for all
+  four things a drag can do: widen, hold at the widest wall (the thickness field's `max`, else 0.70 m), part (two outside walls need more room than that), join again.
+- *Back:* the wall thins to its own thickness with the other room standing still, then moves whole. Its own thickness: when the entry first saw it shared, or after
+  the last typed thickness or Undo that changed it. An answered 0.30 comes back as 0.30. With the other room's side moved since, only what this side gave it is thinned.
+- *Found, the way up was off as well (on `9bad51d`):* the widened thickness counted as each room's own outside wall, so a second drag parted the rooms late or left them
+  thick. Up 0.45 then 0.6: held at 0.70, parted only from 1.30 m on. Up 0.1 then 0.5: parted, each with a 0.30 wall, and joined again at y 2.90 with a 0.30 one. Now as
+  one drag of 0.6 (`n3/detach.mjs`). The 0.20 beside W3.1 that Room 2's wall had covered goes back to W3.1 as they part (2.20 m, not 2.00).
+- *Also:* what another edit left of the wall while it was thick (W2 moved in: 0.3 m of it is Room 2's outside wall) gives the thickness back with it (`n3/copies.mjs`).
+- *Not changed:* a saved wall, or one outside an entry, moves whole. A typed thickness stays. On the way back from parted, the rooms join when the Bedroom's edge is where it
+  was; closer than two outside walls before that is refused with a message, as before.
+- *Against the direct drag* (`n3/as-direct.mjs`, square, c0, c1, both sides, with and without answers, 204 sequences): 174 the same, 28 before. The other 30, all slanted: 15
+  are c1 with answers, where the first drag already leaves a 12 mm wall (W5.1); 6 are c0 with answers once parted; 6 differ in a step's name; 3 in which wall covers a 1 to 4 cm
+  scrap. The first two are older, and go with the slanted drags.
+- *With something else done in between* (`n3/between.mjs`, 672 sequences): 54 refused, 109 before, none invalid. One newly refused: Room 2's side down 0.2, W2 in 0.3, down 0.5, up 0.7: a gap
+  too narrow beside the step W2 left.
+- *Checks:* plan tests 1,344, other core scripts 37, web 762, CLI 386, mobile 205, all pass; format and lint clean. Sweeps: 11 of 14 as the baseline, `long.txt` and
+  `replay-each.out` as W9's; `widen-parted.log`, a widened wall and back: 104 of 120 return, none before; of the other 16, 12 are c1 with answers from the Bedroom (the 12 mm wall), 4 are c0 with an answer on W5 from the Bedroom
+  (`n3/w5.mjs`: the
+  same 12 mm wall W5.1, on the way back). One cause, for the slanted drags: a wall that widens or thins on a slant ends 1 cm further along the other room's line, over the next wall there,
+  and with an answer on either wall that strip becomes a wall of its own instead of W3.1's.
+  Drags on c0 and c1 against `9bad51d` (1,852 sequences): 1,683 the same; the 169 others all widen a shared wall first: 80 refused before go through, 88 end elsewhere,
+  1 is refused in other words. The page, five sequences (`n3/web-n3.mjs`): right, no errors.
+- *An Undo in between* starts anew, as for the kept notch (G26): up 0.2, up 0.2, Undo, then down moves the 0.40 wall whole.
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the
