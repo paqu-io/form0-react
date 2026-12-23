@@ -6981,6 +6981,49 @@ of Room 2's left wall W8, where on the square plan the same drag leaves it in li
   change with the 800-floor corpus.
 - *`contact-bends.js` is 346 lines: not split for now (the user, 2026-12-22).*
 
+**W9 on the corner, surveyed (2026-12-22, on core `ccce075`; approved by the user the same day, both steps).** In one sentence: with W3 pulled to the
+corner, the 0.22 m beside it should be part of W3.1, as it is with W3 a little higher or lower.
+
+- *Cause:* the scrap no other wall covers is W9's own thickness, in the outside corner between W3 and W8; always over W3's own run, past W3's square
+  end. It grows with the slant (0.3 mm² at 2.3°, 8.6 at 6.8°, 497 at 25.6°; `w9/steeper.mjs`), so W9 appears at every slant, not only on c0.
+- *Rule proposed (`caps.js`):* at a bend (under 45°), a stretch's part over the next wall's run isn't its own, as its part inside its own room already
+  isn't. No tolerance. Prototype (`w9/prototype-w9.patch`): W9 gone at 12 slants, 2.3° to 25.6°; the 800 floors the same, written plans too; 1,846 drags on
+  c0 and c1 the same. Of the corpus's 1,187 candidate stretches none is between covered and more than half open (`w9/corpus-open.log`).
+- *Answers:* W3 and W3.1 keep theirs. A plan saved with a W9: it joins W3.1 at the next edit, unless W9 has an answer of its own, then it stays.
+- *Found: W9 hides an older fault.* The shared wall W3.1 dragged down past W3 sends its end along W3 (W3 at y 2.39, W3.1 down 0.3: W3 0.41 m long, a
+  slanted wall of 2.7 m), and dragging back doesn't restore it. Today with W3 a little below the corner; without W9 it would happen on the corner too.
+  W3 left at nine heights (y 1.9 to 2.9), W3.1 moved whole, 72 drags (`w9/ends-by-place.mjs`): down, 19 of 36 right; up, 18 of 36 (16 of the 72 refused).
+  The square plan gets all of 24 right and comes back (`w9/square-up.mjs`).
+- *Proposed:* W3's end follows `e573e0a`'s rule whichever of the two walls is dragged. A first try (`w9/prototype-shared-wall.patch`) puts the step in the
+  right place for 5 cm down, but the way back leaves 24 mm and 0.3 m is refused: not finished. Down first, as its own commit, then W9.
+
+**Both steps built (2026-12-22, hand-tested, committed: `3c06803` W3.1 dragged past W3 and the Split, `9bad51d` W9).** In one sentence: with W3 on the corner there is no W9, and the slanted W3.1 dragged past W3,
+down or up, leaves W3 straight with a square step, and comes back.
+
+- *Step 1, W3.1 dragged past W3 (`derive/shared-wall-step.js`):* W3 stands still and ends by the rule its own drag goes by (`stepInLine`): a step on either
+  side of Room 2's left wall, or none in between. The same code does the up direction, which the survey had left for the slanted drags.
+- *Landing a hair off:* within 0.15 mm of a place where W3's end changes sides, the drag lands on it (`sharedWallStops`, in `stopDistance`). Without it a
+  landing that close was refused, or the next drag went elsewhere; the page rounds to 0.01 mm (`w9/hair-shared.mjs`: 179 of 184 go on as from the
+  place; the other 5 land 0.2 mm off, outside the tolerance).
+- *Slanted the other way (c1):* W3.1 widened and dragged back past its start was refused by the first version of step 1 ("walls cross"); the end that lies
+  past the step's line now leaves the outline (`leaves`, `stretch-ends.js`).
+- *Where the rule doesn't apply (found by the full checks):* where W3 would keep no length (c1, W3 out and in again leaves a 0.19 m piece between W3.1 and
+  the step; W3.1 up was refused), and at a Split, whose step the user placed.
+- *A Split carried along a wall, an older fault it uncovered:* Room 2's top wall split, one portion slanted, dragged past the other portion: the Split went
+  from x 5 to x 7. On `ccce075` this already happens with W3 lower; with W3 in place, W3's wrong end refused the drag first. Now refused, "This edit would
+  collapse a wall", as `building-plan-axes.test.js` already asked for one case (`reconnectEnd`, `w9/split-diagonal.mjs`). Confirmed by the user, 2026-12-22.
+- *Step 2, W9 (`caps.js`):* the rule as surveyed.
+- *Against `ccce075`:* in the comparison drags, none that applied is refused (only the Split above, by its own test). Two-drag sequences, c0 and c1
+  (1,846): 1,801 the same, 30 refused before and applied now, 13 applied with another plan, 2 refused in other words. Drags from the corner: 35 refusals before, 20 now. Long drags out and back (1,024): 874 return, 868
+  before. The recorded operations: 4 end with W3 straight and a square step, as c1 already did as drawn, not with W3 cut to 0.47 m.
+- *Checks (final code):* plan tests 1,331, other core scripts 37, web 762, CLI 386, mobile 205, all pass; sweeps 12 of 14 the same, the other two as above. 12 long
+  drags refused before now come back with the same outline and walls, one corner under a new id. Step 1 alone: plan tests 1,330, all pass; W3 exactly on the corner is step 2's.
+- *Seen on the page:* with W3 0.4 up, the 0.225 m beside it is W9; after W3.1 goes down past W3 and back it is W3.2 (the step's name). Same place and length.
+- *Left for the slanted drags:* a 24 mm wall W3.3 after W3 at y 2.2 and W3.1 up 0.1 and back; also on `ccce075`, another cause.
+- *N3 shows here too:* W3.1 pulled up by the Bedroom's face widens the wall; the same face pulled down again moves the whole wall, so Room 2 ends 0.3 m
+  shorter. Not touched: the user decides it next.
+- *Driving the page:* W3.1 has a door up to about x 4.6; a drag that starts there slides the door. Grab the wall at x 4.7, or 4.85 once it has moved up.
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the
