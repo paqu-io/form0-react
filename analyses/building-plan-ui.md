@@ -7104,6 +7104,49 @@ entry is where it was, with nothing left behind and no refusal, and dragged on o
   changed line is a drag that now comes back. The 18 "conflict back" left in `long.txt` are the probe's: it holds a row id that goes as the rooms part (`slanted/row/stale.mjs`: grabbed by place, all return).
   Against `6391e8c` on c0 and c1 (`unit-d/digest.mjs`): 856 with another wall's drag in between the same; 18 of 996 with one wall only differ, all as one drag.
 - *Unit 2 still to do:* the three pieces one drag leaves are still there after the first drag.
+- *The user's two notes at the hand test (2026-12-23):* W5.1 in step 4 isn't intended (piece 4 below), and W3.1 is hard to put back by hand (the pull, below). The odd shape at W3.1's left
+  end in step 5 is a fourth piece, not one of the three surveyed (piece 1 below).
+
+**The pieces one drag leaves (unit 2), surveyed (2026-12-23, on core `3d6424e`; agreed 2026-12-23, being built).** In one sentence: a slanted shared wall that gets thicker or comes apart leaves small
+walls at its ends that the square plan doesn't have, and a small corner drag on the square plan leaves one of 2 mm.
+
+- *Four pieces, each with its own cause (harness `leftover/pieces/`):*
+  1. c1, W3.1 pulled down 0.48 by Room 2 (0.68 m thick): W9, 7 cm, at its left end, with no answer needed. The wall ends square to its slant; the strip from there to Room 2's left wall is a wall
+     of its own, 0.20 thick, so the corner is filled 0.20 deep instead of 0.68 and a notch shows (`end-c1.png` against `end-square.png`). It grows with the thickness: 2.4 cm at 0.30 m.
+  2. c0 and c1, W3.1 pulled until the rooms part, with an answer on W3.1 or W5: 7 to 33 cm of the moved side is W5's. The drag moves that strip only to clear the Bedroom's side wall. On the
+     square plan it lies inside the corner and joins W3.1; on a slant it isn't wholly inside, and a fallback (`settleBareStretches`, of 2026-11-11) gives it to the wall it was part of.
+  3. Square, Room 2's top-right corner down 0.15 m or less: W3.2, 2 mm. A false contact: over 3 mm, two walls 1.7 degrees apart pass as parallel, and the shared stretch recorded lies 3 to 6 mm
+     outside Room 2 (`facingPairs` checks one of the two walls' extents).
+  4. c1, W3.1 widened by the Bedroom, with an answer on W3.1 or W5: W5.1, 12 to 54 mm. The wall's end slides along W2, so it ends further along Room 2's line, on W5; that strip keeps W5's answer.
+- *Proposal, unit 2, four rules, no tolerance in any:* (1) a strip inside the shared wall's own end (the room's side wall carried on across the thickness still meets the shared run) is part of
+  that wall; (2) what a drag moves beyond the wall's end goes with the dragged wall; (3) a shared stretch must lie on both rooms' walls; (4) the strip a widened wall's end slides over is that
+  wall's, the next wall goes on beyond it with its answers.
+- *Prototype (`pieces/wt-proto`, a scratch worktree, all four rules):* the four pieces go; the square plan's rows with the shared wall widened or parted are the same. New walls under 5 cm after a single drag
+  (`slanted/scraps.mjs`): square 52 to 44, c1 88 to 52; most of the rest are drags of 5 cm, whose step is that long. c0 52 to 68: 16 drags of the Bedroom's corner at (2.80, 2.37), all refused before,
+  go through and leave a W3.2 of 1 to 2 mm. To be solved in the build.
+- *Prototype, wider:* the 800 floors are the same. Plan tests: 1,353 of 1,358 pass. Four of the 5 are unit 1's own tests that use the spike to show a row has ended: they need other evidence. The fifth is a
+  fault to solve in the build: W3 at y 2.2, W3.1 up 0.1 by Room 2 and back (`move_wall`) keeps a 12 mm corner, from rules 1 and 2 together (`building-plan-derived-shared-wall-step.test.js`).
+- *After a Save it changes little* (corrects unit 2's reason in the proposal above). Out, Save, back (`as-one.mjs <plan> saved`): walls that don't return, square 13 and 13, c1 14 and 13, c0 30 and 30; corners, square 7
+  and 5, c0 17 and 13, c1 15 and 15. Most are the shared wall: saved, a widened wall moves whole, as agreed in N3. Unit 2 is for what one drag shows: the small walls and the notch.
+- *The pull (its own unit, proposed):* dragged back by the Bedroom, a slanted W3.1 isn't pulled to where it was: released 1 cm off, it stays 1 cm off (`pieces/pull-back.mjs`). A drag is pulled to other
+  walls in line and to where that same drag began. On the square plan W3 is in line with the start, and from Room 2's side W5 is; from the Bedroom's side on a slant nothing is, nor for an outside wall
+  (W1, W7) on the square plan. Since unit 1 the row's start is known: pull to it like to any other line (8 px, held to 13, Alt drops it), web, CLI preview and mobile alike.
+- *Unit 2's two open points, found (2026-12-23, prototype):* both the 1 to 2 mm W3.2 of the corner drags and the 12 mm corner come from the polygon cut (`halfPlane` in `footprints.js`): what lies "on" a cutting edge
+  was judged by a tolerance that grows as the edge gets shorter (0.45 mm against a 2 mm edge), so a strip fully covered counted as bare. Judged by distance, both go. Still there, as today and not one of the
+  four pieces: c0, the Bedroom's corner (5, 2.639) dragged sideways 5 to 10 cm leaves a real step of 6 to 12 mm in Room 2's outline (W5.1).
+
+**The pull back to a drag's start, built (2026-12-23, core `325d4df`, hand test passed 2026-12-23).** In one sentence: while you keep dragging the same wall or corner in an open entry, it is pulled back to where it stood before the
+first of those drags, so a slanted or an outside wall can be put back by hand. Agreed 2026-12-23, as proposed above.
+
+- *How it pulls.* As the other pulls: 8 px, held to 13, a guide (here along the wall where it stood), Alt drops it. The row of drags is unit 1's, so what ends the row ends the pull: another wall's drag, a typed value,
+  a question, Undo, Save, a wall pinned.
+- *Two choices made while building.* It acts only on the way back: a wall 5 cm from its start and dragged further away doesn't first jump back to it. And the nearest wins: with a wall in line nearer than the start, that
+  wall pulls, as before; when the start is the nearest it goes before a facing wall too.
+- *Where.* `drag-start-pull.js` (new, the two pulls), `interaction.js` (they join the other candidates; what a drag asks of the plan is asked once per drag), `rowStartedAt` in `derive/drags-in-a-row.js`, the session's and
+  the controller's `dragStart`. Core only: web, the CLI preview and mobile call the same helper. Tests: `building-plan-snap-drag-start.test.js` (10).
+- *Measured.* `pieces/pull-back.mjs`: released up to 5 cm off, every case lands on 0 (before, on the slant and for W1 and W7, as far off as released). The 14 sweeps are the same as unit 1's, line by line. Plan tests 1,368,
+  the other core scripts, web 762, CLI 386 and mobile 205 pass (`leftover/pull/checks/`). On the page (`web-slanted.mjs pull`): c1's W3.1, the square plan's W1 and Room 2's corner released 3 to 4 cm short land on
+  the start; with Alt, after another wall's drag and after a Save they don't.
 
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
