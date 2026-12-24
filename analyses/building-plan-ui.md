@@ -7148,6 +7148,44 @@ first of those drags, so a slanted or an outside wall can be put back by hand. A
   the other core scripts, web 762, CLI 386 and mobile 205 pass (`leftover/pull/checks/`). On the page (`web-slanted.mjs pull`): c1's W3.1, the square plan's W1 and Room 2's corner released 3 to 4 cm short land on
   the start; with Alt, after another wall's drag and after a Save they don't.
 
+**The pieces one drag leaves (unit 2), built (2026-12-24, core `9a98c1b`, hand test passed 2026-12-24).** In one sentence: a slanted shared wall that gets thicker, or comes apart, now has the walls the square plan has, with no
+small wall at its ends, and a small corner drag leaves no wall of a millimetre or two.
+
+- *The rules, as built (core only, so web, the CLI preview and mobile alike):*
+  1. Piece 1 (W9 and the notch): a strip inside the shared wall's own end is part of that wall (`insideSharedEnd`, `derive/covered-stretches.js`). Only at a real corner: where the line merely bends into the
+     next wall (W3 into W3.1), what the other room no longer stands behind is an outside wall. Found by comparing every single drag: without it, c1's W8 moved in 0.2 to 0.3 m took away the Bedroom's W3.2.
+  2. Piece 2 (the rooms parted): what the drag moves beyond the wall's end goes with the dragged wall (`movedWallAt`, `derive/run-edits.js`).
+  3. Piece 3 (the 2 mm wall): a shared stretch lies on both rooms' walls (`facingPairs`, `derive/pieces.js`), and a polygon cut judges by distance, however short the cutting edge (`halfPlane`, `footprints.js`).
+  4. Piece 4 (W5.1): the strip a widened wall's end slides over goes to the wall that is there now, by its rows (`derive/standing-ends.js`, new). A strip with an opening on it stays as it is.
+- *One more fault of the same cause, found while building and fixed by rule 4:* W3.1's thickness **typed** from Room 2 on c1 with an answer on W5 gave W3.1 W5's answer; with an answer on both it asked "Shared wall:
+  choose one value", which nothing called for.
+- *Better than planned:* c0, W3.1 down 0.7 by Room 2, another wall dragged, W3.1 back: the outline is exactly as it was. Before, a 0.7 m spike stayed. Left as a wall of its own: 22 cm of W3.1 past the Bedroom's side (W3.2).
+- *Every single drag, before and after (`pieces/single.mjs`, `single-diff.mjs`; 3,456 on square, c0 and c1, four sets of answers):* 96 end differently, each one of the four pieces gone, or a corner drag that was refused and
+  now goes through (24; none the other way). With a wall under 5 cm after: 120 before, 76 now; those left are steps as long as the drag, and the ones below.
+- *The 14 sweeps and the 800 floors (`pieces/checks/`):* the 800 floors the same. Against the pull's, 12 of the 14 are the same line by line; in the other two (c0, Split walls out and back) 2 more rounds of 1,576 return:
+  a split W8.1 gets its names back.
+- *Checks:* plan tests 1,377, the other core scripts, web 762, CLI 386 and mobile 205 pass. On the page (`pieces/web-*.log`): the corner at W3.1's left end is solid (`end-c1.png`), the rooms parted leave one wall W3.2 of 2.216,
+  W3.1 up 0.3 by the Bedroom is 2.074 with no W5.1, W3.1's thickness typed 300 leaves W5's plaster on W5 only, and no console error.
+- *Left as today:* c0, the Bedroom's corner (5, 2.639) sideways 5 to 10 cm: a real step of 6 to 12 mm in Room 2's outline (W5.1).
+- *Tests:* `building-plan-derived-one-drag-pieces.test.js` (9). Four of unit 1's tests now tell a row that has ended by W3.2 instead of the spike; the shared wall's step test lost its exception for a 24 mm wall.
+  The pull's test file wasn't in core's `npm test` list: added on its own (core `c739dd1`).
+
+**Four notes from unit 2's hand test, reproduced, not decided (2026-12-24, on core `9a98c1b`; harness `leftover/after-unit2/`).** In one sentence: on slanted plans a wall can slide its neighbour away, a corner can be refused for a
+fraction of a millimetre, a leftover strip can't be put back into the wall it came from, and the pull on a corner drag makes a small step. Notes 1 and 2 are the same on `325d4df`; unit 2 didn't touch the code of 3 and 4.
+
+1. *The rooms apart (c1, W3.1 down 0.73 by Room 2), the Bedroom's W3.1 up: W3 gets shorter, then goes.* W3.1 meets W3 at only 7 degrees, so W3.1 moved parallel slides their corner along W3 by 8 times as much: W3 is 2.988, then
+   2.149 (up 0.1), 0.47 (0.3), 0.05 (0.35), gone at 0.4. Dragged back it returns, also after a Save; with an answer of its own on W3 the plan asks before W3 goes, without one it goes silently. With the rooms joined the same drag
+   leaves a step instead (W3 2.800, W3.2). To decide: keep the slide (what a parallel move means), or make a step as with the rooms joined. Probes `notes.mjs`, `more.mjs`.
+2. *Square, Room 2's top-right corner down 0.1, then the Bedroom's bottom-left corner down: "The wall would run into Bedroom (room 2)".* A fault: refused at any distance, 2 cm included. The first drag leaves a bend at (3.002, 3), so
+   the second turns W3 alone, and its outer face passes over Room 2's corner (3, 3.2) by 0.02 mm (down 0.02) to 1.2 mm (down 0.3), worked out by hand (`overlap.mjs`). `buildingPlanBoundaryClearanceIssues` (`footprints.js`)
+   allows no overlap at all (1e-6 m). Without the first drag Room 2's corner follows and it goes through. To survey: Room 2's corner following here too, or a tolerance.
+3. *c0 after step 7 (W3.1 down 0.7, W7 down 0.2, W3.2 up 0.7), Rejoin between W3.1 and W3.2: "These portions face different rooms".* The refusal is right: W3.1 is shared with the top-left Bedroom, W3.2 is an outside wall. W3.2
+   came from W5, and with no answer on W5 it joins W5 by itself. A fault beside it: with W5 answered, Rejoin between W3.2 and W5 says applied, asks nothing and changes nothing, so W3.2 can't be put back
+   (`rejoin-plaster.mjs`). To survey: that Rejoin asks which value to keep, as a Split's does; perhaps the refusal naming the wall it can rejoin.
+4. *c0, the Bedroom's corner (5, 2.639) sideways leaves a step (W5.1) in Room 2's outline.* Not a fixed 6 to 12 mm: 12 % of the distance (12 mm at 0.10, 49 mm at 0.50), since W3.1 slants by that much and the corner moved level leaves
+   its line. The page causes it: the pull holds the corner level with where it was, even when the hand follows the slant (`corner-pull.mjs`). Proposal: a corner is also pulled along its own slanted wall's line, and that pull goes
+   before the level one while the hand follows the slant; moved level on purpose, the step is right.
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the
@@ -8430,6 +8468,9 @@ converted. Found with it: the CLI offers routing for `door_offset` and `window_o
 refuses (a proposal to align, `building-plan-system-fields.md`).
 
 ### 3D view: approach and units (2026-12-13, agreed, not scheduled)
+
+**2026-12-24:** what it waited for (door swing, the diagonals) is done. The user wants it in a chat of its own, beside the geometry work: 3D-0 next, logged in `building-plan-3d.md` (that chat starts it), code in worktrees of its own.
+Handoff: harness `handoff-2026-12-24-3d-view.md`. Still open: whether it ships in the release before mobile (3D5).
 
 **In one sentence.** A third option in the view switch, Plan | Front | 3D, shows a room or a whole
 floor in 3D, view only, built from core's live geometry and drawn with Three.js on the web; it
