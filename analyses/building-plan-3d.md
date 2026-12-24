@@ -148,3 +148,26 @@ path has a folder starting with a dot, and pnpm keeps packages in `node_modules/
 modules answered 404; with the fix, all load. Fix: `building-plan-assets.js` names each file from its own folder, as
 `express-server.js` does for its other two. Merged into form0-cli's local `experiment/building-plan-model` (not pushed), its branch and worktree removed; found because
 the 3D worktrees are under `.worktrees`. The CLI's whole suite passes with it, on the 3D worktree's core. Our own repositories use npm and weren't affected.
+
+## 3D-6: several storeys on the plan page (2026-12-24, hand-tested, core `f2660fe`, web `3d7aaea`)
+
+Agreed on 2026-12-24 after a trial of two looks (closed or faded floors below, on a building of three floors), as recommended:
+
+- On the plan page the floor in the tab is as in 3D-4; the floors below stand under it at their story elevations, *closed*: whole from
+  every side, with their outside walls, so the open one is the one shown. Those above aren't drawn. The slab's gap stays open.
+- *Show* works in 3D on the plan page for one switch, the plan's own "Floor below" (there "Floors below", one setting for both); the
+  others stay in their places, disabled, saying "Always shown in 3D" or "Not shown in 3D". With nothing below, Show is disabled as before.
+- A floor without a story elevation isn't placed, and the status line says so once; on that floor itself, that the floors below
+  show once it has one. A floor without rooms isn't named.
+- Names, heights unknown and what isn't drawn: the shown floor's only.
+- The camera, once moved, stays from tab to tab (levels are the building's); before that, each floor fits.
+- Entries (a floor's, a room's, an element's) are as before, without other floors.
+
+Core: `view-3d/storeys.js` (`controller.view3d({ floorsBelow })`), `buildingPlanFloorsBelow` in `floor-below.js`, now also what the plan's
+floor below comes from. Web: `plan-show-items.js` (moved out of `floor-tabs.jsx`), `view-3d-note.js`. Tests: core
+`building-plan-3d-storeys` (5), web `building-plan-view-3d-storeys` (2) and the status line's words. Headless on the test page: three
+floors, turned, Show, off and on, the basement without an elevation.
+
+The other chat's commits up to core `8389603` and web `34aff48` are merged into the 3D branches (local).
+
+Checks: core 1448 plan tests and 37 other scripts, web 775, CLI 387, React Native 205, all passing.
