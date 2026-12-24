@@ -18,12 +18,13 @@ export const NO_STATUS = Object.freeze({
  * refused an edit, why. A refusal is red, with "1 of 2" to step through several messages and ×
  * to dismiss them; the canvas draws its ghost and outline meanwhile. One live region throughout,
  * so a screen reader hears each change. A note follows the hint (step 2: the room's lengths'
- * unit, or that they show when zoomed in). A canvas that edits nothing says so first, "View
- * only" or "Read only" (2026-11-26, in place of the floor row's badge).
+ * unit, or that they show when zoomed in; `note`: one already in words, 3D's). A canvas that edits
+ * nothing says so first, "View only" or "Read only" (2026-11-26, in place of the floor row's badge).
  * @param {{
  *   access?: 'view' | 'read' | null,
  *   hintKey?: string | null,
  *   noteKey?: string | null,
+ *   note?: string | null,
  *   messages?: string[],
  *   index?: number,
  *   codes?: string[],
@@ -36,6 +37,7 @@ export function PlanStatus({
   hintKey = null,
   hintParams = null,
   noteKey = null,
+  note: worded = null,
   messages = [],
   index = 0,
   codes = [],
@@ -76,7 +78,7 @@ export function PlanStatus({
         </button>
       </>
     );
-  } else if (hintKey || noteKey) {
+  } else if (hintKey || noteKey || worded) {
     const mac = isMacPlatform();
     const caps = {
       alt: mac ? '⌥' : 'Alt',
@@ -85,7 +87,7 @@ export function PlanStatus({
       tab: 'Tab',
       esc: 'Esc',
     };
-    const note = noteKey ? planText(noteKey) : '';
+    const note = worded || (noteKey ? planText(noteKey) : '');
     content = (
       <>
         {hintKey &&

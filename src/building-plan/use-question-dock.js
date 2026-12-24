@@ -17,13 +17,13 @@ const CLOSE_DELAY_MS = 220;
  *   containerRef: { current: HTMLElement | null },
  *   canvasRef: { current: object | null },
  *   controllerRef: { current: object | null },
- *   frontOn: boolean,
- * }} refs `frontOn`: Front shows, not the plan: questions go elsewhere
+ *   covered: boolean,
+ * }} refs `covered`: Front or 3D shows, not the plan: questions go elsewhere
  * @returns {{ current: number | null }} the dock's id, for the questions this canvas asks
  */
-export function useQuestionDock({ hostRef, containerRef, canvasRef, controllerRef, frontOn }) {
-  const frontRef = useRef(frontOn);
-  frontRef.current = frontOn;
+export function useQuestionDock({ hostRef, containerRef, canvasRef, controllerRef, covered }) {
+  const coveredRef = useRef(covered);
+  coveredRef.current = covered;
   const idRef = useRef(null);
   useEffect(() => {
     let closing = null;
@@ -38,7 +38,7 @@ export function useQuestionDock({ hostRef, containerRef, canvasRef, controllerRe
       canvasRef.current?.closeQuestion?.();
     };
     const dock = registerQuestionDock({
-      floorId: () => (frontRef.current ? null : (controllerRef.current?.floorId ?? null)),
+      floorId: () => (coveredRef.current ? null : (controllerRef.current?.floorId ?? null)),
       element: () => containerRef.current,
       open(focus) {
         clearTimeout(closing);

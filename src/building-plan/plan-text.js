@@ -8,15 +8,19 @@ const TEXT = {
   'plan.zoom.panHint': 'Pan: Shift-drag or the middle mouse button',
   'plan.zoom.fit': 'Fit plan',
   'plan.zoom.fitFront': 'Fit view',
-  // The Plan | Front switch in the floor row (A2): Front works in a room's, a wall's and an
-  // element's entry (A3, A4).
+  // The Plan | Front | 3D switch in the floor row (A2; 3D, 2026-12-24): Front works in a room's, a
+  // wall's and an element's entry (A3, A4), 3D wherever the canvas shows a room.
   'plan.view.label': 'View',
   'plan.view.plan': 'Plan',
   'plan.view.front': 'Front',
   'plan.view.frontHint': 'The wall seen from inside its room, heights from the floor',
   'plan.view.frontUnavailable':
     "Front: open a room's or a wall's entry, or one of its doors, windows or beams",
-  // Front edits nothing (A3): the tool rail stays, disabled.
+  'plan.view.threeD': '3D',
+  'plan.view.threeDHint': 'Walls, openings and beams at their heights',
+  'plan.view.threeDNoRooms': '3D: there are no rooms here yet',
+  'plan.view.threeDUnsupported': "3D isn't available in this browser",
+  // Front and 3D edit nothing (A3): the tool rail stays, disabled.
   'plan.view.toolsInFront': 'Switch to Plan to edit',
   // The front view (A2): its wall line, "W1 · 1 of 1", and a wall of unknown height.
   'plan.front.label': 'Front view of {wall}',
@@ -26,6 +30,16 @@ const TEXT = {
   'plan.front.heightUnknown': 'Height unknown',
   // An element's entry (A4) whose element Front can't draw.
   'plan.front.notDrawn': "{name} isn't drawn until its height is known",
+  // The 3D view (2026-12-24): what is said while it loads, if it can't start, and once for all the
+  // doors, windows and beams without a height.
+  'plan.view3d.label': '3D view',
+  'plan.view3d.loading': 'Loading 3D…',
+  'plan.view3d.failed':
+    "3D couldn't start in this browser. Switch to Plan, then back to 3D to try again.",
+  'plan.view3d.heightUnknown': '{name} · height unknown',
+  'plan.view3d.notDrawnSome': "{names} aren't drawn until their heights are known",
+  'plan.view3d.notDrawnMany':
+    "{count} doors, windows or beams aren't drawn until their heights are known",
   // The mini-map in Front (2026-11-26).
   'plan.front.map': 'Where {wall} is seen from',
   // A canvas that edits nothing, said first in its status line (2026-11-26): an element's entry,
@@ -60,6 +74,7 @@ const TEXT = {
   'plan.show.bands': 'Bands',
   'plan.show.bandsHint': "Every wall's ring beam, lintel and sill bands",
   'plan.show.front': 'Front always shows bands, beams and lengths',
+  'plan.show.threeD': '3D always shows bands and beams',
   // A selected wall beam or band's name and height (D1c): "Lintel band · 2.45 m from floor".
   'plan.beam.height': '{name} · {height} from floor',
   // With the selected wall's name (step 2, S6): its face's plaster and the face across.
@@ -92,6 +107,9 @@ const TEXT = {
   'plan.status.lineTyping': '{enter} draws · {esc} cancels',
   'plan.status.rejoin': 'Click an editing node to rejoin aligned portions',
   'plan.status.pin': 'Click a wall to pin or unpin it, then go back to Select',
+  // The 3D view (2026-12-24), with a mouse and on a touch screen.
+  'plan.status.view3d': 'Drag to turn · {shift}-drag pans · the wheel zooms',
+  'plan.status.view3dTouch': 'One finger turns · two fingers pan and zoom',
   // A double-click on what the entry can't open (2026-11-26): where it opens instead.
   'plan.status.openElsewhere': "{name} belongs to {owner}: open it from {owner}'s entry",
   // While a drag shows lengths (step 3): their unit, and which of them the drag changes.

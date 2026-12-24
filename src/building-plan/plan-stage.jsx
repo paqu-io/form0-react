@@ -5,6 +5,8 @@ import { formatLength } from './draw/dimensions.js';
 import { planText } from './plan-text.js';
 import { FrontView } from './front/front-view.jsx';
 import { FRONT_ZOOM } from './front/front-camera.js';
+import { View3d } from './view-3d/view-3d.jsx';
+import { view3dNote } from './view-3d/view-3d-note.js';
 import { LengthField } from './length-field.jsx';
 import { OpeningFlipButtons } from './opening-flip-buttons.jsx';
 
@@ -19,15 +21,18 @@ function openFromFront(canvasRef, controllerRef, ref) {
   }
 }
 
+const touch = () => globalThis.matchMedia?.('(pointer: coarse)')?.matches === true;
+
 /**
  * The plan canvas's panel with what lies over it (moved out of `canvas-host.jsx`): the front view
- * in Front (A2), the canvas kept under it, hidden, so the plan keeps its zoom; the status line;
- * the zoom pill, the Front's own zoom while it shows.
+ * in Front (A2) or the 3D view (2026-12-24), the canvas kept under it, hidden, so the plan keeps
+ * its zoom; the status line; the zoom pill, Front's or 3D's own zoom while it shows.
  * @param {{
  *   containerRef: { current: HTMLElement | null },
  *   canvasRef: { current: object | null },
  *   controllerRef: { current: object | null },
  *   front: ReturnType<typeof import('./front/use-front-view.js').useFrontView>,
+ *   view3d: ReturnType<typeof import('./view-3d/use-view-3d.js').useView3d>,
  *   status: object,
  *   zoomLevel: number,
  *   tools: ReturnType<typeof import('./use-plan-tools.js').usePlanTools>,
@@ -45,6 +50,7 @@ export function PlanStage({
   canvasRef,
   controllerRef,
   front,
+  view3d,
   status,
   zoomLevel,
   tools,
@@ -61,17 +67,34 @@ export function PlanStage({
     presentation?.unitFor?.() === 'ft' ? 'plan.status.lengthsNote.ft' : 'plan.status.lengthsNote.m';
   const frontHint =
     view && !status.hintParams && (front.step ? 'plan.status.frontSteps' : 'plan.status.view');
+  const solid = view3d.view;
+  // 3D's own line: how to move, then once what isn't drawn.
+  const line = solid
+    ? {
+        hintKey: touch() ? 'plan.status.view3dTouch' : 'plan.status.view3d',
+        note: view3dNote(solid.notDrawn),
+      }
+    : {
+        // Front edits nothing: its own hint over the plan tool's (a room's entry steps, A3).
+        hintKey: frontHint || status.hintKey,
+        hintParams: status.hintParams,
+        // A hint naming elements stands alone, as the canvas drops its note under a hint.
+        noteKey: view && !status.hintParams ? lengthsNote : status.noteKey,
+      };
   return (
     <>
-      <div className="building-plan-canvas-stage" data-view={view ? 'front' : 'plan'}>
+      <div
+        className="building-plan-canvas-stage"
+        data-view={solid ? '3d' : view ? 'front' : 'plan'}
+      >
         <div ref={containerRef} className="building-plan-canvas-panel" />
         {/* A length typed on the plan (step 4): its field over its pill. */}
         <LengthField containerRef={containerRef} canvasRef={canvasRef} />
-        {/* A selected door's flip buttons (door swing, control (a)); none in Front. */}
+        {/* A selected door's flip buttons (door swing, control (a)); none in Front or 3D. */}
         <OpeningFlipButtons
           containerRef={containerRef}
           canvasRef={canvasRef}
-          hidden={Boolean(view)}
+          hidden={Boolean(view || solid)}
         />
         {view && (
           <FrontView
@@ -95,21 +118,29 @@ export function PlanStage({
             windowSwing={windowSwing}
           />
         )}
+        {solid && (
+          <View3d view={solid} camera={view3d.camera} onMove={view3d.move} onBox={view3d.setBox} />
+        )}
       </div>
       <PlanStatus
         access={access}
-        // Front edits nothing: its own hint over the plan tool's (a room's entry steps, A3).
-        hintKey={frontHint || status.hintKey}
-        hintParams={status.hintParams}
-        // A hint naming elements stands alone, as the canvas drops its note under a hint.
-        noteKey={view && !status.hintParams ? lengthsNote : status.noteKey}
+        {...line}
         messages={status.messages}
         index={status.index}
         codes={status.codes}
         onStep={() => canvasRef.current?.showMessage(status.index + 1)}
         onDismiss={() => canvasRef.current?.dismissMessages()}
       />
-      {view ? (
+      {solid ? (
+        <ZoomControls
+          zoomLevel={view3d.zoom}
+          onZoomIn={view3d.zoomIn}
+          onZoomOut={view3d.zoomOut}
+          onReset={view3d.fit}
+          limits={view3d.zoomLimits}
+          fitLabel={planText('plan.zoom.fitFront')}
+        />
+      ) : view ? (
         <ZoomControls
           zoomLevel={front.camera.zoom}
           onZoomIn={front.zoomIn}

@@ -15,10 +15,8 @@ afterEach(cleanup);
 beforeEach(mockCanvas);
 
 const views = (scope) => within(scope.getByRole('group', { name: 'View' }));
-const isOff = (scope) =>
-  views(scope)
-    .getAllByRole('button')
-    .every((button) => button.disabled);
+// Each view is disabled on its own (2026-12-24); Plan never.
+const isOff = (scope) => views(scope).getByRole('button', { name: 'Front' }).disabled;
 
 it('Front in a wall entry: its lengths, its own zoom, Show off, double-click and issues as on the plan', async () => {
   const f = fixture();
@@ -38,9 +36,11 @@ it('Front in a wall entry: its lengths, its own zoom, Show off, double-click and
   await dialog().findByText(/Structural clear height/i);
   // A floor's entry: there, disabled, saying where it works.
   await waitFor(() => expect(isOff(dialog())).toBe(true));
-  expect(dialog().getByRole('group', { name: 'View' }).dataset.tooltip).toBe(
+  const off = views(dialog()).getByRole('button', { name: 'Front' });
+  expect(off.parentElement.dataset.tooltip).toBe(
     "Front: open a room's or a wall's entry, or one of its doors, windows or beams"
   );
+  expect(views(dialog()).getByRole('button', { name: 'Plan' }).disabled).toBe(false);
   const section = (label) =>
     screen.getAllByText(label, { exact: true }).at(-1).parentElement.parentElement;
   const open = async (label, row = () => true) => {

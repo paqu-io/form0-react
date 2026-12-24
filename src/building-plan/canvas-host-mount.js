@@ -64,8 +64,9 @@ function capturePlan(controller, read) {
  *   canvasRef, presentationRef, highlightRef, focusRef, findingMarkersRef, onSelectRef,
  *   layersRef (the Show menu's layers, step 2)
  * @param {Record<string, Function>} options.on setFloorTabs, setStatus, setActiveToolMode,
- *   setZoomLevel, setSelected (the selected element, { collection, id }), reportProblems (the
- *   snapshot's problems to fix before saving, bands 4a)
+ *   setZoomLevel, setSelected (the selected element, { collection, id }), setHasRooms (whether
+ *   the floor shown has any, for 3D), reportProblems (the snapshot's problems to fix before
+ *   saving, bands 4a)
  * @returns {{ controller: object, canvas: object } | null} null without version 2 plan metadata
  */
 export function mountPlanCanvas({
@@ -95,8 +96,8 @@ export function mountPlanCanvas({
     layersRef,
     questionDockRef,
   } = refs;
-  const { setFloorTabs, setStatus, setActiveToolMode, setZoomLevel, setSelected, reportProblems } =
-    on;
+  const { setFloorTabs, setStatus, setActiveToolMode, setZoomLevel, setSelected } = on;
+  const { setHasRooms, reportProblems } = on;
   const metaEntry = pickMetaEntry(buildingPlanMeta, section.data_name);
   if (metaEntry?.version !== 2) return null;
   repeatableRef.current = repeatableState;
@@ -162,7 +163,10 @@ export function mountPlanCanvas({
   };
   controller.scope = scope;
   // Problems to fix before saving (bands 4a), from every snapshot (previews too).
-  controller.subscribe((view) => reportProblems?.(view.problems || []));
+  controller.subscribe((view) => {
+    reportProblems?.(view.problems || []);
+    setHasRooms?.(view.rooms.length > 0);
+  });
 
   canvas = new LegacyBuildingPlanCanvas({
     presentation: presentationRef.current,

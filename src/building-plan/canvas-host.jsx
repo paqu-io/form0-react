@@ -21,7 +21,8 @@ import { planTokens, planVars } from './plan-tokens.css.js';
 import { planText } from './plan-text.js';
 import { PlanStage } from './plan-stage.jsx';
 import { useFrontView } from './front/use-front-view.js';
-import { ViewSwitch } from './front/view-switch.jsx';
+import { useView3d } from './view-3d/use-view-3d.js';
+import { ViewSwitch } from './view-switch.jsx';
 import { useThemeClass } from '../theme-context.jsx';
 import { withNewerPlanMessage } from './newer-plan.jsx';
 import './canvas-host.css.js';
@@ -97,6 +98,7 @@ function PlanCanvasHost({
   // The selected element, { collection, id }: the commands that need one (3b: a door needs a
   // wall) read its collection; the front view marks it (A2).
   const [selected, setSelected] = useState(null);
+  const [hasRooms, setHasRooms] = useState(false); // the floor shown (3D needs one)
   const waiting = useMemo(
     () => waitingCommands(selected?.collection || null),
     [selected?.collection]
@@ -124,13 +126,22 @@ function PlanCanvasHost({
   const frontOptions = { controllerRef, canvasRef, focus, scope, selected, highlight, section };
   const onEnter = () => tools.handleModeChange(TOOL_MODES.SELECT);
   const front = useFrontView({ ...frontOptions, buildingPlanMeta, onEnter, initialView });
+  // 3D (2026-12-24): the floor, or the entry's room.
+  const scene = { controllerRef, focus, scope, hasRooms, buildingPlanMeta, section };
+  const view3d = useView3d({ ...scene, onEnter });
+  const shownView = view3d.on ? '3d' : front.on ? 'front' : 'plan';
+  const showView = (next) => {
+    front.setOn(next === 'front');
+    view3d.setOn(next === '3d');
+  };
+  const overPlan = Boolean(front.view || view3d.view);
   // Plan questions about this canvas's floor dock on it (G34); the door cut it asks itself.
   const questionDockRef = useQuestionDock({
     hostRef,
     containerRef,
     canvasRef,
     controllerRef,
-    frontOn: Boolean(front.view),
+    covered: overPlan,
   });
 
   useEffect(() => {
@@ -166,7 +177,15 @@ function PlanCanvasHost({
         layersRef,
         questionDockRef,
       },
-      on: { setFloorTabs, setStatus, setActiveToolMode, setZoomLevel, setSelected, reportProblems },
+      on: {
+        setFloorTabs,
+        setStatus,
+        setActiveToolMode,
+        setZoomLevel,
+        setSelected,
+        setHasRooms,
+        reportProblems,
+      },
     });
     // No version 2 plan metadata (core makes no other): no canvas.
     if (!mounted) return undefined;
@@ -261,8 +280,8 @@ function PlanCanvasHost({
           onClearSelection={tools.handleClearSelection}
           onCommand={tools.handleCommand}
           unavailable={waiting}
-          disabled={locked || Boolean(front.view)}
-          disabledHint={front.view ? planText('plan.view.toolsInFront') : null}
+          disabled={locked || overPlan}
+          disabledHint={overPlan ? planText('plan.view.toolsInFront') : null}
         />
       )}
       <div className="building-plan-canvas-panel-wrapper">
@@ -279,17 +298,30 @@ function PlanCanvasHost({
           onLayer={setLayer}
           inEntry={Boolean(scope.roomId)}
           viewSwitch={
-            <ViewSwitch available={front.available} front={front.on} onChange={front.setOn} />
+            <ViewSwitch
+              view={shownView}
+              unavailable={{
+                front: front.available ? null : planText('plan.view.frontUnavailable'),
+                '3d': view3d.unavailable,
+              }}
+              onChange={showView}
+            />
           }
-          showHint={front.view ? planText('plan.show.front') : null}
+          showHint={
+            view3d.view
+              ? planText('plan.show.threeD')
+              : front.view
+                ? planText('plan.show.front')
+                : null
+          }
           issues={
             planIssues.items.length > 0 ? (
               <PlanIssueList
                 items={planIssues.items}
                 onSelect={(item) => {
                   canvasRef.current?.selectRow(item.indexPath);
-                  // Selected in Front too; one it doesn't show, on the plan.
-                  if (front.view && !front.shows(item.indexPath)) front.setOn(false);
+                  // Selected in Front too; one it doesn't show, and any in 3D, on the plan.
+                  if (view3d.on || (front.view && !front.shows(item.indexPath))) showView('plan');
                 }}
                 onOpen={(item) =>
                   repeatableApiRef.current.focusRow?.(item.indexPath, {
@@ -306,6 +338,7 @@ function PlanCanvasHost({
           canvasRef={canvasRef}
           controllerRef={controllerRef}
           front={front}
+          view3d={view3d}
           status={status}
           zoomLevel={zoomLevel}
           tools={tools}

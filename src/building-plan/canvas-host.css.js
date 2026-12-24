@@ -59,7 +59,8 @@ globalStyle('.building-plan-canvas-stage', {
   flexDirection: 'column',
   minWidth: 0,
 });
-globalStyle('.building-plan-canvas-stage[data-view="front"] > .building-plan-canvas-panel', {
+// Front and 3D lie over it.
+globalStyle('.building-plan-canvas-stage:not([data-view="plan"]) > .building-plan-canvas-panel', {
   visibility: 'hidden',
 });
 

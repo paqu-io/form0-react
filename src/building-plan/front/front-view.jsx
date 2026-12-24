@@ -1,6 +1,7 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { planText } from '../plan-text.js';
+import { useBoxSize } from '../use-box-size.js';
 import { frontTransform, frontZoomed, frontCentre } from './front-camera.js';
 import { frontShapes } from './front-shapes.js';
 import { frontChains } from './front-chains.js';
@@ -20,31 +21,6 @@ import * as styles from './front-view.css.js';
  */
 
 const WHEEL = 0.002; // as the plan canvas
-// jsdom measures nothing: a 16:9 panel.
-const FALLBACK = Object.freeze({ width: 864, height: 486 });
-
-/** The element's size, followed while it changes. */
-function useBoxSize(ref) {
-  const [size, setSize] = useState(FALLBACK);
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return undefined;
-    const measure = () => {
-      const { clientWidth: width, clientHeight: height } = element;
-      if (width > 0 && height > 0)
-        setSize((current) =>
-          current.width === width && current.height === height ? current : { width, height }
-        );
-    };
-    measure();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [ref]);
-  return size;
-}
-
 function WallLine({ label, index, total, onStep }) {
   const off = !onStep || total < 2;
   return (
