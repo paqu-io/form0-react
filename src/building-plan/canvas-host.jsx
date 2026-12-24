@@ -127,7 +127,9 @@ function PlanCanvasHost({
   const onEnter = () => tools.handleModeChange(TOOL_MODES.SELECT);
   const front = useFrontView({ ...frontOptions, buildingPlanMeta, onEnter, initialView });
   // 3D (2026-12-24): the floor, or the entry's room.
-  const scene = { controllerRef, focus, scope, hasRooms, buildingPlanMeta, section };
+  // On the plan page in its building, with the floors below while Show has them (3D-6).
+  const floorsBelow = mode === 'parent' ? layers.floorBelow !== false : null;
+  const scene = { controllerRef, focus, scope, hasRooms, buildingPlanMeta, section, floorsBelow };
   const view3d = useView3d({ ...scene, onEnter });
   const shownView = view3d.on ? '3d' : front.on ? 'front' : 'plan';
   const showView = (next) => {
@@ -308,12 +310,13 @@ function PlanCanvasHost({
             />
           }
           showHint={
-            view3d.view
+            view3d.view && (floorsBelow === null || !floorTabs.below)
               ? planText('plan.show.threeD')
               : front.view
                 ? planText('plan.show.front')
                 : null
           }
+          in3d={Boolean(view3d.view)}
           issues={
             planIssues.items.length > 0 ? (
               <PlanIssueList

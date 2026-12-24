@@ -6,6 +6,9 @@ import { canShow3d } from './use-view-3d-scene.js';
 
 const { fit, zoomOf, zoomed, ZOOM } = buildingPlan3dCamera;
 
+/** What a moved camera belongs to: the building, or one floor shown on its own. */
+const placeOf = (view) => (view.floorsBelow ? 'building' : view.floorId);
+
 /**
  * The 3D view's state for one canvas (Plan | Front | 3D, decided 2026-12-24): wherever the canvas
  * shows a room, that is the whole floor on the plan page and in a floor's entry, the room in a
@@ -21,10 +24,12 @@ const { fit, zoomOf, zoomed, ZOOM } = buildingPlan3dCamera;
  *   hasRooms: boolean,
  *   buildingPlanMeta: object[],
  *   section: object,
+ *   floorsBelow?: boolean | null,
  *   onEnter?: () => void,
  * }} options `focus`: the entry's own element (the room in a read-only record's); `hasRooms`:
- *   whether the floor shown has any, reported by the canvas; `onEnter`: 3D turned on (the tools
- *   go back to Select)
+ *   whether the floor shown has any, reported by the canvas; `floorsBelow`: the plan page, the
+ *   floor in its building, with those below or without; `onEnter`: 3D turned on (the tools go back
+ *   to Select)
  */
 export function useView3d({
   controllerRef,
@@ -33,6 +38,7 @@ export function useView3d({
   hasRooms,
   buildingPlanMeta,
   section,
+  floorsBelow = null,
   onEnter = () => {},
 }) {
   const derived = useMemo(
@@ -54,21 +60,22 @@ export function useView3d({
       setView(null);
       return undefined;
     }
-    return controller.subscribe(() => setView(controller.view3d({ roomId, element })));
-  }, [on, roomId, element?.collection, element?.id]);
+    return controller.subscribe(() => setView(controller.view3d({ roomId, element, floorsBelow })));
+  }, [on, roomId, element?.collection, element?.id, floorsBelow]);
 
-  // The view fitted, at its opening angle, until the camera is moved; another floor's fits again.
+  // The view fitted, at its opening angle, until the camera is moved; then it stays: in the
+  // building over all its floors (another tab only shows another of them), else on that floor.
   const [moved, setMoved] = useState(null);
   const [box, setBox] = useState(null);
   const shown = on ? view : null;
   const camera = useMemo(() => {
     if (!shown || !box) return null;
-    if (moved?.floorId === shown.floorId) return moved.camera;
+    if (moved && moved.place === placeOf(shown)) return moved.camera;
     return fit(shown.bounds, box.width / box.height, shown.start);
   }, [shown, box, moved]);
   // Moves can come faster than React draws: each starts from the one before it.
   const latest = useRef(null);
-  latest.current = shown && camera ? { floorId: shown.floorId, camera } : null;
+  latest.current = shown && camera ? { place: placeOf(shown), camera } : null;
   const move = useCallback((change) => {
     if (!latest.current) return;
     latest.current = { ...latest.current, camera: change(latest.current.camera) };

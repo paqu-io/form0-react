@@ -4,6 +4,7 @@ import { planText } from './plan-text.js';
 import { planShortcut } from './plan-shortcuts.js';
 import { DEFAULT_PLAN_LAYERS } from './plan-layers.jsx';
 import { PlanShowMenu } from './plan-show-menu.jsx';
+import { planShowItems } from './plan-show-items.js';
 import * as styles from './floor-tabs.css.js';
 
 /**
@@ -24,8 +25,10 @@ import * as styles from './floor-tabs.css.js';
  *   inEntry?: boolean,
  *   viewSwitch?: React.ReactNode,
  *   showHint?: string | null,
+ *   in3d?: boolean,
  * }} props `inEntry`: a room's or an element's entry (its room's lengths show); `viewSwitch`:
- *   Plan | Front (A2), first at the end; `showHint`: Show doesn't apply (Front), why
+ *   Plan | Front (A2), first at the end; `showHint`: Show doesn't apply (Front), why;
+ *   `in3d`: the canvas shows 3D
  */
 export function FloorTabs({
   tabs,
@@ -39,47 +42,10 @@ export function FloorTabs({
   inEntry = false,
   viewSwitch = null,
   showHint = null,
+  in3d = false,
 }) {
   const belowShown = Boolean(below) && layers.floorBelow !== false;
-  // The Show menu's layers (step 2, S2); one this floor doesn't have is listed disabled.
-  const layerItems = onLayer
-    ? [
-        {
-          key: 'lengths',
-          label: planText('plan.show.lengths'),
-          hint: planText(inEntry ? 'plan.show.lengthsHintEntry' : 'plan.show.lengthsHint'),
-          on: layers.lengths !== false,
-        },
-        {
-          key: 'plaster',
-          label: planText('plan.show.plaster'),
-          hint: planText('plan.show.plasterHint'),
-          on: layers.plaster !== false,
-        },
-        {
-          key: 'floorBelow',
-          label: planText('plan.show.floorBelow'),
-          hint: below
-            ? planText('plan.show.floorBelowHint', { floor: below })
-            : planText('plan.show.floorBelowNone'),
-          on: layers.floorBelow !== false,
-          disabled: !below,
-        },
-        {
-          key: 'beams',
-          label: planText('plan.show.beams'),
-          hint: planText('plan.show.beamsHint'),
-          on: layers.beams !== false,
-        },
-        {
-          key: 'bands',
-          label: planText('plan.show.bands'),
-          hint: planText('plan.show.bandsHint'),
-          on: layers.bands === true,
-          offByDefault: true,
-        },
-      ]
-    : [];
+  const layerItems = onLayer ? planShowItems({ layers, below, inEntry, in3d }) : [];
   const show = layerItems.length > 0;
   return (
     <div className={styles.row}>
@@ -116,7 +82,14 @@ export function FloorTabs({
         <div className={styles.end}>
           {viewSwitch}
           {issues}
-          {show && <PlanShowMenu items={layerItems} onToggle={onLayer} disabledHint={showHint} />}
+          {show && (
+            <PlanShowMenu
+              items={layerItems}
+              onToggle={onLayer}
+              disabledHint={showHint}
+              title={planText(in3d ? 'plan.show.title3d' : 'plan.show.title')}
+            />
+          )}
           {history && (
             <div className={styles.history}>
               <button

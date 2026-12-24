@@ -72,7 +72,7 @@ export function PlanStage({
   const line = solid
     ? {
         hintKey: touch() ? 'plan.status.view3dTouch' : 'plan.status.view3d',
-        note: view3dNote(solid.notDrawn),
+        note: view3dNote(solid),
       }
     : {
         // Front edits nothing: its own hint over the plan tool's (a room's entry steps, A3).

@@ -52,11 +52,27 @@ it('a faded wall: its lines hold longest, then its top, then its faces', () => {
 });
 
 it('what has no height is said once, by name up to three', () => {
-  const things = (...names) => names.map((name) => ({ name }));
-  expect(view3dNote([])).toBeNull();
+  const things = (...names) => ({ floorId: 'f1', notDrawn: names.map((name) => ({ name })) });
+  expect(view3dNote(things())).toBeNull();
   expect(view3dNote(things('D1'))).toBe("D1 isn't drawn until its height is known");
   expect(view3dNote(things('D1', 'W2'))).toBe("D1, W2 aren't drawn until their heights are known");
   expect(view3dNote(things('a', 'b', 'c', 'd'))).toBe(
     "4 doors, windows or beams aren't drawn until their heights are known"
+  );
+});
+
+it('floors without a story elevation: named, or the one shown for all', () => {
+  const note = (noLevel, notDrawn = []) => view3dNote({ floorId: 'f1', notDrawn, noLevel });
+  const [own, attic] = [
+    { id: 'f1', name: 'Upper floor 1' },
+    { id: 'f2', name: 'Attic' },
+  ];
+  expect(note([attic])).toBe("Attic isn't shown until its story elevation is known");
+  expect(note([attic, { id: 'f3', name: 'Roof' }])).toBe(
+    "Attic, Roof aren't shown until their story elevations are known"
+  );
+  expect(note([own])).toBe('Floors below show once this floor has its story elevation');
+  expect(note([attic], [{ name: 'D1' }])).toBe(
+    "D1 isn't drawn until its height is known · Attic isn't shown until its story elevation is known"
   );
 });

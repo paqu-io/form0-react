@@ -20,10 +20,11 @@ import * as styles from './plan-show-menu.css.js';
  *   }>,
  *   onToggle: (key: string, on: boolean) => void,
  *   disabledHint?: string | null,
+ *   title: string,
  * }} props `disabledHint`: the menu doesn't apply here (Front, A2): the button disabled, this
  *   its tooltip
  */
-export function PlanShowMenu({ items, onToggle, disabledHint = null }) {
+export function PlanShowMenu({ items, onToggle, disabledHint = null, title }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const id = useId();
@@ -51,7 +52,6 @@ export function PlanShowMenu({ items, onToggle, disabledHint = null }) {
   if (!items.length) return null;
   const someOff = items.some((item) => !item.on && !item.disabled && !item.offByDefault);
   const usable = !disabledHint && items.some((item) => !item.disabled);
-  const title = planText('plan.show.title');
   return (
     <div
       ref={rootRef}

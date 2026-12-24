@@ -67,7 +67,7 @@ it('the plan page: the floor in 3D, turned, moved and zoomed, then the plan as i
   expect(gl.contexts[0].drawn).toBeGreaterThan(5);
   expect(view.status()).toMatch(/Drag to turn · Shift-drag pans · the wheel zooms/);
   // Nothing is edited here: Show and the tools wait.
-  const showMenu = page.getByRole('button', { name: /^Show on the plan/ });
+  const showMenu = page.getByRole('button', { name: /^Show in 3D/ });
   expect(showMenu.disabled).toBe(true);
   expect(showMenu.parentElement.dataset.tooltip).toBe('3D always shows bands and beams');
 
@@ -100,7 +100,7 @@ it('the plan page: the floor in 3D, turned, moved and zoomed, then the plan as i
   fireEvent.click(view.button('Plan'));
   await waitFor(() => expect(page.queryByRole('img', { name: '3D view' })).toBeNull());
   expect(view.level()).toBe(planLevel);
-  expect(showMenu.disabled).toBe(false);
+  expect(page.getByRole('button', { name: /^Show on the plan/ }).disabled).toBe(false);
   // The dialog keeps its camera; a new context, the last one given back.
   fireEvent.click(view.button('3D'));
   await view.ready();

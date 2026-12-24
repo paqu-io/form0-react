@@ -40,6 +40,11 @@ const TEXT = {
   'plan.view3d.notDrawnSome': "{names} aren't drawn until their heights are known",
   'plan.view3d.notDrawnMany':
     "{count} doors, windows or beams aren't drawn until their heights are known",
+  // Floors that can't be placed in the building.
+  'plan.view3d.noLevel': "{name} isn't shown until its story elevation is known",
+  'plan.view3d.noLevelSome': "{names} aren't shown until their story elevations are known",
+  'plan.view3d.noLevelMany': "{count} floors aren't shown until their story elevations are known",
+  'plan.view3d.noLevelOwn': 'Floors below show once this floor has its story elevation',
   // The mini-map in Front (2026-11-26).
   'plan.front.map': 'Where {wall} is seen from',
   // A canvas that edits nothing, said first in its status line (2026-11-26): an element's entry,
@@ -59,6 +64,7 @@ const TEXT = {
   // "Show" in the floor row (step 2): the plan's read-only layers.
   'plan.show.button': 'Show',
   'plan.show.title': 'Show on the plan',
+  'plan.show.title3d': 'Show in 3D',
   'plan.show.someOff': 'some hidden',
   'plan.show.lengths': 'Lengths',
   'plan.show.lengthsHint': 'Of the selected room, to the bare wall face',
@@ -75,6 +81,11 @@ const TEXT = {
   'plan.show.bandsHint': "Every wall's ring beam, lintel and sill bands",
   'plan.show.front': 'Front always shows bands, beams and lengths',
   'plan.show.threeD': '3D always shows bands and beams',
+  // In 3D on the plan page the floors below are the one choice (3D-6, 2026-12-24).
+  'plan.show.floorsBelow': 'Floors below',
+  'plan.show.floorsBelowHint': '{floor} and any under it',
+  'plan.show.always3d': 'Always shown in 3D',
+  'plan.show.never3d': 'Not shown in 3D',
   // A selected wall beam or band's name and height (D1c): "Lintel band · 2.45 m from floor".
   'plan.beam.height': '{name} · {height} from floor',
   // With the selected wall's name (step 2, S6): its face's plaster and the face across.
