@@ -23,7 +23,7 @@ rule, `building-plan-system-fields.md`).
 | 6 | A drag's leftover (caps) | M–L | In progress: agreed 2026-12-21 in units A to D (harness `leftover/`); unit A (the stub, names, corners) done, core `2119420`; unit B (the false question, a step that stays) done, core `ebe4e59`; a wall with a Split that never rejoined: done, core `df7c668`; names after a drag: done, core `cc4dfc7`; unit A's regression (the shared wall's side 0.5 m or more into its room and back left 0.2 m, or another name): done, core `668b69e`; unit C (a click on a covered stretch picks its wall; web and CLI) done, web `8ad77c1`, CLI `32e2d5c`; plaster on slanted walls and covered stretches done, core `d5bc2c0`; unit D (a wall dragged back past its start ends as if dragged there) with W3 sliding along the slanted wall: done, core `1357060`; W3's step in line with the next room's wall, done, core `e573e0a`; a short step dragged outwards, done, core `03d4b89`; the pull to the corner where a step closes, done, core `ccce075`; the slanted shared wall dragged past W3, done, core `3c06803`; the short wall W9 that appeared with W3 on that corner, done, core `9bad51d`; a widened shared wall dragged back (N3, option B; with it, rooms parted and joined in several drags): done, core `6391e8c`; next the slanted drags that still don't come back with the corner drags: unit 1 (drags of the same wall or corner in a row are one) done, core `3d6424e`; the pull back to a drag's start done, core `325d4df`; unit 2, the four pieces one drag leaves, done, core `9a98c1b`; next four notes from its hand test (2026-12-24, reproduced, to survey and decide: `building-plan-ui.md`, "Four notes from unit 2's hand test") |
 | 7 | The small web items | S each | Listed |
 | 8 | A3 (grid rounding): discuss, or stay held | S | Held since 2026-12-07 |
-| 9 | 3D view (Plan, Front, 3D) | L | Approach agreed (2026-12-13); what it waited for is done; to run in a chat of its own beside chunk 6 (the user, 2026-12-24), 3D-0 (alignment, mockup) next; before or after the release still open |
+| 9 | 3D view (Plan, Front, 3D) | L | Approach agreed (2026-12-13); what it waited for is done; in a chat of its own beside chunk 6 (the user, 2026-12-24), probably in the release. 3D-1 to 3D-4 done 2026-12-24 on the local branches `feat/building-plan-3d`: core `d2f04a4`, web `f8e822c` (`building-plan-3d.md`); next a trial of several storeys (3D-6), then the merge back; mobile's (3D-5) with chunk 11; not in the CLI preview, as Front |
 | 10 | The release | M | After 1 to 8 (and 9, if before mobile); form0-exporter-ifc is published once the geometry engine work is done (the user, 2026-12-17) |
 | 11 | Step 5, mobile | XL | After the release |
 | 12 | The localization phase | M | The still-English list is in `localization.md` |
@@ -208,8 +208,9 @@ the user).
 Agreed (`building-plan-ui.md`, "3D view: approach and units"): view only, a room and a floor,
 from core's live geometry, Three.js on the web loaded on first use, triangles made in core so
 mobile draws the same. Units 3D-0 (alignment with a mockup) to 3D-5 (mobile). Door swing and the
-diagonals, which it waited for, are done; before or after step 5 to decide. In a chat of its own
-from 2026-12-24, logged in `building-plan-3d.md` (started there).
+diagonals, which it waited for, are done; probably in the release before step 5. In a chat of its
+own from 2026-12-24, logged in `building-plan-3d.md`. 3D-5 is done with all of mobile (chunk 11);
+the CLI preview shows no 3D, as it shows no Front (the user, 2026-12-24).
 
 ## 10. The release
 
@@ -223,6 +224,12 @@ Everything web-only since the bands, on mobile: the bands' drawing, Front, the c
 "View only", the header path, typed lengths (step 4), Shift moves, select-then-add (3b), the
 canvas's message stepping, the plan's problems with the floor's Save held, door swing and
 diagonals once done; "+ Add" settled (open question 4).
+
+In a chat of its own for all of mobile (the user, 2026-12-24), which also takes:
+- **3D on mobile** (3D-5): core gives the solids, camera and names already (`building-plan-3d.md`); left are the
+  renderer to choose, the gestures and the colours.
+- **The web canvas at a phone's width**: the status line is squeezed into a narrow column over the plan, Front and 3D
+  (`plan-status.css.js`, `maxWidth: calc(100% - 220px)`); a name near the 3D view's edge is cut off.
 
 ## 13. The full docs review
 
