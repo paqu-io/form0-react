@@ -7186,6 +7186,57 @@ fraction of a millimetre, a leftover strip can't be put back into the wall it ca
    its line. The page causes it: the pull holds the corner level with where it was, even when the hand follows the slant (`corner-pull.mjs`). Proposal: a corner is also pulled along its own slanted wall's line, and that pull goes
    before the level one while the hand follows the slant; moved level on purpose, the step is right.
 
+**Note 2, surveyed (2026-12-24, on core `9a98c1b`; harness `leftover/note2/`; prototype `proto.patch`, nothing built, to decide).** In one sentence: after a room's corner is dragged a few centimetres so that a wall shared part-way
+slants a little, the floor refuses almost every later edit, or loses its shared wall without saying so.
+
+What a person sees (square plan, Room 2's top-right corner down 0.1, Save): W1's material, W7 out 0.1, W4 out 0.1 and the Bedroom's bottom-left corner down are all refused ("The wall would run into Bedroom (room 2)"); that corner up
+0.1 goes through and W3.1 is no longer shared. It happens from about 0.02 to 0.19 m (0.1 to 2.2 degrees), with the Bedroom's bottom-left corner dragged up too. Four causes:
+
+1. *The slant is read as straight* (`room-lines.js`). At a bend where the shared wall ends, the first drag leaves two vertices 2 mm apart ((3.002, 3) and (3.004, 3.00004)). `roomLines` compares each vertex with its two neighbours only, so
+   each passes, and the Bedroom's bottom side is read as one line from (5, 3.04) to (0, 3), 24 mm off. The contact goes; every edit writes the floor from that reading. Fix: a run is straight when all of it lies on the line between
+   its ends, else it ends at the vertex farthest off.
+2. *The bend stays when the wall beside it turns* (the note itself, `corner-commands.js`). The turned W3 passes over Room 2's corner by 0.03 mm (down 0.02) to 23 mm (down 1.5). Fix: the bend slides along the shared wall's line to
+   where W3 passes that corner (1 to 50 mm); Room 2 and the shared wall don't change, and back is exact, after a Save too. Drags the other way as today.
+3. *G4's rule misses a downward slant* (`contact-bends.js`): there a strip a few mm long lies between the shared wall's end and the bend. W3 down 0.02 is refused, and W3.1 up 0.02 slides the bend 0.5 m along W3 (first drag 0.2 or
+   more). No plan of ours has this slant (c1 is its mirror). Fix: the strip counts as the wall's end.
+4. *A strip of 0.15 to 0.3 mm belongs to no wall* (`pieces.js`): the corner moved by 8 to 15 mm is refused, and the page shows the code `uncovered_edge`. Fix: covered means its middle lies inside the shared wall.
+
+Measured (`pairs.mjs`: a corner drag of 0.1, saved, then every corner and wall by 0.1): refused for clearance 160 to 56 of 2,548 (square), 345 to 279 of 4,386 (c0), 217 to 113 of 2,821 (c1); first drags that leave a stuck floor 5 to 0.
+The 800-floor corpus reads the same, core's 364 derived-geometry tests pass. Driven on the page (`web-note2.mjs`, `web-head-stuck.log`): the same refusals; W3 up 0.3 goes through but not level (2.700 at one end, 2.724 at the other).
+
+Left by the prototype on the square plan, of what a person drags: four refusals for an overlap of 0.002 to 0.04 mm (the check allows 0.001 mm, the grid's own tolerance is 0.15 mm), and Room 2's W8 pushed left (or the Bedroom's W2
+right) 0.1 after the slant, for 2 mm: Room 2's corner slides along the slant past the bend, cause 2 again for a wall's drag.
+
+Proposed: causes 1, 3 and 4 in one commit (1 alone would refuse W3 up, which goes through today), cause 2 in a second, one hand test for both; the clearance check allows the grid's 0.15 mm. To decide: that, and whether W8 comes along.
+
+**Built, hand-tested and committed (2026-12-24: core `e798ff6` causes 1, 3, 4 and the two finds, `8389603` cause 2; all four causes and the 0.15 mm allowance agreed the same day). Next, in this order (the user): W8 pushed left, the corner at
+the shared wall's other end, then notes 3, 4 and 1.** Tests: `building-plan-derived-small-slant.test.js` (causes 1, 3, 4, the allowance and the two finds below)
+and `building-plan-derived-corner-bend.test.js` (cause 2), failing before each part; the test plan c2 is c1's mirror, the downward slant no plan had.
+
+- Cause 2 is a simpler rule than the prototype's: the bend stands where the two walls' bands meet at the other room's corner (`corner-bends.js`), whichever way the wall turns, so its place depends on the shape alone and a drag back returns.
+  The prototype handled one side only: with Room 2's corner *raised* 0.1 to 0.6 and the Bedroom's bottom-left corner dragged down through straight, both HEAD and the prototype refused. Out and back with a Save between, 16 cases of ten
+  distances (`swing.mjs`): 160 of 160 return exactly.
+- Found while building, cause 3 again: W3.1 beside a downward slant, pushed down by its own thickness or more, "would make the room's walls cross". The shared wall's end didn't follow the other room's corner (`face-plans.js`).
+- Found while building, on HEAD's plain square plan too: after a Save, a shared wall dragged back a few hundredths of a millimetre off was refused with "Captured faces and accepted wall thickness disagree." The drag lands on a corner less
+  than 0.15 mm away, but the wall got the thickness of the distance asked for (`face-commands.js`). `hair.mjs`: left only at exactly 0.15 mm.
+
+- Found by the pair sweep, a loss of cause 1's fix: on c1, once Room 2's joint (its top side, where the shared wall ends) had been dragged by hand, W8 couldn't be pushed in. The drag leaves 12 mm of the side, read as a step to the shared
+  wall's end; a scrap almost in line with that wall is no step (`stepToBend`). HEAD refused some of these drags too.
+
+Checks (`note2/checks/`): core 1,395 plan tests and its 37 other scripts, format, lint; web 762, CLI 386, mobile 205; the 14 sweeps and the 800-floor corpus the same as HEAD's. Pairs, refused for clearance (HEAD to built): square 160 to 48 of
+2,548, c0 349 to 278 of 4,386, c1 218 to 99 of 2,821, a downward slant of 0.6 411 to 303; the shared wall lost: 10 to 0, 0, 20 to 2, 3 to 1. Went through on HEAD and refused now: six on c0 (HEAD dropped W3.1) and two on c1 (HEAD left a 10 cm
+spike, or cut W3 from 2.99 to 1.56 m). Single drags (`pieces/single/note2-*`): square the same; on c1 the Bedroom's bottom-left corner now moves the bend by 2 to 20 mm (0.05 to 0.6 m) where it stayed. On the page: `web-hand1.log` to
+`web-hand4.log`, 14 steps, none refused.
+
+*After W8 (decided 2026-12-24), older than this unit:* **the corner at a slanted shared wall's other end** (`other-end.mjs`). Square plan, the Bedroom's bottom-left corner down 0.1, Save, then its bottom-right corner up or down 0.1 to 0.6: refused, "would
+make the room's walls cross" or "run into". HEAD refuses about a third of such pairs at any slant; after a slant of 0.1 it went through by dropping W3.1, now it says no. That corner turns the shared wall itself, about a bend it already has.
+
+Not in this unit, on HEAD as well: W3 given another thickness beside an upward slant (0.21 to 0.3 m), then turned to nearly straight, is refused (`invalid_binding`, `binding_thickness_mismatch`; `thick-one-step.mjs`); and a thinner W3 (0.1
+or 0.15 m) can't be typed beside a downward slant of 0.3 or 0.6, since typing a thickness doesn't move the bend (`thick-set.mjs`).
+
+*Proposed 2026-12-24, not decided:* a sweep over many plans (mirrored, rotated, three rooms, a corridor, unequal thicknesses) that flags what is wrong in itself: an ordinary drag refused, a shared wall lost, a drag back that doesn't return.
+The sweeps so far use one two-room layout and mostly compare a change with HEAD, so the downward slant was missed until note 2.
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the
