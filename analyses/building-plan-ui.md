@@ -7319,6 +7319,35 @@ holds with `wallId` too. To decide: core refuses an address it doesn't know, whi
 
 *Proposed order:* 1 (with the two tests put right), 3, 2, then 4 with 5, since their refusals are on the same plans, then 6; 7 is note 4.
 
+**Numbers 1, 2, 3 and the step of 5, surveyed (2026-12-25, on core `a3dd23d`; harness `leftover/wider-fixes/`; prototype `proto-2.patch`, nothing built, to decide).** In one sentence: with outside walls thicker than inside ones the shared wall can
+be slanted, a wall with its own thickness no longer leaves the floor stuck, the corridor's door stays, and an own wall dragged out makes the same step at both ends.
+
+- *1, the cause:* a wall ends square. Beside a slant the extra depth of a thicker own wall goes a few millimetres into the other room at its corner, and the edit was refused. *The fix, two parts:* that end is trimmed along the other room's side, only
+  where it would go in (`thick-ends.js`, new, used by `footprints.js`; the saved plans tried, 5 thicknesses by 5 slants, are drawn as before); and a leftover strip beside the shared wall is judged at that wall's thickness, not the outside walls'
+  (`stripWidth`, `caps.js`). Tried and dropped: giving the strip to the shared wall (`proto-strips.patch`, `clear-ends.js`), which refused 5 to 12 of about 60 later drags.
+- *2, the cause:* both rooms' walls claimed the stretch, and which one won hung on which room's id sorts first; where W5 won, its 0.15 didn't fit the 0.2 between the rooms. *The fix:* a wall whose thickness doesn't fit gives way, the shared wall runs
+  on and W5 keeps 0.15 on the rest (`lengthened-rows.js`). In every order and layout (`claim.mjs`). *A consequence:* W2 out 0.3, Save, back: the 0.3 m stay as W3.2, 0.2 thick, since W5 has a thickness of its own; without a Save it returns exactly.
+- *3, the cause:* the end of a shared wall skipped the place it stood on when it looked for one to stay at, and took the other shared wall's end, a wall's width away; the door is measured from there. *The fix:* an end with shared walls on one side only
+  stays (`corner-stations.js`). A wider rule broke three tests (a corner moved by millimetres was asked about).
+- *5, the step only, the cause:* a corner's material belongs to the wall that comes first clockwise, so in the mirror the step didn't see the other room's corner. *The fix:* that corner counts as the other room's whichever wall it is drawn with
+  (`material.js`, `jog-retreat.js`). Same step both ways round in the four cases of `step-side.mjs`.
+- *The address:* core refuses `set_property`, `set_defaults` and `set_provider` with a `subject` (`invalid_subject`, `property-edits.js`) in place of setting the whole floor. No host sends one.
+
+*Numbers, single drags (`run-3/`, `compare.mjs`, `regress.mjs`):* slants refused outright 18, now 0. Refused, corners, walls and joints: `own` 63 of 536, now 46 of 792; `thin` 59 of 260, now 71 of 772 (the added ones are on slants that couldn't be made); equal walls 44 of 792, the
+same. The mirror: another outline 67, now 3; refused one way only 63, now 37. No drag that went is refused now, 74 refused ones go, and on the plans with equal or thicker shared walls no flag is new or larger. W3's and W3.1's own thickness (`thickness/tests.mjs`): 17 of 45
+fail, now 2.
+
+*Numbers, pairs of drags with a Save between (`run-2/pairs`, `run-2b/pairs`):* refused 680 of 36,760, now 401 of 37,966: `own` 188 to 53, `thin` 183 to 77, `stagger` 110 to 84, the others the same or a few less. 60 are refused only now, none of which went before (`pairs-check.mjs`):
+the first drag was refused then, or the second already was, or the step stands on the other side. The first run did find four on `ell` that went before: a wall no longer than the corner is thick (0.2 m) stepped back until nothing was left; there the step stays at its end now.
+
+*Existing floors:* the 800 of the corpus re-derived and written back, all the same.
+
+*Tests on the prototype:* 1469 plan tests, 3 to settle. "W3 of another thickness … clears the corner too" measures W3's square end, which is now trimmed: its measure has to change for a W3 thicker than the shared wall. "A thickness typed after the slant" keeps two of its cases
+refused (W3.1 typed 0.1, half W5's 0.2, beside a downward slant, Room 2's corner pulled 0.1 or 0.3 towards the Bedroom: "walls cross", as before). The third asks for the address refusal to be translated or listed as English only.
+
+*Left as it is:* on `usual`'s c0, W3.2 and W8 stand back to back: 7 of 66 drags refused, the ones measured 1 to 10 cm of real overlap. A 12 mm edge that is a whole side of a room becomes a wall of its own (W9), which refuses the shared wall's bend on c1; it belongs with 4 and 6.
+The mirror's strip that is a wall in one layout and part of the next wall in the other (106 slanted drags). *4 and 6* have other causes, several of them, and are proposed as the next unit.
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the
