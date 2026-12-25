@@ -17,6 +17,13 @@ probes and the mockup are in the harness (`form0-building-plan-20261102/mobile/`
   package, not a copy.
 - **The drawing and hit tests may leave the old canvas file** (`legacy/building-plan-canvas.js`) for that entry,
   with no change on the web. The move goes in the release; mobile's new canvas comes after it.
+- **Others should be able to build frontends on the shared code**, so the object that holds the plan's state is
+  tidied and its names become stable.
+- **Core gets the whole plan view:** drawing, zoom, finding what is under the pointer, tools, selection and drags. A
+  frontend writes its buttons and panels and passes the presses on. Not chosen: drawing only (each frontend would write
+  its own drags, over 1,100 lines on the web), and a rewrite (the most risk before the release).
+- Only a small set of names is stable, with one `selection` in place of today's seven fields; the helpers stay
+  internal. **The names ship as "preview" and are promised once mobile runs on them.**
 
 ## The shared move
 
@@ -25,9 +32,10 @@ Branches `feat/building-plan-shared-canvas` of form0-core and form0-react, in wo
 
 | Unit | What moves | Status |
 |---|---|---|
-| 1 | `draw/` and the length, pick, snap and placement modules: 42 files | Built, to try by hand |
-| 2 | Texts and what only reads them, question mode, typed lengths and flips (their browser events become calls to the host) | To plan |
-| 3 | The old canvas's drawing, view (zoom, pan, fit) and hit tests | To agree: its shape in core |
+| 1 | `draw/` and the length, pick, snap and placement modules: 42 files | Done: tried by the user, merged 2026-12-25 (core `a714fe3`, web `7185745`) |
+| 2 | First, every kind of drag on the web recorded, to compare with. Then the texts and what only reads them, question mode, typed lengths and flips (their browser events become calls to the host) | Next |
+| 3 | The old canvas's drawing, view (zoom, pan, fit), hit tests, tools and drags, as they are, in small files, by a script that can run again on the file's latest version | After 2 |
+| 4 | The small set of names; the web uses it. Then an example page in plain JavaScript that edits a plan with those names only | After 3 |
 
 What stays in form0-react: React, styles, cursors, keyboard, tooltips, mouse handling, reading CSS colours
 (`resolve-plan-theme.js`).
@@ -37,11 +45,27 @@ What stays in form0-react: React, styles, cursors, keyboard, tooltips, mouse han
 - Moved as they were; only imports changed, plus five checks for functions an older core lacked, which can't fail
   inside core.
 - The files' history before the move is in form0-react (`git log -- src/building-plan/draw/`).
-- `form0-core/building-plan/canvas` is for form0's own packages: its names may change in any version.
+- `form0-core/building-plan/canvas` says it is for form0's own packages and its names may change. True until unit 4
+  settles which names are stable.
 - The web's tests of these modules stay in form0-react for now, unchanged but for their imports, so they check the
   move. They go to core once unit 3 is done.
 - Checked: 184 states of the survey template's flat, drawn by the web's canvas into a recorder, are the same byte
   for byte before and after (harness `mobile/move/`).
+
+### Unit 3, surveyed (2026-12-25)
+
+The old canvas's class has 159 methods, 4,909 lines (harness `mobile/move/dom-use.mjs`):
+
+| | Methods | Lines |
+|---|---|---|
+| Nothing of the browser: drawing, hit tests, snapping, view, release of a drag | 133 | 3,177 |
+| Only a key held (Alt, Shift) | 6 | 102 |
+| The browser: 893 lines of them the press and the drag, which need only the pointer's position, button and keys | 20 | 1,630 |
+
+- The press and the drag call the typed lengths, Split's mark and drawing by typing (`length-typing.js`,
+  `split-typing.js`, `draw-typing.js`): if they move, those move first (unit 2).
+- 27 of the web's test files reach into the class (`Object.create(BuildingPlanCanvas.prototype)`): kept working, they
+  check the move.
 
 A release needs form0-react's `form0-core` range raised to the version with this entry (0.12), as the other plan
 work already does.
