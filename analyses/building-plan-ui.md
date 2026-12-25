@@ -7233,6 +7233,7 @@ make the room's walls cross" or "run into". HEAD refuses about a third of such p
 
 Not in this unit, on HEAD as well: W3 given another thickness beside an upward slant (0.21 to 0.3 m), then turned to nearly straight, is refused (`invalid_binding`, `binding_thickness_mismatch`; `thick-one-step.mjs`); and a thinner W3 (0.1
 or 0.15 m) can't be typed beside a downward slant of 0.3 or 0.6, since typing a thickness doesn't move the bend (`thick-set.mjs`).
+*Corrected 2026-12-24 (the wider check):* both were measured with the whole floor's thickness, not W3's: the probes address the wall in a way core ignores. For W3 alone it is the other way round, see family 1 of "The wider check, run".
 
 *Proposed 2026-12-24, not decided:* a sweep over many plans (mirrored, rotated, three rooms, a corridor, unequal thicknesses) that flags what is wrong in itself: an ordinary drag refused, a shared wall lost, a drag back that doesn't return.
 The sweeps so far use one two-room layout and mostly compare a change with HEAD, so the downward slant was missed until note 2.
@@ -7288,6 +7289,35 @@ so they are 0.124 m apart at x 5 and W5.1 is the step between them. Released whe
 **The wider check, decided 2026-12-24 (the user): next, before notes 3, 4 and 1.** The sweeps use one two-room layout. The new one: that layout mirrored and rotated, three rooms in a row, three meeting at a corner, a corridor, unequal
 thicknesses, an L-shaped room, each square and slanted. It flags what is wrong in itself: an ordinary drag refused, a shared wall lost, a drag back that doesn't return, a corner nobody touched that moves, a wall end far from where it was. No
 product code; the result is a sorted list, and nothing is fixed until the user picks.
+
+**The wider check, run (2026-12-24, on core `a3dd23d`; harness `leftover/wider/`; nothing built, the user picks).** In one sentence: on plans with equal thicknesses and two rooms the drags hold up well; what goes wrong comes with outside walls
+thicker than inside ones, with three rooms meeting at a corner, after a Save, and in a mirrored plan.
+
+Nine plans, square and slanted: 8,200 single drags of 0.1 and 0.3, each back, back after a Save, mirrored and turned a quarter; then 36,760 pairs (a drag, a Save, every drag of 0.1) on eight square plans. The counts leave out joints (the points where a
+shared wall ends) and points the canvas gives no handle; `families.mjs` prints them. Families overlap. Causes aren't surveyed yet.
+
+*What is fine:* dragged back in the same entry, every single drag returns. No corner nobody touched moved, no wall end went far away, no shared wall was lost except by drawing the rooms 0.7 m apart, where they part. A quarter turn never changes a
+wall or corner. Three rooms in a row: nothing refused, in single drags or pairs.
+
+1. **Outside walls thicker than the shared wall: the shared wall can't be slanted.** Outside 0.25, inside 0.2 is enough: of 40 drags that would slant it (0.02 to 0.6 m), 30 are refused ("The wall would run into Bedroom"); with equal walls or a thicker
+   shared one, none (`thickness/slants.mjs`). On the page: outside 0.3, inside 0.2, Room 2's top-right corner up or down 0.3. 69 single drags on `thin` and `own`. The same for one wall: W3 alone can't be typed 0.25 or more beside a downward slant,
+   and beside an upward one the Bedroom's bottom-left corner is then refused. Two core tests should have caught it, but thicken the whole floor: with W3's or W3.1's own thickness 17 of their 45 cases fail (`thickness/tests.mjs`).
+2. **A floor stuck after an ordinary drag.** Square plan, W5 (Room 2's own top wall) 0.15 of its own: the Bedroom's right wall W2 out, Save, and 54 of 66 drags and every typed value on any wall are refused ("Wall W5 of Bedroom (room 2) has its own
+   thickness (150 mm), but the wall it joins is 200 mm"), until W5 is typed 0.2 or reset, or the new wall W9 is typed 0.15. The drag that makes it says nothing. On the page.
+3. **A door jumps.** Corridor, square: its top-left corner 0.1 or 0.3 left or right, and the door to the top-right room, 6.6 m away, moves 0.2 m; after a Save, back, 0.2 m more in the same direction. On the page. Smaller elsewhere: after out, Save, back,
+   a door on a wall that turned is off by 20 mm or more in 160 single drags, by less in 785 (half of them under 1 mm).
+4. **Three rooms meeting at a corner.** Square: the bottom-left room's top-right corner up 0.3, Save, back: refused ("would make the room's walls cross"); the next room's corner up 0.1, Save, back too; the corridor plan the same. On the page. With one of the
+   walls slanted, the corner there and the wall between the bottom rooms are often refused at once (31 single drags). After a Save, over all plans: 99 refused on the way back, 60 with another outline by 10 mm or more.
+5. **A mirrored plan behaves differently.** An own wall dragged out by up to its thickness makes its step beside the other room's wall at one end (x 2.8) and in line with its room face at the other (x 3): in the mirror, and on one plan at its two ends. On the
+   page with Alt held; without, the pull holds the wall. 67 single drags with another outline, 63 that go one way and are refused the other (29 with three rooms at a corner: a slanted shared wall can't be pulled in at all in the mirror; on the page).
+6. **A joint can't be put back after a Save.** Square: the point where W3.1 starts, down 0.3, Save, back: refused ("The wall would run into Bedroom"). On the page. 114 refused, 62 with another outline by 10 mm or more.
+7. **Small walls beside a slant** (note 4, on every plan): 161 single drags leave a wall under 5 cm, mostly the corner at the shared wall's end dragged level.
+8. *Smaller:* a joint dragged along its wall is accepted and nothing changes (95); a step's corner dragged exactly onto its other corner is refused, 1 cm short of it goes (decision F).
+
+*Found beside it:* `set_property` with `subject: { type: 'wall', id }` instead of `wallId` or `faceId` is accepted and sets the whole floor's value. Three core tests and the earlier thickness probes do that (list in the harness README). The third, W1's material after a small slant,
+holds with `wallId` too. To decide: core refuses an address it doesn't know, which also matters for plans edited by an AI's commands.
+
+*Proposed order:* 1 (with the two tests put right), 3, 2, then 4 with 5, since their refusals are on the same plans, then 6; 7 is note 4.
 
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
