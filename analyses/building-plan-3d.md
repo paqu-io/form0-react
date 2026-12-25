@@ -171,3 +171,15 @@ floors, turned, Show, off and on, the basement without an elevation.
 The other chat's commits up to core `8389603` and web `34aff48` are merged into the 3D branches (local).
 
 Checks: core 1448 plan tests and 37 other scripts, web 775, CLI 387, React Native 205, all passing.
+
+## Merged back (2026-12-24)
+
+The 3D branches, with the other chat's commits up to core `33db49f` and web `1b8b3de`, are merged into core `experiment/building-plan-model`
+and form0-react `feat/ui-refresh` (local, not pushed). form0-react now needs `three`: `npm install` after updating. Checks on the merged code: core 1461 plan
+tests and 37 other scripts, web 775, CLI 387, React Native 205, all passing; the 800 saved floors as before.
+
+A room pushed wider beside a slanted shared wall (W8, core `33db49f`) makes a bend the saved floors don't have. `bend-3d.mjs` draws 40 of them: none
+throws, every room's walls go once round it. In 22 one wall's outline is off by 1 to 5 cm: mostly its end hidden against the next wall, counted twice over
+slivers 2 mm apart (3 to 5 mm missing at its tip in three); in two, at a slant of 1 m, a strip of 1 to 1.5 cm at the joint. Left as they are.
+
+Still to do: the docs site (Plan, Front, 3D; four languages), and 3D on mobile, in the chat for all mobile work.
