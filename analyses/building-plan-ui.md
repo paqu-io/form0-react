@@ -7394,6 +7394,18 @@ fault put in on purpose, to see it fail. No product code changes.
 - *Checked (harness `geometry-suite/`):* all 8,104 drags the survey recorded end the same, with their ways back (`port-check.mjs`); a second run, on Node 22, 0 changes in 650 s (539 s on Node 24). It fails when it should (`fails.sh`): on the core before the step's fix 69 changes (52 of them the mirrored plan), before the
   corridor's door 24, and with a step put 1 mm off on purpose 109. The quick part fails on all three.
 
+**The geometry test suite, unit 2: pairs (2026-12-25, tried by the user and committed the same day, core `07f3499`).** In one sentence: the suite now also tries a drag, a Save, then every drag from there: 61,068 second drags on 14 plans, 13 minutes more; a whole run is about 21.
+
+- *Built in core (`tests/geometry/`):* `pairs.js`, `pair-changes.js`, `stored-pairs.js`; `parts.js` (which plans each part tries, and how it is read, compared and stored); `expected-files.js` (the files, shared). `run.js`: `--part singles|pairs`, `--plan two-c0` (one slant), `--back`. `PAIR_PLANS`: nine plans as
+  drawn (all but the corridor) and the example's two rooms with five slants. Test: `building-plan-geometry-pairs` (how pairs are compared, on made-up results). `npm test`'s quick part stays the single drags.
+- *When a first drag ends otherwise, nearly every drag after it does too:* those are counted on its line, and only what is refused now is listed. A first drag that is refused stays with the single drags.
+- *Stored:* 12 MB of text (0.75 MB compressed; the survey's 6.7 MB was for eight plans), `refused.txt` 2,064 lines, 1,479 of them pairs: `wall_clearance_conflict` 885, `invalid_room_geometry` 388, `binding_thickness_mismatch` 171, other reasons 35.
+- *`--back`* also drags each second drag back at once and lists what doesn't return; it never fails the run. Not after a Save: about 8,000 pairs don't return then, as a quarter of the single drags don't (stored there), partly by design (a shared wall then moves only its own room).
+- *Checked (harness `geometry-suite/`, `unit2.sh`, `fails2.sh`, `unit2-final.sh`):* the 37,966 pairs the survey recorded end the same (`port-pairs.mjs`); again on Node 22, 0 changes; single drags again, 0. It fails when it should: before the step's fix (c0) 71 changes, before the wall with its own thickness (`own`) 190, 84 of them
+  refused, with a step 1 mm off 120. After `--update` on that fault, 0 changes and only the changed lines rewritten. Core 1,509 plan tests, the other scripts, format, lint, package.
+- *Found in today's engine, not fixed (small):* c1 (Room 2's top-right corner raised 0.6), W5 pushed into Room 2 by 0.1 and saved; the point where the shared wall ends on the right, dragged down 0.1 and back in the same entry: the door ends 9.9 mm off. The same point is refused for 0.02 (`binding_thickness_mismatch`) and 0.05
+  (`uncovered_edge`), and returns for 0.2. `geometry-suite/unit2/two-not-back.mjs`.
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the

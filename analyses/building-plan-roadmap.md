@@ -198,7 +198,7 @@ rule, `building-plan-system-fields.md`).
 **The geometry test suite (agreed as the next unit 2026-12-25; to survey and plan).** Today form0-core has 1483 plan tests, run by `npm test` and in CI. The wider check (ten plans in eight turns, 8,968 single drags and 37,966 pairs), the older sweeps, 560 recorded drags and the
 773 distinct existing floors live only in the local harness, which is not under git, and a change shows only when someone compares two logs. Proposed: a selection inside `npm test`; the whole in `npm run test:geometry` (about 25 minutes today, on one lane), with the drags refused today kept in a
 list, failing on a new refusal or a changed result; the floors cut from 518 MB to the distinct ones (22 MB before compressing). To decide: how large the quick part is, whether the full one also runs in CI, where 22 MB go, and what counts as a changed result.
-**Surveyed and agreed 2026-12-25; unit 1 of 5 (single drags, the quick part, the command) tried by the user and committed (core `af6c1a0`); unit 2, the pairs, next** (`building-plan-ui.md`, "The geometry test suite, surveyed"): quick part 978 drags, about 32 s; the full run about 33 minutes on one lane, with a CI job of its own; the floors are 0.23 MB compressed; five units.
+**Surveyed and agreed 2026-12-25; units 1 (single drags, the quick part, the command; core `af6c1a0`) and 2 (pairs; core `07f3499`) of 5 tried by the user and committed; unit 3 (Splits, walls with different answers, long drags) next** (`building-plan-ui.md`, "The geometry test suite, surveyed"): quick part 978 drags, about 32 s; the full run about 33 minutes on one lane, with a CI job of its own; the floors are 0.23 MB compressed; five units.
 
 ## 7. The small web items (before mobile copies them)
 
