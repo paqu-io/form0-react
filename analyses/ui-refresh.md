@@ -3456,3 +3456,14 @@ into core (`presentation.fieldTag`, `fieldSource`, `fieldNote`); the three rende
 alike (the user, at the hand test: web, mobile and the CLI aligned). Details and checks:
 `building-plan-system-fields.md` (G35). Committed: core `768958f`, web `d832ee1`, mobile
 `172f974`, CLI `960fac6` and the CLI's calculated-value fix `cd85974`, docs `27f9908`.
+
+### Names over every element (2026-12-24, committed)
+
+Found by the user at a hand test: W8.1 selected, its name was hidden behind the door of the shared
+wall beside it. Each name was painted with its own element, so an element drawn later covered it.
+Names now wait and are painted together once rooms, walls, columns, beams, openings and wall beams
+are drawn; lengths, handles, findings and questions still go over them, as before. The same in the
+CLI preview. Web `legacy/building-plan-canvas.js`, CLI `building-plan-canvas.js` (`waitingNames`,
+`paintNames`), a test each (`building-plan-canvas-names`, both failing before). Checks: web 776,
+CLI 388, and W8.1 selected on the page. Committed: web `8a3f992`, CLI `51e0b35`. Mobile shows no
+wall names, but draws room names before columns, beams and doors: for the mobile chat.

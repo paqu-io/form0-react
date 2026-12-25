@@ -7282,7 +7282,7 @@ before, it was mostly refused, or it slid the next room's wall metres away. `der
 *Asked at the hand test: W5.1 in Room 2, intended?* Yes. Room 2's top-right corner down 0.31, Save, the Bedroom's bottom-right corner up, then down: released at y 3.00 (level with W3, where the page pulls it) W3.1 is level and W5 keeps its slant,
 so they are 0.124 m apart at x 5 and W5.1 is the step between them. Released where it started, y 3.124, W3.1 and W5 are one straight line and there is no step.
 
-*Older, found by the survey, not placed yet:* a rise or angle typed on a slanted W3 beside the bend, with the bend kept, is often refused ("length not reached"): 24 of 288, 25 on the core before this unit. Holding the bend there leaves 4 but adds
+*Reminder, to do after the wider check (the user, 2026-12-24); older than this unit, found by its survey:* a rise or angle typed on a slanted W3 beside the bend, with the bend kept, is often refused ("length not reached"): 24 of 288, 25 on the core before this unit. Holding the bend there leaves 4 but adds
 13 other refusals, so it was left out (`typed-w3.mjs`).
 
 **The wider check, decided 2026-12-24 (the user): next, before notes 3, 4 and 1.** The sweeps use one two-room layout. The new one: that layout mirrored and rotated, three rooms in a row, three meeting at a corner, a corridor, unequal
