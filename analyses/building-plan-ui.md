@@ -7237,6 +7237,34 @@ or 0.15 m) can't be typed beside a downward slant of 0.3 or 0.6, since typing a 
 *Proposed 2026-12-24, not decided:* a sweep over many plans (mirrored, rotated, three rooms, a corridor, unequal thicknesses) that flags what is wrong in itself: an ordinary drag refused, a shared wall lost, a drag back that doesn't return.
 The sweeps so far use one two-room layout and mostly compare a change with HEAD, so the downward slant was missed until note 2.
 
+**W8 pushed left beside a slant, surveyed (2026-12-24, on core `8389603`; harness `leftover/w8/`; prototype `proto.patch`, nothing built, to decide).** In one sentence: once the shared wall slants down to the right, Room 2 can't be made
+wider to the left at all; nor the Bedroom to the right, in the mirror.
+
+Square plan, Room 2's top-right corner down 0.02 to 1, then W8 left 0.005 to 2: refused at every distance (`survey.mjs table`). Room 2's top side runs on along the slant, into W3's band (2 mm for 0.1 m after a slant of 0.1). With the
+slant the other way it goes through: the side runs on clear of W3 and the Bedroom doesn't move.
+
+- *A, prototyped (recommended):* Room 2's side turns at the bend and follows W3's outer face. The Bedroom stays as it is, the stretch along W3 is shared (W3.2, with W3's answers, a door on W3 asked about: `after.mjs`, as on the square plan
+  when W3 and W3.1 have different answers; without answers W3.1 grows there, here it can't, being at an angle). Every distance from 0.05 up goes through, the mirror too, and back returns (one stray point 6 mm from the bend to clear).
+- *B, not tried:* the slanted wall gets longer and takes W3's end along. No new wall, but W3 tilts, which nobody touched: 2 cm for 1 m after a slant of 0.1, 12 cm after 0.6.
+
+A leaves two shared walls, W3.1 and W3.2, meeting at a shallow bend, and dragging either slides the bend: W3.1 down 0.1 takes 1.2 m of W3, and 5 of 24 follow-up drags are refused or ask about W3.1's door (`after.mjs`, `then.mjs`). G4's
+answer, a step at the bend, brings them to 2 in a rough prototype; those two need the step on the other side of the wall. Left by A: at slants up to 0.1, pushes of 5 to 20 mm (the slant the other way refuses some as well).
+
+**W8 beside a slant, built (2026-12-24; A with the step at the bend, agreed the same day), hand-tested and committed: core `33db49f`. Next: the corner at a slanted shared wall's other end.** `derive/shared-wall-bend.js`, called from `planEnd`; nothing in it applies where a room has a Split at the bend.
+
+- *The push* (`followOuterFace`): Room 2's side turns where it meets W3's outer face and follows it, also when W8 was first pushed in and then out past the bend. The new bend is a station, as the Bedroom's is, so pulling W8 back closes it
+  (`closeOnBend`) and Room 2's corner keeps its identity. Only for a wall that crosses the slanted side and passes the bend: the pair sweep found W8 short of the bend turned early (or refused), and the Bedroom's W3, almost along the slant,
+  slid 1.7 m down the face instead of making its step.
+- *The step* (`stepAtSharedBend`): dragging W3.1 or W3.2 leaves the other standing. A room that grows steps at its bend; the one that shrinks, a wall's width further, clear of the other's step. A step already there goes along, closes, or changes
+  sides, after a Save too. With W8 out by less than a wall's thickness there is no room for the step: Room 2's side runs to its corner, and turns at the bend again on the way back (`turnAsStepCloses`).
+- *A typed thickness for the whole plan* moves both walls in one edit: the bend goes straight to where they meet (`bendsMeet`). One after the other, the first slid it 1.7 m and 0.1 was refused.
+- *Two older faults it met:* the corner fill between walls of unequal thickness at a shallow bend crossed itself (`wallCornerPolygon`; "Cannot project an invalid room polygon" for W3.1 widened to 0.3 beside W3.2 at a slant of 0.6), and a station
+  6 mm from the bend stayed on the Bedroom's side once the wall that ended there was gone (`takenBack`, `caps.js`).
+- *Left, logged:* at slants up to 0.1, W8 pushed 5 to 20 mm (the slant the other way refuses some as well). W3.1 one way, a Save, then twice as far back: refused in one direction, at the wall's other end, on the committed core and without W8 too;
+  for W3.2, as on the square plan.
+- *Checks (final code):* plan suite 1408, the other 37 core scripts, format, lint, web 762, CLI 387, mobile 205; the 14 sweeps as on `8389603`. Pairs of drags on five plans (14,929): 54 refused before now go through, five outlines lose a
+  redundant point on a straight side, nothing else changes. The page driven headless (`w8/web.sh hand1` to `hand4`): at the opening zoom W8's drag ends at the canvas edge, where the plan scrolls, so zoom out twice first.
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the
