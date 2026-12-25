@@ -1,15 +1,17 @@
-import { LengthEdit } from './length-edit.js';
 import {
   canTypeLengths,
+  drawLengthEnds,
+  formatAngle,
+  formatLength,
   lengthBaseline,
+  LengthEdit,
   lengthLineEnds,
   nextTypeablePill,
+  onLengthArrow,
+  onLengthSquare,
   slopeSiblingAt,
   typeablePillAt,
-} from './length-pills.js';
-import { drawLengthEnds, onLengthArrow, onLengthSquare } from './draw/length-ends.js';
-import { formatLength } from './draw/dimensions.js';
-import { formatAngle } from './slope-lengths.js';
+} from 'form0-core/building-plan/canvas';
 
 /**
  * Typing a length on the plan canvas (step 4, 4a), wired into the legacy canvas: a click on a

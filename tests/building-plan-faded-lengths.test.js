@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawDimensions } from '../src/building-plan/draw/dimensions.js';
-import { DEFAULT_PLAN_THEME } from '../src/building-plan/draw/plan-theme.js';
+import { DEFAULT_PLAN_THEME, drawDimensions } from 'form0-core/building-plan/canvas';
 
 // D11, decided 2026-12-21 after the hand test: while a diagonal's run, rise and angle show (its
 // length or one of them open), the room's other lengths fade, pill and line together, to about

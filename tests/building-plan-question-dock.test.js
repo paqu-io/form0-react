@@ -7,7 +7,7 @@ import {
   openQuestion,
   questionPointer,
 } from '../src/building-plan/legacy/question-mode.js';
-import { questionPillBox } from '../src/building-plan/draw/question-marks.js';
+import { questionPillBox } from 'form0-core/building-plan/canvas';
 import { VIEW_MOTION_MS, stopViewMotion } from '../src/building-plan/legacy/view-motion.js';
 import { holdPlanKeyboard, ownsPlanKeyboard } from '../src/building-plan/plan-keyboard.js';
 

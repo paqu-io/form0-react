@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { PlanStatus } from './plan-status.jsx';
 import { ZoomControls } from './zoom-controls.jsx';
-import { formatLength } from './draw/dimensions.js';
+import { formatLength } from 'form0-core/building-plan/canvas';
 import { planText } from './plan-text.js';
 import { FrontView } from './front/front-view.jsx';
 import { FRONT_ZOOM } from './front/front-camera.js';

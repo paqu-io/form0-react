@@ -6,7 +6,7 @@ import {
   expandBuildingPlanSchema,
   writeBuildingPlanRecord,
 } from 'form0-core';
-import { columnRestLengths, linearRestLengths } from '../src/building-plan/element-lengths.js';
+import { columnRestLengths, linearRestLengths } from 'form0-core/building-plan/canvas';
 import {
   LENGTH_EDIT_EVENT,
   LENGTH_PREVIEW_DELAY,

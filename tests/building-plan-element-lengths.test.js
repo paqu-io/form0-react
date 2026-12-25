@@ -5,7 +5,7 @@ import {
   columnRestLengths,
   linearDragClearances,
   linearRestLengths,
-} from '../src/building-plan/element-lengths.js';
+} from 'form0-core/building-plan/canvas';
 import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
 
 // Step 4, 4d-1 (T6, E1 to E8, 2026-11-30): a selected column shows at rest the lengths its drag

@@ -7,10 +7,10 @@ import {
 } from 'form0-core';
 import {
   ROOM_MIN_PIXELS,
-  SIDE_OFFSET,
   roomLengths,
   roomTooSmall,
-} from '../src/building-plan/room-lengths.js';
+  SIDE_OFFSET,
+} from 'form0-core/building-plan/canvas';
 
 // Step 2, 2c (2026-11-23): a room's lengths from the sides core gives it (decision A): each side
 // corner to corner inside the room (S9); the selected wall row's or opening's side with its chain,

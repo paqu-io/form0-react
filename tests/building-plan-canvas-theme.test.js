@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { drawGrid, gridLevels } from '../src/building-plan/draw/grid.js';
-import { DEFAULT_PLAN_THEME, resolvePlanTheme } from '../src/building-plan/draw/plan-theme.js';
-import { drawDoorSymbol, drawWindowSymbol } from '../src/building-plan/draw/symbols.js';
+import {
+  DEFAULT_PLAN_THEME,
+  drawDoorSymbol,
+  drawGrid,
+  drawWindowSymbol,
+  gridLevels,
+} from 'form0-core/building-plan/canvas';
+import { resolvePlanTheme } from '../src/building-plan/resolve-plan-theme.js';
 
 /** A 2D context that records what is drawn. */
 function recordingContext() {

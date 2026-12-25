@@ -1,4 +1,4 @@
-import { canTypeLengths, readOnlyPillAt } from './length-pills.js';
+import { canTypeLengths, readOnlyPillAt } from 'form0-core/building-plan/canvas';
 import { planText } from './plan-text.js';
 
 /**

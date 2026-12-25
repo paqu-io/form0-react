@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { snapOpeningRatios } from '../src/building-plan/opening-snap.js';
+import { snapOpeningRatios } from 'form0-core/building-plan/canvas';
 
 const close = (value, expected) => expect(value).toBeCloseTo(expected, 9);
 

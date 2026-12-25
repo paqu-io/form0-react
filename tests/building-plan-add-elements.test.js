@@ -1,8 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
-import { markFromClick } from '../src/building-plan/insertion-mark.js';
-import { waitingCommands } from '../src/building-plan/add-elements.js';
-import { keepInStretch } from '../src/building-plan/opening-clear.js';
+import { keepInStretch, markFromClick, waitingCommands } from 'form0-core/building-plan/canvas';
 
 // A room entry on room A (0..1000 square at 100 canvas units a metre, 20 cm walls outside it).
 // Its bottom face runs from (1000, 1000) to (0, 1000), 10 m along its physical wall, with a door

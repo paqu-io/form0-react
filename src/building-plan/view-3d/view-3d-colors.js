@@ -1,4 +1,4 @@
-import { resolvePlanTheme } from '../draw/plan-theme.js';
+import { resolvePlanTheme } from '../resolve-plan-theme.js';
 import { planVars } from '../plan-tokens.css.js';
 
 /** A CSS colour as numbers, whatever its notation (a theme may use `oklch`): one painted pixel. */

@@ -1,4 +1,4 @@
-import { PILL_HEIGHT } from '../draw/dimension-layout.js';
+import { PILL_HEIGHT } from 'form0-core/building-plan/canvas';
 import { subjectPart, textWidth } from './front-shapes.js';
 
 /**

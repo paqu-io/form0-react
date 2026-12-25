@@ -4,7 +4,113 @@ import {
   createBuildingPlanPresentation,
   groupBuildingPlanIssues,
 } from 'form0-core';
-import { DEFAULT_PLAN_THEME } from '../draw/plan-theme.js';
+import {
+  addPlanElement,
+  applyMarks,
+  beamDragLengths,
+  beamOutlineAt,
+  beamPreview,
+  cancelColumnCorner,
+  changedSides,
+  changedSince,
+  clipInside,
+  clipOutside,
+  COLUMN_GRIP_RADIUS,
+  columnCornerAt,
+  columnCornerHandles,
+  columnCornerKeys,
+  columnCornerLengths,
+  columnDragClearances,
+  columnRatios,
+  columnRestLengths,
+  columnStretch,
+  DEFAULT_PLAN_THEME,
+  DIMENSION_OFFSET,
+  draftRoomLengths,
+  dragColumnCorner,
+  drawBeamSymbol,
+  drawCapsule,
+  drawColumnSymbol,
+  drawDimensions,
+  drawDoorSymbol,
+  drawFindingMarkers,
+  drawFloorBelow,
+  drawGrid as drawPlanGrid,
+  drawGrip,
+  drawGuides,
+  drawHandle,
+  drawInsertionMark,
+  drawPinBadge,
+  drawPlanLabel,
+  drawPlasterBands,
+  drawPointer,
+  drawRefusalMarks,
+  drawSlopeTriangle,
+  drawWallBeams,
+  drawWallFootprints,
+  drawWindowSymbol,
+  elementAtPath,
+  elementSlopeFor,
+  endColumnCorner,
+  findingMarkerAnchors,
+  formatLength,
+  freeMoveKey,
+  freeMoveRunning,
+  freeWallChainLengths,
+  freeWallHalfWidth,
+  freeWallOpeningDragChain,
+  freeWallSide,
+  handleWalls,
+  HIGHLIGHT_FIELDS,
+  keepInStretch,
+  levelTheme,
+  linearDragClearances,
+  linearRestLengths,
+  litWallPoints,
+  lockedCursor,
+  lockedPress,
+  markFromClick,
+  movePoint,
+  nameAboveLine,
+  nameBeside,
+  nameToward,
+  NO_SCOPE,
+  OPENING_STEP_M,
+  openingChain,
+  openingWallAt,
+  OUT,
+  pickElement,
+  picksOn,
+  pickWall,
+  PILL_HEIGHT,
+  PIN_BADGE_RADIUS,
+  plasterBands,
+  quarterAlong,
+  refusalArrowStart,
+  refusalGhost,
+  refusalOutlines,
+  releaseLockedPress,
+  roomLengths,
+  roomSlopeFor,
+  roomTooSmall,
+  runLength,
+  scopeLevels,
+  setMarks,
+  shownReadOnly,
+  shownWallBeams,
+  slopeFades,
+  slopeShownKey,
+  snapBeamEnd,
+  snapBeamMove,
+  snapColumnCentre,
+  snapOpeningRatios,
+  splitPointLengths,
+  startColumnCorner,
+  WALL_GRIP_RADIUS,
+  wallBeamLines,
+  wallBeamNameAt,
+  wallDraftLengths,
+} from 'form0-core/building-plan/canvas';
 import {
   closeQuestion,
   drawQuestion,
@@ -13,69 +119,12 @@ import {
   questionPointer,
 } from './question-mode.js';
 import { stopViewMotion } from './view-motion.js';
-import { drawFindingMarkers, elementAtPath, findingMarkerAnchors } from '../draw/issue-markers.js';
-import {
-  drawRefusalMarks,
-  refusalArrowStart,
-  refusalGhost,
-  refusalOutlines,
-} from '../draw/refusal-marks.js';
-import { drawGrid as drawPlanGrid } from '../draw/grid.js';
-import { NO_SCOPE, OUT, levelTheme, scopeLevels } from '../draw/scope-levels.js';
-import {
-  drawWallBeams,
-  shownWallBeams,
-  wallBeamLines,
-  wallBeamNameAt,
-} from '../draw/wall-beams.js';
-import { drawWallFootprints } from '../draw/walls.js';
-import { nameAboveLine, nameBeside, nameToward } from '../draw/selection-name.js';
-import { OPENING_STEP_M, snapOpeningRatios } from '../opening-snap.js';
-import { columnRatios, snapColumnCentre } from '../column-placement.js';
-import {
-  beamDragLengths,
-  beamOutlineAt,
-  beamPreview,
-  snapBeamEnd,
-  snapBeamMove,
-} from '../beam-placement.js';
-import { markFromClick } from '../insertion-mark.js';
-import { handleWalls, litWallPoints, openingWallAt, pickWall } from '../wall-pick.js';
-import { columnStretch, keepInStretch } from '../opening-clear.js';
-import { addPlanElement } from '../add-elements.js';
-import { drawInsertionMark } from '../draw/insertion-mark.js';
-import { freeWallSide } from '../free-wall-side.js';
 import { planText } from '../plan-text.js';
 import { dragCursor, hoverCursor } from '../canvas-cursors.js';
 import { cursorStyle } from '../cursor-images.js';
 import { ownsPlanKeyboard } from '../plan-keyboard.js';
-import { DIMENSION_OFFSET, drawDimensions, formatLength } from '../draw/dimensions.js';
-import { PILL_HEIGHT } from '../draw/dimension-layout.js';
-import { changedSides, draftRoomLengths, openingChain } from '../drag-lengths.js';
-import { roomLengths, roomTooSmall } from '../room-lengths.js';
-import {
-  columnDragClearances,
-  columnRestLengths,
-  freeWallChainLengths,
-  freeWallOpeningDragChain,
-  linearDragClearances,
-  linearRestLengths,
-} from '../element-lengths.js';
 import { afterLengthsDrawn, cancelLengthEdit, lengthHover, lengthPress } from '../length-typing.js';
 import { updateLengthTip } from '../length-tip.js';
-import {
-  cancelColumnCorner,
-  columnCornerAt,
-  columnCornerHandles,
-  columnCornerKeys,
-  columnCornerLengths,
-  dragColumnCorner,
-  endColumnCorner,
-  startColumnCorner,
-} from '../column-corners.js';
-import { changedSince, shownReadOnly } from '../length-pills.js';
-import { elementSlopeFor, roomSlopeFor, slopeFades, slopeShownKey } from '../slope-lengths.js';
-import { drawSlopeTriangle } from '../draw/slope-triangle.js';
 import {
   afterSplitDrawn,
   cancelSplit,
@@ -93,40 +142,7 @@ import {
   startLineDraw,
   startRoomDraw,
 } from '../draw-typing.js';
-import { drawPointer, wallDraftLengths } from '../draw-targets.js';
-import { freeMoveKey, freeMoveRunning, movePoint } from '../move-one-way.js';
-import { freeWallHalfWidth, runLength, splitPointLengths } from '../content-lengths.js';
-import { drawFloorBelow } from '../draw/floor-below.js';
-import { drawGuides } from '../draw/guides.js';
-import {
-  HIGHLIGHT_FIELDS,
-  applyMarks,
-  lockedCursor,
-  lockedPress,
-  pickElement,
-  picksOn,
-  releaseLockedPress,
-  setMarks,
-} from '../canvas-selection.js';
-import { clipInside, clipOutside, drawPlasterBands, plasterBands } from '../draw/plaster-bands.js';
 import { plasterLabel } from '../plaster-values.js';
-import {
-  COLUMN_GRIP_RADIUS,
-  PIN_BADGE_RADIUS,
-  WALL_GRIP_RADIUS,
-  drawCapsule,
-  drawGrip,
-  drawHandle,
-  drawPinBadge,
-  quarterAlong,
-} from '../draw/handles.js';
-import {
-  drawBeamSymbol,
-  drawColumnSymbol,
-  drawDoorSymbol,
-  drawPlanLabel,
-  drawWindowSymbol,
-} from '../draw/symbols.js';
 import { reportOpeningFlips } from '../opening-flips.js';
 const MODE_SELECT = 'select';
 const MODE_DRAW_ROOM = 'draw-room';

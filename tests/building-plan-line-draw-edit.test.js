@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { LineDrawEdit } from '../src/building-plan/line-draw-edit.js';
+import { LineDrawEdit } from 'form0-core/building-plan/canvas';
 
 // Step 4, 4g-2 (T14, TD2 to TD7; 2026-12-01): a free wall or a room beam drawn by typing its
 // length after its first end, nothing of the DOM (a laser meter could type it too). Its first

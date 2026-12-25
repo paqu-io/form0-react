@@ -6,14 +6,14 @@ import {
   expandBuildingPlanSchema,
   writeBuildingPlanRecord,
 } from 'form0-core';
-import { roomLengths } from '../src/building-plan/room-lengths.js';
-import { linearRestLengths } from '../src/building-plan/element-lengths.js';
 import {
   elementSlopeFor,
+  linearRestLengths,
+  roomLengths,
   roomSlopeFor,
   slopePillSpots,
   slopeShownKey,
-} from '../src/building-plan/slope-lengths.js';
+} from 'form0-core/building-plan/canvas';
 import {
   LENGTH_EDIT_EVENT,
   LENGTH_PREVIEW_DELAY,

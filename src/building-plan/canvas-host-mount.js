@@ -1,6 +1,6 @@
 import { BuildingPlanCanvasController } from 'form0-core';
 import { BuildingPlanCanvas as LegacyBuildingPlanCanvas } from './legacy/building-plan-canvas.js';
-import { resolvePlanTheme } from './draw/plan-theme.js';
+import { resolvePlanTheme } from './resolve-plan-theme.js';
 import { planVars } from './plan-tokens.css.js';
 import { entryFloorTabs, pickMetaEntry } from './canvas-adapters.js';
 import { doubleClickTarget } from './entry-chain.js';

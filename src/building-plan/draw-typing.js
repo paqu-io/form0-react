@@ -1,9 +1,11 @@
-import { RoomDrawEdit } from './room-draw-edit.js';
-import { LineDrawEdit } from './line-draw-edit.js';
-import { lineTarget } from './draw-targets.js';
-import { beamPreview } from './beam-placement.js';
+import {
+  beamPreview,
+  DIMENSION_OFFSET,
+  LineDrawEdit,
+  lineTarget,
+  RoomDrawEdit,
+} from 'form0-core/building-plan/canvas';
 import { LENGTH_EDIT_EVENT, LENGTH_PREVIEW_DELAY } from './length-typing.js';
-import { DIMENSION_OFFSET } from './draw/dimensions.js';
 
 /**
  * Drawing by typing (step 4, 4g, T14, TD1 to TD9), wired into the legacy canvas. A drag draws as

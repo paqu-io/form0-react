@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   changedSides,
   draftRoomLengths,
+  formatLength,
   insideRun,
   openingChain,
-} from '../src/building-plan/drag-lengths.js';
-import { formatLength } from '../src/building-plan/draw/dimensions.js';
+} from 'form0-core/building-plan/canvas';
 import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
 
 // A 5 × 3.6 m room (100 canvas units a metre) with a vertex at x = 160 on its top side, where

@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  freeWallHalfWidth,
-  runLength,
-  splitPointLengths,
-} from '../src/building-plan/content-lengths.js';
+import { freeWallHalfWidth, runLength, splitPointLengths } from 'form0-core/building-plan/canvas';
 
 // A 5 × 3.6 m room (100 canvas units a metre).
 const room = [

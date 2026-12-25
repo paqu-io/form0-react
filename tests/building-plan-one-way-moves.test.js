@@ -5,9 +5,13 @@ import {
   expandBuildingPlanSchema,
   writeBuildingPlanRecord,
 } from 'form0-core';
-import { freeMoveKey, freeMoveRunning, movePoint } from '../src/building-plan/move-one-way.js';
-import { snapColumnCentre } from '../src/building-plan/column-placement.js';
-import { snapBeamMove } from '../src/building-plan/beam-placement.js';
+import {
+  freeMoveKey,
+  freeMoveRunning,
+  movePoint,
+  snapBeamMove,
+  snapColumnCentre,
+} from 'form0-core/building-plan/canvas';
 import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
 import { planText } from '../src/building-plan/plan-text.js';
 

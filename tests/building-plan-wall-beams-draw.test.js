@@ -1,13 +1,14 @@
 import { expect, it, vi } from 'vitest';
 import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
-import { FULL, OUT } from '../src/building-plan/draw/scope-levels.js';
 import {
   drawWallBeams,
+  findingMarkerAnchors,
+  FULL,
+  OUT,
   shownWallBeams,
   wallBeamLines,
   wallBeamNameAt,
-} from '../src/building-plan/draw/wall-beams.js';
-import { findingMarkerAnchors } from '../src/building-plan/draw/issue-markers.js';
+} from 'form0-core/building-plan/canvas';
 import { planProblemView } from '../src/building-plan/plan-problems.js';
 
 // D1b (decided 2026-11-25, mockup round 2, R2): beams added by hand drawn at rest while Show ›

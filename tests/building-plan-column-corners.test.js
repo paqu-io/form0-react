@@ -13,7 +13,7 @@ import {
   dragColumnCorner,
   endColumnCorner,
   startColumnCorner,
-} from '../src/building-plan/column-corners.js';
+} from 'form0-core/building-plan/canvas';
 import { hoverCursor } from '../src/building-plan/canvas-cursors.js';
 import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
 import { planText } from '../src/building-plan/plan-text.js';

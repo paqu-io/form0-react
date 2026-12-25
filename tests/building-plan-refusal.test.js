@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { planIssueTargets } from '../src/building-plan/plan-messages.js';
 import {
   drawRefusalMarks,
+  planIssueTargets,
   refusalArrowStart,
   refusalGhost,
   refusalOutlines,
-} from '../src/building-plan/draw/refusal-marks.js';
+} from 'form0-core/building-plan/canvas';
 import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
 
 const square = (x, y, size) => [

@@ -12,7 +12,7 @@ import {
   drawFindingMarkers,
   elementAtPath,
   findingMarkerAnchors,
-} from '../src/building-plan/draw/issue-markers.js';
+} from 'form0-core/building-plan/canvas';
 import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
 
 const metadata = [{ repeatablesByNodeKey: { floors: { preferredKey: 'floors' } } }];

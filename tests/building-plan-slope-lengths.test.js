@@ -3,14 +3,14 @@ import { createBuildingPlanPresentation } from 'form0-core';
 import {
   elementSlopeFor,
   formatAngle,
+  nextTypeablePill,
   parseTypedAngle,
   roomSlopeFor,
   slopeFades,
   slopeLengths,
   slopePillSpots,
   slopeShownKey,
-} from '../src/building-plan/slope-lengths.js';
-import { nextTypeablePill } from '../src/building-plan/length-pills.js';
+} from 'form0-core/building-plan/canvas';
 
 // D11 (2026-12-21, mockup A1): a selected diagonal's run (along the plan's x), rise (along y) and
 // angle (from the run, 0° to 90°), on a dashed right triangle: in a room, on the room's inside;

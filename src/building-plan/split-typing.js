@@ -1,6 +1,5 @@
-import { SplitEdit } from './split-edit.js';
+import { SIDE_OFFSET, SplitEdit } from 'form0-core/building-plan/canvas';
 import { LENGTH_EDIT_EVENT, LENGTH_PREVIEW_DELAY } from './length-typing.js';
-import { SIDE_OFFSET } from './room-lengths.js';
 
 /**
  * Split, place then type (step 4, 4e, T8, SP1 to SP7), wired into the legacy canvas. Pointing,

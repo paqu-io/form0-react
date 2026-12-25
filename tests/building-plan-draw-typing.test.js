@@ -7,7 +7,7 @@ import {
   writeBuildingPlanRecord,
 } from 'form0-core';
 import { LENGTH_EDIT_EVENT, LENGTH_PREVIEW_DELAY } from '../src/building-plan/length-typing.js';
-import { draftRoomLengths } from '../src/building-plan/drag-lengths.js';
+import { draftRoomLengths } from 'form0-core/building-plan/canvas';
 import { fieldKey, fieldLeft, fieldTyped } from '../src/building-plan/field-typing.js';
 import {
   afterDrawDrawn,

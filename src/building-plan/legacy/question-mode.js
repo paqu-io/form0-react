@@ -6,7 +6,7 @@
  * once the question is answered; both moves ease (`view-motion.js`).
  */
 import { BUILDING_PLAN_ZOOM_LIMITS } from 'form0-core';
-import { drawQuestionMarks, questionPillBox } from '../draw/question-marks.js';
+import { drawQuestionMarks, questionPillBox } from 'form0-core/building-plan/canvas';
 import { moveView, restingView, stopViewMotion } from './view-motion.js';
 
 const SELECTION_KEYS = [

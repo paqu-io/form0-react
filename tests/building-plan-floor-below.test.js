@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { entryFloorTabs } from '../src/building-plan/canvas-adapters.js';
-import { drawFloorBelow } from '../src/building-plan/draw/floor-below.js';
+import { drawFloorBelow } from 'form0-core/building-plan/canvas';
 
 // F2 (2026-11-22): the floor below drawn under the floor shown and named after the tabs; an
 // entry shows only its own floor's tab.

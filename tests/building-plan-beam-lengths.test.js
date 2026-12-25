@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { beamDragLengths } from '../src/building-plan/beam-placement.js';
+import { beamDragLengths } from 'form0-core/building-plan/canvas';
 
 // A 10 m square room at 100 canvas units a metre, with its sides as the snapshot gives them (a
 // moved beam's clearances come from core since 4d-2); beam B, 25 cm wide (half 12.5 units).

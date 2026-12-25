@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PLAN_THEME } from '../src/building-plan/draw/plan-theme.js';
-import { drawDoorSymbol } from '../src/building-plan/draw/symbols.js';
+import { DEFAULT_PLAN_THEME, drawDoorSymbol } from 'form0-core/building-plan/canvas';
 
 // Door swing, symbol B (chosen 2026-12-17): the cut, the dashed threshold, the leaf open square
 // to the wall from the hinge jamb on the face of the side it opens to, the door's width long, and

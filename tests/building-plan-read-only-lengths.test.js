@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { drawDimensions } from '../src/building-plan/draw/dimensions.js';
-import { canTypeLengths, editsLengths, shownReadOnly } from '../src/building-plan/length-pills.js';
-import { DEFAULT_PLAN_THEME } from '../src/building-plan/draw/plan-theme.js';
+import {
+  canTypeLengths,
+  DEFAULT_PLAN_THEME,
+  drawDimensions,
+  editsLengths,
+  shownReadOnly,
+} from 'form0-core/building-plan/canvas';
 
 // 4d-4 (R4, asked at the 4d-3 hand test, 2026-11-30): on a canvas where lengths can be typed, a
 // length that can't be is drawn without its pill: its value muted, in a gap of its line, so it

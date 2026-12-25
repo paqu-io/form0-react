@@ -6,7 +6,7 @@ import {
   expandBuildingPlanSchema,
   writeBuildingPlanRecord,
 } from 'form0-core';
-import { roomLengths } from '../src/building-plan/room-lengths.js';
+import { roomLengths } from 'form0-core/building-plan/canvas';
 import {
   LENGTH_EDIT_EVENT,
   LENGTH_PREVIEW_DELAY,

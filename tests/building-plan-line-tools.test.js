@@ -1,7 +1,6 @@
 import { expect, it } from 'vitest';
 import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
-import { beamDragLengths } from '../src/building-plan/beam-placement.js';
-import { wallDraftLengths } from '../src/building-plan/draw-targets.js';
+import { beamDragLengths, wallDraftLengths } from 'form0-core/building-plan/canvas';
 import { planText } from '../src/building-plan/plan-text.js';
 
 // Step 4, 4g-2 (TD2, 2026-12-01): a free wall or a room beam is drawn by dragging, as before, or

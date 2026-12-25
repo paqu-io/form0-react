@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_PLAN_THEME,
+  drawWallFootprints,
   FULL,
   HALF,
-  OUT,
   levelTheme,
+  OUT,
   scopeLevels,
-} from '../src/building-plan/draw/scope-levels.js';
-import { drawWallFootprints } from '../src/building-plan/draw/walls.js';
-import { DEFAULT_PLAN_THEME } from '../src/building-plan/draw/plan-theme.js';
+} from 'form0-core/building-plan/canvas';
 import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
 
 const square = (x, y, size) => [

@@ -7,8 +7,7 @@ import {
   writeBuildingPlanRecord,
 } from 'form0-core';
 import { LENGTH_EDIT_EVENT, LENGTH_PREVIEW_DELAY } from '../src/building-plan/length-typing.js';
-import { beamDragLengths } from '../src/building-plan/beam-placement.js';
-import { wallDraftLengths } from '../src/building-plan/draw-targets.js';
+import { beamDragLengths, wallDraftLengths } from 'form0-core/building-plan/canvas';
 import { fieldKey, fieldTyped } from '../src/building-plan/field-typing.js';
 import {
   afterDrawDrawn,

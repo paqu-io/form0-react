@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { nameAboveLine, nameBeside, nameToward } from '../src/building-plan/draw/selection-name.js';
+import {
+  DEFAULT_PLAN_THEME,
+  nameAboveLine,
+  nameBeside,
+  nameToward,
+} from 'form0-core/building-plan/canvas';
 import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
-import { DEFAULT_PLAN_THEME } from '../src/building-plan/draw/plan-theme.js';
 
 describe('the name of a selected wall or opening', () => {
   const room = (point) => point.y > 0; // the room lies below the line y = 0
