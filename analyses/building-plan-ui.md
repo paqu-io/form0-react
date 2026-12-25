@@ -7358,6 +7358,42 @@ The mirror's strip that is a wall in one layout and part of the next wall in the
   internal ids of a new wall face in three replayed drags; the 3D view as before (22 of 400 walls). Pairs of drags on the example's five plans (15,221): 51 differ, all on c0: in 45 W8's step stands clear of the Bedroom's corner (y 3.2, was 3.0), 6 refused before go.
 - *Next, agreed 2026-12-25:* the wider check, the replays and the existing floors move from the harness into form0-core as a geometry test suite, before 4 and 6 (roadmap, chunk 6).
 
+**The geometry test suite, surveyed (2026-12-25, on core `141b382`; harness `leftover/geometry-suite/`; agreed as proposed the same day).** In one sentence: the checks this chunk ran by hand can move into form0-core as one command of about 33 minutes, with every result stored in git, and a
+half-minute part of it in `npm test`.
+
+*Measured (one lane):*
+
+- Single drags of 0.1 and 0.3 m on nine plans, 53 slants: 8,157, each with its way back in the same entry and after a Save, 4.4 min; the mirrored and quarter-turned plans add about 6. (8,968 in the earlier count: points without a handle are left out now.)
+- Pairs with a Save between, eight square plans: 37,966 in 7.3 min; with the way back 14.7. The way back found 11 outlines or refusals before the last fixes, none after; the rest it says is names and walls that are gone.
+- Node 22 and 24 give the same single drags to the last digit, so one stored baseline does for both.
+- Stored as text (what changed on the plan, to 0.01 mm): singles 1.8 MB, pairs 6.7 MB; compressed 0.18 and 0.39 MB. Refused or asking today: 241 singles, 719 lines of the pairs.
+- Existing floors: 800 distinct (773 and 27 from drafts), 22 MB, 0.23 MB with Brotli. Recorded drags: 560, of which 351 distinct, 0.09 MB. Only test values in the floors, nothing private (form0-core is public).
+- `npm test`'s plan part: about 4.5 min on one lane.
+
+*The quick part, measured on ten steps of this chunk (`history.sh`, `pick.mjs`: the single drags on eleven cores, `76a3b54` to `141b382`):* every step changes some single drag, from 8 to 2,272. 13 plans at 0.3 m (978 drags, about 32 s) see all ten, the smallest fixes by one to four drags; every
+10th drag (816) sees them too, but which drags those are moves whenever a plan is added; the square plans alone (678) miss three; every 20th (408) misses two.
+
+*Proposed:*
+
+1. *What counts as changed:* goes, refused or asks, and the reason; an outline or a wall's end 0.02 mm or more off; a wall's thickness or the room beyond it; a door's place; what doesn't come back. A wall's name too, listed apart. Not internal ids, nor messages' words.
+2. *A changed result fails the run* and is listed with before and now, new refusals first, then what looks wrong in itself (the wider check's flags), then the rest. If it is meant, `npm run test:geometry -- --update` rewrites the stored results, and the commit shows them. Refusals are a file of their own
+   (`refused.txt`), so a new one is a line in the commit.
+3. *Quick part in `npm test`:* the 13 plans at 0.3 m with their ways back.
+4. *CI:* the full run in a job of its own, four lanes, Node 24, when `src/building-plan/` or the suite changes, and by hand; `release:check` keeps only the quick part. How long GitHub takes isn't measured.
+5. *Where:* `tests/geometry/`, results as text, floors and recorded drags as Brotli files; none of it is in the npm package. `room-layouts.js` and the harness's `plans.mjs` become one helper.
+6. *Added to what ran until now:* the plan with outside walls 0.3 and inside 0.2, the usual case, which no sweep runs (about 1 min). *Left out:* the way back in pairs (an option), and typed lengths, which come with the typed rise and angle (queue, 3).
+
+*In units:* (1) plans, single drags, the quick part, the command; (2) pairs, on the slanted two-room plans too; (3) Splits, answers and long drags (about 11 min today, not in the wider check); (4) existing floors and recorded drags; (5) the CI job and the docs. Each is tried on an older core and on a
+fault put in on purpose, to see it fail. No product code changes.
+
+**The geometry test suite, unit 1: single drags (2026-12-25, tried by the user and committed the same day, core `af6c1a0`).** In one sentence: `npm run test:geometry` tries 8,836 single drags on ten plans beside stored results and fails on any change; 35 seconds of it run in `npm test`.
+
+- *Built in core (`tests/geometry/`, its README explains it):* `plans.js` (ten plans, 59 slants, `usual` new), `drags.js`, `singles.js`, `plan-state.js` (what a plan shows, as text), `differences.js`, `looks-wrong.js` (the wider check's flags), `changes.js` (the kinds of change, new refusals first),
+  `stored-results.js`, `run.js` (`--plan`, `--all`, `--update`). `tests/helpers/room-layouts.js` and the harness's `plans.mjs` are one helper now, with `plan-turns.js`. Tests: `building-plan-geometry-changes` (what counts as changed) and `-geometry-quick` (13 plans at 0.3 m).
+- *Stored:* 2.3 MB of text (0.2 MB compressed), 288 drags refused, `refused.txt` 585 lines with the ways back and the turned plans. A plan's way back, and a mirrored or turned plan, has a line only when it doesn't return or goes otherwise. `--update` keeps the line of a result that didn't change.
+- *Checked (harness `geometry-suite/`):* all 8,104 drags the survey recorded end the same, with their ways back (`port-check.mjs`); a second run, on Node 22, 0 changes in 650 s (539 s on Node 24). It fails when it should (`fails.sh`): on the core before the step's fix 69 changes (52 of them the mirrored plan), before the
+  corridor's door 24, and with a step put 1 mm off on purpose 109. The quick part fails on all three.
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the
