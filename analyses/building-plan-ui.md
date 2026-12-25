@@ -7343,10 +7343,20 @@ the first drag was refused then, or the second already was, or the step stands o
 *Existing floors:* the 800 of the corpus re-derived and written back, all the same.
 
 *Tests on the prototype:* 1469 plan tests, 3 to settle. "W3 of another thickness … clears the corner too" measures W3's square end, which is now trimmed: its measure has to change for a W3 thicker than the shared wall. "A thickness typed after the slant" keeps two of its cases
-refused (W3.1 typed 0.1, half W5's 0.2, beside a downward slant, Room 2's corner pulled 0.1 or 0.3 towards the Bedroom: "walls cross", as before). The third asks for the address refusal to be translated or listed as English only.
+refused (W3.1 typed 0.1, half W5's 0.2, with Room 2's top-right corner raised 0.1, then its top-left corner pulled 0.1 or 0.3 towards the Bedroom: "walls cross", as before). The third asks for the address refusal to be translated or listed as English only.
 
 *Left as it is:* on `usual`'s c0, W3.2 and W8 stand back to back: 7 of 66 drags refused, the ones measured 1 to 10 cm of real overlap. A 12 mm edge that is a whole side of a room becomes a wall of its own (W9), which refuses the shared wall's bend on c1; it belongs with 4 and 6.
 The mirror's strip that is a wall in one layout and part of the next wall in the other (106 slanted drags). *4 and 6* have other causes, several of them, and are proposed as the next unit.
+
+**Numbers 1, 2, 3, the step of 5 and the refused address, built (2026-12-25, hand-tested the same day).** Core `92af97c` (1), `5360cbb` (2), `5ab3222` (3), `e450a83` (the step of 5), `141b382` (the address); each passes its tests alone. As surveyed above; what differs from the prototype and what was decided:
+
+- New: `thick-ends.js` (the trim, called from `footprints.js`, 0.04 ms a draw) and `derive/strip-width.js`, out of `caps.js`, which is over 300 lines already.
+- *Tests, first:* 14 in five files, 10 failing before (`-thick-outside-walls`, `-own-thickness`, `-corridor-door`, `-mirrored-step`, `building-plan-property-address`); `tests/helpers/room-layouts.js` draws a plan from outlines, mirrored if asked. Three older tests now use `wallId`;
+  W3's square end is measured only up to the shared wall's thickness; two cases are left out as refused and logged here: Room 2's top-right corner raised 0.1, W3.1 typed 0.1, Room 2's top-left corner pulled 0.1 or 0.3 up, towards the Bedroom.
+- *The page, driven headless (`wider-fixes/web-fixes.mjs`):* all steps of the hand test, no page error.
+- *Checks (final code, `wider-fixes/checks-final/`):* plan tests 1483, the other 37 core scripts, format, lint, web 776, CLI 388, mobile 205. The wider check as on the prototype: single drags flag for flag, pairs 401 refused (680 before). The 14 sweeps as the last unit's, but for the
+  internal ids of a new wall face in three replayed drags; the 3D view as before (22 of 400 walls). Pairs of drags on the example's five plans (15,221): 51 differ, all on c0: in 45 W8's step stands clear of the Bedroom's corner (y 3.2, was 3.0), 6 refused before go.
+- *Next, agreed 2026-12-25:* the wider check, the replays and the existing floors move from the harness into form0-core as a geometry test suite, before 4 and 6 (roadmap, chunk 6).
 
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
