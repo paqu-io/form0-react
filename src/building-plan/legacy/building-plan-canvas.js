@@ -3843,6 +3843,8 @@ export class BuildingPlanCanvas {
       plan: this,
     });
     this.selectedOutline = null;
+    // Names go over every element, whichever is drawn first (`paintNames`).
+    this.waitingNames = [];
     this.rooms.forEach((room) => this.drawRoom(room));
     // Over the room surfaces, under this floor's walls (F2).
     drawFloorBelow(this.ctx, this.shownFloorBelow(), { theme: this.planTheme, pixel: this.px(1) });
@@ -3882,6 +3884,7 @@ export class BuildingPlanCanvas {
     this.drawOpenings();
     // Wall beams and bands (D1b), over the openings' gaps.
     this.drawWallBeams();
+    this.paintNames();
     drawInsertionMark(this.ctx, this);
     this.drawEditingCuts();
     this.drawCornerControls();
@@ -4061,18 +4064,28 @@ export class BuildingPlanCanvas {
     // A faded element's name is grey on the ground (`options.theme`, 1e V1).
     const theme = options.theme || this.planTheme;
     const scale = (options.scale || 1) / (this.zoomLevel || 1);
-    drawPlanLabel(
-      this.ctx,
-      text,
-      { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 },
-      {
-        font: labelFont(scale, options.strong ? ROOM_LABEL_FONT_SIZE : LABEL_FONT_SIZE),
-        color: options.color || (options.strong ? theme.label : theme.labelMuted),
-        halo: theme.room,
-        haloWidth: 3 * scale,
-      }
-    );
+    const paint = () =>
+      drawPlanLabel(
+        this.ctx,
+        text,
+        { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 },
+        {
+          font: labelFont(scale, options.strong ? ROOM_LABEL_FONT_SIZE : LABEL_FONT_SIZE),
+          color: options.color || (options.strong ? theme.label : theme.labelMuted),
+          halo: theme.room,
+          haloWidth: 3 * scale,
+        }
+      );
+    if (this.waitingNames) this.waitingNames.push(paint);
+    else paint();
     return rect;
+  }
+
+  /** The names of the elements drawn so far, over all of them: a door covered the next wall's. */
+  paintNames() {
+    const names = this.waitingNames || [];
+    this.waitingNames = null;
+    names.forEach((paint) => paint());
   }
 
   getColumnRenderInfo(column) {

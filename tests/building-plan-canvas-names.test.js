@@ -84,3 +84,60 @@ it("names a selected wall by the label core gives, not the canvas's own code", (
   c.drawWall(wall);
   expect(texts).toEqual(['Wall 7']);
 });
+
+it('paints every name over the elements: a door does not cover the name of the wall beside it', () => {
+  // The hand test of 2026-12-24: a selected wall's name was painted with its wall, then the door
+  // of the next wall over it.
+  const subject = { ...room(400, 'Bedroom'), wallIds: [] };
+  const wall = {
+    id: 'w',
+    roomId: 'r',
+    displayLabel: 'W8.1',
+    points: [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+    ],
+  };
+  const { c, texts } = canvas({
+    canvas: { width: 800, height: 600 },
+    panOffset: { x: 0, y: 0 },
+    gridSize: 100,
+    hasFloors: true,
+    rooms: [subject],
+    walls: [wall],
+    columns: [],
+    beams: [],
+    doors: [],
+    windows: [],
+    selectedWallId: 'w',
+  });
+  const after = (name) => () => void texts.push(name);
+  Object.assign(c, {
+    drawColumn: after('column'),
+    drawBeam: after('beam'),
+    roomBeamShown: () => true,
+    drawOpenings: after('door'),
+    drawWallBeams: after('wall beam'),
+    columns: [{}],
+    beams: [{}],
+    planLengths: () => ({}),
+    drawLengths: after('lengths'),
+  });
+  for (const name of [
+    'updateCutControls',
+    'reportSelection',
+    'drawGrid',
+    'drawPhysicalWalls',
+    'drawAlignmentGuides',
+    'drawEditingCuts',
+    'drawCornerControls',
+    'drawWallGrip',
+    'drawFindings',
+    'drawRefusal',
+  ])
+    c[name] = () => {};
+  c.render();
+  expect(texts).toEqual(['column', 'beam', 'door', 'wall beam', 'Bedroom', 'W8.1', 'lengths']);
+  // The room and the wall still know where their names are, for a click on them.
+  expect(subject._labelRect && wall._labelRect).toBeTruthy();
+});
