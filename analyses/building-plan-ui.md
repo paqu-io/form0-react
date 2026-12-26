@@ -7379,7 +7379,7 @@ half-minute part of it in `npm test`.
 2. *A changed result fails the run* and is listed with before and now, new refusals first, then what looks wrong in itself (the wider check's flags), then the rest. If it is meant, `npm run test:geometry -- --update` rewrites the stored results, and the commit shows them. Refusals are a file of their own
    (`refused.txt`), so a new one is a line in the commit.
 3. *Quick part in `npm test`:* the 13 plans at 0.3 m with their ways back.
-4. *CI:* the full run in a job of its own, four lanes, Node 24, when `src/building-plan/` or the suite changes, and by hand; `release:check` keeps only the quick part. How long GitHub takes isn't measured.
+4. *CI:* the full run in a job of its own, four lanes, Node 24, when `src/building-plan/` or the suite changes, and by hand; `release:check` keeps only the quick part. How long GitHub takes isn't measured. *(Changed with the user 2026-12-26: after a merge into `main` and by hand, never on pull requests; see unit 5.)*
 5. *Where:* `tests/geometry/`, results as text, floors and recorded drags as Brotli files; none of it is in the npm package. `room-layouts.js` and the harness's `plans.mjs` become one helper.
 6. *Added to what ran until now:* the plan with outside walls 0.3 and inside 0.2, the usual case, which no sweep runs (about 1 min). *Left out:* the way back in pairs (an option), and typed lengths, which come with the typed rise and angle (queue, 3).
 
@@ -7439,6 +7439,15 @@ fault put in on purpose, to see it fail. No product code changes.
 - *What a floor checks:* the plan worked out again as its first edit does. Opening a plan alone doesn't do that.
 - *Fails when it should (harness `geometry-suite/fails4.sh`), floors / drags that change:* `76a3b54` 9 / 271, before `ebe4e59` 4 / 228, before `df7c668` 4 / 215, before `668b69e` 0 / 150, a step 1 mm off 0 / 38 (33 refused; that fault is in the drags' code, which the floors don't run). After `--update` on it, 0.
 - *Checked (`unit4-final.sh`):* both parts and the four older ones on Node 22, stored on 24: 105,794 drags and 800 floors, 3,035 refused, 0 changes. Core's `npm test` (1,617 plan tests), format, lint; the package has 452 files, none from `tests/`; 0 product files changed. `unit4/try-fault.sh`: the fault on a throwaway copy, for the user's try.
+
+**The geometry test suite, unit 5: GitHub runs it, and the docs (agreed, built and committed 2026-12-26, core `5c3c9fe`).** In one sentence: after a merge into `main` that touches the plan, GitHub runs the whole suite by itself, and pull requests don't wait for it.
+
+- *Decided with the user, in place of the job on pull requests agreed 2026-12-25:* they merge every few days and CI takes 32 s today, so 35 minutes of suite on each was too much. Now after a merge into `main` (`src/building-plan/`, `src/schema/building-plan-*`, the example, the suite and its helpers), and by hand. Publishing starts from a GitHub release, so the result is there before it; it doesn't block one.
+  The repository is public, so GitHub's standard runners cost nothing.
+- *Built in core:* `.github/workflows/geometry.yml`, four jobs on Node 24 (singles; long with the saved plans; Splits; pairs), no new option in the runner; about 13 minutes here for the longest. A file of its own: `paths` then does the choosing. A test fails when a part of the suite is in no job.
+- *The plan's tests, several files at once on CI only* (`scripts/test-building-plan.mjs`, by `CI`, which GitHub sets; one at a time elsewhere). Without it the ordinary CI would go from 32 s to about 7 minutes once the plan is in a pull request: the plan tests take 6.3 minutes here, one at a time; two at once, 3.2, all 1,618 passing (`unit5/checks.sh`), so none depends on running alone.
+- *Docs in core:* `CLAUDE.md` (and its two copies, `AGENTS.md`, `GEMINI.md`), `CONTRIBUTING.md`, the suite's README.
+- *Not tried on GitHub:* nothing is pushed. The button to run it by hand appears once the file is on `main`. To look at after the first merge: how long the four jobs and the ordinary CI take.
 
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
