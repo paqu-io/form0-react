@@ -103,7 +103,7 @@ it('names a selected wall in the selection colour, while wall names are off', ()
       },
     ],
     walls: [],
-    selectedWallId: 'w',
+    selection: { collection: 'walls', id: 'w' },
   });
   const wall = {
     id: 'w',
@@ -119,7 +119,7 @@ it('names a selected wall in the selection colour, while wall names are off', ()
   expect(texts).toEqual([{ text: 'W1', color: DEFAULT_PLAN_THEME.accent }]);
   expect(wall._labelRect.y).toBeGreaterThan(0); // inside the room
   texts.length = 0;
-  c.selectedWallId = null;
+  c.selection = null;
   c.drawWall(wall);
   expect(texts).toEqual([]);
 });
@@ -190,7 +190,7 @@ function freeWallCanvas(extra = {}) {
         ],
       },
     ],
-    selectedWallId: 'w',
+    selection: { collection: 'walls', id: 'w' },
     ...extra,
   });
   c.drawWall(wall);
@@ -257,7 +257,7 @@ it('draws a selected room wall up to its room’s corner, over the caps next to 
     labelSettings: { rooms: true, walls: false },
     rooms: [room],
     walls: [],
-    selectedWallId: 'w',
+    selection: { collection: 'walls', id: 'w' },
     // A room canvas: its walls' ends are handles (they show only where they can be dragged).
     mode: 'select',
     controller: { toolbarState: { canResize: true, canMoveStructural: true } },
@@ -288,7 +288,7 @@ it('draws a selected room wall up to its room’s corner, over the caps next to 
   ]);
   // Not selected: its line as it is.
   strokes.length = 0;
-  c.selectedWallId = null;
+  c.selection = null;
   c.drawWall(wall);
   expect(strokes.every((stroke) => stroke.color !== DEFAULT_PLAN_THEME.accent)).toBe(true);
 });

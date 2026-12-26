@@ -125,10 +125,9 @@ function planCanvas(marks, pan = { x: 0, y: 0 }) {
     zoomLevel: 1,
     panOffset: { ...pan },
     question: { marks },
-    walls: [{ id: 'w1' }],
+    walls: [{ id: 'w1', roomId: 'r1' }],
     rooms: [{ id: 'r1' }],
-    selectedWallId: 'w1',
-    selectedRoomId: 'r1',
+    selection: { collection: 'walls', id: 'w1' },
     getViewSize: () => ({ width: 600, height: 400 }),
     px(value) {
       return value / this.zoomLevel;
@@ -160,8 +159,7 @@ describe('the canvas while a question is open', () => {
     // W1 at y 300..310, its name below: under a 150 px card on a 400 px canvas.
     const canvas = planCanvas([wallMark(300)], { x: 5, y: 7 });
     openQuestion(canvas);
-    expect(canvas.selectedWallId).toBeNull();
-    expect(canvas.selectedRoomId).toBeNull();
+    expect(canvas.selection).toBeNull();
     frameQuestion(canvas, 150);
     settle();
     // Its name's pill reaches 310 + 6 + 20 = 336 at y; the area above the card ends at
@@ -172,8 +170,7 @@ describe('the canvas while a question is open', () => {
     closeQuestion(canvas);
     settle();
     expect(canvas.panOffset).toEqual({ x: 5, y: 7 });
-    expect(canvas.selectedWallId).toBe('w1');
-    expect(canvas.selectedRoomId).toBe('r1');
+    expect(canvas.selection).toEqual({ collection: 'walls', id: 'w1' });
   });
 
   it('leaves the view alone when what it names already shows above the card', () => {
@@ -259,7 +256,7 @@ describe('the canvas while a question is open', () => {
     expect(questionPointer(canvas, 'move', at(40, 30))).toBe(true);
     expect(questionPointer(canvas, 'up', at(40, 30))).toBe(true);
     expect(canvas.panOffset).toEqual({ x: 30, y: 20 });
-    expect(canvas.selectedWallId).toBeNull();
+    expect(canvas.selection).toBeNull();
     closeQuestion(canvas);
     // Closed: the canvas has the pointer again.
     expect(questionPointer(canvas, 'down', at(10, 10))).toBe(false);

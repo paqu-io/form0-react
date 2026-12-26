@@ -156,7 +156,7 @@ describe('a free wall drawn by typing (4g-2)', () => {
       ],
     ]);
     const drawn = t.controller.getSnapshot().walls.find((entry) => entry.sidePoints);
-    expect(t.canvas.selectedWallId).toBe(drawn.id);
+    expect(t.canvas.selection).toEqual({ collection: 'walls', id: drawn.id });
     expect(t.canvas.drawEdit).toBeNull();
     expect(t.canvas.wallDraft).toBeNull();
     expect(t.events.at(-1)).toBeNull();
@@ -221,7 +221,7 @@ describe('a room beam drawn by typing (4g-2)', () => {
     expect(drawn.start).toEqual({ x: 1, y: 1.5 });
     expect(drawn.end).toEqual({ x: 3, y: 1.5 });
     expect([drawn.width, drawn.height]).toEqual([0.15, 0.3]);
-    expect(t.canvas.selectedBeamId).toBe(drawn.id);
+    expect(t.canvas.selection).toEqual({ collection: 'beams', id: drawn.id });
     expect(t.canvas.beamDraft).toBeNull();
     beam(t, { x: 100, y: 250 }, { x: 300, y: 250 });
     type(t, '1');

@@ -18,7 +18,7 @@ const room = (height = 300) => ({
 });
 const plan = (mark, points) => ({
   insertionMark: mark,
-  selectedWallId: 'w',
+  selection: { collection: 'walls', id: 'w' },
   rooms: [room()],
   walls: [{ id: 'w', roomId: 'a', points }],
   getRenderedWallPoints: (wall) => wall.previewPoints || wall.points,

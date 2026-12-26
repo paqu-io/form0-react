@@ -27,7 +27,7 @@ function canvasWith(overrides = {}) {
     ...PLAN_PAGE,
     canvas: element,
     doors: [door],
-    selectedDoorId: door.id,
+    selection: { collection: 'doors', id: door.id },
     gridSize: 100,
     zoomLevel: 2,
     panOffset: { x: 10, y: 5 },
@@ -100,7 +100,7 @@ describe('where the flip buttons stand', () => {
 
   it('none without one selected door that this plan edits, nor while it is dragged', () => {
     const none = (overrides) => expect(openingFlipPlaces(canvasWith(overrides))).toBeNull();
-    none({ selectedDoorId: null });
+    none({ selection: null });
     none({ readOnly: true });
     none({ mode: 'door' });
     none({ openingDragState: { moved: true } });
@@ -120,7 +120,7 @@ describe('telling the overlay', () => {
     const [event] = canvas.canvas.dispatchEvent.mock.calls[0];
     expect(event.type).toBe(OPENING_FLIPS_EVENT);
     expect(event.detail.id).toBe('face-1:door-1');
-    canvas.selectedDoorId = null;
+    canvas.selection = null;
     reportOpeningFlips(canvas);
     expect(canvas.canvas.dispatchEvent).toHaveBeenCalledTimes(2);
     expect(canvas.canvas.dispatchEvent.mock.calls[1][0].detail).toBeNull();
@@ -153,9 +153,8 @@ function windowCanvas(swing, overrides = {}) {
   const window = { id: 'face-1:window-1', swing, physical: { thickness: 0.2 } };
   return canvasWith({
     doors: [],
-    selectedDoorId: null,
     windows: [window],
-    selectedWindowId: window.id,
+    selection: { collection: 'windows', id: window.id },
     windowSwing: true,
     ...overrides,
   });

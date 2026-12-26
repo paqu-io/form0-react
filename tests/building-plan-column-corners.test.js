@@ -86,7 +86,7 @@ function setup() {
     // At 1.5x zoom: the column 45 × 60 px on screen.
     zoomLevel: 1.5,
     gridSize: 100,
-    selectedColumnId: columnId,
+    selection: { collection: 'columns', id: columnId },
     columns: [column],
     rooms: [snapshotRoom()],
     px: (value) => value / 1.5,

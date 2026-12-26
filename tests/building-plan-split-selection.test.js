@@ -9,16 +9,14 @@ function canvas() {
   return Object.assign(Object.create(BuildingPlanCanvas.prototype), {
     rooms: [{ id: 'a', vertices: [] }],
     walls: [{ id: 'w', roomId: 'a', points: [] }],
-    doors: [],
+    doors: [{ id: 'd', roomId: 'a', wallId: 'w' }],
     windows: [],
     columns: [],
     beams: [],
     mode: 'select',
     zoomLevel: 1,
     gridSize: 100,
-    selectedRoomId: 'a',
-    selectedWallId: 'w',
-    selectedDoorId: 'd',
+    selection: { collection: 'doors', id: 'd' },
     insertionMark: { kind: 'wall', wallId: 'w', roomId: 'a', point: { x: 0, y: 0 } },
     controller: {
       scope: { roomId: 'a' },
@@ -36,12 +34,10 @@ it('Split, Rejoin and Pin take the selected element away, not the room; Select k
     const c = canvas();
     c.setMode(mode);
     expect(c.mode).toBe(mode);
-    expect(c.selectedWallId).toBeNull();
-    expect(c.selectedDoorId).toBeNull();
     expect(c.insertionMark).toBeNull();
-    expect(c.selectedRoomId).toBe('a');
+    expect(c.selection).toEqual({ collection: 'rooms', id: 'a' });
   }
   const c = canvas();
   c.setMode('select');
-  expect(c.selectedWallId).toBe('w');
+  expect(c.selection).toEqual({ collection: 'doors', id: 'd' });
 });

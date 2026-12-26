@@ -80,7 +80,11 @@ it("names a selected wall by the label core gives, not the canvas's own code", (
       { x: 100, y: 0 },
     ],
   };
-  const { c, texts } = canvas({ rooms: [subject], walls: [wall], selectedWallId: 'w' });
+  const { c, texts } = canvas({
+    rooms: [subject],
+    walls: [wall],
+    selection: { collection: 'walls', id: 'w' },
+  });
   c.drawWall(wall);
   expect(texts).toEqual(['Wall 7']);
 });
@@ -109,7 +113,7 @@ it('paints every name over the elements: a door does not cover the name of the w
     beams: [],
     doors: [],
     windows: [],
-    selectedWallId: 'w',
+    selection: { collection: 'walls', id: 'w' },
   });
   const after = (name) => () => void texts.push(name);
   Object.assign(c, {

@@ -63,12 +63,12 @@ describe("a column's lengths at rest (4d-1)", () => {
       columns: [column],
       zoomLevel: 1,
       gridSize: 100,
-      selectedColumnId: 'c',
+      selection: { collection: 'columns', id: 'c' },
       controller: { scope: { roomId: 'a' } },
     });
     const own = canvas.planLengths(null).room;
     expect(own.map((d) => d.key)).toEqual(columnRestLengths(column).map((d) => d.key));
-    canvas.selectedColumnId = null;
+    canvas.selection = null;
     const room = canvas.planLengths(null).room;
     expect(room.length).toBeGreaterThan(0);
     expect(room.some((d) => d.key?.startsWith('column'))).toBe(false);
@@ -140,15 +140,15 @@ describe("a free wall's and a room beam's lengths at rest (4d-2)", () => {
       columns: [],
       zoomLevel: 1,
       gridSize: 100,
-      selectedWallId: 'w1',
+      selection: { collection: 'walls', id: 'w1' },
       controller: { scope: { roomId: 'a' } },
     });
     // A bent wall: each run's length, read-only.
     const bent = canvas.planLengths(null).room;
     expect(bent).toHaveLength(2);
     expect(bent.every((d) => d.ends === null)).toBe(true);
-    canvas.selectedWallId = null;
-    canvas.selectedBeamId = 'b';
+    canvas.selection = null;
+    canvas.selection = { collection: 'beams', id: 'b' };
     expect(canvas.planLengths(null).room.map((d) => d.key)).toEqual(
       linearRestLengths(beam, { pixel: 1 }).map((d) => d.key)
     );

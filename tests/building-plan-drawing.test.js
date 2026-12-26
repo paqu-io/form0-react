@@ -62,7 +62,7 @@ for (const type of ['move', 'resize'])
 function canvas() {
   return Object.assign(Object.create(BuildingPlanCanvas.prototype), {
     rooms: [],
-    selectedRoomId: 'b',
+    selection: { collection: 'rooms', id: 'b' },
     zoomLevel: 1,
     gridSize: 20,
     walls: [

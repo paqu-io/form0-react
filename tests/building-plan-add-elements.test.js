@@ -91,33 +91,36 @@ function canvas() {
 
 it('a click leaves the insertion mark: on the selected wall, else in the room', () => {
   const c = canvas();
-  c.selectedWallId = 'bottom';
+  c.selection = { collection: 'walls', id: 'bottom' };
   expect(markFromClick(c, { x: 450.4, y: 1008 })).toEqual({
     kind: 'wall',
     wallId: 'bottom',
     roomId: 'a',
     point: { x: 450, y: 1000 },
   });
-  c.selectedWallId = null;
+  c.selection = null;
   expect(markFromClick(c, { x: 300.4, y: 299.6 })).toEqual({
     kind: 'room',
     roomId: 'a',
     point: { x: 300, y: 300 },
   });
   // A column took the click; not a room entry; outside the room.
-  c.selectedColumnId = 'c';
+  c.selection = { collection: 'columns', id: 'c' };
   expect(markFromClick(c, { x: 300, y: 300 })).toBeNull();
-  c.selectedColumnId = null;
+  c.selection = null;
   expect(markFromClick(c, { x: 1300, y: 300 })).toBeNull();
   c.controller.scope = { floorId: 'f' };
   expect(markFromClick(c, { x: 300, y: 300 })).toBeNull();
 });
 
 it('in imperial the insertion mark takes whole inches (the snapshot’s step, 4c)', () => {
-  const c = Object.assign(canvas(), { lengthStep: 0.0254, selectedWallId: 'bottom' });
+  const c = Object.assign(canvas(), {
+    lengthStep: 0.0254,
+    selection: { collection: 'walls', id: 'bottom' },
+  });
   // 549.6 units along the bottom face from x 1000: 216 inches.
   expect(markFromClick(c, { x: 450.4, y: 1008 }).point.x).toBeCloseTo(1000 - 216 * 2.54, 9);
-  c.selectedWallId = null;
+  c.selection = null;
   const { point } = markFromClick(c, { x: 300.4, y: 299.6 });
   expect(point.x).toBeCloseTo(118 * 2.54, 9);
   expect(point.y).toBeCloseTo(118 * 2.54, 9);
@@ -129,7 +132,7 @@ it('"Add door" without a wall says what to select; with one, adds at the mark', 
   expect(c.onStatus).toHaveBeenLastCalledWith('plan.add.doorNeedsWall');
   expect(c.controller.createDoor).not.toHaveBeenCalled();
   // On the existing door: it goes beside it, and becomes the selection.
-  c.selectedWallId = 'bottom';
+  c.selection = { collection: 'walls', id: 'bottom' };
   c.insertionMark = markFromClick(c, { x: 450, y: 1000 });
   await c.addElement('door');
   const [wallId, options] = c.controller.createDoor.mock.calls[0];
@@ -139,14 +142,13 @@ it('"Add door" without a wall says what to select; with one, adds at the mark', 
   expect(options).not.toHaveProperty('height');
   expect(options.startRatio).toBeCloseTo(0.42, 9);
   expect(options.endRatio).toBeCloseTo(0.51, 9);
-  expect(c.selectedDoorId).toBe('new-door');
-  expect(c.selectedWallId).toBe('bottom');
+  expect(c.selection).toEqual({ collection: 'doors', id: 'new-door' });
   expect(c.insertionMark).toBeNull();
 });
 
 it('"Add window" where none fits: a refusal, nothing added', async () => {
   const c = canvas();
-  c.selectedWallId = 'short';
+  c.selection = { collection: 'walls', id: 'short' };
   await c.addElement('window');
   expect(c.controller.createWindow).not.toHaveBeenCalled();
   expect(c.receiveIssues).toHaveBeenCalledWith([
@@ -163,9 +165,8 @@ it('"Add column": at the room centre, at a room mark, flush against a selected w
     width: 0.3,
     height: 0.3,
   });
-  expect(c.selectedColumnId).toBe('new-column');
-  c.selectedColumnId = null;
-  c.selectedWallId = 'bottom';
+  expect(c.selection).toEqual({ collection: 'columns', id: 'new-column' });
+  c.selection = { collection: 'walls', id: 'bottom' };
   c.insertionMark = markFromClick(c, { x: 200, y: 1004 });
   await c.addElement('column');
   const added = c.controller.createColumn.mock.calls[1][1];

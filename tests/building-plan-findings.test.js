@@ -314,7 +314,7 @@ it('selects the element of a row from outside, as a click does', () => {
     windows: [],
     columns: [],
     beams: [],
-    selectedDoorId: 'd',
+    selection: { collection: 'doors', id: 'd' },
     onSelect: (selection) => selections.push(selection),
     render() {
       this.reportSelection();
@@ -326,9 +326,7 @@ it('selects the element of a row from outside, as a click does', () => {
       { key: 'walls', index: 0 },
     ])
   ).toBe(true);
-  expect(c.selectedWallId).toBe('face');
-  expect(c.selectedDoorId).toBeNull();
-  expect(c.selectedRoomId).toBe('r1');
+  expect(c.selection).toEqual({ collection: 'walls', id: 'face' });
   expect(selections.at(-1)).toMatchObject({ collection: 'walls', entry: { id: 'face' } });
   expect(c.selectRow([{ key: 'rooms', index: 3 }])).toBe(false);
 });

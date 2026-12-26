@@ -7,16 +7,6 @@ import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 // does, nothing moving. A click on nothing goes back to the entry's own element; data refreshes
 // keep the pick; a hovered list row replaces it. A read-only floor canvas picks rooms.
 
-const FIELDS = [
-  'selectedRoomId',
-  'selectedWallId',
-  'selectedDoorId',
-  'selectedWindowId',
-  'selectedColumnId',
-  'selectedBeamId',
-  'selectedWallBeamId',
-];
-
 /** A locked canvas over the Bedroom (R1): W1 with door D1 and band B1, W2, column C1. */
 function lockedCanvas({ roomId = 'R1', highlight = { collection: 'walls', id: 'W1' } } = {}) {
   const canvas = Object.assign(Object.create(BuildingPlanCanvas.prototype), {
@@ -68,20 +58,17 @@ async function click(canvas, hits, { to = null } = {}) {
   await canvas.handleMouseDown(at);
   await canvas.handleMouseUp(to || at);
 }
-const selected = (canvas) =>
-  Object.fromEntries(
-    FIELDS.filter((field) => canvas[field]).map((field) => [field, canvas[field]])
-  );
+const selected = ({ selection }) => selection && `${selection.collection}:${selection.id}`;
 
 it("a click picks the door it hits; the entry's own wall goes", async () => {
   const canvas = lockedCanvas();
-  assert.deepEqual(selected(canvas), { selectedWallId: 'W1' });
+  assert.equal(selected(canvas), 'walls:W1');
   await click(canvas, { door: 'W1:D1', wall: 'W1' });
-  assert.deepEqual(selected(canvas), { selectedDoorId: 'W1:D1' });
+  assert.equal(selected(canvas), 'doors:W1:D1');
   await click(canvas, { column: 'C1' });
-  assert.deepEqual(selected(canvas), { selectedColumnId: 'C1' });
+  assert.equal(selected(canvas), 'columns:C1');
   await click(canvas, { wall: 'W2' });
-  assert.deepEqual(selected(canvas), { selectedWallId: 'W2' });
+  assert.equal(selected(canvas), 'walls:W2');
 });
 
 it('the pick stays through data refreshes', async () => {
@@ -89,52 +76,52 @@ it('the pick stays through data refreshes', async () => {
   await click(canvas, { door: 'W1:D1' });
   canvas.applyHighlight();
   canvas.applyHighlight();
-  assert.deepEqual(selected(canvas), { selectedDoorId: 'W1:D1' });
+  assert.equal(selected(canvas), 'doors:W1:D1');
 });
 
 it("a click on nothing, or in a faded room, goes back to the entry's own element", async () => {
   const canvas = lockedCanvas();
   await click(canvas, { door: 'W1:D1' });
   await click(canvas, {});
-  assert.deepEqual(selected(canvas), { selectedWallId: 'W1' });
+  assert.equal(selected(canvas), 'walls:W1');
   await click(canvas, { wall: 'W9', room: 'R2', faded: true });
-  assert.deepEqual(selected(canvas), { selectedWallId: 'W1' });
+  assert.equal(selected(canvas), 'walls:W1');
 });
 
 it('a drag picks nothing', async () => {
   const canvas = lockedCanvas();
   await click(canvas, { door: 'W1:D1' }, { to: { x: 30, y: 10 } });
-  assert.deepEqual(selected(canvas), { selectedWallId: 'W1' });
+  assert.equal(selected(canvas), 'walls:W1');
 });
 
 it("a hovered list row replaces the pick; when it ends, the entry's own element", async () => {
   const canvas = lockedCanvas();
   await click(canvas, { column: 'C1' });
   canvas.setHighlight({ collection: 'walls', id: 'W2' });
-  assert.deepEqual(selected(canvas), { selectedWallId: 'W2' });
+  assert.equal(selected(canvas), 'walls:W2');
   canvas.setHighlight({ collection: 'walls', id: 'W1' });
-  assert.deepEqual(selected(canvas), { selectedWallId: 'W1' });
+  assert.equal(selected(canvas), 'walls:W1');
 });
 
 it('an issue or the front view picks: a band stays through refreshes; none is the own element', () => {
   const canvas = lockedCanvas();
   assert.equal(canvas.selectElement({ collection: 'wallBeams', id: 'W1:B1' }), true);
   canvas.applyHighlight();
-  assert.deepEqual(selected(canvas), { selectedWallBeamId: 'W1:B1' });
+  assert.equal(selected(canvas), 'wallBeams:W1:B1');
   assert.equal(canvas.pickElement(null), false);
-  assert.deepEqual(selected(canvas), { selectedWallId: 'W1' });
+  assert.equal(selected(canvas), 'walls:W1');
   assert.equal(canvas.pickElement({ collection: 'doors', id: 'gone' }), false);
-  assert.deepEqual(selected(canvas), { selectedWallId: 'W1' });
+  assert.equal(selected(canvas), 'walls:W1');
 });
 
 it("a read-only floor's canvas picks the room of what a click hits, or nothing", async () => {
   const canvas = lockedCanvas({ roomId: null, highlight: null });
   await click(canvas, { wall: 'W2', room: 'R1' });
-  assert.deepEqual(selected(canvas), { selectedRoomId: 'R1' });
+  assert.equal(selected(canvas), 'rooms:R1');
   await click(canvas, { room: 'R2' });
-  assert.deepEqual(selected(canvas), { selectedRoomId: 'R2' });
+  assert.equal(selected(canvas), 'rooms:R2');
   await click(canvas, {});
-  assert.deepEqual(selected(canvas), {});
+  assert.equal(selected(canvas), null);
 });
 
 it('the double-click still opens what the press hit', async () => {
@@ -163,15 +150,15 @@ it('with picks off, a click selects nothing and an issue is selected as before',
   canvas.lockedSelection = false;
   canvas.controller.focusDoor = (id) => opened.push(['door', id]);
   await click(canvas, { door: 'W1:D1' });
-  assert.deepEqual(selected(canvas), { selectedWallId: 'W1' });
+  assert.equal(selected(canvas), 'walls:W1');
   canvas.pendingFocus?.();
   assert.deepEqual(opened, [['door', 'W1:D1']]);
   assert.equal(canvas.pickElement({ collection: 'doors', id: 'W1:D1' }), false);
-  assert.deepEqual(selected(canvas), { selectedWallId: 'W1' });
+  assert.equal(selected(canvas), 'walls:W1');
   canvas.selectElement({ collection: 'wallBeams', id: 'W1:B1' });
-  assert.deepEqual(selected(canvas), { selectedRoomId: 'R1', selectedWallBeamId: 'W1:B1' });
+  assert.equal(selected(canvas), 'wallBeams:W1:B1');
   canvas.applyHighlight();
-  assert.deepEqual(selected(canvas), { selectedRoomId: 'R1', selectedWallId: 'W1' });
+  assert.equal(selected(canvas), 'walls:W1');
 });
 
 // The cursor on a locked canvas (C1, decided 2026-11-26): the pointing hand where a double-click

@@ -55,7 +55,7 @@ it('the insertion mark on a free wall crosses its body from side to side', () =>
     zoomLevel: 1,
     gridSize: 100,
     planTheme: { accent: '#00f' },
-    selectedWallId: 'free',
+    selection: { collection: 'walls', id: 'free' },
     walls: [freeWall],
     rooms: [{ id: 'a' }],
     wallFootprints: [

@@ -50,7 +50,7 @@ function canvas() {
 it("a press on a beam's end resting on a column: the column, unless the beam is selected", () => {
   const c = canvas();
   expect(c.hoverAt({ x: 500, y: 500 })).toMatchObject({ type: 'column', columnId: 'c' });
-  c.selectedBeamId = 'b';
+  c.selection = { collection: 'beams', id: 'b' };
   expect(c.hoverAt({ x: 500, y: 500 })).toMatchObject({
     type: 'beam-handle',
     beamId: 'b',

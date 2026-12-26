@@ -17,8 +17,7 @@ function canvas(caps, hits, scope = { floorId: 'F1', roomId: null }) {
     windows: [],
     columns: [],
     beams: [],
-    selectedDoorId: 'D9',
-    selectedWallId: 'W9',
+    selection: { collection: 'doors', id: 'D9' },
     controller: { toolbarState: caps, scope },
     getCanvasPoint: (point) => point,
     cornerAt: () => null,
@@ -48,17 +47,15 @@ it('a press inside a room on a Floor canvas or the plan page selects the room', 
     ]) {
       const c = canvas(caps, hits);
       await c.handleMouseDown({ x: 10, y: 10, button: 0 });
-      assert.equal(c.selectedRoomId, 'R1', JSON.stringify(hits));
-      assert.equal(c.selectedDoorId, null);
-      assert.equal(c.selectedWallId, null);
+      assert.deepEqual(c.selection, { collection: 'rooms', id: 'R1' }, JSON.stringify(hits));
     }
   // The plan page can't move rooms; a press on one selects it too.
   const page = canvas(PAGE, { room });
   await page.handleMouseDown({ x: 10, y: 10, button: 0 });
-  assert.equal(page.selectedRoomId, 'R1');
+  assert.deepEqual(page.selection, { collection: 'rooms', id: 'R1' });
 });
 
-it('a canvas scoped to a room selects as before', async () => {
+it('a press on the floor of the room a canvas is scoped to leaves only the room selected', async () => {
   const c = canvas(
     PAGE,
     { room: { id: 'R1', rect: { x: 0, y: 0, width: 1, height: 1 } } },
@@ -68,5 +65,5 @@ it('a canvas scoped to a room selects as before', async () => {
     }
   );
   await c.handleMouseDown({ x: 10, y: 10, button: 0 });
-  assert.notEqual(c.selectedRoomId, 'R1');
+  assert.deepEqual(c.selection, { collection: 'rooms', id: 'R1' });
 });

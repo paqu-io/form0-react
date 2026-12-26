@@ -108,7 +108,7 @@ describe('a click on a covered stretch', () => {
     ]) {
       const { c, calls } = make();
       await press(c, x, y);
-      expect(c.selectedWallId, `${x}, ${y}`).toBe(wall);
+      expect(c.selection, `${x}, ${y}`).toEqual({ collection: 'walls', id: wall });
       c.pendingFocus();
       expect(calls).toEqual([`open ${wall}`]);
     }
@@ -117,9 +117,9 @@ describe('a click on a covered stretch', () => {
   it('into the wall behind an inner corner, selects the wall with the nearer line', async () => {
     const { c } = corner();
     await press(c, 291, 304);
-    expect(c.selectedWallId).toBe('W3.1');
+    expect(c.selection).toEqual({ collection: 'walls', id: 'W3.1' });
     await press(c, 284, 311);
-    expect(c.selectedWallId).toBe('W8.1');
+    expect(c.selection).toEqual({ collection: 'walls', id: 'W8.1' });
   });
 
   it('keeps selecting the wall whose row it hits', async () => {
@@ -131,10 +131,10 @@ describe('a click on a covered stretch', () => {
       [140, 360, 'W3'],
     ]) {
       await press(c, x, y);
-      expect(c.selectedWallId, `${x}, ${y}`).toBe(wall);
+      expect(c.selection, `${x}, ${y}`).toEqual({ collection: 'walls', id: wall });
     }
     await press(c, 250, 280); // the room's floor
-    expect(c.selectedWallId).toBeNull();
+    expect(c.selection?.collection).not.toBe('walls');
   });
 
   it('shows the wall’s cursor under the pointer', () => {
@@ -151,7 +151,7 @@ describe('a click on a covered stretch', () => {
     expect(c.isFadedAt(behind)).toBe(true);
     expect(c.hoverAt(behind)).toEqual({ type: 'wall', wallId: 'W5' });
     await press(c, behind.x, behind.y);
-    expect(c.selectedWallId).toBe('W5');
+    expect(c.selection).toEqual({ collection: 'walls', id: 'W5' });
     // Out of the wall's reach, the faded wall as before.
     expect(c.hoverAt({ x: 491, y: 200 })).toEqual({ type: 'faded' });
   });
@@ -188,7 +188,7 @@ describe('a click on a covered stretch', () => {
 });
 
 it('a selected wall’s end mark is pressed where it is drawn, at the end of its covered stretch', async () => {
-  const { c } = inLine({ selectedWallId: 'W5' });
+  const { c } = inLine({ selection: { collection: 'walls', id: 'W5' } });
   await press(c, 482, 320);
   expect(c.wallDragState).toMatchObject({ type: 'resize', wallId: 'W5', handleIndex: 0 });
   expect(c.wallDragState.originalPoints).toEqual(line([500, 320], [800, 320]));

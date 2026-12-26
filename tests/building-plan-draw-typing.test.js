@@ -83,7 +83,7 @@ function setup() {
     mode: 'draw-room',
     ...PLAN_PAGE,
     canvas: element,
-    selectedRoomId: null,
+    selection: null,
     px: (value) => value,
     worldToScreen: (point) => point,
     updateStatusLine: noop,
@@ -144,7 +144,10 @@ describe('a room drawn by typing (4g-1)', () => {
     await fieldKey(t.canvas, 'Enter', false);
     expect(t.rooms()).toHaveLength(2);
     expect(t.rooms()[1]).toEqual([6, 0, 10, 3]);
-    expect(t.canvas.selectedRoomId).toBe(t.controller.session.getSnapshot().floors[0].rooms[1].id);
+    expect(t.canvas.selection).toEqual({
+      collection: 'rooms',
+      id: t.controller.session.getSnapshot().floors[0].rooms[1].id,
+    });
     expect(t.canvas.drawEdit).toBeNull();
     expect(t.canvas.roomDraft).toBeNull();
     expect(t.canvas.hintOverride).toBeNull();

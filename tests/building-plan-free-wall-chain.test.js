@@ -81,7 +81,7 @@ describe("a free wall's chain (4d-3)", () => {
       columns: [],
       zoomLevel: 1,
       gridSize: 100,
-      selectedDoorId: 'w:d',
+      selection: { collection: 'doors', id: 'w:d' },
       controller: { scope: { roomId: 'a' } },
     });
     const keys = canvas.planLengths(null).room.map((d) => d.key);
@@ -146,7 +146,7 @@ describe("a free wall's chain (4d-3)", () => {
       columns: [],
       zoomLevel: 1,
       gridSize: 100,
-      selectedWallId: 'w',
+      selection: { collection: 'walls', id: 'w' },
       controller: { scope: { roomId: 'a' } },
     });
     const lengths = canvas.planLengths(null);

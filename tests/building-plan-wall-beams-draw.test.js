@@ -171,8 +171,7 @@ function canvas(layers) {
     gridSize: 100,
     theme,
     labelSettings: { beams: true },
-    selectedWallId: null,
-    selectedBeamId: null,
+    selection: null,
   });
   plan.levelOf = levelOf;
   plan.computeLabelRect = (text) => ({ x: 0, y: 0, width: text.length * 6, height: 14 });
@@ -193,7 +192,7 @@ it('the canvas draws them, names B#5 at rest, and hides room beams with Show ›
   off.plan.drawWallBeams();
   expect(off.calls.filter(([name]) => name === 'stroke').length).toBe(0);
   expect(off.plan.roomBeamShown({ id: 'room-beam' })).toBe(false);
-  off.plan.selectedBeamId = 'room-beam';
+  off.plan.selection = { collection: 'beams', id: 'room-beam' };
   expect(off.plan.roomBeamShown({ id: 'room-beam' })).toBe(true);
 });
 
@@ -268,14 +267,14 @@ it('selected from a problem: reported, named with its height, its side chained',
   const named = [];
   plan.drawSelectedName = (text, start, end, roomId) => named.push([text, roomId]);
   expect(plan.selectRow([{ key: 'beam', index: 1 }])).toBe(true);
-  expect(plan.selectedWallBeamId).toBe('w1:lintel');
+  expect(plan.selection).toEqual({ collection: 'wallBeams', id: 'w1:lintel' });
   plan.reportSelection();
   expect(plan.onSelect).toHaveBeenLastCalledWith({ collection: 'wallBeams', entry: entries[1] });
   plan.drawWallBeams();
   expect(named).toEqual([['Lintel band · 2.45 m from floor', 'bedroom']]);
   expect(plan.lengthsTarget()).toMatchObject({ faceId: null, openingId: null, beamId: 'lintel' });
   // Its entry open (the canvas's focus), nothing selected: the same.
-  plan.selectedWallBeamId = null;
+  plan.selection = null;
   plan.focus = { collection: 'wallBeams', id: 'w3:b5' };
   expect(plan.lengthsTarget()).toMatchObject({ beamId: 'b5' });
   // A problem's marker on a band: the middle of its stretch.
