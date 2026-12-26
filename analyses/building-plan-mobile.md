@@ -40,8 +40,8 @@ Branches `feat/building-plan-shared-canvas` of form0-core and form0-react, in wo
 | Unit | What moves | Status |
 |---|---|---|
 | 1 | `draw/` and the length, pick, snap and placement modules: 42 files | Done: tried by the user, merged 2026-12-25 (core `a714fe3`, web `7185745`) |
-| 2 | First, every kind of drag on the web recorded, to compare with. Then the texts and what only reads them, question mode, typed lengths and flips (their browser events become calls to the host) | Done: tried by the user 2026-12-25 (core `34725a4`, web `dbb1ef8`), on the branches, to be merged |
-| 3 | The old canvas's drawing, view (zoom, pan, fit), hit tests, tools and drags, as they are, in small files, by a script that can run again on the file's latest version | Next |
+| 2 | First, every kind of drag on the web recorded, to compare with. Then the texts and what only reads them, question mode, typed lengths and flips (their browser events become calls to the host) | Done: tried by the user 2026-12-25 (core `34725a4`, web `dbb1ef8`), merged the same day |
+| 3 | The old canvas's drawing, view (zoom, pan, fit), hit tests, tools and drags, as they are, in small files, by a script that can run again on the file's latest version | Done: tried by the user 2026-12-25 (core `fb1d450`, `696e45b`, `7f4f350`; web `17c5f16`, `2d22fe9`, `a47ea65`) |
 | 4 | The small set of names; the web uses it. Then an example page in plain JavaScript that edits a plan with those names only | After 3 |
 
 What stays in form0-react: React, styles, cursors, keyboard, tooltips, mouse handling, reading CSS colours
@@ -70,8 +70,8 @@ What stays in form0-react: React, styles, cursors, keyboard, tooltips, mouse han
 - A plan question takes a pointer as `{ pointerId, button, x, y }`, not a browser event. Unit 3 gives the press and the
   drag the same shape.
 - Tooltips: core gives the box from the canvas's top left, the web adds the canvas's place on the page.
-- `cursor-images.js` (the web's own grab hands) stays. Found, not changed: while a question is open the hand is the
-  browser's own, not ours. To ask in unit 3, when the canvas's cursors move.
+- `cursor-images.js` (the web's own grab hands) stays. Found: while a question is open the hand is the browser's own,
+  not ours (changed in unit 3).
 - Tests: core's entry test now also refuses an element's members (`style`, `dispatchEvent` ...); a new one runs the
   seam on an object with no page (`building-plan-canvas-seam.test.js`). On the web, nine tests that stand in for the
   canvas take the web's answers (`...PLAN_PAGE`), and two that replaced a module replace core's entry.
@@ -96,6 +96,54 @@ The old canvas's class has 159 methods, 4,909 lines (harness `mobile/move/dom-us
   `split-typing.js`, `draw-typing.js`): if they move, those move first (unit 2).
 - 27 of the web's test files reach into the class (`Object.create(BuildingPlanCanvas.prototype)`): kept working, they
   check the move.
+- **What the recorded drags never reach, sorted.** About two thirds can't run any more: the old toolbar and floor tabs
+  (the only mount always passes `externalToolbar` and `onFloorTabs`), snapping for a core without `interaction` (the
+  controller always makes one), a rectangle room's corner handles (`findRoomHandle` returns null when the controller has
+  `getCornerPlacement`, which it always has). The rest runs but isn't recorded, or only guards against missing data: a
+  door dragged along a free wall, a free wall's split point dragged, "This side" in a free wall's own entry, a wall
+  picked by its name.
+- `handleMouseDown` (400 lines), `handleMouseMove` (493) and `handleMouseUp` (234) hold every kind of drag in one method.
+- **Decided (the user, 2026-12-25):**
+  1. What can't run is dropped, in a commit of its own before the move, only where it is certain; the rest moves.
+  2. Our own hand while a plan question is open.
+  3. In core a class whose methods sit in one file per subject, their text unchanged; the web's canvas extends it with
+     the page's part (the element, mouse, keyboard, resizing).
+  4. After the move, those three methods split by what is dragged, if it proves safe, in a commit of its own.
+- Order: cases recorded for what runs but isn't recorded; the drop; the move; the split. Each compared with the
+  recording; one hand test at the end, before any commit.
+
+### Unit 3, built (2026-12-25)
+
+- **Dropped** (613 lines of the class, and its styles): the old toolbar and floor tabs, snapping for a core without
+  `interaction`, a rectangle room's handles, and the same fallbacks in core's `beam-placement.js` and
+  `column-placement.js`. Two web tests of a canvas without core's snapping went with them.
+- **Our hand:** every cursor name core gives goes through `PLAN_PAGE.setCursor`, which shows our own `grab` and
+  `grabbing`, so a plan question's too.
+- **Moved:** the class is core's `PlanView` (`canvas/view/plan-view.js`), its methods in one file per subject beside it
+  (zoom, rooms, walls, openings, columns, beams, names, lengths, status, hover ...). The web's `BuildingPlanCanvas`
+  (`src/building-plan/plan-canvas.js`, 150 lines; `legacy/` is gone) extends it with the element, its size and the
+  page's mouse, wheel and keys. What `PlanView` needs from a frontend is written at its top.
+  - A pointer is `{ pointerId, pointerType, button, x, y, shiftKey, altKey }`, in screen pixels from the canvas's top
+    left, read when the event comes (the browser's event was kept and read a frame later). A frontend calls
+    `pointerDown`, `pointerMove`, `pointerUp`, `pointerCancel`, `pointerLeave`, `doubleClick`, `wheelZoom`, `dragKey`,
+    `escapeKey`, `setSize`, `start`, `destroy`.
+  - The text over an empty plan is in `plan-text.js` (`plan.floor.addFirst`).
+- **Split:** `handleMouseDown`, `handleMouseMove` and `handleMouseUp` (`view/tool-gestures.js`) say who takes the
+  pointer; what each does is in `room-`, `wall-`, `opening-`, `column-` and `beam-gestures.js`, a thing's press, drag
+  and release together.
+- **How it was checked** (harness `mobile/move/unit-3/`): the move and the split are scripts, and two more compare the
+  code itself: 133 of the class's 144 methods are the same code in core, the other 11 are those that touched the page
+  (`same-methods.mjs`); with each new method put back in the place of its call, the three handlers are the old ones,
+  statement by statement (`same-branches.mjs`).
+- All 1,811 recorded cases (1,594, and 217 more for what ran unrecorded) the same after the drop, the move and the
+  split. Web 775 tests, core 1,523 plan tests and 37 scripts, CLI 388, mobile 205. On the real page, old beside new
+  (harness `mobile/move/page3-check.sh`): 71 steps; besides our hand under a question (4 steps), one differs:
+- **Found, not changed:** the canvas's bitmap is 2 px wider and taller than the canvas shown, since it is sized from
+  its container with the border (before unit 3 too): slightly soft lines, and a pointer up to 2 px off at the far
+  edges. Since the move, a drag held at the right or bottom edge starts moving the view 2 px later, because that edge is
+  now the bitmap's. Sizing the canvas inside the border would settle both.
+- Core's `building-plan-canvas-view.test.js` opens a plan with no browser: fits, draws, drags a column, Esc, wheel, pan.
+- The web's tests of the canvas stay in form0-react, unchanged but for the import.
 
 A release needs form0-react's `form0-core` range raised to the version with this entry (0.12), as the other plan
 work already does.

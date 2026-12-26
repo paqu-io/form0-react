@@ -67,9 +67,10 @@ form0-cli's own preview renderer, which has its own translations.
   in the plan's language, the canvas labels don't use it); the canvas's own words ("1 issue",
   core's `building-plan/canvas/plan-text.js` since 2026-12-25); the page's buttons and tabs (Save,
   Cancel, Navigation, Validation, Walls).
-- **Inventory (rough).** form0-react about 180 texts in 30 files (most in
-  `building-plan/legacy/building-plan-canvas.js`, `form-renderer.jsx`,
-  `field-components/signature-field.jsx`, `utils/managed-events.js`, `navigation-tree.jsx`);
+- **Inventory (rough).** form0-react about 180 texts in 30 files (most in the old plan canvas,
+  whose texts are in core's `building-plan/canvas/plan-text.js` since 2026-12-25,
+  `form-renderer.jsx`, `field-components/signature-field.jsx`, `utils/managed-events.js`,
+  `navigation-tree.jsx`);
   form0-react-native about 140 in 26 files (`form-renderer.jsx`, `building-plan/canvas.jsx`,
   `field-components/signature-field.js`, `utils/managed-events.js`). The count misses single
   words ("Done", "Cancel") and texts built from variables, so the real number is higher. Many
