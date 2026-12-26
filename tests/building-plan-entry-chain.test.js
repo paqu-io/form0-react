@@ -1,23 +1,9 @@
 import assert from 'node:assert/strict';
 import { it } from 'vitest';
-import { doubleClickTarget, isElsewhere, nextEntryStep } from '../src/building-plan/entry-chain.js';
+import { isElsewhere, nextEntryStep } from '../src/building-plan/entry-chain.js';
 import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
-// Opening entries by double-click (decided 2026-11-22).
-const door = [
-  { key: 'floors', index: 0 },
-  { key: 'rooms', index: 1 },
-  { key: 'walls', index: 2 },
-  { key: 'doors', index: 0 },
-];
-
-it('a Floor canvas and the plan page open rooms only; a Room canvas opens the element', () => {
-  assert.deepEqual(doubleClickTarget(door, 'floor-modal'), door.slice(0, 2));
-  assert.deepEqual(doubleClickTarget(door, 'parent'), door.slice(0, 2));
-  assert.deepEqual(doubleClickTarget(door.slice(0, 2), 'floor-modal'), door.slice(0, 2));
-  assert.deepEqual(doubleClickTarget(door, 'room-modal'), door);
-});
-
+// Opening entries by double-click (decided 2026-11-22): which row is core's (`controller.focus`).
 it('the next row on the way from an entry is one level below it', () => {
   const room = [
     { repeatableKey: 'floors', instanceId: 'F' },

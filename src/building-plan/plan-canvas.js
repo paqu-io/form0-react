@@ -25,7 +25,7 @@ export class BuildingPlanCanvas extends PlanView {
   destroy() {
     super.destroy();
     this.canvas?.removeEventListener('pointercancel', this.boundPointerCancel);
-    this.canvas?.removeEventListener('lostpointercapture', this.boundLostCapture);
+    this.canvas?.removeEventListener('lostpointercapture', this.boundPointerCancel);
     window.removeEventListener('keydown', this.boundGestureKey, true);
     window.removeEventListener('keyup', this.boundGestureKeyUp, true);
     if (activeCanvas === this) activeCanvas = null;
@@ -87,22 +87,16 @@ export class BuildingPlanCanvas extends PlanView {
   attachEvents() {
     this.canvas.style.touchAction = 'none';
     this.boundMouseDown = (event) => {
-      const { pointerId } = event;
-      this.pointerDown(this.pointerOf(event));
-      const pressed = this.activePointerId === pointerId;
-      if (pressed) activeCanvas = this;
+      const taken = this.pointerDown(this.pointerOf(event));
+      if (taken) activeCanvas = this;
       // A pan is the plan's: the page neither scrolls nor selects text.
-      if (this.questionPan?.pointerId === pointerId || (pressed && this.isPanning))
-        event.preventDefault();
+      if (taken === 'pan') event.preventDefault();
     };
     this.boundMouseMove = (event) => this.pointerMove(this.pointerOf(event));
     this.boundMouseUp = (event) => this.pointerUp(this.pointerOf(event));
     this.boundDoubleClick = () => this.doubleClick();
     this.boundMouseLeave = () => this.pointerLeave();
     this.boundPointerCancel = () => this.pointerCancel();
-    this.boundLostCapture = () => {
-      if (this.activePointerId != null) this.pointerCancel();
-    };
     this.boundGestureKey = (event) => {
       // Only the top dialog's plan: Esc in a Rooms entry is not the Floor entry's under it.
       if (!ownsPlanKeyboard(this.canvas) || this.dragKey(event)) return;
@@ -119,7 +113,7 @@ export class BuildingPlanCanvas extends PlanView {
     };
 
     this.canvas.addEventListener('pointercancel', this.boundPointerCancel);
-    this.canvas.addEventListener('lostpointercapture', this.boundLostCapture);
+    this.canvas.addEventListener('lostpointercapture', this.boundPointerCancel);
     window.addEventListener('keydown', this.boundGestureKey, true);
     window.addEventListener('keyup', this.boundGestureKeyUp, true);
     this.canvas.addEventListener('pointerdown', this.boundMouseDown);

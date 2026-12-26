@@ -4,21 +4,6 @@
  * row opens as an ordinary dialog, one at a time.
  */
 
-/** A room's depth in an index path from the floor: [floor, room]. Core's canvas builds them so. */
-const ROOM_DEPTH = 2;
-
-/**
- * The row a double-click on a plan canvas opens. A Floor canvas and the plan page open rooms
- * only: anything in a room (a wall, a door, a column…) opens that room. A Room canvas, and the
- * view of an entry below a room, open the element itself.
- * @param {Array<{ key: string, index: number }>} path the element's index path, from the floor
- * @param {string} mode the canvas's mode: 'parent' (the plan page), 'floor-modal' or 'room-modal'
- * @returns {Array<{ key: string, index: number }>}
- */
-export function doubleClickTarget(path, mode) {
-  return mode === 'parent' || mode === 'floor-modal' ? path.slice(0, ROOM_DEPTH) : path;
-}
-
 const partKey = (part) => part.key || part.repeatableKey;
 const partId = (part) => part.id || part.instanceId;
 

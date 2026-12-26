@@ -3,7 +3,6 @@ import { BuildingPlanCanvas } from './plan-canvas.js';
 import { resolvePlanTheme } from './resolve-plan-theme.js';
 import { planVars } from './plan-tokens.css.js';
 import { pickMetaEntry } from './canvas-adapters.js';
-import { doubleClickTarget } from './entry-chain.js';
 import { DEFAULT_PLAN_LAYERS } from './plan-layers.jsx';
 
 /**
@@ -125,13 +124,11 @@ export function mountPlanCanvas({
     readRecord: () => ({ values: {}, repeatable: repeatableRef.current }),
     writeRecord: (record, command) =>
       repeatableApiRef.current.writeBuildingPlan?.(record, command) ?? false,
-    // A double-click: on a Floor canvas or the plan page, rooms only (2026-11-22). One the
-    // entry can't open says where it opens (2026-11-26); one in Front opens on Front.
+    // A double-click, on the row core says (on the plan page and a floor, the room's). One the entry
+    // can't open says where it opens (2026-11-26); one in Front opens on Front.
     focusRow: (path) => {
       const view = canvas?.openingFrom || null;
-      const result = repeatableApiRef.current.focusRow?.(doubleClickTarget(path, mode), {
-        view,
-      });
+      const result = repeatableApiRef.current.focusRow?.(path, { view });
       if (result?.elsewhere) canvas?.showHint?.('plan.status.openElsewhere', result.elsewhere);
     },
     reportIssues: (issues) => {
