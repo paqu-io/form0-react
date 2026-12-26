@@ -4,6 +4,8 @@
  * beside the drawing, sets the cursor, keeps a drag's pointer and counts frames.
  */
 
+import { cursorStyle } from './cursor-images.js';
+
 /** Raised when a length's typing opens, changes or ends (detail null): `length-field.jsx`. */
 export const LENGTH_EDIT_EVENT = 'plan-length-edit';
 /** Raised when a door's or window's flip buttons move or go (null): `opening-flip-buttons.jsx`. */
@@ -40,8 +42,9 @@ export const PLAN_PAGE = {
     const shown = name === 'tooltip' && detail ? tipOnPage(element, detail) : detail;
     element.dispatchEvent(new CustomEvent(EVENTS[name], { bubbles: true, detail: shown }));
   },
+  /** A cursor by its CSS name; `grab` and `grabbing` as our own hands (G1). */
   setCursor(name) {
-    if (this.canvas) this.canvas.style.cursor = name;
+    if (this.canvas) this.canvas.style.cursor = cursorStyle(name);
   },
   /** The pointer's moves and release come to the canvas wherever it goes. */
   holdPointer(pointerId) {

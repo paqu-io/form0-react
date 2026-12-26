@@ -6,7 +6,7 @@
  * icons the app already uses), drawn as the system's cursors are: white, a dark outline about
  * 1 px wide (the hand test found a 1.6 px one with a white halo too heavy beside the arrow and
  * the pointing hand), given at 1× and 2× so they stay sharp; the browser's own is the fallback.
- * `hoverCursor` and `dragCursor` keep returning the names; a canvas sets `cursorStyle(name)`.
+ * Core's plan code gives the names; the canvas sets `cursorStyle(name)` (`plan-page.js`).
  */
 
 const SIZE = 24; // px, as the system's cursors

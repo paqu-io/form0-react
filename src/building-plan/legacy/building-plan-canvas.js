@@ -140,7 +140,6 @@ import {
   wallBeamNameAt,
   wallDraftLengths,
 } from 'form0-core/building-plan/canvas';
-import { cursorStyle } from '../cursor-images.js';
 import { ownsPlanKeyboard } from '../plan-keyboard.js';
 import { PLAN_PAGE } from '../plan-page.js';
 
@@ -1497,23 +1496,22 @@ export class BuildingPlanCanvas {
     if (!this.canvas) return;
     // A plan question open: the canvas only pans (G34).
     if (this.questionView) {
-      this.canvas.style.cursor = this.questionPan ? 'grabbing' : 'grab';
+      this.setCursor(this.questionPan ? 'grabbing' : 'grab');
       return;
     }
     if (this.mode !== MODE_SELECT) {
-      this.canvas.style.cursor = 'crosshair';
+      this.setCursor('crosshair');
       return;
     }
     // A locked canvas only opens elements: the pointing hand where a double-click does something
     // (`lockedCursor`), the arrow elsewhere (C1, 2026-11-26; was V1's grab).
     if (this.readOnly) {
-      this.canvas.style.cursor = this.lockedHover || 'default';
+      this.setCursor(this.lockedHover || 'default');
       return;
     }
     // A Floor canvas and the plan page open the room of anything inside it (2026-11-22).
     const opens = !this.controller?.scope?.roomId;
-    // Our own grab hands (G1, `cursor-images.js`).
-    this.canvas.style.cursor = cursorStyle(
+    this.setCursor(
       this.gestureRunning()
         ? dragCursor(this.pressCursor)
         : hoverCursor(this.hoverState, getCapabilities(this.controller), { opens })
@@ -1790,7 +1788,7 @@ export class BuildingPlanCanvas {
       this.isPanning = true;
       this.panStartPoint = { x: event.clientX - rect.left, y: event.clientY - rect.top };
       this.panStartOffset = { ...this.panOffset };
-      this.canvas.style.cursor = cursorStyle('grabbing');
+      this.setCursor('grabbing');
       return;
     }
 
