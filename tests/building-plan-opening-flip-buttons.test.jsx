@@ -9,27 +9,18 @@ vi.mock('../src/building-plan/opening-flip-buttons.css.js', () => ({
   flipButtonDisabled: 'flipButtonDisabled',
   flipIcon: 'flipIcon',
 }));
-const flips = vi.hoisted(() => ({ flipSelectedOpening: vi.fn(async () => null) }));
-vi.mock('form0-core/building-plan/canvas', async (original) => ({
-  ...(await original()),
-  ...flips,
-}));
 const { OpeningFlipButtons } = await import('../src/building-plan/opening-flip-buttons.jsx');
 
 // Door swing, control (a) (chosen 2026-12-17): the two buttons over the selected door, where the
-// canvas says (core's `opening-flips.js`, stubbed here), with their names and shortcuts for the plan
+// canvas says (its `openingFlips` report), with their names and shortcuts for the plan
 // tooltip; a click or Alt+Shift+H / Alt+Shift+F flips; none in Front. Windows (2026-12-17): the
 // same over a selected window; a double casement's ⇄ disabled, its tooltip saying why.
 
 let canvasElement;
-let canvasObject;
+const flipOpening = vi.fn(async () => null);
 function Stage({ hidden = false }) {
   const containerRef = useRef(null);
-  const canvasRef = useRef(null);
-  if (!canvasRef.current) {
-    canvasObject = { canvas: null };
-    canvasRef.current = canvasObject;
-  }
+  const canvasRef = useRef({ canvas: null, flipOpening });
   return (
     <div>
       <div ref={containerRef}>
@@ -63,7 +54,7 @@ const swingButton = () => screen.queryByRole('button', { name: 'Flip the side it
 
 afterEach(() => {
   cleanup();
-  flips.flipSelectedOpening.mockClear();
+  flipOpening.mockClear();
 });
 
 it('shows both buttons where the canvas says, named with their shortcuts', () => {
@@ -88,10 +79,7 @@ it('a click flips the hinge or the swing', () => {
   tell(places);
   fireEvent.click(hingeButton());
   fireEvent.click(swingButton());
-  expect(flips.flipSelectedOpening.mock.calls).toEqual([
-    [canvasObject, 'hinge'],
-    [canvasObject, 'swing'],
-  ]);
+  expect(flipOpening.mock.calls).toEqual([['hinge'], ['swing']]);
 });
 
 it('Alt+Shift+H and Alt+Shift+F flip while the buttons show, nothing otherwise', () => {
@@ -99,15 +87,12 @@ it('Alt+Shift+H and Alt+Shift+F flip while the buttons show, nothing otherwise',
   const press = (code) =>
     fireEvent.keyDown(window, { code, key: code.slice(3), altKey: true, shiftKey: true });
   press('KeyH');
-  expect(flips.flipSelectedOpening).not.toHaveBeenCalled();
+  expect(flipOpening).not.toHaveBeenCalled();
   tell(places);
   press('KeyH');
   press('KeyF');
   fireEvent.keyDown(window, { code: 'KeyH', key: 'h', altKey: true });
-  expect(flips.flipSelectedOpening.mock.calls).toEqual([
-    [canvasObject, 'hinge'],
-    [canvasObject, 'swing'],
-  ]);
+  expect(flipOpening.mock.calls).toEqual([['hinge'], ['swing']]);
 });
 
 it('none in Front', () => {
@@ -115,7 +100,7 @@ it('none in Front', () => {
   tell(places);
   expect(hingeButton()).toBeNull();
   fireEvent.keyDown(window, { code: 'KeyH', key: 'H', altKey: true, shiftKey: true });
-  expect(flips.flipSelectedOpening).not.toHaveBeenCalled();
+  expect(flipOpening).not.toHaveBeenCalled();
 });
 
 it("a double casement's ⇄ shows disabled with its reason; a click or Alt+Shift+H does nothing", () => {
@@ -128,7 +113,7 @@ it("a double casement's ⇄ shows disabled with its reason; a click or Alt+Shift
   expect(swingButton().getAttribute('aria-disabled')).toBeNull();
   fireEvent.click(hingeButton());
   fireEvent.keyDown(window, { code: 'KeyH', key: 'H', altKey: true, shiftKey: true });
-  expect(flips.flipSelectedOpening).not.toHaveBeenCalled();
+  expect(flipOpening).not.toHaveBeenCalled();
   fireEvent.keyDown(window, { code: 'KeyF', key: 'F', altKey: true, shiftKey: true });
-  expect(flips.flipSelectedOpening.mock.calls).toEqual([[canvasObject, 'swing']]);
+  expect(flipOpening.mock.calls).toEqual([['swing']]);
 });

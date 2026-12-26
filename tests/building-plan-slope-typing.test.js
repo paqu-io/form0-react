@@ -21,8 +21,9 @@ import {
   slopePillSpots,
   slopeShownKey,
   typeLength,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 import { LENGTH_EDIT_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
+import { tellPage } from './fixtures/tell-page.js';
 
 // D11 (2026-12-21): a diagonal's run, rise and angle typed on the plan, through core's canvas
 // controller (`set_length` with `run`, `rise` or `angle`), with a stand-in for the plan canvas
@@ -105,6 +106,7 @@ function setup({ beam = null } = {}) {
     mode: 'select',
     readOnly: false,
     ...PLAN_PAGE,
+    tell: tellPage,
     canvas: element,
     ctx: new Proxy({}, { get: () => noop }),
     planTheme: {},

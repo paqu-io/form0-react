@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
-import { FULL, lockedPress, OUT } from 'form0-core/building-plan/canvas';
+import { FULL, lockedPress, OUT } from 'form0-core/building-plan/canvas/internals';
 
 // A covered stretch of wall has no row (core's caps): a wall is picked along the line it lights up
 // over (core's `extentPoints`), the nearest line first (2026-12-22). Before, the click tested the
@@ -29,7 +29,7 @@ function canvas({ rooms, walls, footprints = [], ...more }) {
     beams: [],
     controller: {
       scope: { floorId: 'f', roomId: rooms[0].id },
-      toolbarState: { ...EVERYTHING, canDrawDoor: true, canDrawWindow: true },
+      edits: { ...EVERYTHING, canDrawDoor: true, canDrawWindow: true },
       focusWall: (id) => calls.push(`open ${id}`),
       focusRoom: (id) => calls.push(`open room ${id}`),
       createDoor: (id) => (calls.push(`door on ${id}`), { id: 'new-door' }),

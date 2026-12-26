@@ -7,7 +7,7 @@ import {
   levelTheme,
   OUT,
   scopeLevels,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 const square = (x, y, size) => [

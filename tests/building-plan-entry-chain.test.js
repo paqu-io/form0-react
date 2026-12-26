@@ -54,7 +54,7 @@ function floorCanvas(hits) {
     rooms: [],
     walls: [],
     controller: {
-      toolbarState: {
+      edits: {
         canMove: false,
         canMoveRoom: false,
         canMoveStructural: false,

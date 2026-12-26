@@ -199,7 +199,7 @@ it('the room tool shows, before its press, the corner the press starts at', asyn
     rooms: [],
     walls: [],
     controller: {
-      toolbarState: { canDrawRoom: true },
+      edits: { canDrawRoom: true },
       interaction: { snapPoint: (point) => pulled(point), reset: () => (resets += 1) },
     },
     getCanvasPoint: (point) => point,

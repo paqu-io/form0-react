@@ -33,7 +33,6 @@ function PlanCanvasHost({
   repeatableApi = {},
   mode = 'parent',
   scope = { floorId: null, roomId: null },
-  toolbarState = {},
   readOnly = false,
   // A view-only canvas (an entry about one element): no tools, no undo; pan, zoom and
   // double-click to open still work.
@@ -93,8 +92,8 @@ function PlanCanvasHost({
   // The status line: the tool's hint, and an edit core refused (reported by the canvas).
   const [status, setStatus] = useState(NO_STATUS);
   // The floors the canvas shows, reported by the canvas for the tab row.
-  const [floorTabs, setFloorTabs] = useState({ tabs: [], below: null });
-  // The selected element, { collection, id }: the commands that need one (3b: a door needs a
+  const [floorTabs, setFloorTabs] = useState({ floors: [], below: null });
+  // The selected element, { collection, id, … }: the commands that need one (3b: a door needs a
   // wall) read its collection; the front view marks it (A2).
   const [selected, setSelected] = useState(null);
   const [hasRooms, setHasRooms] = useState(false); // the floor shown (3D needs one)
@@ -119,8 +118,8 @@ function PlanCanvasHost({
   const findingMarkersRef = useRef(planIssues.markers);
   findingMarkersRef.current = planIssues.markers;
 
-  const tools = usePlanTools({ canvasRef, setActiveToolMode, waitingRef });
-  const { layers, setLayer, layersRef } = usePlanLayers({ canvasRef, controllerRef }); // step 2
+  const tools = usePlanTools({ canvasRef, waitingRef });
+  const { layers, setLayer, layersRef } = usePlanLayers({ canvasRef }); // step 2
   // Front (A2), stepping through a room's rows (A3); turning it on brings back the Select tool.
   const frontOptions = { controllerRef, canvasRef, focus, scope, selected, highlight, section };
   const onEnter = () => tools.handleModeChange(TOOL_MODES.SELECT);
@@ -208,8 +207,7 @@ function PlanCanvasHost({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || canvas.windowSwing === (windowSwing === true)) return;
-    canvas.windowSwing = windowSwing === true;
-    canvas.render?.();
+    canvas.setOptions({ windowSwing: windowSwing === true });
   }, [windowSwing]);
 
   // When repeatable state changes, refresh the controller snapshot without full re-init
@@ -222,15 +220,7 @@ function PlanCanvasHost({
     }
   }, [repeatableState]);
 
-  // What may be edited now, for the canvas's tools and handles.
-  useEffect(() => {
-    const controller = controllerRef.current;
-    if (controller) {
-      controller.toolbarState = toolbarState;
-    }
-  }, [toolbarState]);
-
-  usePlanScope({ scope, select, controllerRef, canvasRef });
+  usePlanScope({ scope, select, canvasRef });
   useEntryIssues({ canvasRef, issues });
 
   // Undo / Redo of the entry's plan edits (floor and room entries carry an editor).
@@ -258,9 +248,7 @@ function PlanCanvasHost({
   // Sync readOnly state to canvas when it changes
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (canvas) {
-      canvas.readOnly = locked;
-    }
+    if (canvas && canvas.readOnly !== locked) canvas.setOptions({ readOnly: locked });
   }, [locked]);
 
   return (
@@ -282,9 +270,9 @@ function PlanCanvasHost({
       )}
       <div className="building-plan-canvas-panel-wrapper">
         <FloorTabs
-          tabs={floorTabs.tabs}
+          tabs={floorTabs.floors}
           below={floorTabs.below}
-          onSelect={(index) => canvasRef.current?.handleFloorTabClick(index)}
+          onSelect={(floorId) => canvasRef.current?.showFloor(floorId)}
           onAdd={
             mode === 'parent' && !readOnly && typeof repeatableApi.addFloor === 'function'
               ? repeatableApi.addFloor

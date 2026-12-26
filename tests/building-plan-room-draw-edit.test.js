@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { RoomDrawEdit } from 'form0-core/building-plan/canvas';
+import { RoomDrawEdit } from 'form0-core/building-plan/canvas/internals';
 
 // Step 4, 4g-1 (T14, TD2 to TD6; 2026-12-01): a room drawn by typing, nothing of the DOM (a
 // laser meter could type its width too). Its first corner at (100, 100), canvas units at 100 a

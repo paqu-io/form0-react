@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutPills, PILL_HEIGHT } from 'form0-core/building-plan/canvas';
+import { layoutPills, PILL_HEIGHT } from 'form0-core/building-plan/canvas/internals';
 
 // Step 2, S11: where a length's pill goes. Canvas units at zoom 1 (`pixel` 1); lines along the
 // top of a room 0..500 × 0..300, standing 26 px into it (y = 26), pills 40 px wide.

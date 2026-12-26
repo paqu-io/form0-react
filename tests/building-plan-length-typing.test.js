@@ -15,8 +15,9 @@ import {
   lengthPress,
   roomLengths,
   typeLength,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 import { LENGTH_EDIT_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
+import { tellPage } from './fixtures/tell-page.js';
 
 // Step 4, 4a (2026-11-30): typing a length on the plan, from the click on its pill to Enter, Esc
 // or Tab, through core's canvas controller (`set_length`), with a stand-in for the plan canvas
@@ -96,6 +97,7 @@ function setup({ scoped = true, measurementSystem = 'si' } = {}) {
     mode: 'select',
     readOnly: false,
     ...PLAN_PAGE,
+    tell: tellPage,
     canvas: element,
     ctx: new Proxy({}, { get: () => noop }),
     planTheme: {},

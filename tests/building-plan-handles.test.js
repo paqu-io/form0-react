@@ -4,7 +4,7 @@ import {
   hoverCursor,
   quarterAlong,
   resizeCursor,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 
 describe('plan canvas cursors (step 3, 3-H3)', () => {
   it('picks the resize arrow nearest to the element’s direction', () => {

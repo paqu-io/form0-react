@@ -34,7 +34,7 @@ export function usePlanHistory({ repeatableApi, repeatableApiRef, canvasRef, rea
     // Nothing of this entry's own to undo (the next step is the entry's under it): nothing to do.
     if (!api?.editor || !ownsHistory(api.editor, api.scopeId, direction)) return;
     const result = api.editor[direction]({ scopeId: api.scopeId });
-    if (result) canvasRef.current?.receiveIssues(result.issues);
+    if (result) canvasRef.current?.showIssues(result.issues);
   }, []);
   const undo = useCallback(() => step('undo'), [step]);
   const redo = useCallback(() => step('redo'), [step]);

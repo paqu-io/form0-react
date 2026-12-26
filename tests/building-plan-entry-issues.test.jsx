@@ -11,20 +11,20 @@ afterEach(cleanup);
 
 describe("an entry's typed refusals on its canvas", () => {
   it('sends each new set of issues to the canvas, an empty one to clear them', () => {
-    const canvas = { receiveIssues: vi.fn() };
+    const canvas = { showIssues: vi.fn() };
     const canvasRef = { current: canvas };
     const refused = [{ code: 'wall_beam_outside_wall', message: 'Beam B#1 does not fit.' }];
     const hook = renderHook(({ issues }) => useEntryIssues({ canvasRef, issues }), {
       initialProps: { issues: null },
     });
-    expect(canvas.receiveIssues).not.toHaveBeenCalled();
+    expect(canvas.showIssues).not.toHaveBeenCalled();
     hook.rerender({ issues: refused });
-    expect(canvas.receiveIssues).toHaveBeenLastCalledWith(refused);
+    expect(canvas.showIssues).toHaveBeenLastCalledWith(refused);
     // The same set again (a re-render): not sent twice, so a dismissed message stays dismissed.
     hook.rerender({ issues: refused });
-    expect(canvas.receiveIssues).toHaveBeenCalledTimes(1);
+    expect(canvas.showIssues).toHaveBeenCalledTimes(1);
     hook.rerender({ issues: [] });
-    expect(canvas.receiveIssues).toHaveBeenLastCalledWith([]);
+    expect(canvas.showIssues).toHaveBeenLastCalledWith([]);
   });
 
   it('waits for a canvas', () => {

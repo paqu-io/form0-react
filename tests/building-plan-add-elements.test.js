@@ -1,6 +1,10 @@
 import { expect, it, vi } from 'vitest';
 import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
-import { keepInStretch, markFromClick, waitingCommands } from 'form0-core/building-plan/canvas';
+import {
+  keepInStretch,
+  markFromClick,
+  waitingCommands,
+} from 'form0-core/building-plan/canvas/internals';
 
 // A room entry on room A (0..1000 square at 100 canvas units a metre, 20 cm walls outside it).
 // Its bottom face runs from (1000, 1000) to (0, 1000), 10 m along its physical wall, with a door
@@ -82,8 +86,7 @@ function canvas() {
     zoomLevel: 1,
     gridSize: 100,
     controller,
-    onStatus: vi.fn(),
-    receiveIssues: vi.fn(),
+    showIssues: vi.fn(),
     render() {},
     updateCursor() {},
   });
@@ -128,8 +131,10 @@ it('in imperial the insertion mark takes whole inches (the snapshot’s step, 4c
 
 it('"Add door" without a wall says what to select; with one, adds at the mark', async () => {
   const c = canvas();
+  const status = vi.fn();
+  c.on('status', status);
   await c.addElement('door');
-  expect(c.onStatus).toHaveBeenLastCalledWith('plan.add.doorNeedsWall');
+  expect(status.mock.lastCall[0]).toMatchObject({ hintKey: 'plan.add.doorNeedsWall' });
   expect(c.controller.createDoor).not.toHaveBeenCalled();
   // On the existing door: it goes beside it, and becomes the selection.
   c.selection = { collection: 'walls', id: 'bottom' };
@@ -151,7 +156,7 @@ it('"Add window" where none fits: a refusal, nothing added', async () => {
   c.selection = { collection: 'walls', id: 'short' };
   await c.addElement('window');
   expect(c.controller.createWindow).not.toHaveBeenCalled();
-  expect(c.receiveIssues).toHaveBeenCalledWith([
+  expect(c.showIssues).toHaveBeenCalledWith([
     { code: 'no_room_to_add', message: 'No room for a window on this wall' },
   ]);
 });

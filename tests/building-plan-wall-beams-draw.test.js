@@ -8,7 +8,7 @@ import {
   shownWallBeams,
   wallBeamLines,
   wallBeamNameAt,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 import { planProblemView } from '../src/building-plan/plan-problems.js';
 
 // D1b (decided 2026-11-25, mockup round 2, R2): beams added by hand drawn at rest while Show ›
@@ -261,15 +261,23 @@ it('selected from a problem: reported, named with its height, its side chained',
     wallBeams: entries,
     rooms: [{ ...room, sides: [] }],
     controller: { scope: { roomId: 'bedroom' } },
-    onSelect: vi.fn(),
     render: () => {},
   });
+  const selected = vi.fn();
+  plan.on('selection', selected);
   const named = [];
   plan.drawSelectedName = (text, start, end, roomId) => named.push([text, roomId]);
   expect(plan.selectRow([{ key: 'beam', index: 1 }])).toBe(true);
   expect(plan.selection).toEqual({ collection: 'wallBeams', id: 'w1:lintel' });
   plan.reportSelection();
-  expect(plan.onSelect).toHaveBeenLastCalledWith({ collection: 'wallBeams', entry: entries[1] });
+  expect(selected).toHaveBeenLastCalledWith({
+    collection: 'wallBeams',
+    id: 'w1:lintel',
+    roomId: entries[1].roomId,
+    path: entries[1].path,
+    wallId: entries[1].physicalWallId,
+    beamId: 'lintel',
+  });
   plan.drawWallBeams();
   expect(named).toEqual([['Lintel band · 2.45 m from floor', 'bedroom']]);
   expect(plan.lengthsTarget()).toMatchObject({ faceId: null, openingId: null, beamId: 'lintel' });

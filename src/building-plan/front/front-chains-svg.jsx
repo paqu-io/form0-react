@@ -1,5 +1,5 @@
 import React from 'react';
-import { PILL_HEIGHT } from 'form0-core/building-plan/canvas';
+import { PILL_HEIGHT } from 'form0-core/building-plan/canvas/internals';
 import * as styles from './front-view.css.js';
 
 /**

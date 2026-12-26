@@ -20,7 +20,7 @@ function canvas() {
     insertionMark: { kind: 'wall', wallId: 'w', roomId: 'a', point: { x: 0, y: 0 } },
     controller: {
       scope: { roomId: 'a' },
-      toolbarState: { canResize: true },
+      edits: { canResize: true },
       canEdit: () => true,
     },
     render() {},
@@ -32,12 +32,12 @@ function canvas() {
 it('Split, Rejoin and Pin take the selected element away, not the room; Select keeps it', () => {
   for (const mode of ['split', 'rejoin', 'pin']) {
     const c = canvas();
-    c.setMode(mode);
+    c.setTool(mode);
     expect(c.mode).toBe(mode);
     expect(c.insertionMark).toBeNull();
     expect(c.selection).toEqual({ collection: 'rooms', id: 'a' });
   }
   const c = canvas();
-  c.setMode('select');
+  c.setTool('select');
   expect(c.selection).toEqual({ collection: 'doors', id: 'd' });
 });

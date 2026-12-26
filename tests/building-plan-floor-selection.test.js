@@ -18,7 +18,7 @@ function canvas(caps, hits, scope = { floorId: 'F1', roomId: null }) {
     columns: [],
     beams: [],
     selection: { collection: 'doors', id: 'D9' },
-    controller: { toolbarState: caps, scope },
+    controller: { edits: caps, scope },
     getCanvasPoint: (point) => point,
     cornerAt: () => null,
     findWallHandle: () => null,

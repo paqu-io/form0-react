@@ -5,7 +5,7 @@ import {
   drawGrid,
   drawWindowSymbol,
   gridLevels,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 import { resolvePlanTheme } from '../src/building-plan/resolve-plan-theme.js';
 
 /** A 2D context that records what is drawn. */

@@ -15,7 +15,7 @@ import {
   hoverCursor,
   planText,
   startColumnCorner,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 // Step 4, 4f (T7, C1 to C6; 2026-12-01): a selected column's corner handles. Shown at its four

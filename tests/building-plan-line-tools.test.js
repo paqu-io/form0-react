@@ -1,6 +1,10 @@
 import { expect, it } from 'vitest';
 import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
-import { beamDragLengths, planText, wallDraftLengths } from 'form0-core/building-plan/canvas';
+import {
+  beamDragLengths,
+  planText,
+  wallDraftLengths,
+} from 'form0-core/building-plan/canvas/internals';
 
 // Step 4, 4g-2 (TD2, 2026-12-01): a free wall or a room beam is drawn by dragging, as before, or
 // by a click on its first end and its length typed. The Wall and Beam tools' status line says
@@ -12,7 +16,7 @@ function canvas(mode) {
     mode,
     hintOverride: null,
     lengthsShown: false,
-    controller: { canEdit: () => true, toolbarState: {} },
+    controller: { canEdit: () => true, edits: {} },
   });
 }
 

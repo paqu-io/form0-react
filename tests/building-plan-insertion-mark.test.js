@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { currentMark } from 'form0-core/building-plan/canvas';
+import { currentMark } from 'form0-core/building-plan/canvas/internals';
 
 // The insertion mark (3b) stands for a place on its wall, or in its room. 4e hand test
 // (2026-12-01): a wall typed shorter left the mark floating where the wall's end had been, until

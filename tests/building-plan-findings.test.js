@@ -12,7 +12,7 @@ import {
   drawFindingMarkers,
   elementAtPath,
   findingMarkerAnchors,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 const metadata = [{ repeatablesByNodeKey: { floors: { preferredKey: 'floors' } } }];
@@ -315,11 +315,11 @@ it('selects the element of a row from outside, as a click does', () => {
     columns: [],
     beams: [],
     selection: { collection: 'doors', id: 'd' },
-    onSelect: (selection) => selections.push(selection),
     render() {
       this.reportSelection();
     },
   });
+  c.on('selection', (selection) => selections.push(selection));
   expect(
     c.selectRow([
       { key: 'rooms', index: 0 },
@@ -327,6 +327,6 @@ it('selects the element of a row from outside, as a click does', () => {
     ])
   ).toBe(true);
   expect(c.selection).toEqual({ collection: 'walls', id: 'face' });
-  expect(selections.at(-1)).toMatchObject({ collection: 'walls', entry: { id: 'face' } });
+  expect(selections.at(-1)).toMatchObject({ collection: 'walls', id: 'face', roomId: 'r1' });
   expect(c.selectRow([{ key: 'rooms', index: 3 }])).toBe(false);
 });

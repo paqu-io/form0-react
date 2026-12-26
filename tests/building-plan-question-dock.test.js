@@ -9,9 +9,10 @@ import {
   questionPointer,
   stopViewMotion,
   VIEW_MOTION_MS,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 import { holdPlanKeyboard, ownsPlanKeyboard } from '../src/building-plan/plan-keyboard.js';
 import { PLAN_PAGE } from '../src/building-plan/plan-page.js';
+import { tellPage } from './fixtures/tell-page.js';
 
 // G34 (2026-12-15): a plan question docks at the bottom of the canvas showing the floor it is
 // about, the canvas showing what it names and only panning and zooming; with no such canvas on
@@ -120,6 +121,7 @@ function planCanvas(marks, pan = { x: 0, y: 0 }) {
   const element = document.createElement('canvas');
   return {
     ...PLAN_PAGE,
+    tell: tellPage,
     canvas: element,
     ctx: { measureText: (text) => ({ width: text.length * 7 }), save() {}, restore() {} },
     zoomLevel: 1,

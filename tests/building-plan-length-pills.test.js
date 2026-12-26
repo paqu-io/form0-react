@@ -5,7 +5,7 @@ import {
   lengthLineEnds,
   nextTypeablePill,
   typeablePillAt,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 
 // Step 4, 4a (2026-11-30): the pill under the pointer, upright or turned with a vertical length,
 // at any zoom; the next one Tab opens, wrapping; where a length's line ends.

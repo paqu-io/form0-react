@@ -62,7 +62,6 @@ export function BuildingPlanSectionView({
             repeatableState={repeatableState}
             repeatableApi={repeatableApi}
             mode={mode}
-            toolbarState={controller?.toolbarState || {}}
             scope={controller?.scope || {}}
             readOnly={readOnly}
             lockedSelection={lockedSelection}

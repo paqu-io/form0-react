@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PLAN_THEME, drawWindowSymbol } from 'form0-core/building-plan/canvas';
+import { DEFAULT_PLAN_THEME, drawWindowSymbol } from 'form0-core/building-plan/canvas/internals';
 
 // Windows (aligned 2026-12-17): the window keeps its own solid lines (the cut, its two glass
 // lines and the thin middle line; no dashed line, unlike a door's threshold), and with a swing

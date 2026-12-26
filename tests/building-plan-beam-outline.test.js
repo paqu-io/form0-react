@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { beamOutlineAt, refusalOutlines } from 'form0-core/building-plan/canvas';
+import { beamOutlineAt, refusalOutlines } from 'form0-core/building-plan/canvas/internals';
 
 // A 10 m room at 100 canvas units a metre; beam B, 15 cm wide (15 units).
 const room = {

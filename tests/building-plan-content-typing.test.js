@@ -15,8 +15,9 @@ import {
   linearRestLengths,
   swapLengthEnd,
   typeLength,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 import { LENGTH_EDIT_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
+import { tellPage } from './fixtures/tell-page.js';
 
 // Step 4, 4d-1 and 4d-2 (2026-11-30): a selected column's or room beam's lengths typed, through
 // core's canvas controller (`set_length` with the element's ends), with a stand-in for the legacy
@@ -94,6 +95,7 @@ function setup({ selected = 'column' } = {}) {
     mode: 'select',
     readOnly: false,
     ...PLAN_PAGE,
+    tell: tellPage,
     canvas: element,
     ctx: new Proxy({}, { get: () => noop }),
     planTheme: {},

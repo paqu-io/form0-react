@@ -125,7 +125,7 @@ export function useFrontView({
     (id) => {
       setStepped(id);
       setCamera((current) => ({ zoom: current.zoom, pan: { x: 0, y: 0 } }));
-      canvasRef.current?.selectElement?.({ collection: 'walls', id });
+      canvasRef.current?.select({ collection: 'walls', id });
     },
     [canvasRef]
   );

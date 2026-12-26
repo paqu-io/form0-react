@@ -10,6 +10,6 @@ import { useEffect } from 'react';
 export function useEntryIssues({ canvasRef, issues }) {
   useEffect(() => {
     if (!issues) return;
-    canvasRef.current?.receiveIssues?.(issues);
+    canvasRef.current?.showIssues(issues);
   }, [canvasRef, issues]);
 }

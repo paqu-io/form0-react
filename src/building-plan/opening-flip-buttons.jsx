@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeftRight, ArrowUpDown } from 'lucide-react';
 import { flipButton, flipButtonDisabled, flipIcon } from './opening-flip-buttons.css.js';
-import { flipSelectedOpening, planText } from 'form0-core/building-plan/canvas';
+import { planText } from 'form0-core/building-plan/canvas';
 import { OPENING_FLIPS_EVENT } from './plan-page.js';
 import { ownsPlanKeyboard } from './plan-keyboard.js';
 import { isPlanShortcutEvent, planShortcut, planShortcutKey } from './plan-shortcuts.js';
@@ -55,8 +55,7 @@ export function OpeningFlipButtons({ containerRef, canvasRef, hidden = false }) 
       if (!flip || !ownsPlanKeyboard(canvasRef.current?.canvas)) return;
       event.preventDefault();
       event.stopPropagation();
-      if (!disabled(shownRef.current, flip.which))
-        flipSelectedOpening(canvasRef.current, flip.which);
+      if (!disabled(shownRef.current, flip.which)) canvasRef.current?.flipOpening(flip.which);
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
@@ -73,7 +72,7 @@ export function OpeningFlipButtons({ containerRef, canvasRef, hidden = false }) 
         type="button"
         className={off ? `${flipButton} ${flipButtonDisabled}` : flipButton}
         style={{ left: offset.x + at.x, top: offset.y + at.y }}
-        onClick={() => !off && flipSelectedOpening(canvasRef.current, which)}
+        onClick={() => !off && canvasRef.current?.flipOpening(which)}
         aria-label={name}
         aria-disabled={off ? 'true' : undefined}
         aria-keyshortcuts={off ? undefined : planShortcut(key)}

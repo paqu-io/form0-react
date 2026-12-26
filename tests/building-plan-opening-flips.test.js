@@ -3,8 +3,9 @@ import {
   flipSelectedOpening,
   openingFlipPlaces,
   reportOpeningFlips,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 import { OPENING_FLIPS_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
+import { tellPage } from './fixtures/tell-page.js';
 
 // Door swing, control (a) (chosen 2026-12-17): two buttons on one selected door in a plan that
 // edits doors. ⇄ (the hinge side) at the door's middle on the side without the leaf, ⇅ (the side
@@ -25,6 +26,7 @@ function canvasWith(overrides = {}) {
   const element = { dispatchEvent: vi.fn() };
   return {
     ...PLAN_PAGE,
+    tell: tellPage,
     canvas: element,
     doors: [door],
     selection: { collection: 'doors', id: door.id },
@@ -36,7 +38,7 @@ function canvasWith(overrides = {}) {
     openingDragState: null,
     controller: {
       canEdit: () => true,
-      toolbarState: { canMove: true },
+      edits: { canMove: true },
       flipDoor: vi.fn(async () => ({ status: 'applied' })),
       flipWindow: vi.fn(async () => ({ status: 'applied' })),
     },
@@ -104,9 +106,9 @@ describe('where the flip buttons stand', () => {
     none({ readOnly: true });
     none({ mode: 'door' });
     none({ openingDragState: { moved: true } });
-    none({ controller: { canEdit: () => false, toolbarState: { canMove: true }, flipDoor() {} } });
+    none({ controller: { canEdit: () => false, edits: { canMove: true }, flipDoor() {} } });
     // A Floor canvas moves rooms only: its doors are edited in their room.
-    none({ controller: { canEdit: () => true, toolbarState: { canMove: false }, flipDoor() {} } });
+    none({ controller: { canEdit: () => true, edits: { canMove: false }, flipDoor() {} } });
     none({ doors: [{ id: 'face-1:door-1', swing: null }] });
   });
 });

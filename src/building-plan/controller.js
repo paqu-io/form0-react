@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { buildingPlanFloorsByLevel, buildingPlanRowTitle } from 'form0-core';
+import { buildingPlanEdits, buildingPlanFloorsByLevel, buildingPlanRowTitle } from 'form0-core';
 
 const NODE_KEYS = {
   floors: 'floors',
@@ -10,6 +10,9 @@ const NODE_KEYS = {
   doors: 'doors',
   windows: 'windows',
 };
+
+// What is open in each mode, for core's editing rules; the plan page ('parent'): nothing.
+const EDITS_IN = { floor: { floorId: true }, room: { roomId: true } };
 
 const DEFAULT_SCOPE = {
   floorId: null,
@@ -118,56 +121,15 @@ export function useBuildingPlanController({
       ? mappedFloors.some((f) => f.id === scope.floorId && f.rooms.length > 0)
       : hasAnyRooms;
 
-    const toolbarState = (() => {
-      // Base permissions
-      const base = {
-        canSelect: true,
-        canMove: false,
-        // Moving a whole room: on a floor canvas only (a room canvas resizes its room).
-        canMoveRoom: false,
-        canResize: false,
-        canMoveResize: false,
-        canDrawFloor: false,
-        canDrawRoom: false,
-        canDrawWall: false,
-        canDrawColumn: false,
-        canDrawBeam: false,
-        canDrawDoor: false,
-        canDrawWindow: false,
-      };
-
-      // Parent canvas: select only (no move, no resize)
-      if (mode === 'parent') {
-        return base;
-      }
-
-      // Floor canvas/modal: draws, moves and attaches rooms only; doors and windows (like walls,
-      // columns and beams) are edited in their room (2026-11-22, revising 3c-1b).
-      if (mode === 'floor-modal' || mode === 'floor') {
-        base.canMoveRoom = true;
-        base.canMoveStructural = false; // Only move rooms; walls/columns/beams stay fixed here
-        base.canDrawRoom = true; // Can draw rooms in floor view
-        return base;
-      }
-
-      // Room canvas/modal: select + resize, full drawing; the room itself is moved on its floor
-      if (mode === 'room-modal' || mode === 'room') {
-        return {
-          ...base,
-          canMove: true,
-          canMoveStructural: true,
-          canResize: true,
-          canMoveResize: true,
-          canDrawWall: true,
-          canDrawColumn: true,
-          canDrawBeam: true,
-          canDrawDoor: true,
-          canDrawWindow: true,
-        };
-      }
-
-      return base;
-    })();
+    // What a canvas may edit here (core's rules, `buildingPlanEdits`), by the names this hook gave
+    // them before core had them.
+    const edits = buildingPlanEdits(EDITS_IN[String(mode).replace('-modal', '')]);
+    const toolbarState = {
+      canSelect: true,
+      canDrawFloor: false,
+      ...edits,
+      canMoveResize: edits.canMove && edits.canResize,
+    };
 
     return {
       meta: metaEntry,

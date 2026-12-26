@@ -107,7 +107,7 @@ export function PlanStage({
             // way too, 2026-11-26); a click selects it.
             onOpen={(ref) => openFromFront(canvasRef, controllerRef, ref)}
             onPick={(ref) =>
-              canvasRef.current?.pickElement?.(ref && { collection: ref.collection, id: ref.id })
+              canvasRef.current?.pickElement(ref && { collection: ref.collection, id: ref.id })
             }
             position={front.position}
             lit={front.lit}

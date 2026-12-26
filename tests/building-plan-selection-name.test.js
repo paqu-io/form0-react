@@ -4,7 +4,7 @@ import {
   nameAboveLine,
   nameBeside,
   nameToward,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 describe('the name of a selected wall or opening', () => {
@@ -260,7 +260,7 @@ it('draws a selected room wall up to its room’s corner, over the caps next to 
     selection: { collection: 'walls', id: 'w' },
     // A room canvas: its walls' ends are handles (they show only where they can be dragged).
     mode: 'select',
-    controller: { toolbarState: { canResize: true, canMoveStructural: true } },
+    controller: { edits: { canResize: true, canMoveStructural: true } },
   });
   const wall = {
     id: 'w',

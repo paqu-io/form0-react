@@ -40,31 +40,19 @@ export function PlanLayersProvider({ children }) {
 }
 
 /**
- * Hands the layers to a canvas and its controller: the canvas draws what is on, the controller
- * pulls to the floor below only while it shows. Also used when a canvas is mounted.
- * @param {typeof DEFAULT_PLAN_LAYERS} layers
- * @param {{ setLayers?: Function } | null | undefined} canvas
- * @param {{ setFloorBelowPulls?: Function } | null | undefined} controller
- */
-export function applyPlanLayers(layers, canvas, controller) {
-  canvas?.setLayers?.(layers);
-  controller?.setFloorBelowPulls?.(layers.floorBelow !== false);
-}
-
-/**
  * The layers a plan canvas shows, the setter the Show menu calls, and a ref for mounting. A
  * canvas outside a provider (tests, a host without the form renderer) keeps its own. Changes
- * reach the canvas and its controller.
- * @param {{ canvasRef: { current: any }, controllerRef: { current: any } }} refs
+ * reach the canvas.
+ * @param {{ canvasRef: { current: any } }} refs
  */
-export function usePlanLayers({ canvasRef, controllerRef }) {
+export function usePlanLayers({ canvasRef }) {
   const shared = useContext(PlanLayersContext);
   const own = useLayersState();
   const { layers, setLayer } = shared || own;
   const layersRef = useRef(layers);
   layersRef.current = layers;
   useEffect(() => {
-    applyPlanLayers(layers, canvasRef.current, controllerRef.current);
+    canvasRef.current?.setLayers(layers);
   }, [layers]);
   return { layers, setLayer, layersRef };
 }

@@ -45,7 +45,7 @@ export function usePlanIssues({
         ?.preferredKey || null,
     [buildingPlanMeta, section]
   );
-  const shownFloor = floorTabs.tabs.find((tab) => tab.active);
+  const shownFloor = floorTabs.floors.find((tab) => tab.active);
   const scopePath =
     findingScope ||
     (floorsKey && shownFloor?.rowId ? [{ key: floorsKey, id: shownFloor.rowId }] : null);

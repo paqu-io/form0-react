@@ -5,7 +5,7 @@ import {
   refusalArrowStart,
   refusalGhost,
   refusalOutlines,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 const square = (x, y, size) => [
@@ -193,9 +193,10 @@ describe('canvas', () => {
       messageIndex: 0,
       gestureGhost: null,
       messageGhost: null,
-      onMessages: (report) => reports.push(report),
       render: () => (renders += 1),
     });
+    c.on('messages', (report) => reports.push(report));
+    reports.length = 0; // Told at once that there are none.
     return { c, reports, renders: () => renders };
   }
   const refusal = (message, code = 'x') => ({ code, message, subject: null });
@@ -203,7 +204,7 @@ describe('canvas', () => {
   it('keeps the gesture ghost with a refusal and drops both together', () => {
     const { c, reports } = canvas();
     c.gestureGhost = { points: square(0, 0, 10), closed: true };
-    c.receiveIssues([refusal('A'), refusal('A'), refusal('B', 'y')]);
+    c.showIssues([refusal('A'), refusal('A'), refusal('B', 'y')]);
     expect(reports.at(-1)).toEqual({ messages: ['A', 'B'], index: 0, codes: ['x'] });
     expect(c.messageGhost).toBe(c.gestureGhost);
     c.gestureGhost = null;
@@ -214,9 +215,9 @@ describe('canvas', () => {
 
   it('reports again only when the messages change, and keeps the one shown', () => {
     const { c, reports, renders } = canvas();
-    c.receiveIssues([refusal('A'), refusal('B')]);
+    c.showIssues([refusal('A'), refusal('B')]);
     c.showMessage(1);
-    c.receiveIssues([refusal('A'), refusal('B')]);
+    c.showIssues([refusal('A'), refusal('B')]);
     expect(reports).toHaveLength(2);
     expect(c.messageIndex).toBe(1);
     c.showMessage(2);
@@ -224,13 +225,13 @@ describe('canvas', () => {
     // Clearing nothing draws nothing.
     c.dismissMessages();
     const before = renders();
-    c.receiveIssues([]);
+    c.showIssues([]);
     expect(renders()).toBe(before);
   });
 
   it('shows a refusal that came without a gesture with no ghost', () => {
     const { c } = canvas();
-    c.receiveIssues([refusal('Undo refused.')]);
+    c.showIssues([refusal('Undo refused.')]);
     expect(c.messageGhost).toBeNull();
   });
 });

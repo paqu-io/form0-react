@@ -4,7 +4,7 @@ import {
   drawGuides,
   ringRadius,
   WALL_GRIP_RADIUS,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 
 // U6 (2026-11-23, option 1): a pull that places the whole element over the floor below rings the
 // grip it goes around, just outside it; any other pull below, a small ring on the point it took.

@@ -62,7 +62,6 @@ import { DialogPath } from './dialog-path.jsx';
 import { dialogPathParts } from './dialog-path-parts.js';
 import { engineWrittenNames, sameEntryData } from './utils/entry-data.js';
 import { useDialogStepUp } from './use-dialog-step-up.js';
-import { useBuildingPlanController } from './building-plan/controller.js';
 import { pickOwnedValues } from './utils/value-updates.js';
 import {
   standardThemeLight,
@@ -5614,14 +5613,6 @@ function RepeatableEntryModal({
     buildingPlanRevision,
   ]);
 
-  const buildingPlanModalController = useBuildingPlanController({
-    sectionDataName: buildingPlanModalContext?.metaEntry?.dataName,
-    buildingPlanMeta: modal.buildingPlanMeta,
-    repeatableState: buildingPlanModalContext?.repeatableState || {},
-    mode: buildingPlanModalContext?.mode || 'parent',
-    scope: buildingPlanModalContext?.scope || {},
-  });
-
   const entryElements = modal.repInfo?.field?.elements || [];
   const modalFieldLookup = useMemo(() => buildFieldLookup(entryElements), [entryElements]);
   const {
@@ -5937,7 +5928,7 @@ function RepeatableEntryModal({
   const markPlanRow = useCallback(
     (selection) => {
       const context = modal.buildingPlan;
-      const indexPath = selection?.entry?.path;
+      const indexPath = selection?.path;
       if (!context || !planListKey || !Array.isArray(indexPath)) {
         setPlanMarkedRowId(null);
         return;
@@ -6900,7 +6891,6 @@ function RepeatableEntryModal({
                     repeatableApi={buildingPlanModalContext.repeatableApi}
                     mode={buildingPlanModalContext.mode}
                     scope={buildingPlanModalContext.scope}
-                    toolbarState={buildingPlanModalController?.toolbarState}
                     readOnly={readOnly}
                     lockedSelection={modal.buildingPlanLockedSelection === true}
                     windowSwing={modal.buildingPlanWindowSwing === true}

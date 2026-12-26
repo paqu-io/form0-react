@@ -38,7 +38,8 @@ describe('our grab hands', () => {
   it('the plan canvas shows them for every cursor core names, a plan question’s too', async () => {
     vi.stubGlobal('CSS', { supports: () => true });
     vi.resetModules();
-    const { openQuestion, questionPointer } = await import('form0-core/building-plan/canvas');
+    const { openQuestion, questionPointer } =
+      await import('form0-core/building-plan/canvas/internals');
     const { PLAN_PAGE } = await import('../src/building-plan/plan-page.js');
     const element = { style: {} };
     const canvas = { ...PLAN_PAGE, canvas: element, zoomLevel: 1, panOffset: { x: 0, y: 0 } };

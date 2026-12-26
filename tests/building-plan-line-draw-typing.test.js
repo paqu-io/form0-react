@@ -7,6 +7,7 @@ import {
   writeBuildingPlanRecord,
 } from 'form0-core';
 import { LENGTH_EDIT_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
+import { tellPage } from './fixtures/tell-page.js';
 import {
   afterDrawDrawn,
   beamDragLengths,
@@ -18,7 +19,7 @@ import {
   pointDraw,
   startLineDraw,
   wallDraftLengths,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 
 // Step 4, 4g-2 (T14, TD2 to TD7; 2026-12-01): a free wall and a room beam drawn by typing their
 // length after the first end, in a room entry, through core's canvas controller, with a stand-in
@@ -82,6 +83,7 @@ function setup() {
     gridSize: 100,
     mode: 'draw-wall',
     ...PLAN_PAGE,
+    tell: tellPage,
     canvas: element,
     walls: [],
     beams: [],

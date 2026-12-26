@@ -17,8 +17,9 @@ import {
   steppedPlacement,
   swapSplit,
   typeSplit,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 import { LENGTH_EDIT_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
+import { tellPage } from './fixtures/tell-page.js';
 
 // Step 4, 4e (T8, SP1 to SP7; 2026-11-30): Split, place then type, through core's canvas
 // controller, with a stand-in for the plan canvas. A 5 × 3.6 m room, a door on its top wall
@@ -94,6 +95,7 @@ function setup() {
     lengthStep: 0.01,
     mode: 'split',
     ...PLAN_PAGE,
+    tell: tellPage,
     canvas: element,
     px: (value) => value,
     worldToScreen: (point) => point,

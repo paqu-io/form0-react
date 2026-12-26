@@ -1,7 +1,7 @@
 /**
  * What core's plan code asks of the page (`form0-core/building-plan/canvas` has no DOM), as methods
- * of the canvas object it is given, whose `canvas` is the element: it tells what a frontend shows
- * beside the drawing, sets the cursor, keeps a drag's pointer and counts frames.
+ * of the canvas object it is given, whose `canvas` is the element: the cursor, a drag's pointer,
+ * frames. And what it tells to show over the drawing, as events on that element.
  */
 
 import { cursorStyle } from './cursor-images.js';
@@ -14,7 +14,7 @@ export const OPENING_FLIPS_EVENT = 'plan-opening-flips';
 export const PLAN_TOOLTIP_EVENT = 'plan-tooltip';
 
 const EVENTS = {
-  lengthEdit: LENGTH_EDIT_EVENT,
+  lengthField: LENGTH_EDIT_EVENT,
   openingFlips: OPENING_FLIPS_EVENT,
   tooltip: PLAN_TOOLTIP_EVENT,
 };
@@ -34,14 +34,20 @@ function tipOnPage(element, { text, box }) {
   };
 }
 
+/** Raises one of the plan's reports as an event on its canvas element. */
+export function raisePlanEvent(element, name, detail) {
+  if (!element?.dispatchEvent || typeof CustomEvent !== 'function') return;
+  const shown = name === 'tooltip' && detail ? tipOnPage(element, detail) : detail;
+  element.dispatchEvent(new CustomEvent(EVENTS[name], { bubbles: true, detail: shown }));
+}
+
+/** Raises what a plan canvas tells to show over the drawing (`EVENTS`), from now on. */
+export function raisePlanEvents(canvas) {
+  for (const name of Object.keys(EVENTS))
+    canvas.on(name, (detail) => raisePlanEvent(canvas.canvas, name, detail));
+}
+
 export const PLAN_PAGE = {
-  /** What the plan tells its frontend, as an event on the canvas element. */
-  tell(name, detail) {
-    const element = this.canvas;
-    if (!element?.dispatchEvent || typeof CustomEvent !== 'function') return;
-    const shown = name === 'tooltip' && detail ? tipOnPage(element, detail) : detail;
-    element.dispatchEvent(new CustomEvent(EVENTS[name], { bubbles: true, detail: shown }));
-  },
   /** A cursor by its CSS name; `grab` and `grabbing` as our own hands (G1). */
   setCursor(name) {
     if (this.canvas) this.canvas.style.cursor = cursorStyle(name);

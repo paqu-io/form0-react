@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { drawInsertionMark, freeWallSide } from 'form0-core/building-plan/canvas';
+import { drawInsertionMark, freeWallSide } from 'form0-core/building-plan/canvas/internals';
 
 // 4a-3 (2026-11-20): core gives a free wall by its centreline (`points`) and its row's face
 // (`sidePoints`). At 100 canvas units a metre, a 20 cm free wall along y 300, its face at y 310.

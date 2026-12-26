@@ -2,9 +2,9 @@ import { BuildingPlanCanvasController } from 'form0-core';
 import { BuildingPlanCanvas } from './plan-canvas.js';
 import { resolvePlanTheme } from './resolve-plan-theme.js';
 import { planVars } from './plan-tokens.css.js';
-import { entryFloorTabs, pickMetaEntry } from './canvas-adapters.js';
+import { pickMetaEntry } from './canvas-adapters.js';
 import { doubleClickTarget } from './entry-chain.js';
-import { DEFAULT_PLAN_LAYERS, applyPlanLayers } from './plan-layers.jsx';
+import { DEFAULT_PLAN_LAYERS } from './plan-layers.jsx';
 
 /**
  * Creating a plan canvas for `BuildingPlanCanvasHost` (moved out of `canvas-host.jsx`): core's
@@ -55,17 +55,17 @@ function capturePlan(controller, read) {
  * @param {{ floorId: string | null, roomId: string | null }} options.scope
  * @param {string} options.mode
  * @param {boolean} options.locked
- * @param {boolean} [options.lockedSelection] true: a click selects on a locked canvas
- *   (`canvas-selection.js`; an option, off by default)
+ * @param {boolean} [options.lockedSelection] true: a click selects on a locked canvas (core's
+ *   `canvas-selection.js`; an option, off by default)
  * @param {boolean} [options.windowSwing] true: windows' sashes and arcs show, and their flip
  *   buttons (an option, off by default; windows, 2026-12-17)
  * @param {Record<string, { current: any }>} options.refs repeatableRef, repeatableApiRef,
  *   canvasRef, presentationRef, highlightRef, focusRef, findingMarkersRef, onSelectRef,
  *   layersRef (the Show menu's layers, step 2)
  * @param {Record<string, Function>} options.on setFloorTabs, setStatus, setActiveToolMode,
- *   setZoomLevel, setSelected (the selected element, { collection, id }), setHasRooms (whether
- *   the floor shown has any, for 3D), reportProblems (the snapshot's problems to fix before
- *   saving, bands 4a)
+ *   setZoomLevel, setSelected (the selected element, core's `selection` report), setHasRooms
+ *   (whether the floor shown has any, for 3D), reportProblems (the snapshot's problems to fix
+ *   before saving, bands 4a)
  * @returns {{ controller: object, canvas: object } | null} null without version 2 plan metadata
  */
 export function mountPlanCanvas({
@@ -108,8 +108,8 @@ export function mountPlanCanvas({
     meta: metaEntry,
     managedTransactions: true,
     editingPolicy: EDITING_POLICY,
-    // An entry shows its own floor (F1), a new floor's included.
-    floorId: scope?.floorId || null,
+    // The floor or room this entry is about: shown (F1), and edited there; none, the plan page.
+    scope: scope || {},
     // The plan's language and units from the start, for its own session (G33); the canvas keeps
     // them current (`setPresentation`).
     locale: presentationRef.current?.locale,
@@ -135,31 +135,13 @@ export function mountPlanCanvas({
       if (result?.elsewhere) canvas?.showHint?.('plan.status.openElsewhere', result.elsewhere);
     },
     reportIssues: (issues) => {
-      if (canvas) canvas.receiveIssues(issues);
+      if (canvas) canvas.showIssues(issues);
       else earlyIssues = issues;
     },
     readOnly: () => canvasRef.current?.readOnly || mode === 'parent',
   });
 
   capturePlan(controller, () => ({ values: {}, repeatable: repeatableRef.current }));
-  const snapshot = controller.getSnapshot.bind(controller);
-  controller.getSnapshot = () => {
-    const view = snapshot();
-    for (const collection of ['rooms', 'walls', 'columns', 'beams', 'doors', 'windows'])
-      for (const item of view[collection])
-        item.isDimmed = Boolean(
-          controller.scope?.roomId &&
-          (collection === 'rooms' ? item.id : item.roomId) !== controller.scope.roomId
-        );
-    return view;
-  };
-  controller.setScope = (next) => {
-    controller.scope = next;
-    if (next?.floorId && typeof controller.showFloor === 'function')
-      controller.showFloor(next.floorId);
-    controller.emitUpdate();
-  };
-  controller.scope = scope;
   // Problems to fix before saving (bands 4a), from every snapshot (previews too).
   controller.subscribe((view) => {
     reportProblems?.(view.problems || []);
@@ -172,41 +154,26 @@ export function mountPlanCanvas({
     controller,
     labelSettings: LABEL_SETTINGS,
     readOnly: locked, // Disable canvas interactions in view mode and in view-only entries
-    // An entry shows only its own floor's tab; the floor below is named after the tabs (F2).
-    onFloorTabs: ({ tabs, below }) =>
-      setFloorTabs({
-        tabs: entryFloorTabs(tabs, (controller.scope || scope)?.floorId),
-        below: below || null,
-      }),
-    onStatus: (hintKey, noteKey = null, hintParams = null) =>
-      setStatus((current) => ({ ...current, hintKey, noteKey, hintParams })),
-    onMessages: ({ messages, index, codes }) =>
-      setStatus((current) => ({ ...current, messages, index, codes })),
+    lockedSelection: lockedSelection === true,
+    windowSwing: windowSwing === true,
   });
-  if (earlyIssues) canvas.receiveIssues(earlyIssues);
-  canvas.lockedSelection = lockedSelection === true;
-  canvas.windowSwing = windowSwing === true;
+  if (earlyIssues) canvas.showIssues(earlyIssues);
   canvas.setTheme(resolvePlanTheme(host, planVars));
   canvas.setHighlight(highlightRef.current || null);
   canvas.setFocus(focusRef.current || null);
   canvas.setFindingMarkers(findingMarkersRef.current);
-  applyPlanLayers(layersRef?.current || DEFAULT_PLAN_LAYERS, canvas, controller);
-  canvas.onSelect = (selection) => {
-    onSelectRef.current?.(selection);
-    setSelected?.(selection ? { collection: selection.collection, id: selection.entry.id } : null);
-  };
-  const changeMode = canvas.setMode.bind(canvas);
-  canvas.setMode = (nextMode) => {
-    changeMode(nextMode);
-    setActiveToolMode(canvas.mode);
-  };
+  canvas.setLayers(layersRef?.current || DEFAULT_PLAN_LAYERS);
 
-  // Wire up zoom change callback
-  canvas.onZoomChange = (level) => {
-    setZoomLevel(level);
-  };
-  // The view may have been fitted before this listener existed.
-  setZoomLevel(canvas.getZoom());
+  // What the plan tells, now and from now on, to the host's state.
+  canvas.on('floors', setFloorTabs);
+  canvas.on('status', (hint) => setStatus((current) => ({ ...current, ...hint })));
+  canvas.on('messages', (refused) => setStatus((current) => ({ ...current, ...refused })));
+  canvas.on('selection', (selection) => {
+    onSelectRef.current?.(selection);
+    setSelected?.(selection);
+  });
+  canvas.on('tool', setActiveToolMode);
+  canvas.on('zoom', setZoomLevel);
 
   return { controller, canvas };
 }

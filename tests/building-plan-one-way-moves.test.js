@@ -12,7 +12,7 @@ import {
   planText,
   snapBeamMove,
   snapColumnCentre,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 // Shift for moves (SM1 to SM5, 2026-12-01): a column, a room beam, a free wall or a room moved

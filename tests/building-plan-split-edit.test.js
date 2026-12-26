@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { SplitEdit } from 'form0-core/building-plan/canvas';
+import { SplitEdit } from 'form0-core/building-plan/canvas/internals';
 
 // Step 4, 4e (T8, SP2 to SP5, 2026-11-30): a split at a typed distance, nothing of the DOM (a
 // laser meter could type it too). Placed on a row 4 m long (canvas units 0..400 at 100 a metre),

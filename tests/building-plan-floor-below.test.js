@@ -1,25 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { entryFloorTabs } from '../src/building-plan/canvas-adapters.js';
-import { drawFloorBelow } from 'form0-core/building-plan/canvas';
+import { drawFloorBelow } from 'form0-core/building-plan/canvas/internals';
 
-// F2 (2026-11-22): the floor below drawn under the floor shown and named after the tabs; an
-// entry shows only its own floor's tab.
-
-const tabs = [
-  { index: 0, label: 'Ground floor', active: false, id: 'ground' },
-  { index: 1, label: 'Upper floor 1', active: true, id: 'upper' },
-];
-
-describe('the tabs a canvas shows', () => {
-  it('in an entry only its own floor’s, on the plan page all', () => {
-    expect(entryFloorTabs(tabs, 'upper').map((tab) => tab.id)).toEqual(['upper']);
-    expect(entryFloorTabs(tabs, null)).toBe(tabs);
-  });
-
-  it('all when none is the entry’s floor, so the row is never empty by mistake', () => {
-    expect(entryFloorTabs(tabs, 'elsewhere')).toBe(tabs);
-  });
-});
+// F2 (2026-11-22): the floor below drawn under the floor shown and named after the tabs. Which tabs
+// show: core's `building-plan-canvas-frontend.test.js`.
 
 describe('the floor below', () => {
   it('is drawn as hairline outlines in its own colour: wall bands and columns, no fills', () => {

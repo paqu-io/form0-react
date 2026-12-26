@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { LengthEdit } from 'form0-core/building-plan/canvas';
+import { LengthEdit } from 'form0-core/building-plan/canvas/internals';
 
 // Step 4, 4d-3b (F6, 2026-11-30): a typed length core would ask about (it cuts through a door or
 // window: "Keep the previous layout, or confirm this position and remove the opening") isn't a

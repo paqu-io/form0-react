@@ -58,7 +58,7 @@ export function FloorTabs({
             role="tab"
             className={styles.tab}
             aria-selected={floor.active}
-            onClick={() => onSelect(floor.index)}
+            onClick={() => onSelect(floor.id)}
           >
             {floor.label}
           </button>

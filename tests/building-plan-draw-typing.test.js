@@ -7,6 +7,7 @@ import {
   writeBuildingPlanRecord,
 } from 'form0-core';
 import { LENGTH_EDIT_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
+import { tellPage } from './fixtures/tell-page.js';
 import {
   afterDrawDrawn,
   applyDraw,
@@ -19,7 +20,7 @@ import {
   LENGTH_PREVIEW_DELAY,
   pointDraw,
   startRoomDraw,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 
 // Step 4, 4g-1 (T14, TD2 to TD6; 2026-12-01): a room drawn by typing on a Floor canvas, through
 // core's canvas controller, with a stand-in for the plan canvas. The floor has a room 0..5 ×
@@ -82,6 +83,7 @@ function setup() {
     gridSize: 100,
     mode: 'draw-room',
     ...PLAN_PAGE,
+    tell: tellPage,
     canvas: element,
     selection: null,
     px: (value) => value,

@@ -10,7 +10,7 @@ import {
   slopeLengths,
   slopePillSpots,
   slopeShownKey,
-} from 'form0-core/building-plan/canvas';
+} from 'form0-core/building-plan/canvas/internals';
 
 // D11 (2026-12-21, mockup A1): a selected diagonal's run (along the plan's x), rise (along y) and
 // angle (from the run, 0° to 90°), on a dashed right triangle: in a room, on the room's inside;

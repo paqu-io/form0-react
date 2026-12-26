@@ -1,6 +1,6 @@
 import { PlanView } from 'form0-core/building-plan/canvas';
 import { ownsPlanKeyboard } from './plan-keyboard.js';
-import { PLAN_PAGE } from './plan-page.js';
+import { PLAN_PAGE, raisePlanEvents } from './plan-page.js';
 
 // The canvas last touched: Esc dismisses its refusal, and no other canvas's (a plan page under a
 // dialog keeps its own message).
@@ -14,7 +14,10 @@ export class BuildingPlanCanvas extends PlanView {
   constructor({ container, ...options }) {
     super(options);
     this.container = container;
+    // The view a double-click opens an entry on, while it runs ('front'), for `focusRow`.
+    this.openingFrom = null;
     this.buildUI();
+    raisePlanEvents(this);
     this.attachEvents();
     this.start();
   }
@@ -59,8 +62,6 @@ export class BuildingPlanCanvas extends PlanView {
     this.ctx = this.canvas.getContext('2d');
     this.canvasContainer.appendChild(this.canvas);
     this.container.appendChild(this.canvasContainer);
-
-    this.renderFloorTabs();
 
     this.boundResizeHandler = () => this.resizeCanvas();
     window.addEventListener('resize', this.boundResizeHandler);

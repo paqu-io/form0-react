@@ -105,7 +105,7 @@ it("a hovered list row replaces the pick; when it ends, the entry's own element"
 
 it('an issue or the front view picks: a band stays through refreshes; none is the own element', () => {
   const canvas = lockedCanvas();
-  assert.equal(canvas.selectElement({ collection: 'wallBeams', id: 'W1:B1' }), true);
+  assert.equal(canvas.select({ collection: 'wallBeams', id: 'W1:B1' }), true);
   canvas.applyHighlight();
   assert.equal(selected(canvas), 'wallBeams:W1:B1');
   assert.equal(canvas.pickElement(null), false);
@@ -155,7 +155,7 @@ it('with picks off, a click selects nothing and an issue is selected as before',
   assert.deepEqual(opened, [['door', 'W1:D1']]);
   assert.equal(canvas.pickElement({ collection: 'doors', id: 'W1:D1' }), false);
   assert.equal(selected(canvas), 'walls:W1');
-  canvas.selectElement({ collection: 'wallBeams', id: 'W1:B1' });
+  canvas.select({ collection: 'wallBeams', id: 'W1:B1' });
   assert.equal(selected(canvas), 'wallBeams:W1:B1');
   canvas.applyHighlight();
   assert.equal(selected(canvas), 'walls:W1');
