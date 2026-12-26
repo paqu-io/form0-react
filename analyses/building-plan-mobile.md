@@ -42,7 +42,7 @@ Branches `feat/building-plan-shared-canvas` of form0-core and form0-react, in wo
 | 1 | `draw/` and the length, pick, snap and placement modules: 42 files | Done: tried by the user, merged 2026-12-25 (core `a714fe3`, web `7185745`) |
 | 2 | First, every kind of drag on the web recorded, to compare with. Then the texts and what only reads them, question mode, typed lengths and flips (their browser events become calls to the host) | Done: tried by the user 2026-12-25 (core `34725a4`, web `dbb1ef8`), merged the same day |
 | 3 | The old canvas's drawing, view (zoom, pan, fit), hit tests, tools and drags, as they are, in small files, by a script that can run again on the file's latest version | Done: tried by the user 2026-12-25 (core `fb1d450`, `696e45b`, `7f4f350`; web `17c5f16`, `2d22fe9`, `a47ea65`) |
-| 4 | The small set of names; the web uses it. Then an example page in plain JavaScript that edits a plan with those names only | After 3 |
+| 4 | The small set of names; the web uses it. Then an example page in plain JavaScript that edits a plan with those names only | One selection and the names: done, tried by the user 2026-12-26 (core `97459ee`, `67cfd20`, `851c95f`; web `7e51b1e`, `d6ffeb3`). The example page is next |
 
 What stays in form0-react: React, styles, cursors, keyboard, tooltips, mouse handling, reading CSS colours
 (`resolve-plan-theme.js`).
@@ -52,8 +52,8 @@ What stays in form0-react: React, styles, cursors, keyboard, tooltips, mouse han
 - Moved as they were; only imports changed, plus five checks for functions an older core lacked, which can't fail
   inside core.
 - The files' history before the move is in form0-react (`git log -- src/building-plan/draw/`).
-- `form0-core/building-plan/canvas` says it is for form0's own packages and its names may change. True until unit 4
-  settles which names are stable.
+- `form0-core/building-plan/canvas` said it was for form0's own packages and its names might change, until unit 4 (step 2)
+  settled which are stable.
 - The web's tests of these modules stay in form0-react for now, unchanged but for their imports, so they check the
   move. They go to core once unit 3 is done.
 - Checked: 184 states of the survey template's flat, drawn by the web's canvas into a recorder, are the same byte
@@ -193,6 +193,34 @@ The old canvas's class has 159 methods, 4,909 lines (harness `mobile/move/dom-us
   selected before it.
 - Checked: 1,811 recorded cases, 142 drawn differently, each for one of the reasons above; no edit, message, cursor or
   finished plan differs. On the page, the old code against the new: harness `mobile/move/unit-4/selection-check.sh`.
+
+### Unit 4, step 2: the stable names, `view.on`, what may be edited (2026-12-26)
+
+- **`form0-core/building-plan/canvas` is now what a frontend counts on:** seven exports (`PlanView`, `PLAN_REPORTS`,
+  `waitingCommands`, `formatLength`, `DEFAULT_PLAN_THEME`, `planText`, `planTextParts`), the view's methods and what its
+  screen gives, all written at the top of `canvas/index.js`. A preview until form0's mobile runs on them.
+  `form0-core/building-plan/canvas/internals` has everything (209 names), for form0's packages and tests; it may change any
+  time. The web's source takes one name from it (`PILL_HEIGHT`, for Front).
+- **`view.open({ floorId })`, `{ roomId }` or `null`** says what is open; what may be edited there and the dimming outside
+  a room follow, in core (`canvas-scope.js`: `buildingPlanEdits`, `setScope`, `controller.edits`). `toolbarState` is gone
+  from core; the web's public hook `useBuildingPlanController` still gives it, from core's rules.
+- **`view.on(name, listener)`** gives the value there is at once, then each new one, and returns how to stop. The names:
+  `selection`, `tool`, `zoom`, `floors`, `status`, `messages`, `lengthField`, `openingFlips`, `tooltip`. It takes the place
+  of `onSelect`, `onZoomChange`, `onFloorTabs`, `onStatus`, `onMessages`, the overwritten `setMode` and `tell`.
+- `selection` carries `wallId`, `openingId` and `beamId` as core's operations name them, so a selected element can be
+  given to a command as it is.
+- **Renamed:** `setMode` `setTool`, `selectElement` `select`, `fitToContent` `fit`, `receiveIssues` `showIssues`,
+  `handleFloorTabClick(index)` `showFloor(floorId)`; `lengthFieldTyped`, `lengthFieldKey`, `lengthFieldLeft` and
+  `flipOpening` are methods of the view.
+- `setLayers` also turns the pulls to the floor below off with its drawing; a frontend had to tell the controller too.
+- **Nothing for the CLI and mobile:** they have canvases of their own on `BuildingPlanCanvasController` and open no
+  scope; without one nothing is dimmed and their rules stay theirs.
+- **Left for the example page to judge:** which entry a double-click opens is still worked out in the web's
+  `entry-chain.js`; a frontend passes the controller's `reportIssues` to `view.showIssues` by hand.
+- `building-plan-canvas-frontend.test.js` (core) pins the names, each report and what may be edited with each thing open.
+- **Checked:** nothing a user of the plan sees or does changes. All 1,811 recorded cases the same as step 1's; on the page, old
+  code against new, 139 steps on the toolbar, zoom, hints, refusals, Show, Front and list marks, 103 on three storeys and
+  view-only plans (harness `mobile/move/unit-4/names-check.sh`), and `page3-check.sh`.
 
 A release needs form0-react's `form0-core` range raised to the version with this entry (0.12), as the other plan
 work already does.
