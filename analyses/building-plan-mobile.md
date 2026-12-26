@@ -146,5 +146,53 @@ The old canvas's class has 159 methods, 4,909 lines (harness `mobile/move/dom-us
 - Core's `building-plan-canvas-view.test.js` opens a plan with no browser: fits, draws, drags a column, Esc, wheel, pan.
 - The web's tests of the canvas stay in form0-react, unchanged but for the import.
 
+### Unit 4, surveyed (2026-12-26)
+
+- The canvas entry exports 209 names. The web's source uses 11 of them, 133 only its tests, 65 nobody.
+- The web calls or sets about 30 things on the canvas object, and reaches three functions beside it (`fieldTyped`,
+  `fieldKey`, `fieldLeft`) plus `flipSelectedOpening` and `waitingCommands`.
+- What a frontend must do today that isn't its own business, and mobile would copy: say what may be edited
+  (`controller.toolbarState`, ten flags; without them nothing can be), dim what is outside the entry (the web wraps
+  `controller.getSnapshot`), overwrite `setMode` to hear the tool change, read the zoom once by hand because the first
+  fit came before its listener.
+- One `selection` inside too: 205 lines in 29 core files and 109 lines in 20 web test files. The fields are not
+  alternatives: a selected wall keeps its room selected.
+- 64 of the web's test files test core's plan code (54 of them nothing else); 50 import the entry's inner names.
+- A plain page can load core from its files, without a build: tried in a browser 2026-12-26. The canvas entry imports no
+  package; `form0-core/building-plan` (the controller) needs `acorn`, one line in the page's import map.
+- **Agreed (the user, 2026-12-26):** core works out what may be edited from the floor or room shown; a frontend listens
+  with `view.on(name, listener)`; the example's page wiring is a file of the example, to copy; the inner names
+  get an entry of their own, `form0-core/building-plan/canvas/internals`, for form0's packages and tests.
+- **`selection`, looked at again (the user prefers the first-class change):** of the 36 places that set the seven fields
+  one by one, two name all seven. So two elements can stay selected: a column clicked, then the door, and both are drawn
+  selected (tried on the page, harness `mobile/move/unit-4/two-selected.sh`). **Agreed 2026-12-26:** one
+  `selection` inside too, the element's room and wall worked out from it, in a commit of its own before the names.
+- **The geometry commands** (a prototype, not in form0-cli: harness `form0-command-first`; notes:
+  reform-backend-nestjs `docs/building-plan-command-first-record-editing.md`) are the other half, not a rival: a command
+  asks for an edit, `view.on` says what changed on the screen. Both a drag and a command end as the same core operation
+  (moving a wall: `resize_face`). Tried: that operation, given the id of the wall selected on an open plan, was applied,
+  the plan drew itself again and the wall stayed selected. So part 4 adds no second way to edit, and the selection's ids
+  are the ones commands take.
+  The commands themselves go to core in a chat of their own (handoff in that harness, 2026-12-26).
+- Order: the selection; the names, `view.on` and the editing rights, with the web on them; the example page. A hand test each.
+
+### Unit 4, step 1: one element selected (2026-12-26)
+
+- `view.selection` is `{ collection, id }` or null, in place of seven fields. What goes with it is worked out in
+  `canvas/selected.js` and kept nowhere: the element's room, the wall a door or window stands in, what stays selected when
+  the element is gone (a door leaves its wall, a wall or a column its room).
+- Fixed by it: a column clicked, then a door, drew both as selected; a wall drawn after a column was selected, and a press on a
+  room's corner with a door selected, did the same.
+- Found by the recordings and fixed: a door or window added to a wall two rooms share came back as the first room's copy, so
+  in the second room's entry the neighbour's was selected. `createDoor` and `createWindow` give the one on the wall
+  they were asked for. On the page that door had no flip buttons and was drawn faded; now it has them.
+- Changed on the screen, besides: a door or window selected from outside the plan (the issues list, Front) lights its wall, as a click
+  on it does; on a locked plan with picks on, the room lit is the picked element's; a mark that ends (a hovered list row) leaves
+  its room selected at once, where nothing was selected yet.
+- Not changed: a door only marked (its own entry, a hovered row) lights no wall; a hovered row still takes the place of what was
+  selected before it.
+- Checked: 1,811 recorded cases, 142 drawn differently, each for one of the reasons above; no edit, message, cursor or
+  finished plan differs. On the page, the old code against the new: harness `mobile/move/unit-4/selection-check.sh`.
+
 A release needs form0-react's `form0-core` range raised to the version with this entry (0.12), as the other plan
 work already does.
