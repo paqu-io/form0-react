@@ -65,8 +65,8 @@ form0-cli's own preview renderer, which has its own translations.
   section and its field labels; the room names drawn on the canvas ("Bedroom" while the room's
   field and the Shared wall note say "Chambre": core's `sayRoomName` already says a choice name
   in the plan's language, the canvas labels don't use it); the canvas's own words ("1 issue",
-  `building-plan/plan-text.js`); the page's buttons and tabs (Save, Cancel, Navigation,
-  Validation, Walls).
+  core's `building-plan/canvas/plan-text.js` since 2026-12-25); the page's buttons and tabs (Save,
+  Cancel, Navigation, Validation, Walls).
 - **Inventory (rough).** form0-react about 180 texts in 30 files (most in
   `building-plan/legacy/building-plan-canvas.js`, `form-renderer.jsx`,
   `field-components/signature-field.jsx`, `utils/managed-events.js`, `navigation-tree.jsx`);
