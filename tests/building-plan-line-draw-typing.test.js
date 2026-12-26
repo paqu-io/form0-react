@@ -6,16 +6,19 @@ import {
   expandBuildingPlanSchema,
   writeBuildingPlanRecord,
 } from 'form0-core';
-import { LENGTH_EDIT_EVENT, LENGTH_PREVIEW_DELAY } from '../src/building-plan/length-typing.js';
-import { beamDragLengths, wallDraftLengths } from 'form0-core/building-plan/canvas';
-import { fieldKey, fieldTyped } from '../src/building-plan/field-typing.js';
+import { LENGTH_EDIT_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
 import {
   afterDrawDrawn,
+  beamDragLengths,
   cancelDraw,
+  fieldKey,
+  fieldTyped,
   finishDraw,
+  LENGTH_PREVIEW_DELAY,
   pointDraw,
   startLineDraw,
-} from '../src/building-plan/draw-typing.js';
+  wallDraftLengths,
+} from 'form0-core/building-plan/canvas';
 
 // Step 4, 4g-2 (T14, TD2 to TD7; 2026-12-01): a free wall and a room beam drawn by typing their
 // length after the first end, in a room entry, through core's canvas controller, with a stand-in
@@ -78,6 +81,7 @@ function setup() {
     presentation: createBuildingPlanPresentation({}),
     gridSize: 100,
     mode: 'draw-wall',
+    ...PLAN_PAGE,
     canvas: element,
     walls: [],
     beams: [],

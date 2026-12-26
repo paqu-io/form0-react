@@ -1,4 +1,4 @@
-import { planText } from '../plan-text.js';
+import { planText } from 'form0-core/building-plan/canvas';
 
 const MOST_NAMED = 3;
 

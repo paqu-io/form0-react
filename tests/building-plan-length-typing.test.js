@@ -6,17 +6,17 @@ import {
   expandBuildingPlanSchema,
   writeBuildingPlanRecord,
 } from 'form0-core';
-import { roomLengths } from 'form0-core/building-plan/canvas';
 import {
-  LENGTH_EDIT_EVENT,
-  LENGTH_PREVIEW_DELAY,
   afterLengthsDrawn,
   applyLengthEdit,
   cancelLengthEdit,
+  LENGTH_PREVIEW_DELAY,
   lengthHover,
   lengthPress,
+  roomLengths,
   typeLength,
-} from '../src/building-plan/length-typing.js';
+} from 'form0-core/building-plan/canvas';
+import { LENGTH_EDIT_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
 
 // Step 4, 4a (2026-11-30): typing a length on the plan, from the click on its pill to Enter, Esc
 // or Tab, through core's canvas controller (`set_length`), with a stand-in for the legacy canvas
@@ -95,6 +95,7 @@ function setup({ scoped = true, measurementSystem = 'si' } = {}) {
     gridSize: 100,
     mode: 'select',
     readOnly: false,
+    ...PLAN_PAGE,
     canvas: element,
     ctx: new Proxy({}, { get: () => noop }),
     planTheme: {},

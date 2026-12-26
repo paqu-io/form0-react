@@ -1,5 +1,5 @@
 import { getBuildingPlanProblems } from 'form0-core';
-import { planText } from './plan-text.js';
+import { planText } from 'form0-core/building-plan/canvas';
 
 /**
  * Problems to fix in the plan before saving its floor (bands unit 4a, 2026-11-25): an opening and

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, CircleAlert } from 'lucide-react';
-import { planText } from './plan-text.js';
+import { planText } from 'form0-core/building-plan/canvas';
 import * as styles from './plan-issue-list.css.js';
 
 /**

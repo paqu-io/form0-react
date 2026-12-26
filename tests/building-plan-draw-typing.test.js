@@ -6,17 +6,20 @@ import {
   expandBuildingPlanSchema,
   writeBuildingPlanRecord,
 } from 'form0-core';
-import { LENGTH_EDIT_EVENT, LENGTH_PREVIEW_DELAY } from '../src/building-plan/length-typing.js';
-import { draftRoomLengths } from 'form0-core/building-plan/canvas';
-import { fieldKey, fieldLeft, fieldTyped } from '../src/building-plan/field-typing.js';
+import { LENGTH_EDIT_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
 import {
   afterDrawDrawn,
   applyDraw,
   cancelDraw,
+  draftRoomLengths,
+  fieldKey,
+  fieldLeft,
+  fieldTyped,
   finishDraw,
+  LENGTH_PREVIEW_DELAY,
   pointDraw,
   startRoomDraw,
-} from '../src/building-plan/draw-typing.js';
+} from 'form0-core/building-plan/canvas';
 
 // Step 4, 4g-1 (T14, TD2 to TD6; 2026-12-01): a room drawn by typing on a Floor canvas, through
 // core's canvas controller, with a stand-in for the legacy canvas. The floor has a room 0..5 ×
@@ -78,6 +81,7 @@ function setup() {
     presentation: createBuildingPlanPresentation({}),
     gridSize: 100,
     mode: 'draw-room',
+    ...PLAN_PAGE,
     canvas: element,
     selectedRoomId: null,
     px: (value) => value,

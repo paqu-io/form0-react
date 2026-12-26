@@ -5,11 +5,13 @@ import {
   closeQuestion,
   frameQuestion,
   openQuestion,
+  questionPillBox,
   questionPointer,
-} from '../src/building-plan/legacy/question-mode.js';
-import { questionPillBox } from 'form0-core/building-plan/canvas';
-import { VIEW_MOTION_MS, stopViewMotion } from '../src/building-plan/legacy/view-motion.js';
+  stopViewMotion,
+  VIEW_MOTION_MS,
+} from 'form0-core/building-plan/canvas';
 import { holdPlanKeyboard, ownsPlanKeyboard } from '../src/building-plan/plan-keyboard.js';
+import { PLAN_PAGE } from '../src/building-plan/plan-page.js';
 
 // G34 (2026-12-15): a plan question docks at the bottom of the canvas showing the floor it is
 // about, the canvas showing what it names and only panning and zooming; with no such canvas on
@@ -117,6 +119,7 @@ describe('where a plan question is asked', () => {
 function planCanvas(marks, pan = { x: 0, y: 0 }) {
   const element = document.createElement('canvas');
   return {
+    ...PLAN_PAGE,
     canvas: element,
     ctx: { measureText: (text) => ({ width: text.length * 7 }), save() {}, restore() {} },
     zoomLevel: 1,
@@ -251,7 +254,7 @@ describe('the canvas while a question is open', () => {
   it('a drag pans and selects nothing', () => {
     const canvas = planCanvas([wallMark(50)]);
     openQuestion(canvas);
-    const at = (x, y) => ({ button: 0, pointerId: 1, clientX: x, clientY: y, preventDefault() {} });
+    const at = (x, y) => ({ button: 0, pointerId: 1, x, y });
     expect(questionPointer(canvas, 'down', at(10, 10))).toBe(true);
     expect(questionPointer(canvas, 'move', at(40, 30))).toBe(true);
     expect(questionPointer(canvas, 'up', at(40, 30))).toBe(true);

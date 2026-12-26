@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { planText } from '../plan-text.js';
+import { planText } from 'form0-core/building-plan/canvas';
 import { useBoxSize } from '../use-box-size.js';
 import { frontTransform, frontZoomed, frontCentre } from './front-camera.js';
 import { frontShapes } from './front-shapes.js';

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { dragCursor, hoverCursor, resizeCursor } from '../src/building-plan/canvas-cursors.js';
-import { quarterAlong } from 'form0-core/building-plan/canvas';
+import {
+  dragCursor,
+  hoverCursor,
+  quarterAlong,
+  resizeCursor,
+} from 'form0-core/building-plan/canvas';
 
 describe('plan canvas cursors (step 3, 3-H3)', () => {
   it('picks the resize arrow nearest to the element’s direction', () => {

@@ -1,4 +1,4 @@
-import { planText } from './plan-text.js';
+import { planText } from 'form0-core/building-plan/canvas';
 
 /**
  * The Show menu's switches (step 2, S2; moved out of `floor-tabs.jsx`): the plan's layers, one the

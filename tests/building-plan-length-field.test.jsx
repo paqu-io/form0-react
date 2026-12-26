@@ -8,22 +8,18 @@ vi.mock('../src/building-plan/length-field.css.js', () => ({
   lengthField: 'lengthField',
   lengthFieldTag: 'lengthFieldTag',
 }));
-const typing = vi.hoisted(() => ({
-  applyLengthEdit: vi.fn(),
-  cancelLengthEdit: vi.fn(),
-  commitLengthEdit: vi.fn(),
-  typeLength: vi.fn(),
-}));
-vi.mock('../src/building-plan/length-typing.js', () => ({
-  LENGTH_EDIT_EVENT: 'plan-length-edit',
+const typing = vi.hoisted(() => ({ fieldKey: vi.fn(), fieldLeft: vi.fn(), fieldTyped: vi.fn() }));
+vi.mock('form0-core/building-plan/canvas', async (original) => ({
+  ...(await original()),
   ...typing,
 }));
 const { LengthField } = await import('../src/building-plan/length-field.jsx');
 
 // Step 4, 4a (2026-11-30): the field a length is typed in, over its pill while the canvas edits
-// it. The canvas tells it what to show and where (`length-typing.js`, stubbed here); its keys are
-// taken on `window` before the form's and the dialog's (Enter, Esc, Tab, Shift+Tab), and a press
-// outside the plan applies what was typed.
+// it. The canvas tells it what to show and where, and it passes on what it is given (core's
+// `field-typing.js`, stubbed here, tested there); its keys are taken on `window` before the
+// form's and the dialog's (Enter, Esc, Tab, Shift+Tab), and a press outside the plan applies
+// what was typed.
 
 let canvasElement;
 function Stage() {
@@ -68,7 +64,7 @@ it('opens over the pill, its text selected, and follows what the canvas says', (
   expect(input.getAttribute('inputmode')).toBe('decimal');
   expect(input.getAttribute('aria-invalid')).toBe('false');
   fireEvent.change(input, { target: { value: '1.2' } });
-  expect(typing.typeLength).toHaveBeenCalledWith(expect.anything(), '1.2');
+  expect(typing.fieldTyped).toHaveBeenCalledWith(expect.anything(), '1.2');
   open({ key: 'a', text: '4', status: 'refused', imperial: false, x: 120, y: 40 });
   expect(field().getAttribute('aria-invalid')).toBe('true');
   // Core would ask (it cuts through an opening, 4d-3b): not red.
@@ -78,25 +74,24 @@ it('opens over the pill, its text selected, and follows what the canvas says', (
   expect(field()).toBeNull();
 });
 
-it('Enter applies, Tab and Shift+Tab apply and go on, Esc cancels: before anyone else', () => {
+it('Enter, Tab, Shift+Tab and Esc are passed on: before anyone else', () => {
   render(<Stage />);
   const other = vi.fn();
   // The dialog's own Esc, on the document's capture phase (form-renderer's modal handler).
   document.addEventListener('keydown', other, true);
   open({ key: 'a', text: '1.00', status: 'ready', imperial: true, x: 0, y: 0 });
   expect(field().getAttribute('inputmode')).toBe('text');
-  for (const [init, call] of [
-    [{ key: 'Enter' }, ['applyLengthEdit', 0]],
-    [{ key: 'Tab' }, ['applyLengthEdit', 1]],
-    [{ key: 'Tab', shiftKey: true }, ['applyLengthEdit', -1]],
-    [{ key: 'Escape' }, ['cancelLengthEdit']],
+  for (const init of [
+    { key: 'Enter' },
+    { key: 'Tab' },
+    { key: 'Tab', shiftKey: true },
+    { key: 'Escape' },
   ]) {
     const event = new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true });
     field().dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
-    const [name, step] = call;
-    if (step === undefined) expect(typing[name]).toHaveBeenLastCalledWith(expect.anything());
-    else expect(typing[name]).toHaveBeenLastCalledWith(expect.anything(), step);
+    const canvas = expect.objectContaining({ canvas: canvasElement });
+    expect(typing.fieldKey).toHaveBeenLastCalledWith(canvas, init.key, Boolean(init.shiftKey));
   }
   expect(other).not.toHaveBeenCalled();
   // Other keys are the field's own.
@@ -109,12 +104,12 @@ it('a press outside the plan applies what was typed; one on the canvas is the ca
   render(<Stage />);
   open({ key: 'a', text: '1.00', status: 'ready', imperial: false, x: 0, y: 0 });
   fireEvent.pointerDown(canvasElement);
-  expect(typing.commitLengthEdit).not.toHaveBeenCalled();
+  expect(typing.fieldLeft).not.toHaveBeenCalled();
   fireEvent.pointerDown(field());
-  expect(typing.commitLengthEdit).not.toHaveBeenCalled();
+  expect(typing.fieldLeft).not.toHaveBeenCalled();
   fireEvent.pointerDown(screen.getByText('Elsewhere'));
-  expect(typing.commitLengthEdit).toHaveBeenCalledTimes(1);
-  expect(typing.cancelLengthEdit).not.toHaveBeenCalled();
+  expect(typing.fieldLeft).toHaveBeenCalledTimes(1);
+  expect(typing.fieldKey).not.toHaveBeenCalled();
 });
 
 it("a diagonal's run, rise or angle (D11): tagged with which; a plain length, not", () => {

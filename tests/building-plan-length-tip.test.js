@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { updateLengthTip } from '../src/building-plan/length-tip.js';
-import { planText } from '../src/building-plan/plan-text.js';
+import { planText, updateLengthTip } from 'form0-core/building-plan/canvas';
+import { PLAN_PAGE } from '../src/building-plan/plan-page.js';
 
 // 4d-4, asked at its hand test (2026-12-01): a length that can't be typed, drawn without its pill,
 // says so in the plan's tooltip when the pointer is on its value, with the Select tool on a
@@ -21,6 +21,7 @@ function setup(extra = {}) {
   const tips = [];
   element.addEventListener('plan-tooltip', (event) => tips.push(event.detail));
   const canvas = {
+    ...PLAN_PAGE,
     canvas: element,
     mode: 'select',
     readOnly: false,

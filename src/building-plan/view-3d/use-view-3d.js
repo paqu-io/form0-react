@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildingPlan3dCamera } from 'form0-core';
 import { pickMetaEntry } from '../canvas-adapters.js';
-import { planText } from '../plan-text.js';
+import { planText } from 'form0-core/building-plan/canvas';
 import { canShow3d } from './use-view-3d-scene.js';
 
 const { fit, zoomOf, zoomed, ZOOM } = buildingPlan3dCamera;

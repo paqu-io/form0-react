@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { buildingPlan3dCamera } from 'form0-core';
 import { useThemeClass } from '../../theme-context.jsx';
-import { planText } from '../plan-text.js';
+import { planText } from 'form0-core/building-plan/canvas';
 import { cursorStyle } from '../cursor-images.js';
 import { useBoxSize } from '../use-box-size.js';
 import { useView3dGestures } from './use-view-3d-gestures.js';

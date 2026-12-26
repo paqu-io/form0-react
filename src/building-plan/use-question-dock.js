@@ -1,7 +1,7 @@
 /**
  * Registers a plan canvas host as a place to ask plan questions (G34, `question-dock.js`): the
  * canvas showing the question's floor takes it docked at its bottom. While it is open the canvas
- * draws what it names and only pans and zooms (`legacy/question-mode.js`), the canvas's own
+ * draws what it names and only pans and zooms (core's `question-mode.js`), the canvas's own
  * buttons wait (`data-question` on the host), and no plan takes the keyboard. Closing waits a
  * moment, so a question that follows at once (the next of an edit's questions) keeps the view.
  */

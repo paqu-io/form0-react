@@ -1,5 +1,5 @@
 import { buildingPlanIssueMessages } from 'form0-core';
-import { planText } from './plan-text.js';
+import { planText } from 'form0-core/building-plan/canvas';
 
 /**
  * Typed values core refused (decided 2026-11-25, after the bands 4a hand test): a value the plan

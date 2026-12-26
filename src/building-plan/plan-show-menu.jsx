@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, Layers } from 'lucide-react';
-import { planText } from './plan-text.js';
+import { planText } from 'form0-core/building-plan/canvas';
 import { OPEN_ATTRIBUTE } from '../field-components/choice-dropdown-layout.js';
 import * as styles from './plan-show-menu.css.js';
 

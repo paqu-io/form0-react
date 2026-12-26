@@ -1,6 +1,6 @@
 import React from 'react';
 import { Plus, Redo2, Undo2 } from 'lucide-react';
-import { planText } from './plan-text.js';
+import { planText } from 'form0-core/building-plan/canvas';
 import { planShortcut } from './plan-shortcuts.js';
 import { DEFAULT_PLAN_LAYERS } from './plan-layers.jsx';
 import { PlanShowMenu } from './plan-show-menu.jsx';

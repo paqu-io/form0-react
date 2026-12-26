@@ -6,15 +6,22 @@ import {
 } from 'form0-core';
 import {
   addPlanElement,
+  afterDrawDrawn,
+  afterLengthsDrawn,
+  afterSplitDrawn,
   applyMarks,
   beamDragLengths,
   beamOutlineAt,
   beamPreview,
   cancelColumnCorner,
+  cancelDraw,
+  cancelLengthEdit,
+  cancelSplit,
   changedSides,
   changedSince,
   clipInside,
   clipOutside,
+  closeQuestion,
   COLUMN_GRIP_RADIUS,
   columnCornerAt,
   columnCornerHandles,
@@ -28,6 +35,7 @@ import {
   DIMENSION_OFFSET,
   draftRoomLengths,
   dragColumnCorner,
+  dragCursor,
   drawBeamSymbol,
   drawCapsule,
   drawColumnSymbol,
@@ -44,6 +52,7 @@ import {
   drawPlanLabel,
   drawPlasterBands,
   drawPointer,
+  drawQuestion,
   drawRefusalMarks,
   drawSlopeTriangle,
   drawWallBeams,
@@ -53,7 +62,9 @@ import {
   elementSlopeFor,
   endColumnCorner,
   findingMarkerAnchors,
+  finishDraw,
   formatLength,
+  frameQuestion,
   freeMoveKey,
   freeMoveRunning,
   freeWallChainLengths,
@@ -62,7 +73,10 @@ import {
   freeWallSide,
   handleWalls,
   HIGHLIGHT_FIELDS,
+  hoverCursor,
   keepInStretch,
+  lengthHover,
+  lengthPress,
   levelTheme,
   linearDragClearances,
   linearRestLengths,
@@ -78,18 +92,26 @@ import {
   OPENING_STEP_M,
   openingChain,
   openingWallAt,
+  openQuestion,
   OUT,
   pickElement,
   picksOn,
   pickWall,
   PILL_HEIGHT,
   PIN_BADGE_RADIUS,
+  placeSplit,
+  planText,
   plasterBands,
+  plasterLabel,
+  pointDraw,
   quarterAlong,
+  questionPointer,
   refusalArrowStart,
   refusalGhost,
   refusalOutlines,
+  releasedAsClick,
   releaseLockedPress,
+  reportOpeningFlips,
   roomLengths,
   roomSlopeFor,
   roomTooSmall,
@@ -104,46 +126,27 @@ import {
   snapBeamMove,
   snapColumnCentre,
   snapOpeningRatios,
+  splitAtOnce,
+  splitLengths,
   splitPointLengths,
   startColumnCorner,
+  startLineDraw,
+  startRoomDraw,
+  steppedPlacement,
+  stopViewMotion,
+  updateLengthTip,
   WALL_GRIP_RADIUS,
   wallBeamLines,
   wallBeamNameAt,
   wallDraftLengths,
 } from 'form0-core/building-plan/canvas';
-import {
-  closeQuestion,
-  drawQuestion,
-  frameQuestion,
-  openQuestion,
-  questionPointer,
-} from './question-mode.js';
-import { stopViewMotion } from './view-motion.js';
-import { planText } from '../plan-text.js';
-import { dragCursor, hoverCursor } from '../canvas-cursors.js';
 import { cursorStyle } from '../cursor-images.js';
 import { ownsPlanKeyboard } from '../plan-keyboard.js';
-import { afterLengthsDrawn, cancelLengthEdit, lengthHover, lengthPress } from '../length-typing.js';
-import { updateLengthTip } from '../length-tip.js';
-import {
-  afterSplitDrawn,
-  cancelSplit,
-  placeSplit,
-  splitAtOnce,
-  splitLengths,
-  steppedPlacement,
-} from '../split-typing.js';
-import {
-  afterDrawDrawn,
-  cancelDraw,
-  finishDraw,
-  pointDraw,
-  releasedAsClick,
-  startLineDraw,
-  startRoomDraw,
-} from '../draw-typing.js';
-import { plasterLabel } from '../plaster-values.js';
-import { reportOpeningFlips } from '../opening-flips.js';
+import { PLAN_PAGE } from '../plan-page.js';
+
+/** A pointer event as core's plan code takes it, in screen pixels. */
+const onScreen = ({ pointerId, button, clientX: x, clientY: y }) => ({ pointerId, button, x, y });
+
 const MODE_SELECT = 'select';
 const MODE_DRAW_ROOM = 'draw-room';
 const MODE_DRAW_WALL = 'draw-wall';
@@ -1260,7 +1263,10 @@ export class BuildingPlanCanvas {
       // A press stops the view's move where it is (`view-motion.js`).
       stopViewMotion(this);
       // A plan question open on the canvas: a drag pans, nothing else (G34).
-      if (questionPointer(this, 'down', event)) return;
+      if (questionPointer(this, 'down', onScreen(event))) {
+        if (this.questionPan?.pointerId === event.pointerId) event.preventDefault();
+        return;
+      }
       if (this.activePointerId != null) return;
       // A length typed on the canvas takes the press (step 4, `length-typing.js`).
       if (event.button === 0 && !event.shiftKey && lengthPress(this, this.getCanvasPoint(event)))
@@ -1337,14 +1343,14 @@ export class BuildingPlanCanvas {
     };
     this.flushPointerMove = flushMove;
     this.boundMouseMove = (event) => {
-      if (questionPointer(this, 'move', event)) return;
+      if (questionPointer(this, 'move', onScreen(event))) return;
       this.lastPointerEvent = event;
       this.queueEdgePan(event);
       this.pendingMove = event;
       if (this.moveFrame == null) this.moveFrame = requestAnimationFrame(flushMove);
     };
     this.boundMouseUp = async (event) => {
-      if (questionPointer(this, 'up', event)) return;
+      if (questionPointer(this, 'up', onScreen(event))) return;
       if (this.activePointerId !== event.pointerId) return;
       flushMove();
       this.activePointerId = null;
@@ -1855,23 +1861,21 @@ export class BuildingPlanCanvas {
   }
 
   /**
-   * Shows or hides the plan's tooltip for a pinned wall's badge: the canvas sends `plan-tooltip`
-   * with the text and the badge's box in client coordinates (`plan-tooltip.jsx`).
+   * Shows or hides the plan's tooltip for a pinned wall's badge: the text and the badge's box, from
+   * the canvas's top left.
    */
   announcePinTip(badge) {
-    if (!this.canvas?.dispatchEvent || typeof CustomEvent !== 'function') return;
     let detail = null;
     if (badge) {
-      const box = this.canvas.getBoundingClientRect();
-      const x = box.left + badge.point.x * this.zoomLevel + this.panOffset.x;
-      const y = box.top + badge.point.y * this.zoomLevel + this.panOffset.y;
+      const x = badge.point.x * this.zoomLevel + this.panOffset.x;
+      const y = badge.point.y * this.zoomLevel + this.panOffset.y;
       const r = PIN_BADGE_RADIUS;
       detail = {
         text: planText('plan.wall.pinned'),
         box: { left: x - r, right: x + r, top: y - r, bottom: y + r, width: 2 * r, height: 2 * r },
       };
     }
-    this.canvas.dispatchEvent(new CustomEvent('plan-tooltip', { bubbles: true, detail }));
+    this.tell('tooltip', detail);
   }
 
   /**
@@ -5702,3 +5706,6 @@ export class BuildingPlanCanvas {
     return basePoints.map((point) => ({ x: point.x + deltaX, y: point.y + deltaY }));
   }
 }
+
+// What core's plan code asks of the page.
+Object.assign(BuildingPlanCanvas.prototype, PLAN_PAGE);

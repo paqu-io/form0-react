@@ -1,12 +1,11 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { lengthField, lengthFieldTag } from './length-field.css.js';
-import { planText } from './plan-text.js';
-import { LENGTH_EDIT_EVENT } from './length-typing.js';
-import { fieldKey, fieldLeft, fieldTyped } from './field-typing.js';
+import { fieldKey, fieldLeft, fieldTyped, planText } from 'form0-core/building-plan/canvas';
+import { LENGTH_EDIT_EVENT } from './plan-page.js';
 
 /**
  * The field a length is typed in (step 4, 4a, T1): over the length's pill while the canvas edits
- * it (`length-typing.js` tells it through `LENGTH_EDIT_EVENT`), its text selected first. Enter
+ * it (core's `length-typing.js` tells it, `LENGTH_EDIT_EVENT`), its text selected first. Enter
  * applies, Esc cancels, Tab and Shift+Tab apply and open the next length (T12); a press outside
  * the plan applies too. Split's distance is typed in it too (4e: Tab measures from the other
  * end, a press outside drops it; `field-typing.js`), and a room being drawn's width and depth

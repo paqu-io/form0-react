@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeftRight, ArrowUpDown } from 'lucide-react';
 import { flipButton, flipButtonDisabled, flipIcon } from './opening-flip-buttons.css.js';
-import { OPENING_FLIPS_EVENT, flipSelectedOpening } from './opening-flips.js';
+import { flipSelectedOpening, planText } from 'form0-core/building-plan/canvas';
+import { OPENING_FLIPS_EVENT } from './plan-page.js';
 import { ownsPlanKeyboard } from './plan-keyboard.js';
 import { isPlanShortcutEvent, planShortcut, planShortcutKey } from './plan-shortcuts.js';
-import { planText } from './plan-text.js';
 
 const FLIPS = [
   { which: 'hinge', key: 'H', text: 'plan.door.flipHinge', Icon: ArrowLeftRight },

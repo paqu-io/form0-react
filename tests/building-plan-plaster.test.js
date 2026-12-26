@@ -5,8 +5,7 @@ import {
   expandBuildingPlanSchema,
   writeBuildingPlanRecord,
 } from 'form0-core';
-import { formatThickness, plasterLabel } from '../src/building-plan/plaster-values.js';
-import { plasterBands } from 'form0-core/building-plan/canvas';
+import { formatThickness, plasterBands, plasterLabel } from 'form0-core/building-plan/canvas';
 
 // Step 2, 2b (2026-11-23): plaster on wall faces from core's plaster surfaces (D1), the real
 // thickness to scale and at least 2 px, outside corners filled; the selected wall's name from its

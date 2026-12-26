@@ -1,6 +1,6 @@
 import React from 'react';
 import { CircleAlert, Lock, X } from 'lucide-react';
-import { planText, planTextParts } from './plan-text.js';
+import { planText, planTextParts } from 'form0-core/building-plan/canvas';
 import { isMacPlatform } from './plan-shortcuts.js';
 import * as styles from './plan-status.css.js';
 

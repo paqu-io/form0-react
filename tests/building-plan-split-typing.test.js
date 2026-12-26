@@ -6,18 +6,19 @@ import {
   expandBuildingPlanSchema,
   writeBuildingPlanRecord,
 } from 'form0-core';
-import { LENGTH_EDIT_EVENT, LENGTH_PREVIEW_DELAY } from '../src/building-plan/length-typing.js';
 import {
   afterSplitDrawn,
   applySplit,
   cancelSplit,
+  LENGTH_PREVIEW_DELAY,
   placeSplit,
   splitAtOnce,
   splitLengths,
   steppedPlacement,
   swapSplit,
   typeSplit,
-} from '../src/building-plan/split-typing.js';
+} from 'form0-core/building-plan/canvas';
+import { LENGTH_EDIT_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
 
 // Step 4, 4e (T8, SP1 to SP7; 2026-11-30): Split, place then type, through core's canvas
 // controller, with a stand-in for the legacy canvas. A 5 × 3.6 m room, a door on its top wall
@@ -92,6 +93,7 @@ function setup() {
     gridSize: 100,
     lengthStep: 0.01,
     mode: 'split',
+    ...PLAN_PAGE,
     canvas: element,
     px: (value) => value,
     worldToScreen: (point) => point,

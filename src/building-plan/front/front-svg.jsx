@@ -1,5 +1,5 @@
 import React from 'react';
-import { planText } from '../plan-text.js';
+import { planText } from 'form0-core/building-plan/canvas';
 import { FrontChains } from './front-chains-svg.jsx';
 import * as styles from './front-view.css.js';
 

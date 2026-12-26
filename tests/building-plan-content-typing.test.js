@@ -6,16 +6,17 @@ import {
   expandBuildingPlanSchema,
   writeBuildingPlanRecord,
 } from 'form0-core';
-import { columnRestLengths, linearRestLengths } from 'form0-core/building-plan/canvas';
 import {
-  LENGTH_EDIT_EVENT,
-  LENGTH_PREVIEW_DELAY,
   afterLengthsDrawn,
   applyLengthEdit,
+  columnRestLengths,
+  LENGTH_PREVIEW_DELAY,
   lengthPress,
+  linearRestLengths,
   swapLengthEnd,
   typeLength,
-} from '../src/building-plan/length-typing.js';
+} from 'form0-core/building-plan/canvas';
+import { LENGTH_EDIT_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
 
 // Step 4, 4d-1 and 4d-2 (2026-11-30): a selected column's or room beam's lengths typed, through
 // core's canvas controller (`set_length` with the element's ends), with a stand-in for the legacy
@@ -92,6 +93,7 @@ function setup({ selected = 'column' } = {}) {
     gridSize: 100,
     mode: 'select',
     readOnly: false,
+    ...PLAN_PAGE,
     canvas: element,
     ctx: new Proxy({}, { get: () => noop }),
     planTheme: {},

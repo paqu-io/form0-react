@@ -9,11 +9,11 @@ import {
   freeMoveKey,
   freeMoveRunning,
   movePoint,
+  planText,
   snapBeamMove,
   snapColumnCentre,
 } from 'form0-core/building-plan/canvas';
 import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
-import { planText } from '../src/building-plan/plan-text.js';
 
 // Shift for moves (SM1 to SM5, 2026-12-01): a column, a room beam, a free wall or a room moved
 // with Shift keeps to the direction the pointer has moved more since the press, the other

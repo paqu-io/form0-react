@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { expandBuildingPlanSchema, findNewerBuildingPlanVersion } from 'form0-core';
 import { prepareSchema } from '../utils/schema.js';
-import { planText } from './plan-text.js';
+import { planText } from 'form0-core/building-plan/canvas';
 import { planTokens } from './plan-tokens.css.js';
 import * as styles from './newer-plan.css.js';
 

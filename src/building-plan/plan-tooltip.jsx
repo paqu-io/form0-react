@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { PLAN_TOOLTIP_EVENT } from './plan-page.js';
 import { isMacPlatform, shortcutKeys } from './plan-shortcuts.js';
 import * as styles from './plan-tooltip.css.js';
 
@@ -12,7 +13,7 @@ const GAP = 8;
  * with `data-tooltip` (and optionally `data-shortcut`, "Alt+Shift+D"), including the DOM the
  * legacy canvas builds. The bubble is decorative (aria-hidden): buttons keep their accessible
  * name and `aria-keyshortcuts`. Things the canvas draws (a pinned wall's badge) have no element:
- * the canvas sends a bubbling `plan-tooltip` event with `{ text, box }` (client coordinates)
+ * the canvas raises a bubbling `PLAN_TOOLTIP_EVENT` with `{ text, box }` (client coordinates)
  * while the pointer is on one, and with no detail when it leaves.
  * @param {{ hostRef: { current: HTMLElement | null } }} props
  */
@@ -97,7 +98,7 @@ export function PlanTooltip({ hostRef }) {
     host.addEventListener('focusout', hide);
     host.addEventListener('pointerdown', onPointerDown);
     host.addEventListener('keydown', onKeyDown);
-    host.addEventListener('plan-tooltip', onCanvasTip);
+    host.addEventListener(PLAN_TOOLTIP_EVENT, onCanvasTip);
     return () => {
       clearTimeout(timer);
       host.removeEventListener('pointerover', onOver);
@@ -106,7 +107,7 @@ export function PlanTooltip({ hostRef }) {
       host.removeEventListener('focusout', hide);
       host.removeEventListener('pointerdown', onPointerDown);
       host.removeEventListener('keydown', onKeyDown);
-      host.removeEventListener('plan-tooltip', onCanvasTip);
+      host.removeEventListener(PLAN_TOOLTIP_EVENT, onCanvasTip);
     };
   }, [hostRef]);
 

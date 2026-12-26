@@ -3,7 +3,7 @@ import { MousePointer2, X, Square, DoorOpen, Grid2x2, Scissors, Pin } from 'luci
 import { BeamIcon, ColumnIcon, RejoinIcon, WallIcon } from './plan-icons.jsx';
 import { TOOL_MODES, getButtonsForMode } from './toolbar-config.js';
 import { isPlanShortcutEvent, planShortcut, planShortcutKey } from '../plan-shortcuts.js';
-import { planText } from '../plan-text.js';
+import { planText } from 'form0-core/building-plan/canvas';
 import { ownsPlanKeyboard } from '../plan-keyboard.js';
 import './toolbar.css.js';
 

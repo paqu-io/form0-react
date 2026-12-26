@@ -5,7 +5,7 @@ import {
   planShortcutKey,
   shortcutKeys,
 } from '../src/building-plan/plan-shortcuts.js';
-import { planText, planTextParts } from '../src/building-plan/plan-text.js';
+import { planText, planTextParts } from 'form0-core/building-plan/canvas';
 import { getButtonsForMode } from '../src/building-plan/toolbar/toolbar-config.js';
 
 describe('shortcuts', () => {

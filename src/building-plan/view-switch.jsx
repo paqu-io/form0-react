@@ -1,5 +1,5 @@
 import React from 'react';
-import { planText } from './plan-text.js';
+import { planText } from 'form0-core/building-plan/canvas';
 import * as styles from './view-switch.css.js';
 
 /**

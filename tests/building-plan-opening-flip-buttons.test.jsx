@@ -10,14 +10,14 @@ vi.mock('../src/building-plan/opening-flip-buttons.css.js', () => ({
   flipIcon: 'flipIcon',
 }));
 const flips = vi.hoisted(() => ({ flipSelectedOpening: vi.fn(async () => null) }));
-vi.mock('../src/building-plan/opening-flips.js', () => ({
-  OPENING_FLIPS_EVENT: 'plan-opening-flips',
+vi.mock('form0-core/building-plan/canvas', async (original) => ({
+  ...(await original()),
   ...flips,
 }));
 const { OpeningFlipButtons } = await import('../src/building-plan/opening-flip-buttons.jsx');
 
 // Door swing, control (a) (chosen 2026-12-17): the two buttons over the selected door, where the
-// canvas says (`opening-flips.js`, stubbed here), with their names and shortcuts for the plan
+// canvas says (core's `opening-flips.js`, stubbed here), with their names and shortcuts for the plan
 // tooltip; a click or Alt+Shift+H / Alt+Shift+F flips; none in Front. Windows (2026-12-17): the
 // same over a selected window; a double casement's ⇄ disabled, its tooltip saying why.
 

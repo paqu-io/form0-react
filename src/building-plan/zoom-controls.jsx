@@ -1,7 +1,7 @@
 import React from 'react';
 import { ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
 import { BUILDING_PLAN_ZOOM_LIMITS } from 'form0-core';
-import { planText } from './plan-text.js';
+import { planText } from 'form0-core/building-plan/canvas';
 import './zoom-controls.css.js';
 
 /**

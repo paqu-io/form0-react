@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  OPENING_FLIPS_EVENT,
   flipSelectedOpening,
   openingFlipPlaces,
   reportOpeningFlips,
-} from '../src/building-plan/opening-flips.js';
+} from 'form0-core/building-plan/canvas';
+import { OPENING_FLIPS_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
 
 // Door swing, control (a) (chosen 2026-12-17): two buttons on one selected door in a plan that
 // edits doors. ⇄ (the hinge side) at the door's middle on the side without the leaf, ⇅ (the side
@@ -24,6 +24,7 @@ function canvasWith(overrides = {}) {
   };
   const element = { dispatchEvent: vi.fn() };
   return {
+    ...PLAN_PAGE,
     canvas: element,
     doors: [door],
     selectedDoorId: door.id,

@@ -7,24 +7,22 @@ import {
   writeBuildingPlanRecord,
 } from 'form0-core';
 import {
+  afterLengthsDrawn,
+  applyLengthEdit,
+  cancelLengthEdit,
   elementSlopeFor,
+  LENGTH_PREVIEW_DELAY,
+  lengthEditMarks,
+  lengthHover,
+  lengthPress,
   linearRestLengths,
   roomLengths,
   roomSlopeFor,
   slopePillSpots,
   slopeShownKey,
-} from 'form0-core/building-plan/canvas';
-import {
-  LENGTH_EDIT_EVENT,
-  LENGTH_PREVIEW_DELAY,
-  afterLengthsDrawn,
-  applyLengthEdit,
-  cancelLengthEdit,
-  lengthHover,
-  lengthEditMarks,
-  lengthPress,
   typeLength,
-} from '../src/building-plan/length-typing.js';
+} from 'form0-core/building-plan/canvas';
+import { LENGTH_EDIT_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
 
 // D11 (2026-12-21): a diagonal's run, rise and angle typed on the plan, through core's canvas
 // controller (`set_length` with `run`, `rise` or `angle`), with a stand-in for the legacy canvas
@@ -106,6 +104,7 @@ function setup({ beam = null } = {}) {
     gridSize: 100,
     mode: 'select',
     readOnly: false,
+    ...PLAN_PAGE,
     canvas: element,
     ctx: new Proxy({}, { get: () => noop }),
     planTheme: {},
