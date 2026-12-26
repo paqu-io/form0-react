@@ -178,12 +178,9 @@ const DEFAULT_GRID_SIZE = 100;
 // The furthest fitting zooms in (250%: a small room doesn't fill the canvas with its walls).
 const FIT_MAX_ZOOM = 2.5;
 const FIT_MARGIN_PX = 48;
-const SNAP_RADIUS = 10;
 // Handle sizes and hit distances are screen pixels: `px()` turns them into canvas units, so they
 // keep their size at any zoom.
 const WALL_HIT_TOLERANCE = 6;
-const ROOM_HANDLE_SIZE = 8;
-const ROOM_HANDLE_HIT_SIZE = 16;
 const WALL_HANDLE_HIT_RADIUS = 8;
 const OPENING_HIT_TOLERANCE = 12;
 // How far from an opening's or a beam's handle a press takes it (drawn by `draw/handles.js`).
@@ -201,7 +198,6 @@ const labelFont = (scale = 1, size = LABEL_FONT_SIZE) =>
   `600 ${size * scale}px Inter, system-ui, sans-serif`;
 const LABEL_PADDING_X = 6;
 const LABEL_PADDING_Y = 4;
-const STRUCTURAL_SNAP_TOLERANCE = 14;
 // A new door's or window's heights come from core (the bands on its wall, bands unit 5).
 const DEFAULT_DOOR_WIDTH_M = 0.9;
 const DEFAULT_WINDOW_WIDTH_M = 1.2;
@@ -312,14 +308,6 @@ function metersToLength(meters, gridSize = DEFAULT_GRID_SIZE) {
   return meters * gridSize;
 }
 
-function clampPointToRoom(point, rect) {
-  if (!rect) return { x: point.x, y: point.y };
-  return {
-    x: clamp(point.x, rect.x, rect.x + rect.width),
-    y: clamp(point.y, rect.y, rect.y + rect.height),
-  };
-}
-
 function pointInRect(point, rect) {
   if (!rect) return false;
   return (
@@ -395,14 +383,13 @@ export class BuildingPlanCanvas {
     controller,
     labelSettings = {},
     presentation,
-    externalToolbar = false,
     readOnly = false,
     onFloorTabs = null,
     onStatus = null,
     onMessages = null,
   }) {
     this.container = container;
-    // With an external toolbar the host draws the floor tabs from this report.
+    // The host draws the floor tabs from this report.
     this.onFloorTabs = typeof onFloorTabs === 'function' ? onFloorTabs : null;
     // ...and the status line: the tool's hint (onStatus) and an edit core refused (onMessages).
     this.onStatus = typeof onStatus === 'function' ? onStatus : null;
@@ -421,7 +408,6 @@ export class BuildingPlanCanvas {
     this.controller?.setMeasurementSystem?.(this.presentation.measurementSystem);
     this.controller?.setLocale?.(this.presentation.locale);
     this.labelSettings = { ...DEFAULT_LABEL_SETTINGS, ...labelSettings };
-    this.externalToolbar = externalToolbar;
     this.readOnly = readOnly;
 
     this.mode = MODE_SELECT;
@@ -477,7 +463,6 @@ export class BuildingPlanCanvas {
     this.panStartOffset = null;
 
     this.unsubscribe = null;
-    this.floorTabsContainer = null;
 
     this.buildUI();
     this.attachEvents();
@@ -674,45 +659,6 @@ export class BuildingPlanCanvas {
     this.container.innerHTML = '';
     this.container.classList.add('building-plan-canvas-wrapper');
 
-    // Only create the legacy toolbar if not using external (React) toolbar
-    if (!this.externalToolbar) {
-      this.toolbar = document.createElement('div');
-      this.toolbar.className = 'building-plan-toolbar';
-
-      this.selectButton = this.createToolbarButton('Select / Move / Resize', MODE_SELECT);
-      this.floorButton = document.createElement('button');
-      this.floorButton.type = 'button';
-      this.floorButton.className = 'building-plan-toolbar-button';
-      this.floorButton.textContent = 'Draw Floor';
-      this.floorButton.addEventListener('click', () => {
-        if (this.controller && typeof this.controller.createFloor === 'function') {
-          this.controller.createFloor();
-        }
-      });
-      this.roomButton = this.createToolbarButton('Draw Room', MODE_DRAW_ROOM);
-      this.wallButton = this.createToolbarButton('Draw Wall', MODE_DRAW_WALL);
-      this.columnButton = this.createToolbarButton('Place Column', MODE_DRAW_COLUMN);
-      this.beamButton = this.createToolbarButton('Draw Beam', MODE_DRAW_BEAM);
-      this.doorButton = this.createToolbarButton('Place Door', MODE_DRAW_DOOR);
-      this.windowButton = this.createToolbarButton('Place Window', MODE_DRAW_WINDOW);
-
-      this.clearButton = document.createElement('button');
-      this.clearButton.type = 'button';
-      this.clearButton.className = 'building-plan-toolbar-button';
-      this.clearButton.textContent = 'Clear Selection';
-      this.clearButton.addEventListener('click', () => this.clearSelection());
-
-      this.toolbar.appendChild(this.selectButton);
-      this.toolbar.appendChild(this.floorButton);
-      this.toolbar.appendChild(this.roomButton);
-      this.toolbar.appendChild(this.wallButton);
-      this.toolbar.appendChild(this.columnButton);
-      this.toolbar.appendChild(this.beamButton);
-      this.toolbar.appendChild(this.doorButton);
-      this.toolbar.appendChild(this.windowButton);
-      this.toolbar.appendChild(this.clearButton);
-    }
-
     this.canvasContainer = document.createElement('div');
     this.canvasContainer.className = 'building-plan-canvas-container';
 
@@ -721,17 +667,6 @@ export class BuildingPlanCanvas {
     this.ctx = this.canvas.getContext('2d');
     this.canvasContainer.appendChild(this.canvas);
 
-    if (!this.onFloorTabs) {
-      this.floorTabsContainer = document.createElement('div');
-      this.floorTabsContainer.className = 'building-plan-floor-tabs';
-      this.container.appendChild(this.floorTabsContainer);
-    }
-
-    // Only append toolbar if it was created
-    if (this.toolbar) {
-      this.container.appendChild(this.toolbar);
-    }
-    this.buildCutControls();
     this.container.appendChild(this.canvasContainer);
 
     this.renderFloorTabs();
@@ -747,21 +682,6 @@ export class BuildingPlanCanvas {
 
     this.resizeCanvas();
     this.updateCursor();
-    this.updateButtonStates();
-  }
-
-  createToolbarButton(label, mode) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = label;
-    button.className = 'building-plan-toolbar-button';
-    button.addEventListener('click', () => {
-      this.setMode(mode);
-    });
-    if (mode === this.mode) {
-      button.classList.add('active');
-    }
-    return button;
   }
 
   setMode(mode) {
@@ -787,28 +707,8 @@ export class BuildingPlanCanvas {
       (mode === MODE_DRAW_COLUMN && caps.canDrawColumn) ||
       (mode === MODE_DRAW_BEAM && caps.canDrawBeam) ||
       (mode === MODE_DRAW_DOOR && caps.canDrawDoor) ||
-      (mode === MODE_DRAW_WINDOW && caps.canDrawWindow) ||
-      (mode === MODE_DRAW_ROOM && caps.canDrawRoom) ||
-      (mode === MODE_DRAW_ROOM && caps.canDrawRoom);
+      (mode === MODE_DRAW_WINDOW && caps.canDrawWindow);
     if (!modeAllowed) {
-      return;
-    }
-    if (mode === MODE_DRAW_ROOM && this.roomButton && this.roomButton.disabled) {
-      return;
-    }
-    if (mode === MODE_DRAW_WALL && this.wallButton && this.wallButton.disabled) {
-      return;
-    }
-    if (mode === MODE_DRAW_COLUMN && this.columnButton && this.columnButton.disabled) {
-      return;
-    }
-    if (mode === MODE_DRAW_BEAM && this.beamButton && this.beamButton.disabled) {
-      return;
-    }
-    if (mode === MODE_DRAW_DOOR && this.doorButton && this.doorButton.disabled) {
-      return;
-    }
-    if (mode === MODE_DRAW_WINDOW && this.windowButton && this.windowButton.disabled) {
       return;
     }
     this.mode = mode;
@@ -830,28 +730,6 @@ export class BuildingPlanCanvas {
         this.selectedRoomId = primary.id;
       }
     }
-    // Only update button states if not using external toolbar
-    if (this.selectButton) {
-      this.selectButton.classList.toggle('active', mode === MODE_SELECT);
-    }
-    if (this.roomButton) {
-      this.roomButton.classList.toggle('active', mode === MODE_DRAW_ROOM);
-    }
-    if (this.wallButton) {
-      this.wallButton.classList.toggle('active', mode === MODE_DRAW_WALL);
-    }
-    if (this.columnButton) {
-      this.columnButton.classList.toggle('active', mode === MODE_DRAW_COLUMN);
-    }
-    if (this.beamButton) {
-      this.beamButton.classList.toggle('active', mode === MODE_DRAW_BEAM);
-    }
-    if (this.doorButton) {
-      this.doorButton.classList.toggle('active', mode === MODE_DRAW_DOOR);
-    }
-    if (this.windowButton) {
-      this.windowButton.classList.toggle('active', mode === MODE_DRAW_WINDOW);
-    }
     this.wallDraft = null;
     this.roomDraft = null;
     this.beamDraft = null;
@@ -862,38 +740,7 @@ export class BuildingPlanCanvas {
     this.beamDragState = null;
     this.hoverState = null;
     this.updateCursor();
-    this.updateButtonStates();
     this.render();
-  }
-
-  buildCornerControls() {
-    if (!this.controller?.getCornerPlacement) return;
-    if (this.externalToolbar) {
-      // Pin is a tool of the external rail; the hints live in a status line on the canvas.
-      this.buildStatusLine();
-      return;
-    }
-    this.cornerToolbar = document.createElement('div');
-    this.cornerToolbar.className = 'building-plan-toolbar';
-    this.pinWallButton = document.createElement('button');
-    this.pinWallButton.type = 'button';
-    this.pinWallButton.className = 'building-plan-toolbar-button';
-    this.pinWallButton.addEventListener('click', () => {
-      if (this.cutAllowed()) this.setMode(this.mode === 'pin' ? MODE_SELECT : 'pin');
-      this.render();
-    });
-    const hint = document.createElement('span');
-    hint.textContent =
-      'Drag a corner to reshape. Alt allows free corner movement. Wall drags stay parallel.';
-    this.cornerHint = hint;
-    this.cornerToolbar.append(this.pinWallButton, hint);
-    this.container.appendChild(this.cornerToolbar);
-  }
-
-  /** The host shows the status line (plan-status.jsx); the canvas reports what goes in it. */
-  buildStatusLine() {
-    this.reportsStatus = true;
-    this.statusKey = undefined;
   }
 
   /** The status text for the current tool, or null for drawing tools (they say nothing yet). */
@@ -931,16 +778,16 @@ export class BuildingPlanCanvas {
   }
 
   updateStatusLine() {
-    if (!this.reportsStatus) return;
+    if (!this.onStatus) return;
     const key = this.statusTextKey();
     const note = this.statusNoteKey();
     const params = this.hintOverride ? this.hintParams || null : null;
     const status = `${key}|${note}|${JSON.stringify(params)}`;
     if (status === this.statusKey) return;
     this.statusKey = status;
-    if (params) this.onStatus?.(key, note, params);
-    else if (note) this.onStatus?.(key, note);
-    else this.onStatus?.(key);
+    if (params) this.onStatus(key, note, params);
+    else if (note) this.onStatus(key, note);
+    else this.onStatus(key);
   }
 
   /**
@@ -1033,7 +880,6 @@ export class BuildingPlanCanvas {
     for (const other of Object.values(HIGHLIGHT_FIELDS)) this[other] = null;
     this[field] = target.id;
     if (target.collection !== 'rooms' && entry.roomId) this.selectedRoomId = entry.roomId;
-    this.updateButtonStates();
     this.render();
     return true;
   }
@@ -1087,26 +933,6 @@ export class BuildingPlanCanvas {
       drawPinBadge(ctx, point, style);
       this.pinBadges.push({ wallId: wall.id, point });
     }
-    if (this.pinWallButton) {
-      this.pinWallButton.disabled = !this.cutAllowed();
-      this.pinWallButton.textContent = 'Pin / unpin';
-      this.pinWallButton.title = 'Choose this tool, then click a wall to pin or unpin it.';
-      this.pinWallButton.setAttribute('aria-pressed', String(this.mode === 'pin'));
-      this.cornerHint.textContent =
-        this.mode === 'pin'
-          ? 'Click a wall to pin or unpin it, then return to Select.'
-          : 'Drag a corner to reshape. Alt allows free corner movement. Wall drags stay parallel.';
-    }
-  }
-
-  buildCutControls() {
-    if (!this.controller?.getCutPlacement) return;
-    if (!this.externalToolbar) {
-      this.splitButton = this.createToolbarButton('Split', 'split');
-      this.rejoinButton = this.createToolbarButton('Rejoin', 'rejoin');
-      this.toolbar.append(this.splitButton, this.rejoinButton);
-    }
-    this.buildCornerControls();
   }
 
   cutAllowed() {
@@ -1114,7 +940,7 @@ export class BuildingPlanCanvas {
       this.controller?.getCutPlacement &&
       this.controller.canEdit() &&
       !this.readOnly &&
-      (!this.externalToolbar || this.controller.toolbarState?.canResize)
+      this.controller.toolbarState?.canResize
     );
   }
 
@@ -1122,19 +948,6 @@ export class BuildingPlanCanvas {
     this.presentation = presentation;
     this.controller?.setMeasurementSystem?.(presentation?.measurementSystem);
     this.controller?.setLocale?.(presentation?.locale);
-  }
-
-  updateCutControls() {
-    for (const [button, mode] of [
-      [this.splitButton, 'split'],
-      [this.rejoinButton, 'rejoin'],
-    ]) {
-      if (!button) continue;
-      button.disabled = !this.cutAllowed();
-      button.classList.toggle('active', this.mode === mode);
-      button.setAttribute('aria-pressed', String(this.mode === mode));
-    }
-    this.updateStatusLine();
   }
 
   updateCutPlacement(point, event) {
@@ -1195,7 +1008,6 @@ export class BuildingPlanCanvas {
   }
 
   snapRoomOrigin(room, origin, only = null) {
-    if (!this.controller?.interaction) return this.snapPoint(origin);
     const initial = this.gestureRooms?.get(room.id);
     if (!initial?.vertices?.length) return origin;
     const points = initial.vertices.map((point) => ({
@@ -1551,7 +1363,6 @@ export class BuildingPlanCanvas {
       if (this.fitPending && this.fitToContent({ render: false })) this.fitPending = false;
       this.renderFloorTabs();
       this.updateCursor();
-      this.updateButtonStates();
       this.render();
     });
   }
@@ -1766,9 +1577,6 @@ export class BuildingPlanCanvas {
     const corner = this.cornerAt(point);
     if (corner)
       return { type: 'corner', roomId: corner.roomId, key: cornerKey(corner), point: corner.point };
-    const roomHandle = this.findRoomHandle(point);
-    if (roomHandle)
-      return { type: 'room-handle', handle: roomHandle.handle, roomId: roomHandle.room.id };
     const wallHandle = this.findWallHandle(point);
     if (wallHandle)
       return {
@@ -1971,7 +1779,6 @@ export class BuildingPlanCanvas {
       });
     }
     this.updateCursor();
-    this.updateButtonStates();
     this.render();
   }
 
@@ -2081,7 +1888,6 @@ export class BuildingPlanCanvas {
       const wallHit = openingWallAt(this, point);
       if (wallHit && wallHit.wall) {
         await this.placeOpening(this.mode === MODE_DRAW_DOOR ? 'door' : 'window', wallHit);
-        this.updateButtonStates();
         this.updateCursor();
         this.render();
       }
@@ -2106,34 +1912,6 @@ export class BuildingPlanCanvas {
         this.render();
         return;
       }
-      const roomHandleHit = this.findRoomHandle(point);
-      if (roomHandleHit && roomHandleHit.room) {
-        // A double-click opens what was pressed even where it can't be dragged (2026-11-22).
-        this.pendingFocus = () => this.controller?.focusRoom(roomHandleHit.room.id);
-        if (!caps.canResize) return this.selectRoomOf(roomHandleHit.room.id);
-        const { room, handle } = roomHandleHit;
-        const rect = room.previewRect || room.rect;
-        if (rect) {
-          this.selectedRoomId = room.id;
-          this.selectedWallId = null;
-          this.selectedDoorId = null;
-          this.selectedWindowId = null;
-          this.dragState = {
-            type: 'resize',
-            roomId: room.id,
-            handle,
-            baseRect: { ...rect },
-            pointerStart: point,
-            moved: false,
-          };
-          this.setHoverState(null);
-          this.updateButtonStates();
-          this.updateCursor();
-          this.render();
-          return;
-        }
-      }
-
       const wallHandleHit = this.findWallHandle(point);
       if (wallHandleHit && wallHandleHit.wall) {
         this.pendingFocus = () => this.controller?.focusWall(wallHandleHit.wall.id);
@@ -2157,7 +1935,6 @@ export class BuildingPlanCanvas {
           moved: false,
         };
         this.setHoverState(null);
-        this.updateButtonStates();
         this.updateCursor();
         this.render();
         return;
@@ -2192,7 +1969,6 @@ export class BuildingPlanCanvas {
           moved: false,
         };
         this.setHoverState(null);
-        this.updateButtonStates();
         this.updateCursor();
         this.render();
         return;
@@ -2227,7 +2003,6 @@ export class BuildingPlanCanvas {
           },
         };
         this.setHoverState(null);
-        this.updateButtonStates();
         this.updateCursor();
         this.render();
         return;
@@ -2264,7 +2039,6 @@ export class BuildingPlanCanvas {
           roomRect,
         };
         this.setHoverState(null);
-        this.updateButtonStates();
         this.updateCursor();
         this.render();
         return;
@@ -2367,7 +2141,6 @@ export class BuildingPlanCanvas {
       };
       this.setHoverState(null);
       this.pendingFocus = () => this.controller?.focusRoom(room.id);
-      this.updateButtonStates();
       this.updateCursor();
       this.render();
       return;
@@ -2481,20 +2254,6 @@ export class BuildingPlanCanvas {
         });
 
         this.previewRoomMovement(room.id, newRect);
-      } else if (state.type === 'resize') {
-        const snappedPoint = this.snapPoint(point);
-        const newRect = this.computeResizedRect(state.baseRect, state.handle, snappedPoint);
-        if (newRect) {
-          state.moved =
-            state.moved ||
-            newRect.x !== state.baseRect.x ||
-            newRect.y !== state.baseRect.y ||
-            newRect.width !== state.baseRect.width ||
-            newRect.height !== state.baseRect.height;
-          const roundedRect = roundRectValues(newRect);
-          this.previewRoomMovement(room.id, roundedRect);
-          state.previewRect = roundedRect;
-        }
       }
 
       this.render();
@@ -2552,44 +2311,29 @@ export class BuildingPlanCanvas {
             x: pt.x + deltaX,
             y: pt.y + deltaY,
           };
-          if (this.controller?.interaction) return translated;
-          if (wall.isBoundary || wall.isCutPortion) {
-            const increment = this.gridSize / 10;
-            return {
-              x: Math.round(translated.x / increment) * increment,
-              y: Math.round(translated.y / increment) * increment,
-            };
-          }
-          const clamped = {
-            x: clamp(translated.x, room.rect.x, room.rect.x + room.rect.width),
-            y: clamp(translated.y, room.rect.y, room.rect.y + room.rect.height),
-          };
-          return this.snapPoint(clamped);
+          return translated;
         });
 
         const freeWall = !wall.isBoundary && !wall.isCutPortion;
-        const snappedPoints =
-          freeWall && this.controller?.interaction?.snapFreeWallTranslation
-            ? this.controller.interaction.snapFreeWallTranslation(newPoints, {
-                roomId: room.id,
-                wallId: wall.id,
-                zoom: this.zoomLevel,
-                originalPoints: state.originalPoints,
-                bypass: Boolean(this.lastPointerEvent?.altKey),
-                only,
-              })
-            : (wall.isBoundary || wall.isCutPortion) && this.controller?.interaction
-              ? this.controller.interaction.snapWallTranslation(newPoints, {
-                  perpendicular: wall.isCutPortion && !wall.isBoundary,
-                  roomId: room.id,
-                  physicalWallId: state.physicalWallId,
-                  editingGroupId: wall.isCutPortion ? wall.editingGroupId : null,
-                  faceId: wall.id,
-                  zoom: this.zoomLevel,
-                  originalPoints: state.originalPoints,
-                  bypass: Boolean(this.lastPointerEvent?.altKey),
-                })
-              : newPoints;
+        const snappedPoints = freeWall
+          ? this.controller.interaction.snapFreeWallTranslation(newPoints, {
+              roomId: room.id,
+              wallId: wall.id,
+              zoom: this.zoomLevel,
+              originalPoints: state.originalPoints,
+              bypass: Boolean(this.lastPointerEvent?.altKey),
+              only,
+            })
+          : this.controller.interaction.snapWallTranslation(newPoints, {
+              perpendicular: wall.isCutPortion && !wall.isBoundary,
+              roomId: room.id,
+              physicalWallId: state.physicalWallId,
+              editingGroupId: wall.isCutPortion ? wall.editingGroupId : null,
+              faceId: wall.id,
+              zoom: this.zoomLevel,
+              originalPoints: state.originalPoints,
+              bypass: Boolean(this.lastPointerEvent?.altKey),
+            });
         const roundedPoints = roundPoints(snappedPoints);
         if (previewWall) previewWall.previewPoints = roundedPoints;
         state.previewPoints = roundedPoints;
@@ -2611,7 +2355,7 @@ export class BuildingPlanCanvas {
         let newPoints = state.originalPoints.map((pt, idx) =>
           idx === state.handleIndex ? { ...snappedPoint } : { ...pt }
         );
-        if ((wall.isBoundary || wall.isCutPortion) && this.controller?.interaction) {
+        if (wall.isBoundary || wall.isCutPortion) {
           const a = state.originalPoints[0],
             b = state.originalPoints.at(-1);
           const length = Math.hypot(b.x - a.x, b.y - a.y);
@@ -2910,17 +2654,16 @@ export class BuildingPlanCanvas {
 
       if (rect.width >= 5 && rect.height >= 5) {
         const snapped = {
-          x: this.snapCoordinate(rect.x),
-          y: this.snapCoordinate(rect.y),
-          width: this.snapSize(rect.width),
-          height: this.snapSize(rect.height),
+          x: rect.x,
+          y: rect.y,
+          width: Math.max(0.001, rect.width),
+          height: Math.max(0.001, rect.height),
         };
         const created = await this.controller?.createRoom(snapped);
         if (created) this.selectedRoomId = created.id;
       }
 
       this.updateCursor();
-      this.updateButtonStates();
       this.render();
       return;
     }
@@ -2947,7 +2690,6 @@ export class BuildingPlanCanvas {
       }
       this.wallDraft = null;
       this.updateCursor();
-      this.updateButtonStates();
       this.render();
       return;
     }
@@ -2990,7 +2732,6 @@ export class BuildingPlanCanvas {
       this.beamDraft = null;
       this.render();
       this.updateCursor();
-      this.updateButtonStates();
       return;
     }
 
@@ -3006,7 +2747,6 @@ export class BuildingPlanCanvas {
       this.dragState = null;
       this.rooms.forEach((r) => delete r.previewRect);
       this.updateCursor();
-      this.updateButtonStates();
       this.render();
       return;
     }
@@ -3016,7 +2756,6 @@ export class BuildingPlanCanvas {
       this.cornerDragState = null;
       if (state.moved && state.previewPoint)
         await this.controller.updateCorner(state.roomId, state.id, state.previewPoint);
-      this.updateButtonStates();
       this.render();
       return;
     }
@@ -3030,7 +2769,6 @@ export class BuildingPlanCanvas {
       } finally {
         for (const wall of this.walls) delete wall.previewPoints;
         this.updateCursor();
-        this.updateButtonStates();
         this.render();
       }
       return;
@@ -3045,7 +2783,6 @@ export class BuildingPlanCanvas {
       }
       this.openingDragState = null;
       this.updateCursor();
-      this.updateButtonStates();
       this.render();
       return;
     }
@@ -3053,7 +2790,6 @@ export class BuildingPlanCanvas {
     if (this.mode === MODE_SELECT && this.columnCornerState) {
       await endColumnCorner(this);
       this.updateCursor();
-      this.updateButtonStates();
       this.render();
       return;
     }
@@ -3075,7 +2811,6 @@ export class BuildingPlanCanvas {
       }
       this.columnDragState = null;
       this.updateCursor();
-      this.updateButtonStates();
       this.render();
       return;
     }
@@ -3099,7 +2834,6 @@ export class BuildingPlanCanvas {
       }
       this.beamDragState = null;
       this.updateCursor();
-      this.updateButtonStates();
       this.render();
       return;
     }
@@ -3150,7 +2884,6 @@ export class BuildingPlanCanvas {
       this.setHoverState(null);
     }
     this.updateCursor();
-    this.updateButtonStates();
     this.render();
   }
 
@@ -3194,82 +2927,11 @@ export class BuildingPlanCanvas {
   }
 
   /**
-   * Get the effective snap size based on current zoom level.
-   * At higher zoom levels, use finer snapping.
-   * At lower zoom levels, use coarser snapping.
-   *
-   * Thresholds:
-   * - zoom <= 0.5: snap to 5m (gridSize * 5)
-   * - zoom < 1.5: snap to 1m (gridSize)
-   * - zoom >= 1.5: snap to 10cm (gridSize / 10)
-   */
-  getEffectiveSnapSize() {
-    if (this.zoomLevel <= 0.5) {
-      return this.gridSize * 5; // 5m snap at very low zoom
-    }
-    if (this.zoomLevel >= 1.5) {
-      return this.gridSize / 10; // 10cm snap at high zoom
-    }
-    return this.gridSize; // 1m snap at normal zoom
-  }
-
-  snapCoordinate(value) {
-    if (this.controller?.interaction) return value;
-    const snapSize = this.getEffectiveSnapSize();
-    return Math.round(value / snapSize) * snapSize;
-  }
-
-  snapSize(value) {
-    if (this.controller?.interaction) return Math.max(0.001, value);
-    const snapSize = this.getEffectiveSnapSize();
-    return Math.max(snapSize, Math.round(value / snapSize) * snapSize);
-  }
-
-  snapPoint(point) {
-    if (this.controller?.interaction)
-      return this.controller.interaction.snapPoint(point, {
-        roomId: this.dragState?.roomId,
-        zoom: this.zoomLevel,
-        bypass: Boolean(this.lastPointerEvent?.altKey),
-      });
-    const snapped = {
-      x: this.snapCoordinate(point.x),
-      y: this.snapCoordinate(point.y),
-    };
-
-    let bestPoint = snapped;
-    let bestDistance = SNAP_RADIUS + 1;
-
-    this.rooms.forEach((room) => {
-      const vertices = room.rect
-        ? [
-            { x: room.rect.x, y: room.rect.y },
-            { x: room.rect.x + room.rect.width, y: room.rect.y },
-            { x: room.rect.x, y: room.rect.y + room.rect.height },
-            { x: room.rect.x + room.rect.width, y: room.rect.y + room.rect.height },
-          ]
-        : [];
-
-      vertices.forEach((vertex) => {
-        const dist = distance(vertex, point);
-        if (dist < bestDistance) {
-          bestDistance = dist;
-          bestPoint = { x: vertex.x, y: vertex.y };
-        }
-      });
-    });
-
-    return roundPointValues(bestPoint);
-  }
-
-  /**
    * An end of a free wall being drawn or dragged, through core's free wall snapping: horizontal or
-   * vertical with `from`, pulls, lining up, the 1 cm step, and never outside the room. Without it
-   * (an older core), the room's edges as before.
+   * vertical with `from`, pulls, lining up, the 1 cm step, and never outside the room.
    */
   snapFreeWallPoint(point, room, { from = null, wallId = null } = {}) {
-    const interaction = this.controller?.interaction;
-    if (!interaction?.snapFreeWallEnd) return this.snapToRoomEdges(point, room);
+    const { interaction } = this.controller;
     return roundPointValues(
       interaction.snapFreeWallEnd(point, {
         roomId: room.id,
@@ -3314,7 +2976,6 @@ export class BuildingPlanCanvas {
     this[field[kind]] = result.id;
     this.selectedWallId = kind === 'column' ? null : wallId;
     this.insertionMark = null;
-    this.updateButtonStates();
     this.render();
   }
 
@@ -3343,82 +3004,14 @@ export class BuildingPlanCanvas {
 
   /**
    * A column's centre through core's column snapping (`column-placement.js`); null when it fits
-   * nowhere near. Without it (an older core), inside its room's box with the centre on a nearby
-   * wall line, as before.
+   * nowhere near.
    * @param {{ x: number, y: number }} center
    * @param {{ roomId: string, columnId?: string, width: number, height: number, from?: object }} column
    * @returns {{ point: { x: number, y: number } } | null}
    */
   snapColumnPoint(center, column) {
-    const snapped = snapColumnCentre(this, center, column, (point) => {
-      const clamped = clampPointToRoom(point, this.getRoomRect(column.roomId));
-      const wallSnap = this.snapPointToWall(clamped, column.roomId);
-      return wallSnap ? wallSnap.point : clamped;
-    });
+    const snapped = snapColumnCentre(this, center, column);
     return snapped ? { point: { x: snapped.x, y: snapped.y } } : null;
-  }
-
-  snapToRoomEdges(point, room) {
-    const rect = room.rect;
-    if (!rect) return this.snapPoint(point);
-
-    const snapped = this.snapPoint(point);
-    const insideX = snapped.x >= rect.x && snapped.x <= rect.x + rect.width;
-    const insideY = snapped.y >= rect.y && snapped.y <= rect.y + rect.height;
-
-    const clamped = {
-      x: clamp(snapped.x, rect.x, rect.x + rect.width),
-      y: clamp(snapped.y, rect.y, rect.y + rect.height),
-    };
-
-    const vertices = [
-      { x: rect.x, y: rect.y },
-      { x: rect.x + rect.width, y: rect.y },
-      { x: rect.x + rect.width, y: rect.y + rect.height },
-      { x: rect.x, y: rect.y + rect.height },
-    ];
-
-    let bestVertex = null;
-    let bestDistance = SNAP_RADIUS;
-
-    vertices.forEach((vertex) => {
-      const dist = distance(vertex, snapped);
-      if (dist < bestDistance) {
-        bestDistance = dist;
-        bestVertex = vertex;
-      }
-    });
-
-    if (bestVertex) {
-      return roundPointValues(bestVertex);
-    }
-
-    const edgeOptions = [];
-    if (insideY) {
-      edgeOptions.push({ point: { x: rect.x, y: snapped.y }, dist: Math.abs(snapped.x - rect.x) });
-      edgeOptions.push({
-        point: { x: rect.x + rect.width, y: snapped.y },
-        dist: Math.abs(snapped.x - (rect.x + rect.width)),
-      });
-    }
-    if (insideX) {
-      edgeOptions.push({ point: { x: snapped.x, y: rect.y }, dist: Math.abs(snapped.y - rect.y) });
-      edgeOptions.push({
-        point: { x: snapped.x, y: rect.y + rect.height },
-        dist: Math.abs(snapped.y - (rect.y + rect.height)),
-      });
-    }
-
-    const nearestEdge = edgeOptions.sort((a, b) => a.dist - b.dist)[0];
-    if (nearestEdge && nearestEdge.dist < SNAP_RADIUS) {
-      return roundPointValues(nearestEdge.point);
-    }
-
-    if (!insideX || !insideY) {
-      return roundPointValues(clamped);
-    }
-
-    return roundPointValues(snapped);
   }
 
   findRoomAtPoint(point) {
@@ -3512,40 +3105,6 @@ export class BuildingPlanCanvas {
       const labelRect = beam._labelRect;
       if (labelRect && pointInRect(point, labelRect)) {
         return { type: 'label', beam };
-      }
-    }
-    return null;
-  }
-
-  getRoomHandlePositions(rect) {
-    if (!rect) return {};
-    return {
-      'top-left': { x: rect.x, y: rect.y },
-      'top-right': { x: rect.x + rect.width, y: rect.y },
-      'bottom-right': { x: rect.x + rect.width, y: rect.y + rect.height },
-      'bottom-left': { x: rect.x, y: rect.y + rect.height },
-    };
-  }
-
-  findRoomHandle(point) {
-    if (this.controller?.getCornerPlacement) return null;
-    if (!point) return null;
-    const hitOffset = this.px(ROOM_HANDLE_HIT_SIZE) / 2;
-    for (let i = this.rooms.length - 1; i >= 0; i -= 1) {
-      const room = this.rooms[i];
-      if (room && room.isDimmed) continue;
-      const rect = room.previewRect || room.rect;
-      if (!rect) continue;
-      const handles = this.getRoomHandlePositions(rect);
-      const entries = Object.entries(handles);
-      for (let j = 0; j < entries.length; j += 1) {
-        const [key, handlePoint] = entries[j];
-        if (
-          Math.abs(point.x - handlePoint.x) <= hitOffset &&
-          Math.abs(point.y - handlePoint.y) <= hitOffset
-        ) {
-          return { room, handle: key, handlePoint };
-        }
       }
     }
     return null;
@@ -3646,7 +3205,6 @@ export class BuildingPlanCanvas {
     };
     this.setHoverState(null);
     this.pendingFocus = () => this.controller?.focusWall(wall.id);
-    this.updateButtonStates();
     this.updateCursor();
     this.render();
   }
@@ -3755,45 +3313,6 @@ export class BuildingPlanCanvas {
     if (HOT_HOVERS.has(prev?.type) || HOT_HOVERS.has(nextState?.type)) this.render();
   }
 
-  computeResizedRect(baseRect, handle, pointer) {
-    if (!baseRect || !handle || !pointer) return null;
-    const minSize = this.gridSize;
-
-    let left = baseRect.x;
-    let right = baseRect.x + baseRect.width;
-    let top = baseRect.y;
-    let bottom = baseRect.y + baseRect.height;
-
-    switch (handle) {
-      case 'top-left':
-        left = Math.min(pointer.x, right - minSize);
-        top = Math.min(pointer.y, bottom - minSize);
-        break;
-      case 'top-right':
-        right = Math.max(pointer.x, left + minSize);
-        top = Math.min(pointer.y, bottom - minSize);
-        break;
-      case 'bottom-right':
-        right = Math.max(pointer.x, left + minSize);
-        bottom = Math.max(pointer.y, top + minSize);
-        break;
-      case 'bottom-left':
-        left = Math.min(pointer.x, right - minSize);
-        bottom = Math.max(pointer.y, top + minSize);
-        break;
-      default:
-        return null;
-    }
-
-    const rect = {
-      x: left,
-      y: top,
-      width: Math.max(minSize, right - left),
-      height: Math.max(minSize, bottom - top),
-    };
-    return roundRectValues(rect);
-  }
-
   previewRoomMovement(roomId, newRect) {
     const roundedRect = newRect ? roundRectValues(newRect) : null;
     let targetRoom = null;
@@ -3833,7 +3352,7 @@ export class BuildingPlanCanvas {
 
   render() {
     if (!this.ctx) return;
-    this.updateCutControls();
+    this.updateStatusLine();
     this.reportSelection();
 
     const ctx = this.ctx;
@@ -4409,54 +3928,24 @@ export class BuildingPlanCanvas {
     });
   }
   renderFloorTabs() {
-    if (this.onFloorTabs) {
-      // Tabs in level order (core's `order`; today's engine: as added).
-      const floors = [...(this.floors || [])].sort(
-        (a, b) => (a.order ?? a.index) - (b.order ?? b.index)
-      );
-      this.onFloorTabs({
-        tabs: floors.map((floor) => ({
-          index: floor.index,
-          label:
-            floor.label ||
-            'Floor #' +
-              ((typeof floor.displayIndex === 'number' ? floor.displayIndex : floor.index) + 1),
-          active: floor.index === this.activeFloorIndex,
-          // The floor's row, for the findings the plan page lists (1e, M2).
-          rowId: floor.rowId ?? null,
-          id: floor.id ?? null,
-        })),
-        // The floor drawn under the one shown, named in the tab row (F2).
-        below: this.floorBelow?.label || null,
-      });
-      return;
-    }
-    if (!this.floorTabsContainer) return;
-    this.floorTabsContainer.innerHTML = '';
-
-    // Show ghost placeholder when no floors exist
-    if (!this.floors || this.floors.length === 0) {
-      const placeholder = document.createElement('div');
-      placeholder.className = 'building-plan-floor-placeholder';
-      placeholder.textContent = 'No floors';
-      placeholder.setAttribute('data-tooltip', 'Add a floor to begin drawing');
-      this.floorTabsContainer.appendChild(placeholder);
-      return;
-    }
-
-    this.floors.forEach((floor) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      const displayNumber =
-        typeof floor.displayIndex === 'number' ? floor.displayIndex + 1 : floor.index + 1;
-      const buttonLabel = floor.label || 'Floor #' + displayNumber;
-      button.textContent = buttonLabel;
-      button.className = 'building-plan-floor-tab';
-      if (floor.index === this.activeFloorIndex) {
-        button.classList.add('active');
-      }
-      button.addEventListener('click', () => this.handleFloorTabClick(floor.index));
-      this.floorTabsContainer.appendChild(button);
+    // Tabs in level order (core's `order`; today's engine: as added).
+    const floors = [...(this.floors || [])].sort(
+      (a, b) => (a.order ?? a.index) - (b.order ?? b.index)
+    );
+    this.onFloorTabs?.({
+      tabs: floors.map((floor) => ({
+        index: floor.index,
+        label:
+          floor.label ||
+          'Floor #' +
+            ((typeof floor.displayIndex === 'number' ? floor.displayIndex : floor.index) + 1),
+        active: floor.index === this.activeFloorIndex,
+        // The floor's row, for the findings the plan page lists (1e, M2).
+        rowId: floor.rowId ?? null,
+        id: floor.id ?? null,
+      })),
+      // The floor drawn under the one shown, named in the tab row (F2).
+      below: this.floorBelow?.label || null,
     });
   }
 
@@ -4473,83 +3962,8 @@ export class BuildingPlanCanvas {
     if (this.controller && typeof this.controller.setActiveFloor === 'function') {
       this.controller.setActiveFloor(index);
     }
-    this.updateButtonStates();
     this.updateCursor();
     this.render();
-  }
-
-  updateButtonStates() {
-    const hasFloors = this.hasFloors;
-    const hasSelectedRoom = Boolean(this.selectedRoomId);
-    const hasWalls = Array.isArray(this.walls) && this.walls.length > 0;
-
-    if (this.floorButton) {
-      const canCreateFloor = Boolean(
-        this.controller && typeof this.controller.createFloor === 'function'
-      );
-      this.floorButton.disabled = !canCreateFloor;
-      this.floorButton.title = canCreateFloor ? 'Add a new floor' : 'Floor creation unavailable';
-    }
-
-    if (this.roomButton) {
-      this.roomButton.disabled = !hasFloors;
-      this.roomButton.title = hasFloors ? 'Draw a new room' : 'Add a floor to enable room drawing';
-    }
-
-    if (this.wallButton) {
-      this.wallButton.disabled = !hasFloors || !hasSelectedRoom;
-      if (!hasFloors) {
-        this.wallButton.title = 'Add a floor to enable wall drawing';
-      } else if (!hasSelectedRoom) {
-        this.wallButton.title = 'Select a room to draw walls';
-      } else {
-        this.wallButton.title = 'Draw a wall for the selected room';
-      }
-    }
-
-    if (this.columnButton) {
-      this.columnButton.disabled = !hasFloors || !hasSelectedRoom;
-      if (!hasFloors) {
-        this.columnButton.title = 'Add a floor to enable column placement';
-      } else if (!hasSelectedRoom) {
-        this.columnButton.title = 'Select a room to place columns';
-      } else {
-        this.columnButton.title = 'Click inside a room to place a column';
-      }
-    }
-
-    if (this.beamButton) {
-      this.beamButton.disabled = !hasFloors || !hasSelectedRoom;
-      if (!hasFloors) {
-        this.beamButton.title = 'Add a floor to enable beam drawing';
-      } else if (!hasSelectedRoom) {
-        this.beamButton.title = 'Select a room to draw beams';
-      } else {
-        this.beamButton.title = 'Click and drag inside a room to draw a beam';
-      }
-    }
-
-    if (this.doorButton) {
-      this.doorButton.disabled = !hasFloors || !hasWalls;
-      if (!hasFloors) {
-        this.doorButton.title = 'Add a floor to enable door placement';
-      } else if (!hasWalls) {
-        this.doorButton.title = 'Draw or select a wall to place doors';
-      } else {
-        this.doorButton.title = 'Click a wall to place a door';
-      }
-    }
-
-    if (this.windowButton) {
-      this.windowButton.disabled = !hasFloors || !hasWalls;
-      if (!hasFloors) {
-        this.windowButton.title = 'Add a floor to enable window placement';
-      } else if (!hasWalls) {
-        this.windowButton.title = 'Draw or select a wall to place windows';
-      } else {
-        this.windowButton.title = 'Click a wall to place a window';
-      }
-    }
   }
 
   drawNoFloorOverlay() {
@@ -4664,27 +4078,6 @@ export class BuildingPlanCanvas {
       ctx.stroke();
     }
 
-    if (isSelected && !this.controller?.getCornerPlacement) {
-      const handleSize = this.px(ROOM_HANDLE_SIZE);
-      const half = handleSize / 2;
-      const corners = [
-        { x: rect.x, y: rect.y },
-        { x: rect.x + rect.width, y: rect.y },
-        { x: rect.x + rect.width, y: rect.y + rect.height },
-        { x: rect.x, y: rect.y + rect.height },
-      ];
-
-      ctx.fillStyle = theme.handle;
-      ctx.strokeStyle = theme.accent;
-      ctx.lineWidth = 1;
-      corners.forEach((corner) => {
-        ctx.beginPath();
-        ctx.rect(corner.x - half, corner.y - half, handleSize, handleSize);
-        ctx.fill();
-        ctx.stroke();
-      });
-    }
-
     ctx.restore();
 
     if (this.shouldShowLabel('rooms')) {
@@ -4729,10 +4122,10 @@ export class BuildingPlanCanvas {
     if (!this.roomDraft) return null;
     const rect = this.normalizeRectangle(this.roomDraft.start, this.roomDraft.current);
     return {
-      x: this.snapCoordinate(rect.x),
-      y: this.snapCoordinate(rect.y),
-      width: this.snapSize(rect.width),
-      height: this.snapSize(rect.height),
+      x: rect.x,
+      y: rect.y,
+      width: Math.max(0.001, rect.width),
+      height: Math.max(0.001, rect.height),
     };
   }
 
@@ -5052,12 +4445,10 @@ export class BuildingPlanCanvas {
   /**
    * A corner of a room being drawn (3c-2b): pulled into line with other rooms' corners, as a
    * corner drag is (Alt: no pull), and otherwise on whole centimetres, so the room created is
-   * the one its lengths showed (core may still attach it to a room within 25 cm). Today's
-   * engine snaps the drawn rectangle itself (`snapCoordinate`, `snapSize`).
+   * the one its lengths showed (core may still attach it to a room within 25 cm).
    */
   snapDraftCorner(point) {
-    const interaction = this.controller?.interaction;
-    if (!interaction) return point;
+    const { interaction } = this.controller;
     const pulled = interaction.snapPoint(point, {
       zoom: this.zoomLevel,
       bypass: Boolean(this.lastPointerEvent?.altKey),
@@ -5447,21 +4838,6 @@ export class BuildingPlanCanvas {
     });
   }
 
-  snapPointToWall(point, roomId = null) {
-    const hit = this.findWallNearPoint(point, roomId);
-    if (!hit || hit.distance > this.px(STRUCTURAL_SNAP_TOLERANCE)) {
-      return null;
-    }
-    return {
-      point: hit.closestPoint,
-      wall: hit.wall,
-      wallId: hit.wall.id,
-      segmentIndex: hit.segmentIndex,
-      ratio: hit.ratio,
-      distance: hit.distance,
-    };
-  }
-
   findOpeningHandle(point) {
     const priority = [];
     if (this.selectedDoorId) {
@@ -5531,7 +4907,6 @@ export class BuildingPlanCanvas {
     if (typeof focusFn === 'function') {
       this.pendingFocus = () => focusFn.call(this.controller, openingId);
     }
-    this.updateButtonStates();
     this.updateCursor();
     this.render();
   }

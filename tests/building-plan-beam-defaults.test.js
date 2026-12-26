@@ -22,7 +22,6 @@ it('a beam drawn on the canvas is created 15 cm wide and 30 cm deep', async () =
     },
     getCanvasPoint: (point) => point,
     render() {},
-    updateButtonStates() {},
     updateCursor() {},
     beamDraft: {
       roomId: 'a',

@@ -37,8 +37,6 @@ function canvas({ rooms, walls, footprints = [], ...more }) {
     },
     getCanvasPoint: (event) => ({ x: event.x, y: event.y }),
     cutAllowed: () => true,
-    findRoomHandle: () => null,
-    updateButtonStates() {},
     updateCursor() {},
     updateStatusLine() {},
     setHoverState() {},
@@ -216,9 +214,8 @@ describe('what goes on a wall keeps to its row', () => {
       expect(calls).toEqual([`${kind} on W3.1`, `${kind} on W3.1`]);
     });
 
-  it('a point pulled onto a wall lands on its row', () => {
+  it('a point beside a wall’s end is not near its row', () => {
     const { c } = inLine();
-    expect(c.snapPointToWall({ x: 497, y: 322 }).point).toEqual({ x: 500, y: 320 });
     expect(c.findWallNearPoint({ x: 491, y: 320 })).toBeNull();
   });
 });

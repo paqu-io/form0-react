@@ -124,7 +124,7 @@ it('paints every name over the elements: a door does not cover the name of the w
     drawLengths: after('lengths'),
   });
   for (const name of [
-    'updateCutControls',
+    'updateStatusLine',
     'reportSelection',
     'drawGrid',
     'drawPhysicalWalls',

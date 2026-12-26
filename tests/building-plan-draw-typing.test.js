@@ -88,7 +88,6 @@ function setup() {
     worldToScreen: (point) => point,
     updateStatusLine: noop,
     updateCursor: noop,
-    updateButtonStates: noop,
     render: () => {
       // What the canvas draws: the draft's width and depth, a pill on each one's middle.
       const draft = canvas.roomDraft;

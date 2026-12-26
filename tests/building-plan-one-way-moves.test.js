@@ -109,14 +109,9 @@ describe('Shift for moves (SM1 to SM5)', () => {
     const { plan, roomId, columnId } = setup();
     const column = { roomId, columnId, width: 0.3, height: 0.4, from: { x: 120, y: 80 } };
     // The pointer mostly right but 6.4 units down: with Shift, y stays 80 exactly.
-    const free = snapColumnCentre(plan, { x: 210.3, y: 86.4 }, column, (p) => p);
+    const free = snapColumnCentre(plan, { x: 210.3, y: 86.4 }, column);
     expect(free.y).not.toBe(80);
-    const oneWay = snapColumnCentre(
-      plan,
-      { x: 210.3, y: 86.4 },
-      { ...column, only: 'x' },
-      (p) => p
-    );
+    const oneWay = snapColumnCentre(plan, { x: 210.3, y: 86.4 }, { ...column, only: 'x' });
     expect(oneWay).toEqual({ x: 210, y: 80 });
   });
 

@@ -263,7 +263,6 @@ it('selected from a problem: reported, named with its height, its side chained',
     rooms: [{ ...room, sides: [] }],
     controller: { scope: { roomId: 'bedroom' } },
     onSelect: vi.fn(),
-    updateButtonStates: () => {},
     render: () => {},
   });
   const named = [];

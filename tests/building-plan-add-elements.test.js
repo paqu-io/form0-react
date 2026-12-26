@@ -82,11 +82,9 @@ function canvas() {
     zoomLevel: 1,
     gridSize: 100,
     controller,
-    reportsStatus: true,
     onStatus: vi.fn(),
     receiveIssues: vi.fn(),
     render() {},
-    updateButtonStates() {},
     updateCursor() {},
   });
 }

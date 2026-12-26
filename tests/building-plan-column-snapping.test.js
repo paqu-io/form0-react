@@ -32,7 +32,7 @@ const right = {
 const footprints = [{ id: 'p-right', roomIds: ['a'], polygons: [square(1000, 0, 1020, 1000)] }];
 const column = { id: 'c', roomId: 'a', centerU: 0.5, centerV: 0.5, width: 0.3, height: 0.3 };
 
-function canvas({ withCore = true } = {}) {
+function canvas() {
   const view = {
     gridSize: 100,
     rooms: [room],
@@ -55,10 +55,9 @@ function canvas({ withCore = true } = {}) {
     mode: 'select',
     zoomLevel: 1,
     gridSize: 100,
-    controller: withCore ? { interaction, canEdit: () => true } : { canEdit: () => true },
+    controller: { interaction, canEdit: () => true },
     getCanvasPoint: (point) => point,
     render() {},
-    updateButtonStates() {},
     updateCursor() {},
   });
 }
@@ -93,10 +92,4 @@ it('drags a column: a click does not move it, a drag past the wall stops', () =>
   expect(stopped.centerU).toBeCloseTo(1.005, 9);
   expect(stopped).toEqual({ centerU: stopped.centerU, centerV: 0.5 });
   expect(drag({ x: 978, y: 500 })).toMatchObject({ centerU: 0.985 });
-});
-
-it('without core column snapping, as before: inside the box, the centre onto a near wall', () => {
-  const c = canvas({ withCore: false });
-  const placed = c.snapColumnPoint({ x: 1200, y: 400 }, size);
-  expect(placed).toEqual({ point: { x: 1000, y: 400 } });
 });

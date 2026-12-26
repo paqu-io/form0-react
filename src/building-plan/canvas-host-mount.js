@@ -54,7 +54,6 @@ function capturePlan(controller, read) {
  * @param {object} options.repeatableState
  * @param {{ floorId: string | null, roomId: string | null }} options.scope
  * @param {string} options.mode
- * @param {object} options.toolbarState
  * @param {boolean} options.locked
  * @param {boolean} [options.lockedSelection] true: a click selects on a locked canvas
  *   (`canvas-selection.js`; an option, off by default)
@@ -77,7 +76,6 @@ export function mountPlanCanvas({
   repeatableState,
   scope,
   mode,
-  toolbarState,
   locked,
   lockedSelection = false,
   windowSwing = false,
@@ -173,7 +171,6 @@ export function mountPlanCanvas({
     container,
     controller,
     labelSettings: LABEL_SETTINGS,
-    externalToolbar: true, // Use new React toolbar instead of legacy DOM toolbar
     readOnly: locked, // Disable canvas interactions in view mode and in view-only entries
     // An entry shows only its own floor's tab; the floor below is named after the tabs (F2).
     onFloorTabs: ({ tabs, below }) =>
@@ -203,52 +200,6 @@ export function mountPlanCanvas({
     changeMode(nextMode);
     setActiveToolMode(canvas.mode);
   };
-
-  // Persistently gate tools per toolbarState (legacy updateButtonStates may flip them)
-  const applyToolbarGating = (state) => {
-    const nextState = state || controller?.toolbarState || toolbarState;
-    if (!nextState || !canvas) return;
-    const {
-      canDrawFloor,
-      canDrawRoom,
-      canDrawWall,
-      canDrawColumn,
-      canDrawBeam,
-      canDrawDoor,
-      canDrawWindow,
-    } = nextState;
-
-    const forceDisable = (button, allowed) => {
-      if (!button) return;
-      button.disabled = !allowed;
-      button.style.pointerEvents = allowed ? '' : 'none';
-      if (!allowed && button.classList.contains('active')) {
-        button.classList.remove('active');
-      }
-    };
-
-    // Floor drawing is not supported in parent view; hide when disallowed
-    if (canvas.floorButton) {
-      const allowed = Boolean(canDrawFloor);
-      canvas.floorButton.style.display = allowed ? '' : 'none';
-      forceDisable(canvas.floorButton, allowed);
-    }
-    forceDisable(canvas.roomButton, Boolean(canDrawRoom));
-    forceDisable(canvas.wallButton, Boolean(canDrawWall));
-    forceDisable(canvas.columnButton, Boolean(canDrawColumn));
-    forceDisable(canvas.beamButton, Boolean(canDrawBeam));
-    forceDisable(canvas.doorButton, Boolean(canDrawDoor));
-    forceDisable(canvas.windowButton, Boolean(canDrawWindow));
-  };
-
-  const originalUpdateButtons = canvas.updateButtonStates.bind(canvas);
-  canvas.updateButtonStates = () => {
-    originalUpdateButtons();
-    applyToolbarGating(controller.toolbarState || toolbarState);
-  };
-
-  // Apply once on mount
-  applyToolbarGating(toolbarState);
 
   // Wire up zoom change callback
   canvas.onZoomChange = (level) => {

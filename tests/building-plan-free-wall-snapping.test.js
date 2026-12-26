@@ -40,7 +40,6 @@ function canvas() {
     controller: { interaction, walls: new Map([['w', wall]]), canEdit: () => true },
     getCanvasPoint: (point) => point,
     render() {},
-    updateButtonStates() {},
     updateCursor() {},
   });
 }

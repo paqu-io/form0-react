@@ -93,7 +93,6 @@ function setup() {
     worldToScreen: (point) => point,
     updateStatusLine: noop,
     updateCursor: noop,
-    updateButtonStates: noop,
     render: () => {
       // What the canvas draws: the draft's length, a pill on its middle.
       const limits = { minLength: 0.5, pixel: 1 };

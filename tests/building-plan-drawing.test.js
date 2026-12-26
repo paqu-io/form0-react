@@ -35,7 +35,6 @@ for (const type of ['move', 'resize'])
       getCanvasPoint: (point) => point,
       render() {},
       updateCursor() {},
-      updateButtonStates() {},
       lastPointerEvent: { altKey: true },
       wallDragState: {
         type,
@@ -154,7 +153,7 @@ it('wall previews stay in the view and pointer release ends the gesture before a
   const accepted = structuredClone(c.walls[0]);
   c.controller.walls = new Map([['a', accepted]]);
   c.controller.canEdit = () => true;
-  c.controller.interaction = { snapWallTranslation: (points) => points };
+  c.controller.interaction = { snapFreeWallTranslation: (points) => points };
   c.wallDragState = {
     type: 'move',
     wallId: 'a',
@@ -163,7 +162,7 @@ it('wall previews stay in the view and pointer release ends the gesture before a
     moved: false,
   };
   c.getCanvasPoint = (point) => point;
-  c.render = c.updateButtonStates = c.updateCursor = () => {};
+  c.render = c.updateCursor = () => {};
   c.handleMouseMove({ x: 40, y: 0 });
   assert.equal(
     accepted.previewPoints,
@@ -206,7 +205,6 @@ it('the room tool shows, before its press, the corner the press starts at', asyn
     getCanvasPoint: (point) => point,
     render() {},
     updateCursor() {},
-    updateButtonStates() {},
   });
 
   c.handleMouseMove({ x: 104, y: 97 });

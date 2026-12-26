@@ -55,7 +55,6 @@ function lockedCanvas({ roomId = 'R1', highlight = { collection: 'walls', id: 'W
     isFadedAt() {
       return Boolean(this.hits.faded);
     },
-    updateButtonStates() {},
     render() {},
   });
   canvas.setHighlight(highlight);

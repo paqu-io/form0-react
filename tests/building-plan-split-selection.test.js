@@ -26,7 +26,6 @@ function canvas() {
       canEdit: () => true,
     },
     render() {},
-    updateButtonStates() {},
     updateCursor() {},
     updateStatusLine() {},
   });

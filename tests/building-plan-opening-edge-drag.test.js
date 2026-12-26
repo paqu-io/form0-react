@@ -32,7 +32,6 @@ function canvas(zoomLevel = 1) {
     gridSize: 100,
     lengthStep: 0.01,
     render() {},
-    updateButtonStates() {},
     updateCursor() {},
     setHoverState() {},
     getCanvasPoint: (event) => ({ x: event.x, y: event.y }),

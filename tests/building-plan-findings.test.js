@@ -316,7 +316,6 @@ it('selects the element of a row from outside, as a click does', () => {
     beams: [],
     selectedDoorId: 'd',
     onSelect: (selection) => selections.push(selection),
-    updateButtonStates() {},
     render() {
       this.reportSelection();
     },

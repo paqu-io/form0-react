@@ -162,7 +162,6 @@ function PlanCanvasHost({
       repeatableState,
       scope,
       mode,
-      toolbarState,
       locked,
       lockedSelection,
       windowSwing,
@@ -223,15 +222,11 @@ function PlanCanvasHost({
     }
   }, [repeatableState]);
 
-  // Reflect toolbar gating (lightweight): disable toolbar buttons when editing is off
+  // What may be edited now, for the canvas's tools and handles.
   useEffect(() => {
-    const canvas = canvasRef.current;
     const controller = controllerRef.current;
     if (controller) {
       controller.toolbarState = toolbarState;
-    }
-    if (canvas && typeof canvas.updateButtonStates === 'function') {
-      canvas.updateButtonStates();
     }
   }, [toolbarState]);
 

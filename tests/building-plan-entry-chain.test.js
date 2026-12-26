@@ -68,7 +68,6 @@ function floorCanvas(hits) {
     },
     getCanvasPoint: (point) => point,
     cornerAt: () => null,
-    findRoomHandle: () => hits.roomHandle || null,
     findWallHandle: () => hits.wallHandle || null,
     findWallGrip: () => null,
     findColumnHit: () => hits.column || null,
@@ -86,7 +85,6 @@ it('a press on a Floor canvas or the plan page records what a double-click opens
     [{ column: { column: { id: 'C1' } } }, ['column', 'C1']],
     [{ beamHandle: { beam: { id: 'B1' }, handle: 'start' } }, ['beam', 'B1']],
     [{ beam: { beam: { id: 'B2' } } }, ['beam', 'B2']],
-    [{ roomHandle: { room: { id: 'R1' }, handle: 'e' } }, ['room', 'R1']],
     [{ wallHandle: { wall: { id: 'W1' }, index: 0 } }, ['wall', 'W1']],
     [{ opening: { type: 'door', openingId: 'D1', geometry: {} } }, ['door', 'D1']],
   ]) {

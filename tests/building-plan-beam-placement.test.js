@@ -35,7 +35,7 @@ const beam = {
   height: 0.4,
 };
 
-function canvas({ withCore = true } = {}) {
+function canvas() {
   const view = { gridSize: 100, rooms: [room], walls: faces, columns: [column], beams: [beam] };
   const interaction = createBuildingPlanInteraction({
     scene: () => view,
@@ -52,10 +52,9 @@ function canvas({ withCore = true } = {}) {
     mode: 'select',
     zoomLevel: 1,
     gridSize: 100,
-    controller: withCore ? { interaction, canEdit: () => true } : { canEdit: () => true },
+    controller: { interaction, canEdit: () => true },
     getCanvasPoint: (point) => point,
     render() {},
-    updateButtonStates() {},
     updateCursor() {},
   });
 }
@@ -104,13 +103,4 @@ it('drags a beam: a click does not move it, its end onto a face, the whole beam 
   const pushed = drag('move', { x: 350, y: 300 }, { x: 353, y: 5 });
   expect(pushed.startPoint).toEqual({ x: 203, y: 12.5 });
   expect(pushed.endPoint).toEqual({ x: 503, y: 12.5 });
-});
-
-it('without core beam snapping, as before: inside the box, onto a near face', () => {
-  const c = canvas({ withCore: false });
-  expect(draft(c, { x: 200, y: 200 }, { x: 1200, y: 400 }).endPoint).toEqual({ x: 1000, y: 400 });
-  expect(draft(c, { x: 200, y: 200 }, { x: 640.4, y: 777.7 }).endPoint).toEqual({
-    x: 640.4,
-    y: 777.7,
-  });
 });
