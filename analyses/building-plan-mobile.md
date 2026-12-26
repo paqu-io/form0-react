@@ -42,7 +42,7 @@ Branches `feat/building-plan-shared-canvas` of form0-core and form0-react, in wo
 | 1 | `draw/` and the length, pick, snap and placement modules: 42 files | Done: tried by the user, merged 2026-12-25 (core `a714fe3`, web `7185745`) |
 | 2 | First, every kind of drag on the web recorded, to compare with. Then the texts and what only reads them, question mode, typed lengths and flips (their browser events become calls to the host) | Done: tried by the user 2026-12-25 (core `34725a4`, web `dbb1ef8`), merged the same day |
 | 3 | The old canvas's drawing, view (zoom, pan, fit), hit tests, tools and drags, as they are, in small files, by a script that can run again on the file's latest version | Done: tried by the user 2026-12-25 (core `fb1d450`, `696e45b`, `7f4f350`; web `17c5f16`, `2d22fe9`, `a47ea65`) |
-| 4 | The small set of names; the web uses it. Then an example page in plain JavaScript that edits a plan with those names only | One selection and the names: done, tried by the user 2026-12-26 (core `97459ee`, `67cfd20`, `851c95f`; web `7e51b1e`, `d6ffeb3`). The example page is next |
+| 4 | The small set of names; the web uses it. Then a page in plain JavaScript that edits a plan with those names only, to try them (local, in no repository) | Done: tried by the user 2026-12-26 (core `97459ee`, `67cfd20`, `851c95f`, `744ff0b`; web `7e51b1e`, `d6ffeb3`, `c401c63`) |
 
 What stays in form0-react: React, styles, cursors, keyboard, tooltips, mouse handling, reading CSS colours
 (`resolve-plan-theme.js`).
@@ -221,6 +221,23 @@ The old canvas's class has 159 methods, 4,909 lines (harness `mobile/move/dom-us
 - **Checked:** nothing a user of the plan sees or does changes. All 1,811 recorded cases the same as step 1's; on the page, old
   code against new, 139 steps on the toolbar, zoom, hints, refusals, Show, Front and list marks, 103 on three storeys and
   view-only plans (harness `mobile/move/unit-4/names-check.sh`), and `page3-check.sh`.
+
+### Unit 4, step 3: tried by a page in plain JavaScript, two gaps closed (2026-12-26)
+
+- **How it was tried:** a small page with no React and no bundler, a house on two floors drawn and edited with the stable
+  names only. **It is in no repository, decided by the user 2026-12-26:** form0-core has no UI, and form0-react is the
+  plan for the web. A local reference for mobile: harness `mobile/example-page/` (`plan-on-page.js`: mouse, keys, size).
+- **Two gaps it showed, closed in core** and used by the web too. `pointerDown` answers what the press became, 'pan',
+  'press' or null (the web read three inner fields; three answers rather than yes or no, since only core knows which keys
+  and buttons pan), and `pointerCancel` without a gesture changes nothing. A double-click with the building or a floor
+  open asks for the room's row, whatever it hit (`controller.focus`; the web's `doubleClickTarget` is gone).
+- `start()` opens the whole building when nothing else is open, as `canvas/index.js` said.
+- **`canvas/index.js` says the record's side too:** `createBuildingPlanEditor` keeps the record, its undo and its
+  questions; the controller stands between it and the view.
+- **Left for mobile's units:** two fingers (pinch, pan) are not the view's yet; Front and 3D have no stable names.
+- **Checked:** of the 1,811 recorded cases 170 differ only in the row a double-click asks core for (the room's; the web
+  opened that one before too), one in an empty list of issues no longer sent; the web page, old code against new, 297
+  steps, none different (harness `mobile/move/unit-4/example-checks.sh`).
 
 A release needs form0-react's `form0-core` range raised to the version with this entry (0.12), as the other plan
 work already does.
