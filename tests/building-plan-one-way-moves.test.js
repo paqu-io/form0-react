@@ -13,7 +13,7 @@ import {
   snapBeamMove,
   snapColumnCentre,
 } from 'form0-core/building-plan/canvas';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 // Shift for moves (SM1 to SM5, 2026-12-01): a column, a room beam, a free wall or a room moved
 // with Shift keeps to the direction the pointer has moved more since the press, the other
@@ -140,7 +140,7 @@ describe('Shift for moves (SM1 to SM5)', () => {
   });
 
   it('Shift or Alt during a move redoes it where the pointer is, with the keys as they are', () => {
-    const last = { clientX: 40, clientY: 50, pointerId: 1, shiftKey: false, altKey: false };
+    const last = { x: 40, y: 50, pointerId: 1, shiftKey: false, altKey: false };
     const canvas = {
       columnDragState: { moved: true },
       lastPointerEvent: last,
@@ -149,7 +149,7 @@ describe('Shift for moves (SM1 to SM5)', () => {
     const moves = [];
     canvas.flushPointerMove = vi.fn(() => moves.push(canvas.pendingMove));
     expect(freeMoveKey(canvas, { key: 'Shift', shiftKey: true, altKey: false })).toBe(true);
-    expect(moves.at(-1)).toMatchObject({ clientX: 40, clientY: 50, shiftKey: true, altKey: false });
+    expect(moves.at(-1)).toMatchObject({ x: 40, y: 50, shiftKey: true, altKey: false });
     expect(canvas.lastPointerEvent.shiftKey).toBe(true);
     expect(freeMoveKey(canvas, { key: 'Alt', shiftKey: true, altKey: true })).toBe(true);
     expect(canvas.lastPointerEvent).toMatchObject({ shiftKey: true, altKey: true });

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 // A 10 m room at 100 canvas units a metre; column C (30 cm) at (500, 500) under the end of beam B,
 // which runs from (200, 500) to (500, 500). Positions as the canvas last drew them.

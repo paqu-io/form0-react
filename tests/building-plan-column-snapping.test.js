@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { createBuildingPlanInteraction } from 'form0-core';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 // A 10 m square room at 100 canvas units a metre, its right wall 20 cm thick (body x 1000..1020,
 // midline 1010), and a 30 × 30 cm column C at (500, 500).

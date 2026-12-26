@@ -12,7 +12,7 @@ export const CANVAS_MODES = {
   ROOM: 'room',
 };
 
-// Tool modes (matching legacy canvas)
+// Tool modes (core's, `canvas/view/modes.js`)
 export const TOOL_MODES = {
   SELECT: 'select',
   DRAW_ROOM: 'draw-room',

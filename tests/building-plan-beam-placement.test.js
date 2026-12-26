@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { createBuildingPlanInteraction } from 'form0-core';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 // A 10 m square room at 100 canvas units a metre (faces drawn clockwise from the top-left), a
 // 30 × 30 cm column C at (500, 500) and beam B from (200, 300) to (500, 300), 25 cm wide.

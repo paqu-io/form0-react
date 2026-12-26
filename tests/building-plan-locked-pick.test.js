@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'vitest';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 // A click selects on a locked canvas (decided 2026-11-26): a view-only entry (a wall's, a door's…)
 // and a read-only record's floor and room entries select what a click hits, as a room's entry

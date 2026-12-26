@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 // 2026-12-14, the survey template: a click by a door's edge, with no drag, made the door 8 cm
 // narrower (the edge went to the pointer), and closing the untouched room then asked to discard

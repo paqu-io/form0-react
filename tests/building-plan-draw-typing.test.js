@@ -22,7 +22,7 @@ import {
 } from 'form0-core/building-plan/canvas';
 
 // Step 4, 4g-1 (T14, TD2 to TD6; 2026-12-01): a room drawn by typing on a Floor canvas, through
-// core's canvas controller, with a stand-in for the legacy canvas. The floor has a room 0..5 ×
+// core's canvas controller, with a stand-in for the plan canvas. The floor has a room 0..5 ×
 // 0..3 m (walls 0.2 m); canvas units at 100 a metre. A click places the first corner; the field
 // types the width, Tab the depth, Enter draws the room (`create_room`) and selects it.
 

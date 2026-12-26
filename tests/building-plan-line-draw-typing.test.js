@@ -22,7 +22,7 @@ import {
 
 // Step 4, 4g-2 (T14, TD2 to TD7; 2026-12-01): a free wall and a room beam drawn by typing their
 // length after the first end, in a room entry, through core's canvas controller, with a stand-in
-// for the legacy canvas. The room is 0..5 × 0..3 m; canvas units at 100 a metre. Core works out
+// for the plan canvas. The room is 0..5 × 0..3 m; canvas units at 100 a metre. Core works out
 // the end (`checkFreeWall`, `checkBeam`) and draws it (`create_free_wall`, `create_beam`).
 
 const SCHEMA = {

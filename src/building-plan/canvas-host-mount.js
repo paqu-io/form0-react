@@ -1,5 +1,5 @@
 import { BuildingPlanCanvasController } from 'form0-core';
-import { BuildingPlanCanvas as LegacyBuildingPlanCanvas } from './legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from './plan-canvas.js';
 import { resolvePlanTheme } from './resolve-plan-theme.js';
 import { planVars } from './plan-tokens.css.js';
 import { entryFloorTabs, pickMetaEntry } from './canvas-adapters.js';
@@ -8,8 +8,8 @@ import { DEFAULT_PLAN_LAYERS, applyPlanLayers } from './plan-layers.jsx';
 
 /**
  * Creating a plan canvas for `BuildingPlanCanvasHost` (moved out of `canvas-host.jsx`): core's
- * controller and the canvas (`legacy/building-plan-canvas.js`, the live one), wired to the host's
- * state. Core makes version 2 plan metadata only; without it nothing is mounted.
+ * controller and the canvas (`plan-canvas.js`), wired to the host's state. Core makes version 2 plan
+ * metadata only; without it nothing is mounted.
  */
 
 // Magnetic alignment and edge auto-pan are always on (no toggle until the UI revamp).
@@ -166,7 +166,7 @@ export function mountPlanCanvas({
     setHasRooms?.(view.rooms.length > 0);
   });
 
-  canvas = new LegacyBuildingPlanCanvas({
+  canvas = new BuildingPlanCanvas({
     presentation: presentationRef.current,
     container,
     controller,

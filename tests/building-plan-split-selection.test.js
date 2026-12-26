@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 // 4e hand test (2026-12-01): Split acts on the wall a click finds, so a wall left selected
 // suggests otherwise. Choosing Split, Rejoin or Pin (the tools that act on a clicked wall) takes

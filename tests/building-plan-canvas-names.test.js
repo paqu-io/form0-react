@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 // 3b (decided 2026-12-11): the canvas draws the names core's snapshot gives, shortening nothing
 // itself (it turned an English "Room 2" into R#2 and "Wall 7" into W#7, but not "Stanza 2"); a

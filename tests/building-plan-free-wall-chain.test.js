@@ -5,7 +5,7 @@ import {
   freeWallOpeningDragChain,
   linearRestLengths,
 } from 'form0-core/building-plan/canvas';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 // Step 4, 4d-3 (F1 to F7, 2026-11-30): openings on free walls. Core gives a free wall's chain (its
 // ends and its openings' edges, tier 0) before its whole length (tier 1), on the side away from

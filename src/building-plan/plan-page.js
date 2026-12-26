@@ -51,7 +51,7 @@ export const PLAN_PAGE = {
     this.canvas.setPointerCapture?.(pointerId);
   },
   releasePointer(pointerId) {
-    this.canvas.releasePointerCapture?.(pointerId);
+    if (this.canvas.hasPointerCapture?.(pointerId)) this.canvas.releasePointerCapture(pointerId);
   },
   nextFrame(callback) {
     return globalThis.requestAnimationFrame(callback);

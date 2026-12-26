@@ -19,7 +19,7 @@ import {
 import { LENGTH_EDIT_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
 
 // Step 4, 4a (2026-11-30): typing a length on the plan, from the click on its pill to Enter, Esc
-// or Tab, through core's canvas controller (`set_length`), with a stand-in for the legacy canvas
+// or Tab, through core's canvas controller (`set_length`), with a stand-in for the plan canvas
 // (it draws the pills where `room-lengths.js` puts their lines, upright, 40 × 18 px, at 100%).
 // A 5 × 3.6 m room, its top side (left to right) split at 3 m, a door 1 m from the left corner,
 // 0.9 m wide; the door is selected, so its side shows its chain.

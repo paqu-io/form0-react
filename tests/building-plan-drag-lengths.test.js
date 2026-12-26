@@ -6,7 +6,7 @@ import {
   insideRun,
   openingChain,
 } from 'form0-core/building-plan/canvas';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 // A 5 × 3.6 m room (100 canvas units a metre) with a vertex at x = 160 on its top side, where
 // another room's wall meets it: a vertex, not a corner.

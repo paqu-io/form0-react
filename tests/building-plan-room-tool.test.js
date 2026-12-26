@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 import { draftRoomLengths, planText } from 'form0-core/building-plan/canvas';
 
 // Step 4, 4g-1 (TD2, 2026-12-01): a room is drawn by dragging, as before, or by a click on its

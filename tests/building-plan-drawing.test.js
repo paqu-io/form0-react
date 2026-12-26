@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { expect, it } from 'vitest';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 for (const type of ['move', 'resize'])
   it(`continues a ${type} after the preview replaces its facing row without mutating accepted geometry`, async () => {

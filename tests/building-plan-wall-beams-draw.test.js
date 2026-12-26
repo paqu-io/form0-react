@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 import {
   drawWallBeams,
   findingMarkerAnchors,

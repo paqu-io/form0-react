@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 import { keepInStretch, markFromClick, waitingCommands } from 'form0-core/building-plan/canvas';
 
 // A room entry on room A (0..1000 square at 100 canvas units a metre, 20 cm walls outside it).

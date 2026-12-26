@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { createBuildingPlanInteraction } from 'form0-core';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 // A 10 m square room at 100 canvas units a metre, with a free wall W drawn in it.
 const square = (x, y, size) => [

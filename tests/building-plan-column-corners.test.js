@@ -16,7 +16,7 @@ import {
   planText,
   startColumnCorner,
 } from 'form0-core/building-plan/canvas';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 // Step 4, 4f (T7, C1 to C6; 2026-12-01): a selected column's corner handles. Shown at its four
 // corners from 40 px on screen, not on a turned column, only where the canvas resizes; a drag

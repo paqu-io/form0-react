@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'vitest';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 // A Floor canvas edits rooms only (2026-11-22): a press on anything inside a room selects the
 // room, on a Floor canvas and on the plan page; a canvas scoped to a room selects as before.

@@ -21,7 +21,7 @@ import {
 import { LENGTH_EDIT_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
 
 // Step 4, 4e (T8, SP1 to SP7; 2026-11-30): Split, place then type, through core's canvas
-// controller, with a stand-in for the legacy canvas. A 5 × 3.6 m room, a door on its top wall
+// controller, with a stand-in for the plan canvas. A 5 × 3.6 m room, a door on its top wall
 // 1 m from the left corner, 0.9 m wide; the top row runs left to right.
 
 const SCHEMA = {

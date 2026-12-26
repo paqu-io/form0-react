@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 import { FULL, lockedPress, OUT } from 'form0-core/building-plan/canvas';
 
 // A covered stretch of wall has no row (core's caps): a wall is picked along the line it lights up

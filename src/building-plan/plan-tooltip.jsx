@@ -10,8 +10,7 @@ const GAP = 8;
 
 /**
  * One themed tooltip for the plan. Delegated on the host, it serves every element inside it
- * with `data-tooltip` (and optionally `data-shortcut`, "Alt+Shift+D"), including the DOM the
- * legacy canvas builds. The bubble is decorative (aria-hidden): buttons keep their accessible
+ * with `data-tooltip` (and optionally `data-shortcut`, "Alt+Shift+D"). The bubble is decorative (aria-hidden): buttons keep their accessible
  * name and `aria-keyshortcuts`. Things the canvas draws (a pinned wall's badge) have no element:
  * the canvas raises a bubbling `PLAN_TOOLTIP_EVENT` with `{ text, box }` (client coordinates)
  * while the pointer is on one, and with no detail when it leaves.

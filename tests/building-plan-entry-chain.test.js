@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'vitest';
 import { doubleClickTarget, isElsewhere, nextEntryStep } from '../src/building-plan/entry-chain.js';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 // Opening entries by double-click (decided 2026-11-22).
 const door = [

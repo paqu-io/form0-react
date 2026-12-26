@@ -1,5 +1,5 @@
-// The status line over the canvas's bottom-left corner (it was the legacy canvas's own DOM row,
-// `.building-plan-status`, until 1e). It sits past the card's padding, level with the zoom pill.
+// The status line over the canvas's bottom-left corner (1e). It sits past the card's padding, level
+// with the zoom pill.
 import { style } from '@vanilla-extract/css';
 import { vars } from '../theme.css.js';
 import { control, derived } from '../theme-derived.css.js';

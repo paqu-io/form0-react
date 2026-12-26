@@ -13,7 +13,7 @@ import {
   elementAtPath,
   findingMarkerAnchors,
 } from 'form0-core/building-plan/canvas';
-import { BuildingPlanCanvas } from '../src/building-plan/legacy/building-plan-canvas.js';
+import { BuildingPlanCanvas } from '../src/building-plan/plan-canvas.js';
 
 const metadata = [{ repeatablesByNodeKey: { floors: { preferredKey: 'floors' } } }];
 const record = {

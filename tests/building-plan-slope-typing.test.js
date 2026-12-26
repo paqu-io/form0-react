@@ -25,7 +25,7 @@ import {
 import { LENGTH_EDIT_EVENT, PLAN_PAGE } from '../src/building-plan/plan-page.js';
 
 // D11 (2026-12-21): a diagonal's run, rise and angle typed on the plan, through core's canvas
-// controller (`set_length` with `run`, `rise` or `angle`), with a stand-in for the legacy canvas
+// controller (`set_length` with `run`, `rise` or `angle`), with a stand-in for the plan canvas
 // (it draws the room's lengths and, while a diagonal's length or one of its values is open, its
 // triangle's pills, 40 × 18 px, at 100%; decided 2026-12-21 after the hand test).
 // A 5 × 3.6 m room whose top-right corner is lowered 0.6 m: its top side slants from (0, 0) to
