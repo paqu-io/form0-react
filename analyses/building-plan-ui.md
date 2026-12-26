@@ -7428,6 +7428,18 @@ fault put in on purpose, to see it fail. No product code changes.
      `meetsExistingWall` (`run-edits.js`) looks for an edge the edit took out. The same from Room 2's side (its left wall to the left). 28 pairs on `answers`; as old as `76a3b54`, before this chunk. `unit3/found.mjs`, `found-stack.mjs`. Proposed: right after the suite, before the rest of the queue.
   2. Small: `own` (Room 2's left wall 0.3 thick), that wall divided 0.5 m from its top: the top part pushed out 0.1 goes through and changes nothing. One other wall in all the stored results does that (`corner`, after a first drag).
 
+**The geometry test suite, unit 4: saved floors, recorded drags (2026-12-26, tried by the user and committed the same day, core `10b31f9`).** In one sentence: the suite now also works out 800 saved floors again and replays 351 recorded drags, each back at once, in 12 seconds, and `npm test` runs all of them.
+
+- *Built in core (`tests/geometry/`):* `saved-plans.js` (parts `floors` and `recorded`), `saved/floors.json.br` and `saved/drags.json.br` (323 KB together; 247 saved plans hold the 351 drags). The older parts' helper opens a saved plan too (`openSnapshot` in `room-layouts.js`). A saved plan stands where a first drag does in the stored files:
+  no new format. `expected/floors.txt` and `recorded.txt`, 424 KB.
+- *Decided with the user:* all of both in `npm test` (10 s more, beyond the 13 plans agreed at first); each drag with the shared wall setting it was recorded with (the old tool moved it whole always: 36 results differ, and the plan `whole` tries that); each drag back at once too.
+- *New in what is written and compared:* free walls, windows, columns, a cleared thickness (`W3 none`), and the answers a drag asks to choose from first (`asks apply/preserve`; 65 drags or ways back ask). The 115 older files read and written again: the same text.
+- *The names mapped once, everywhere in the floors.* The mapping used until now left out a room's own default thickness: three floors came out at 0.22 for the 0.25 they were saved with. 795 of the 800 end as in the survey's separate run, the other two but for spaces in an answer.
+- *Not faults:* two floors are refused, a wall would divide across a door (`opening_crosses_split`); 277 look different from how the old engine saved them, mostly names and which stretch is whose. What is stored is today's result.
+- *What a floor checks:* the plan worked out again as its first edit does. Opening a plan alone doesn't do that.
+- *Fails when it should (harness `geometry-suite/fails4.sh`), floors / drags that change:* `76a3b54` 9 / 271, before `ebe4e59` 4 / 228, before `df7c668` 4 / 215, before `668b69e` 0 / 150, a step 1 mm off 0 / 38 (33 refused; that fault is in the drags' code, which the floors don't run). After `--update` on it, 0.
+- *Checked (`unit4-final.sh`):* both parts and the four older ones on Node 22, stored on 24: 105,794 drags and 800 floors, 3,035 refused, 0 changes. Core's `npm test` (1,617 plan tests), format, lint; the package has 452 files, none from `tests/`; 0 product files changed. `unit4/try-fault.sh`: the fault on a throwaway copy, for the user's try.
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the
