@@ -7406,6 +7406,28 @@ fault put in on purpose, to see it fail. No product code changes.
 - *Found in today's engine, not fixed (small):* c1 (Room 2's top-right corner raised 0.6), W5 pushed into Room 2 by 0.1 and saved; the point where the shared wall ends on the right, dragged down 0.1 and back in the same entry: the door ends 9.9 mm off. The same point is refused for 0.02 (`binding_thickness_mismatch`) and 0.05
   (`uncovered_edge`), and returns for 0.2. `geometry-suite/unit2/two-not-back.mjs`.
 
+**The geometry test suite, unit 3: Splits, answers, long drags (built 2026-12-25, tried by the user and committed 2026-12-26, core `99feb0c`).** In one sentence: the suite now also divides every wall and drags what is left, gives the walls where two rooms meet answers of their own, and drags everything from 2 cm to 1.9 m: 13,100 long drags and 17,315 from divided walls. A whole run is now 105,443 drags, 3,033 of them refused, about 40 minutes (it was 21).
+
+- *Built in core (`tests/geometry/`):* `splits.js` (every wall divided 0.5 m from each end and in the middle, Rejoin, then every drag of 0.1 and back; nine plans), `longDrags` in `singles.js` (ten other distances and back, a shared wall in two goes too; 20 plans). New plans, the example's two rooms: `answers` (W3, W3.1 and W5 each with
+  a material, two sides with a finish), `concrete` (W3.1 only), `finishes` (two sides only), `whole` (the setting that moves a shared wall whole both ways, which the CLI preview offers). They are in the single drags too, `answers` in the pairs. `--part singles|long|splits|pairs`.
+- *Counts as a change now:* a wall's own answer (material, a side's finish), and a Split point that is gone. An answer that is on no wall any more looks wrong. Inherited answers aren't written, so the older files stay as they were.
+- *A wall dragged far parts into two; dragged back, the one that stands where it was dropped is grabbed,* as a person does. Two single drags stored as "gone" (`thick-c1`, `thick-up0.1`) turned out to return.
+- *One reader and writer for every part* (`stored-results.js`; `stored-pairs.js` is gone): the 73 files of units 1 and 2, read and written again, keep the same lines (`unit3/rewrite.mjs`).
+- *A Save between the Split and the drag changes nothing:* 0 of 3,768 drags on two plans, so the suite drags from the saved plan, a quarter faster. Splits then 0.3 m found nothing that 0.1 doesn't: left out.
+- *Checked (harness `geometry-suite/`, `unit3.sh`, `port-3.mjs`, `fails3.sh`, `unit3-final.sh`):* 3,688 wall drags as the old sweeps made them (the example plan, `move_wall` at plan level) end the same. On the code merged with the mobile chat's first part (`a714fe3`), stored on Node 24 and run on Node 22: 0 changes in all four parts (singles 10,372, long 13,100, Splits 17,315,
+  pairs 64,656 with the second drags dragged back too: one doesn't return, the door unit 2 lists). Core's `npm test` (1,516 plan tests), format, lint; the package has 391 files, none from `tests/`; 0 product files changed.
+  Committed on `744ff0b`: the commits between touch the plan's canvas, commands and refusal texts, no wall engine file; the suite's tests passed again there.
+- *Each new part fails when it should:* on the core from just before a fix of its own kind, Splits on `df7c668^` 334 changes, 26 newly refused; answers on `ebe4e59^` 54 and 7; long drags on `668b69e^` 142 and 6. With a step 1 mm off on today's core: 92, 8 and 20. After `--update` on that fault, 0 changes and only
+  the changed lines rewritten.
+- *The way back grabbed the wrong wall beside a tiny step (found by the last run, put right the same day).* `--back` listed 7 pairs that don't return, where unit 2 listed 1. Six were steps of 2 to 12 mm: the step slides a few millimetres along the slanted wall as it is dragged, and the wall nearest to where it was
+  dropped was then the slanted one. The suite now takes only a wall that runs the same way: the six return (`unit3/six-not-back.mjs`, `unit3-again.sh`, a test in `building-plan-geometry-quick.test.js`). The three parts that store ways back, run again: no stored line was wrong.
+  The same for corners (the nearest within 2 cm, not the first) was tried and left out: a corner slides too, and an older one can be nearer (`unit3/two-corners.mjs`).
+- *Stored:* 21 MB of text in 116 files (1.5 MB compressed), `refused.txt` 3,433 lines.
+- *Found in today's engine, not fixed:*
+  1. **With any answer on W3.1 or W5 (plaster on W5 is enough), the top-left Bedroom's right wall dragged 0.1 to the right and saved, that room's bottom-right corner can't be dragged up or down any more.** The engine breaks inside and says `invalid_operation`, "Cannot read properties of undefined (reading 'edges')":
+     `meetsExistingWall` (`run-edits.js`) looks for an edge the edit took out. The same from Room 2's side (its left wall to the left). 28 pairs on `answers`; as old as `76a3b54`, before this chunk. `unit3/found.mjs`, `found-stack.mjs`. Proposed: right after the suite, before the rest of the queue.
+  2. Small: `own` (Room 2's left wall 0.3 thick), that wall divided 0.5 m from its top: the top part pushed out 0.1 goes through and changes nothing. One other wall in all the stored results does that (`corner`, after a first drag).
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the
