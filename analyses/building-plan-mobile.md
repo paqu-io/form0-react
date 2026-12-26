@@ -138,10 +138,11 @@ The old canvas's class has 159 methods, 4,909 lines (harness `mobile/move/dom-us
 - All 1,811 recorded cases (1,594, and 217 more for what ran unrecorded) the same after the drop, the move and the
   split. Web 775 tests, core 1,523 plan tests and 37 scripts, CLI 388, mobile 205. On the real page, old beside new
   (harness `mobile/move/page3-check.sh`): 71 steps; besides our hand under a question (4 steps), one differs:
-- **Found, not changed:** the canvas's bitmap is 2 px wider and taller than the canvas shown, since it is sized from
-  its container with the border (before unit 3 too): slightly soft lines, and a pointer up to 2 px off at the far
-  edges. Since the move, a drag held at the right or bottom edge starts moving the view 2 px later, because that edge is
-  now the bitmap's. Sizing the canvas inside the border would settle both.
+- **Found, then fixed in a commit of its own:** the canvas's bitmap was 2 px wider and taller than the canvas shown,
+  since it was sized from its container with the border (before unit 3 too): slightly soft lines, a pointer up to 2 px
+  off at the far edges, and since the move a drag held at the right or bottom edge moved the view 2 px later. It is now
+  sized from the canvas's own box, as the pointer is. Measured the same on the plan page and in an entry, at five window
+  sizes and 1x, 1.5x and 2x (harness `mobile/move/unit-3/size-drive.mjs`).
 - Core's `building-plan-canvas-view.test.js` opens a plan with no browser: fits, draws, drags a column, Esc, wheel, pan.
 - The web's tests of the canvas stay in form0-react, unchanged but for the import.
 
