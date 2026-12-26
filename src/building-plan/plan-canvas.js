@@ -129,9 +129,12 @@ export class BuildingPlanCanvas extends PlanView {
     this.canvas.addEventListener('wheel', this.boundWheelHandler, { passive: false });
   }
 
-  /** Sizes the canvas to its box, at the screen's density. */
+  /**
+   * Sizes the bitmap to the canvas as shown, at the screen's density: the canvas's own box, as the
+   * pointer's (`pointerOf`), since its container's has a border too.
+   */
   resizeCanvas() {
-    const { width, height } = this.canvasContainer.getBoundingClientRect();
+    const { width, height } = this.canvas.getBoundingClientRect();
     this.setSize(width, height, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
   }
 
