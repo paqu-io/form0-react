@@ -62,11 +62,16 @@ describe('a pill that doesn’t fit', () => {
     const lines = [along(100, 160), along(160, 164), along(164, 168), along(168, 228)];
     const spots = layoutPills(lines, { pixel, isInside: room });
     expect(round(spots[1]).centre).toEqual({ x: 162, y: 26 + 22 });
+    expect(round(spots[1]).leader).toEqual([
+      { x: 162, y: 26 },
+      { x: 162, y: 26 + 22 - PILL_HEIGHT / 2 },
+    ]);
+    // A step further, clear of the first (the phone's hand test, 2026-12-27: it lay over it).
     const stepped = round(spots[2]);
-    expect(stepped.centre).toEqual({ x: 166, y: 48 });
+    expect(stepped.centre).toEqual({ x: 166, y: 26 + 2 * 22 });
     expect(stepped.leader).toEqual([
       { x: 166, y: 26 },
-      { x: 166, y: 26 + 22 - PILL_HEIGHT / 2 },
+      { x: 166, y: 26 + 2 * 22 - PILL_HEIGHT / 2 },
     ]);
   });
 

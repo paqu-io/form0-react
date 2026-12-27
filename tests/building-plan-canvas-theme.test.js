@@ -32,6 +32,35 @@ function recordingContext() {
   };
 }
 
+/** The middles of what the grid's dashed lines show, by their colour: `{ [colour]: ['x,y', …] }`. */
+function dashesShown(draw) {
+  const shown = {};
+  const round = (value) => Math.round(value * 100) / 100 + 0;
+  let dash = [];
+  let lines = [];
+  draw({
+    save() {},
+    restore() {},
+    beginPath: () => (lines = []),
+    setLineDash: (lengths) => (dash = lengths),
+    moveTo: (x, y) => lines.push([x, y]),
+    lineTo: (x, y) => lines.at(-1).push(x, y),
+    stroke() {
+      const list = (shown[this.strokeStyle] ||= []);
+      for (const [x0, y0, x1, y1] of lines) {
+        const length = Math.hypot(x1 - x0, y1 - y0);
+        const [ux, uy] = [(x1 - x0) / length, (y1 - y0) / length];
+        for (let at = 0, index = 0; at < length - 1e-6; at += dash[index++ % dash.length])
+          if (index % 2 === 0) {
+            const middle = at + dash[index % dash.length] / 2;
+            list.push(`${round(x0 + ux * middle)},${round(y0 + uy * middle)}`);
+          }
+      }
+    },
+  });
+  return shown;
+}
+
 describe('grid', () => {
   it('keeps a cross on every metre and adds dots only when they are far enough apart', () => {
     // 20 px per metre: crosses only.
@@ -68,38 +97,54 @@ describe('grid', () => {
     expect(levels(3).crossAlpha).toBe(0);
   });
 
+  // Every point of `step` from 0 to `right` and to `bottom`, but those `without`.
+  const points = (step, right, bottom, without = []) => {
+    const list = [];
+    for (let i = 0; i * step <= right + 1e-6; i += 1)
+      for (let j = 0; j * step <= bottom + 1e-6; j += 1)
+        list.push([i, j].map((n) => Math.round(n * step * 100) / 100).join());
+    return list.filter((point) => !without.includes(point)).sort();
+  };
+
   it('draws one cross per metre and no dot where a cross is', () => {
-    const ctx = recordingContext();
     // 200 x 120 canvas units at 40 units per metre and zoom 1: 5 x 3 metres.
-    drawGrid(ctx, {
-      bounds: { minX: 0, minY: 0, maxX: 200, maxY: 120 },
-      metre: 40,
-      zoom: 1,
-      pixelRatio: 2,
-      theme: DEFAULT_PLAN_THEME,
-    });
-    // Crosses: x from 0 to 240, y from 0 to 160 (one metre of margin): 7 x 5 crosses, 2 moves each.
-    expect(ctx.calls.moveTo).toBe(7 * 5 * 2);
+    const ctx = {};
+    const shown = dashesShown((recorder) =>
+      drawGrid(Object.assign(ctx, recorder), {
+        bounds: { minX: 0, minY: 0, maxX: 200, maxY: 120 },
+        metre: 40,
+        zoom: 1,
+        pixelRatio: 2,
+        theme: { cross: 'cross', dot: 'dot' },
+      })
+    );
+    // Crosses: x from 0 to 240, y from 0 to 160 (one metre of margin), two arms each.
+    const crosses = points(40, 240, 160);
+    expect(crosses).toHaveLength(7 * 5);
+    expect(shown.cross.sort()).toEqual([...crosses, ...crosses].sort());
     // Crosses are one device pixel wide.
     expect(ctx.lineWidth).toBe(0.5);
     // Dots every 20 units (50 cm): 11 x 7 points, minus the 6 x 4 that carry a cross.
-    expect(ctx.calls.fillRect).toBe(11 * 7 - 6 * 4);
+    expect(shown.dot.sort()).toEqual(points(20, 200, 120, crosses));
   });
 
   it('in imperial: one cross per foot, dots every 6" off the crosses', () => {
-    const ctx = recordingContext();
     // 100 units a metre at zoom 1 (100 px a metre): a foot is 30.48 units; 10 x 5 ft shown.
-    drawGrid(ctx, {
-      bounds: { minX: 0, minY: 0, maxX: 304.8, maxY: 152.4 },
-      metre: 100,
-      zoom: 1,
-      theme: DEFAULT_PLAN_THEME,
-      measurementSystem: 'imperial',
-    });
+    const shown = dashesShown((ctx) =>
+      drawGrid(ctx, {
+        bounds: { minX: 0, minY: 0, maxX: 304.8, maxY: 152.4 },
+        metre: 100,
+        zoom: 1,
+        theme: { cross: 'cross', dot: 'dot' },
+        measurementSystem: 'imperial',
+      })
+    );
     // Crosses: 0 to 11 ft across, 0 to 6 ft down (a foot of margin).
-    expect(ctx.calls.moveTo).toBe(12 * 7 * 2);
+    const crosses = points(30.48, 335.28, 182.88);
+    expect(shown.cross).toHaveLength(12 * 7 * 2);
     // Dots every 6": 21 x 11 points, minus the 11 x 6 on a foot.
-    expect(ctx.calls.fillRect).toBe(21 * 11 - 11 * 6);
+    expect(shown.dot).toHaveLength(21 * 11 - 11 * 6);
+    expect(shown.dot.sort()).toEqual(points(15.24, 304.8, 152.4, crosses));
   });
 });
 

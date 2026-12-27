@@ -222,6 +222,7 @@ it('draws a selected room wall up to its room’s corner, over the caps next to 
   // A face stopping short of the room's inner corner (the rest is a cap of its wall): core gives
   // its line to the corner as `extentPoints`; the highlight and its end marks follow it.
   const strokes = [];
+  const fills = [];
   const marks = [];
   let path = [];
   const ctx = new Proxy(
@@ -237,6 +238,7 @@ it('draws a selected room wall up to its room’s corner, over the caps next to 
         if (name === 'arc') return (x, y) => marks.push([x, y]);
         if (name === 'stroke')
           return () => strokes.push({ path, color: target.strokeStyle, width: target.lineWidth });
+        if (name === 'fill') return () => fills.push({ path, color: target.fillStyle });
         return () => {};
       },
       set: (target, name, value) => ((target[name] = value), true),
@@ -277,10 +279,13 @@ it('draws a selected room wall up to its room’s corner, over the caps next to 
   };
   c.walls = [wall];
   c.drawWall(wall);
-  const heavy = strokes.find((stroke) => stroke.color === DEFAULT_PLAN_THEME.accent);
-  expect(heavy.path).toEqual([
+  // The mark: a strip along the face, 6 screen pixels wide, on the wall's side of it.
+  const mark = fills.find((fill) => fill.color === DEFAULT_PLAN_THEME.accent);
+  expect(mark.path).toEqual([
     [100, 0],
     [0, 0],
+    [0, -6],
+    [100, -6],
   ]);
   expect(marks).toEqual([
     [100, 0],
@@ -288,9 +293,13 @@ it('draws a selected room wall up to its room’s corner, over the caps next to 
   ]);
   // Not selected: its line as it is.
   strokes.length = 0;
+  fills.length = 0;
   c.selection = null;
   c.drawWall(wall);
-  expect(strokes.every((stroke) => stroke.color !== DEFAULT_PLAN_THEME.accent)).toBe(true);
+  expect(strokes).toHaveLength(1);
+  expect([...strokes, ...fills].some(({ color }) => color === DEFAULT_PLAN_THEME.accent)).toBe(
+    false
+  );
 });
 
 describe("a selected free wall's or beam's name with its lengths (4d-3, F4)", () => {
