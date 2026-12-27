@@ -7449,6 +7449,33 @@ fault put in on purpose, to see it fail. No product code changes.
 - *Docs in core:* `CLAUDE.md` (and its two copies, `AGENTS.md`, `GEMINI.md`), `CONTRIBUTING.md`, the suite's README.
 - *Not tried on GitHub:* nothing is pushed. The button to run it by hand appears once the file is on `main`. To look at after the first merge: how long the four jobs and the ordinary CI take.
 
+**The crash with answers (surveyed and agreed 2026-12-26, both faults in one unit; built and committed the same day: core `ae594c1`, all checks run; the hand test waits, `building-plan-hand-tests.md`).** In one sentence: when the wall two rooms share has become two walls because of an answer (W3.1 and W5.1), a corner at its end can't be dragged up or down, and dragged sideways it can take the door along and swallow the short wall.
+
+- *What a person sees, both driven on the page (plaster on W5, `state=state-square-w5.json`):*
+  1. The top-left Bedroom's right wall 0.3 to the right, saved or not, then its bottom-right corner up or down: nothing moves, the status line says "Cannot read properties of undefined (reading 'edges')". The same at every distance tried from 0.02 to 1 m, from Room 2's side too, and on slanted plans.
+  2. **New, and silent:** the same wall 0.3 to the right, then that corner 0.18 to the left with Alt: the door on W3.1 goes from x 4.05 to 4.17, W5.1 is gone and W5's plaster is on Room 2's whole side of W3.1. It happens whenever W5.1 ends up shorter than the wall is thick. Without answers the door stays.
+- *Why, two causes:*
+  1. `cornerNeighbourRuns` gives Room 2 a run per wall, W5.1's and W3.1's, though they are one straight line that turns as one. The first run puts a step between them, the second takes it out again, and `meetsExistingWall` looks for that step. Skipping the lookup hides it: the drag goes, and the second fault shows instead (the door 0.1 m off, W5.1 gone).
+  2. `snapStations` moves the point where a shared wall ended to its new end. The point between W3.1 and W5.1 is no such end, but W5.1's far end within a wall's width is taken for it.
+- *Tried on a copy (`answers-crash/proto.patch`):* walls that follow each other on one line turn as one run (as `mergeStretches` does for thicknesses), and a point between two shared walls stays when two met there before the drag and still do. Holding it whenever two meet there after the drag was too broad: 76 pairs that go today asked a question.
+  Measured: the suite's pairs on `answers` 58 changes, 24 refused `invalid_operation` and 2 `invalid_room_geometry` go now, 30 no longer ask about W5.1, 2 keep W3.2 (brick) where it became concrete; none newly refused or asking. Single drags and Splits on the plans with and without answers (13,052), 800 floors, 351 recorded drags: 0 changes. 114 corner and diagonal tests pass.
+  Against the same drags without answers (200, five slants): the outlines are the same; 12 doors stand up to 13 cm elsewhere, closer to where they were. Why, and why it is left: the next entry.
+- *Not affected:* typed thicknesses, alone or both walls at once.
+- *Built in core:* `corner-neighbours.js` (walls shared one after another on the same two lines turn as one), `corner-stations.js` (`stationsBetweenShared`), `corner-commands.js`. Five tests in `building-plan-derived-corridor-door.test.js`, all failing before.
+- *Checked on the finished code (2026-12-26, `answers-crash/checks-final/`):* the whole geometry suite, 105,794 drags and 800 floors: the 58 pairs above and nothing else. Stored: 56 lines gone from `refused.txt`, none new; every pair on `answers` that goes still returns when dragged back.
+  Core 1,623 plan tests and 37 other scripts, format, lint; the 14 sweeps, the five plans' pairs and the 3D view as the last unit's; web 780, CLI 388, mobile 205.
+  The wider check's own drags weren't run apart: the suite holds them.
+- *Driven on the page with the fix:* the corner up 0.3 and back, down 0.5 and back, saved first or not: it goes, returns exactly and asks nothing. Then 0.18 to the left with Alt: the door stays at x 4.05, W5.1 stays (0.12 m) and W3.1 gets no plaster. Down 0.3 stops at 0.2, in line with W5: the snap, not the fix.
+- *Beside the other chats (checked 2026-12-26, before building):* the plan's commands and form0-cli's form filling touch none of these files. The mobile chat's `feat/building-plan-faster-drags` (uncommitted, 39 core files, `derive/pieces.js` and `derived-edit.js` among them) touches none either: the fix applies on it and four probes end the same.
+  It adds two test files to `npm test`'s one long line in `package.json`, so this unit adds no test file. **Whoever merges second runs `npm run test:geometry -- --part pairs --plan answers` again:** this unit changes those stored results.
+
+**A door slides with a turned corner (found 2026-12-26 by the crash's check, older than it, not surveyed; its place in the queue is the user's).** In one sentence: a corner dragged sideways takes the door on its wall along as soon as it also goes a few millimetres up or down.
+
+- *On the example, no answers (`answers-crash/door-slides.mjs`; the same before the crash's fix):* the top-left Bedroom's bottom-right corner 0.3 to the right leaves W3.1's door at x 4.05. With 5 mm up as well, the door is at 4.293, 24 cm to the right; 0.6 to the right, 49 cm. To the left the same.
+- *Why (read, not surveyed):* `moveCorner` keeps the points of a side whose line stays (`keepsLine`). On a side that turns, every point between is stretched in proportion (`turnMap`) and the door keeps its share of W3.1; then the end of the shared wall snaps back to Room 2's corner, and the door doesn't.
+- *The 12 doors above are this:* without answers the door slides along with the corner. With one, the point between W3.1 and W5.1 slides too; once it has passed the shared wall's end, W5.1 is gone and the door is nearer its place, until it jumps (pushed 0.05 first: 4.057 at 0.22, 4.292 at 0.30; `door-jump.mjs`).
+  A rule for those 12 alone would only make one slide like the other. If the door and that point keep their distance from the end that stays, both go away.
+
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
 In one sentence: on the c1 plan, typing the top-left Bedroom's slanted W3.1 (or its W3 with the
