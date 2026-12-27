@@ -109,6 +109,7 @@ export function mountPlanCanvas({
     editingPolicy: EDITING_POLICY,
     // The floor or room this entry is about: shown (F1), and edited there; none, the plan page.
     scope: scope || {},
+    gridSize: BuildingPlanCanvas.gridSize,
     // The plan's language and units from the start, for its own session (G33); the canvas keeps
     // them current (`setPresentation`).
     locale: presentationRef.current?.locale,

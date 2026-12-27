@@ -215,7 +215,7 @@ function PlanCanvasHost({
     const controller = controllerRef.current;
     if (controller) {
       repeatableRef.current = repeatableState;
-      controller.syncFromState();
+      controller.followRecord();
       controller.emitUpdate?.();
     }
   }, [repeatableState]);

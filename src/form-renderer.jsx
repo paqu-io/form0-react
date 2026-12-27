@@ -52,6 +52,7 @@ import {
   withPlanRefusals,
 } from './building-plan/plan-refusals.js';
 import { PLAN_WIDE_WIDTH } from './building-plan/plan-width.js';
+import { usePlanEvaluator } from './building-plan/use-plan-evaluator.js';
 import { BuildingPlanCanvasHost } from './building-plan/canvas-host.jsx';
 import {
   newerPlanDialog,
@@ -95,8 +96,6 @@ import {
   flattenFields,
   resolveDatasetRowTitle,
   createBuildingPlanEditor,
-  createRecordEvaluator,
-  resolveBuildingPlanRow,
   isBuildingPlanInternalCollection,
   buildingPlanIssueMessages,
 } from 'form0-core';
@@ -1758,6 +1757,7 @@ function FormRendererContent({
   ]);
   const diagnosticGeneration = useMemo(() => ({}), [finalSchema, diagnosticSeedSignature]);
 
+  const planEvaluator = usePlanEvaluator(finalSchema, engineOptions);
   const openRepeatableModal = useCallback(
     (config, controller = formRepeatableController) => {
       if (!controller) {
@@ -1855,13 +1855,7 @@ function FormRendererContent({
           path,
           scopeId: modalId,
           meta: planMeta,
-          evaluator:
-            controller.buildingPlan?.evaluator ||
-            createRecordEvaluator({
-              schema: finalSchema,
-              ...engineOptions,
-              diagnostics: { console: false },
-            }),
+          evaluator: controller.buildingPlan?.evaluator || planEvaluator(),
           evaluationValues:
             controller.buildingPlan?.evaluationValues || controller.buildParentValues(parentPath),
         };
@@ -1905,6 +1899,7 @@ function FormRendererContent({
       formRepeatableController,
       repeatableMetadata,
       diagnosticGeneration,
+      planEvaluator,
     ]
   );
 
@@ -2052,12 +2047,8 @@ function FormRendererContent({
           console.warn('[form0-react] BuildingPlan save refused.', updated.issues[0]);
           throw new TypeError(updated.issues[0].message);
         }
-        payload = {
-          ...resolveBuildingPlanRow(editor.getRecord(), path),
-          ...payload,
-          values: resolveBuildingPlanRow(editor.getRecord(), path).values,
-          repeatable: resolveBuildingPlanRow(editor.getRecord(), path).repeatable,
-        };
+        const saved = editor.getRow(path);
+        payload = { ...saved, ...payload, values: saved.values, repeatable: saved.repeatable };
         const accepted = editor.acceptRow(scopeId);
         if (accepted.issues.length) {
           console.warn('[form0-react] BuildingPlan save refused.', accepted.issues[0]);
@@ -4974,9 +4965,9 @@ function RepeatableEntryModal({
   // (bands 4b, 2026-11-25: Cancel puts a typed value back).
   const adoptPlanRow = useCallback(() => {
     const context = modal.buildingPlan;
-    // Opening a child also publishes; browsing a readonly row is not a value write.
+    // A child added publishes too; browsing a readonly row is not a value write.
     if (!context || isEntryReadOnly || !context.editor.hasEditor(context.scopeId)) return;
-    const row = resolveBuildingPlanRow(context.editor.getRecord(), context.path);
+    const row = context.editor.getRow(context.path);
     if (!row) return;
     const own = pickOwnedValues(modal.repInfo?.fields, row.values);
     planIncomingValues.current = JSON.stringify(own);
@@ -5210,7 +5201,7 @@ function RepeatableEntryModal({
       if (!context || isEntryReadOnly) return null;
       try {
         await pendingPlanValueChange.current;
-        const row = resolveBuildingPlanRow(context.editor.getRecord(), context.path);
+        const row = context.editor.getRow(context.path);
         const result = await settleBuildingPlanQuestions(
           context.editor,
           context.editor.updateRow(context.scopeId, row, { resetProperties: [dataName] }),
