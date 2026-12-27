@@ -1,9 +1,9 @@
 import { BuildingPlanCanvasController } from 'form0-core';
+import { DEFAULT_PLAN_LAYERS } from 'form0-core/building-plan/canvas';
 import { BuildingPlanCanvas } from './plan-canvas.js';
 import { resolvePlanTheme } from './resolve-plan-theme.js';
 import { planVars } from './plan-tokens.css.js';
 import { pickMetaEntry } from './canvas-adapters.js';
-import { DEFAULT_PLAN_LAYERS } from './plan-layers.jsx';
 
 /**
  * Creating a plan canvas for `BuildingPlanCanvasHost` (moved out of `canvas-host.jsx`): core's
@@ -63,7 +63,7 @@ function capturePlan(controller, read) {
  *   layersRef (the Show menu's layers, step 2)
  * @param {Record<string, Function>} options.on setFloorTabs, setStatus, setActiveToolMode,
  *   setZoomLevel, setSelected (the selected element, core's `selection` report), setHasRooms
- *   (whether the floor shown has any, for 3D), reportProblems (the snapshot's problems to fix
+ *   (whether the floor shown has any, for 3D), reportProblems (the plan's problems to fix
  *   before saving, bands 4a)
  * @returns {{ controller: object, canvas: object } | null} null without version 2 plan metadata
  */
@@ -140,11 +140,7 @@ export function mountPlanCanvas({
   });
 
   capturePlan(controller, () => ({ values: {}, repeatable: repeatableRef.current }));
-  // Problems to fix before saving (bands 4a), from every snapshot (previews too).
-  controller.subscribe((view) => {
-    reportProblems?.(view.problems || []);
-    setHasRooms?.(view.rooms.length > 0);
-  });
+  controller.subscribe((view) => setHasRooms?.(view.rooms.length > 0));
 
   canvas = new BuildingPlanCanvas({
     presentation: presentationRef.current,
@@ -170,6 +166,8 @@ export function mountPlanCanvas({
     onSelectRef.current?.(selection);
     setSelected?.(selection);
   });
+  // Problems to fix before saving (bands 4a), a drag's previews' too.
+  if (reportProblems) canvas.on('problems', reportProblems);
   canvas.on('tool', setActiveToolMode);
   canvas.on('zoom', setZoomLevel);
 

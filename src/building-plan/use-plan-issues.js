@@ -1,10 +1,8 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { planIssues } from 'form0-core/building-plan/canvas';
 import { usePlanFindings } from './plan-findings-context.jsx';
-import { findingsInScope, indexPathOf, isFindingFixed, planIssueView } from './plan-findings.js';
-import { planProblemView } from './plan-problems.js';
 import { pickMetaEntry } from './canvas-adapters.js';
 
-const NONE = Object.freeze({ items: [], markers: [] });
 const NO_PROBLEMS = Object.freeze([]);
 
 /**
@@ -21,7 +19,7 @@ const NO_PROBLEMS = Object.freeze([]);
  * }} input `findingScope`: an entry's floor or room (without it, the floor shown); `repeatable`:
  *   the record the canvas shows; `draft`: a dialog's, whose edits the root hasn't validated yet
  * @returns {{ items: object[], markers: object[], reportProblems: (problems: object[]) => void }}
- *   `reportProblems` takes the canvas snapshot's problems on each update
+ *   `reportProblems` takes the canvas's `problems` report
  */
 export function usePlanIssues({
   findingScope,
@@ -32,13 +30,7 @@ export function usePlanIssues({
   draft,
 }) {
   const findings = usePlanFindings();
-  const [problems, setProblems] = useState(NO_PROBLEMS);
-  // A list equal to the last keeps it, so a canvas update that changes none redraws nothing.
-  const reportProblems = useCallback(
-    (next = NO_PROBLEMS) =>
-      setProblems((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next)),
-    []
-  );
+  const [problems, reportProblems] = useState(NO_PROBLEMS);
   const floorsKey = useMemo(
     () =>
       pickMetaEntry(buildingPlanMeta, section?.data_name)?.repeatablesByNodeKey?.floors
@@ -50,21 +42,10 @@ export function usePlanIssues({
     findingScope ||
     (floorsKey && shownFloor?.rowId ? [{ key: floorsKey, id: shownFloor.rowId }] : null);
   const scopeKey = JSON.stringify(scopePath);
-  const view = useMemo(() => {
-    if (!scopePath) return NONE;
-    const shown = findingsInScope(findings, scopePath).filter(
-      (finding) => !(draft && isFindingFixed(finding, repeatable))
-    );
-    const found = shown.length
-      ? planIssueView(shown, { scopeDepth: scopePath.length, repeatable })
-      : NONE;
-    const plan = planProblemView(problems, indexPathOf(repeatable, scopePath));
-    if (!plan.items.length) return found;
-    const markers = new Map(
-      [...plan.markers, ...found.markers].map((path) => [JSON.stringify(path), path])
-    );
-    return { items: [...plan.items, ...found.items], markers: [...markers.values()] };
+  const view = useMemo(
+    () => planIssues({ problems, findings, scopePath, readRepeatable: () => repeatable, draft }),
     // scopePath is compared by value (scopeKey).
-  }, [findings, scopeKey, repeatable, draft, problems]);
+    [findings, scopeKey, repeatable, draft, problems]
+  );
   return useMemo(() => ({ ...view, reportProblems }), [view, reportProblems]);
 }

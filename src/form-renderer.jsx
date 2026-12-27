@@ -43,14 +43,18 @@ import * as planEntry from './plan-entry-layout.css.js';
 import { BuildingPlanSectionView } from './building-plan/section-view.jsx';
 import { PlanFindingsProvider } from './building-plan/plan-findings-context.jsx';
 import { PlanLayersProvider } from './building-plan/plan-layers.jsx';
-import { buildingPlanFindings, planSideStates } from './building-plan/plan-findings.js';
-import { floorPlanProblems, planProblemIssues } from './building-plan/plan-problems.js';
+import { planFindings } from 'form0-core/building-plan/canvas';
 import {
-  NO_PLAN_REFUSALS,
+  isElsewhere,
+  nextEntryStep,
   nextPlanRefusals,
+  NO_PLAN_REFUSALS,
+  planFloorProblems,
+  planProblemIssues,
   planRefusalIssues,
+  planSideStates,
   withPlanRefusals,
-} from './building-plan/plan-refusals.js';
+} from 'form0-core/building-plan/canvas/internals';
 import { PLAN_WIDE_WIDTH } from './building-plan/plan-width.js';
 import { usePlanEvaluator } from './building-plan/use-plan-evaluator.js';
 import { BuildingPlanCanvasHost } from './building-plan/canvas-host.jsx';
@@ -59,7 +63,6 @@ import {
   newerPlanReason,
   useNewerPlanAtOpen,
 } from './building-plan/newer-plan.jsx';
-import { isElsewhere, nextEntryStep } from './building-plan/entry-chain.js';
 import { DialogPath } from './dialog-path.jsx';
 import { dialogPathParts } from './dialog-path-parts.js';
 import { engineWrittenNames, sameEntryData } from './utils/entry-data.js';
@@ -1053,6 +1056,15 @@ function buildingPlanSideTag(propertyState, presentation) {
   return propertyState?.outside || propertyState?.opposite
     ? presentation.fieldTag(propertyState)
     : null;
+}
+
+// The problems in the plan that keep a floor's entry open; any other entry: none.
+function floorEntryProblems(context, { locale, measurementSystem }) {
+  const editor = context?.repeatableApi?.editor;
+  const floorId = context?.mode === 'floor-modal' ? context.scope?.floorId : null;
+  if (!editor || !floorId) return [];
+  const meta = context.metaEntry;
+  return planFloorProblems({ editor, meta, floorId, locale, measurementSystem });
 }
 
 // The side tags of the root form's findings, read through an editor of each plan.
@@ -3119,10 +3131,10 @@ function FormRendererContent({
     ]
   );
   // The plan canvases list and mark the findings on plan rows (1e, M2): the Validation tab's.
-  const planFindings = useMemo(
+  const findingsOnPlans = useMemo(
     () =>
       rootValidationIssues.length
-        ? buildingPlanFindings({
+        ? planFindings({
             metadata: buildingPlanMeta,
             record: recordCoordinator.capture(),
             issues: rootValidationIssues,
@@ -4785,7 +4797,7 @@ function FormRendererContent({
     </ThemeProvider>
   );
   // Every plan canvas below lists and marks the findings on plan rows (1e, M2).
-  return <PlanFindingsProvider findings={planFindings}>{page}</PlanFindingsProvider>;
+  return <PlanFindingsProvider findings={findingsOnPlans}>{page}</PlanFindingsProvider>;
 }
 
 function RepeatableSectionList({
@@ -5647,7 +5659,7 @@ function RepeatableEntryModal({
   // A floor entry's problems to fix in the plan (bands 4a): listed first once Save was tried, in
   // the plan's language and units (refusals unit).
   const floorProblems = useMemo(
-    () => floorPlanProblems(buildingPlanModalContext, modalPresentation),
+    () => floorEntryProblems(buildingPlanModalContext, modalPresentation),
     [buildingPlanModalContext, buildingPlanRevision, modalPresentation]
   );
   const modalIssues = useMemo(
@@ -6191,7 +6203,7 @@ function RepeatableEntryModal({
     }
     setEntrySubmitCount((count) => count + 1);
     // Problems to fix in the plan (bands 4a) keep a floor entry open; read after its values.
-    if (floorPlanProblems(buildingPlanModalContext, modalPresentation).length) {
+    if (floorEntryProblems(buildingPlanModalContext, modalPresentation).length) {
       submissionReporter.blocked('Row save');
       failSave();
       return;

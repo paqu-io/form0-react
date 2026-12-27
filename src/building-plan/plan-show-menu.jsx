@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, Layers } from 'lucide-react';
-import { planText } from 'form0-core/building-plan/canvas';
+import { planHidesSome, planText } from 'form0-core/building-plan/canvas';
 import { OPEN_ATTRIBUTE } from '../field-components/choice-dropdown-layout.js';
 import * as styles from './plan-show-menu.css.js';
 
@@ -50,7 +50,7 @@ export function PlanShowMenu({ items, onToggle, disabledHint = null, title }) {
   }, [open]);
 
   if (!items.length) return null;
-  const someOff = items.some((item) => !item.on && !item.disabled && !item.offByDefault);
+  const someOff = planHidesSome(items);
   const usable = !disabledHint && items.some((item) => !item.disabled);
   return (
     <div

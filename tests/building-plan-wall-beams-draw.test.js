@@ -5,11 +5,11 @@ import {
   findingMarkerAnchors,
   FULL,
   OUT,
+  planProblemView,
   shownWallBeams,
   wallBeamLines,
   wallBeamNameAt,
 } from 'form0-core/building-plan/canvas/internals';
-import { planProblemView } from '../src/building-plan/plan-problems.js';
 
 // D1b (decided 2026-11-25, mockup round 2, R2): beams added by hand drawn at rest while Show ›
 // Beams is on, bands while Show › Bands is on, the selected wall's own always; each stretch
