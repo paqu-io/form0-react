@@ -96,7 +96,8 @@ export class BuildingPlanCanvas extends PlanView {
     this.boundMouseUp = (event) => this.pointerUp(this.pointerOf(event));
     this.boundDoubleClick = () => this.doubleClick();
     this.boundMouseLeave = () => this.pointerLeave();
-    this.boundPointerCancel = () => this.pointerCancel();
+    // A finger's too, once it has lifted: another one may still be down.
+    this.boundPointerCancel = (event) => this.pointerCancel(this.pointerOf(event));
     this.boundGestureKey = (event) => {
       // Only the top dialog's plan: Esc in a Rooms entry is not the Floor entry's under it.
       if (!ownsPlanKeyboard(this.canvas) || this.dragKey(event)) return;
