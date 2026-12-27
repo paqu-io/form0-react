@@ -4,6 +4,7 @@ import {
   useBuildingPlanPresentation,
 } from './building-plan/presentation.jsx';
 import {
+  buildingPlanEntryElement,
   buildingPlanIssueFocus,
   buildingPlanRowTitle,
   getBuildingPlanMetadata,
@@ -792,27 +793,6 @@ function buildFieldLookup(elements) {
 
   collect(elements);
   return { byKey, byDataName };
-}
-
-/**
- * The canvas element a plan entry is about, to mark it: a wall by its face, a door, window or
- * wall beam by its face and its own id, a column or room beam by its own id. Objects are not
- * drawn.
- * @returns {{ collection: string, id: string } | null}
- */
-function buildingPlanEntryHighlight(nodeKey, selected) {
-  const id = selected?.model?.id;
-  if (!id) return null;
-  if (nodeKey === 'walls') return { collection: 'walls', id };
-  if (nodeKey === 'doors' || nodeKey === 'face_doors')
-    return selected.faceId ? { collection: 'doors', id: `${selected.faceId}:${id}` } : null;
-  if (nodeKey === 'windows' || nodeKey === 'face_windows')
-    return selected.faceId ? { collection: 'windows', id: `${selected.faceId}:${id}` } : null;
-  if (nodeKey === 'columns' || nodeKey === 'beams') return { collection: nodeKey, id };
-  // A wall beam or band (D1c), by its face as doors and windows.
-  if (nodeKey === 'wall_beams' || nodeKey === 'face_beams')
-    return selected.faceId ? { collection: 'wallBeams', id: `${selected.faceId}:${id}` } : null;
-  return null;
 }
 
 function buildTitleDatasetIndex(schema) {
@@ -5393,7 +5373,7 @@ function RepeatableEntryModal({
           return roomDepth >= 0 ? idPath.slice(0, roomDepth + 1) : idPath;
         })(),
         viewOnly: !editsPlan,
-        highlight: editsPlan ? null : buildingPlanEntryHighlight(nodeKey, selected),
+        highlight: editsPlan ? null : buildingPlanEntryElement(nodeKey, selected),
         floorsKey: floorNode.preferredKey,
         roomsKey: roomNode.preferredKey,
         wallsKey: meta.repeatablesByNodeKey.walls.preferredKey,
@@ -5914,11 +5894,7 @@ function RepeatableEntryModal({
           { key: planListKey, id: rowId },
         ]);
         const nodeKey = selected.node.nodeKey;
-        setPlanRowHighlight(
-          nodeKey === 'rooms'
-            ? { collection: 'rooms', id: selected.model.id }
-            : buildingPlanEntryHighlight(nodeKey, selected)
-        );
+        setPlanRowHighlight(buildingPlanEntryElement(nodeKey, selected));
       } catch {
         setPlanRowHighlight(null);
       }

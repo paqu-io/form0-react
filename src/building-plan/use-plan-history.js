@@ -1,21 +1,7 @@
 import { useCallback, useEffect } from 'react';
+import { ownsBuildingPlanHistory } from 'form0-core/building-plan';
 import { isPlanShortcutEvent, planShortcutKey } from './plan-shortcuts.js';
 import { ownsPlanKeyboard } from './plan-keyboard.js';
-
-/**
- * Whether the entry with `scopeId` owns the next undo or redo: core takes them only from the
- * editor that made the edit, so an entry with nothing of its own to undo has Undo off.
- * @param {{ getState: () => { undoScopeId?: string | null, redoScopeId?: string | null,
- *   canUndo: boolean, canRedo: boolean } }} editor
- * @param {string | null} scopeId
- * @param {'undo' | 'redo'} direction
- */
-export function ownsHistory(editor, scopeId, direction) {
-  const state = editor.getState();
-  const owner = direction === 'undo' ? state.undoScopeId : state.redoScopeId;
-  if (owner === undefined) return direction === 'undo' ? state.canUndo : state.canRedo;
-  return (direction === 'undo' ? state.canUndo : state.canRedo) && owner === (scopeId ?? null);
-}
 
 /**
  * Undo / Redo of an entry's plan edits (floor and room entries carry an editor), with their
@@ -32,7 +18,7 @@ export function usePlanHistory({ repeatableApi, repeatableApiRef, canvasRef, rea
   const step = useCallback((direction) => {
     const api = repeatableApiRef.current;
     // Nothing of this entry's own to undo (the next step is the entry's under it): nothing to do.
-    if (!api?.editor || !ownsHistory(api.editor, api.scopeId, direction)) return;
+    if (!api?.editor || !ownsBuildingPlanHistory(api.editor, api.scopeId, direction)) return;
     const result = api.editor[direction]({ scopeId: api.scopeId });
     if (result) canvasRef.current?.showIssues(result.issues);
   }, []);
@@ -56,8 +42,8 @@ export function usePlanHistory({ repeatableApi, repeatableApiRef, canvasRef, rea
   const history =
     editor && !viewOnly
       ? {
-          canUndo: !readOnly && ownsHistory(editor, repeatableApi.scopeId, 'undo'),
-          canRedo: !readOnly && ownsHistory(editor, repeatableApi.scopeId, 'redo'),
+          canUndo: !readOnly && ownsBuildingPlanHistory(editor, repeatableApi.scopeId, 'undo'),
+          canRedo: !readOnly && ownsBuildingPlanHistory(editor, repeatableApi.scopeId, 'redo'),
           onUndo: undo,
           onRedo: redo,
         }
