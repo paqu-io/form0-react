@@ -10,6 +10,7 @@ function canvas(fields = {}) {
   return Object.assign(Object.create(BuildingPlanCanvas.prototype), {
     mode: 'draw-room',
     front: { on: false },
+    in3d: { on: false },
     hintOverride: null,
     lengthsShown: false,
     controller: { canEdit: () => true, edits: {} },

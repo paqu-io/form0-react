@@ -1,5 +1,5 @@
 // The 3D view (2026-12-24) on the plan tokens (the host's `planTokens`): its frame, its names. The
-// solids' colours are mixed from the same tokens in `view-3d-paint.js`.
+// solids' colours are mixed from the same tokens in form0-core.
 import { keyframes, style, styleVariants } from '@vanilla-extract/css';
 import { vars } from '../../theme.css.js';
 import { derived } from '../../theme-derived.css.js';

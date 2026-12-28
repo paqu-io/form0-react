@@ -2,10 +2,9 @@ import React, { useCallback } from 'react';
 import { PlanStatus } from './plan-status.jsx';
 import { ZoomControls } from './zoom-controls.jsx';
 import { formatLength, planText } from 'form0-core/building-plan/canvas';
-import { FRONT_ZOOM } from 'form0-core/building-plan/canvas/internals';
+import { FRONT_ZOOM, view3dNote } from 'form0-core/building-plan/canvas/internals';
 import { FrontView } from './front/front-view.jsx';
 import { View3d } from './view-3d/view-3d.jsx';
-import { view3dNote } from './view-3d/view-3d-note.js';
 import { LengthField } from './length-field.jsx';
 import { OpeningFlipButtons } from './opening-flip-buttons.jsx';
 

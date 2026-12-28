@@ -17,11 +17,11 @@ import {
   WebGLRenderer,
 } from 'three';
 import { buildingPlan3dCamera, buildingPlan3dShownParts } from 'form0-core';
-import { fadedTo, linePaint, surfacePaint } from './view-3d-paint.js';
+import { fadedTo, linePaint, surfacePaint } from 'form0-core/building-plan/canvas/internals';
 
 /**
  * The renderer under the 3D view (2026-12-24): core's parts as meshes and lines, in the colours
- * of `view-3d-paint.js`, drawn when something changes (no loop). Core says how much of each part
+ * core mixes from the plan's own (`surfacePaint`), drawn when something changes (no loop). Core says how much of each part
  * shows from where the camera stands, and where it stands.
  */
 
@@ -94,7 +94,7 @@ function showAt(group, part) {
 /**
  * @param {HTMLElement} container the canvas fills it
  * @returns {{
- *   setView: (view: object, base: import('./view-3d-paint.js').View3dBase) => void,
+ *   setView: (view: object, base: import('./view-3d-colors.js').View3dBase) => void,
  *   draw: (camera: object, box: { width: number, height: number }) => void,
  *   dispose: () => void,
  * }}

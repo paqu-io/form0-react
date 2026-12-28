@@ -170,6 +170,7 @@ describe('Shift for moves (SM1 to SM5)', () => {
   it('while such a move shows its lengths, the status line names its keys', () => {
     const canvas = Object.assign(Object.create(BuildingPlanCanvas.prototype), {
       front: { on: false },
+      in3d: { on: false },
       lengthsShown: true,
       beamDragState: { mode: 'move', moved: true },
       presentation: { unitFor: () => 'm' },
@@ -184,6 +185,7 @@ describe('Shift for moves (SM1 to SM5)', () => {
   it('a move that shows no lengths (a room on its floor): the keys on their own', () => {
     const canvas = Object.assign(Object.create(BuildingPlanCanvas.prototype), {
       front: { on: false },
+      in3d: { on: false },
       lengthsShown: false,
       mode: 'select',
       dragState: { type: 'move', moved: true },

@@ -1,6 +1,8 @@
 import { resolvePlanTheme } from '../resolve-plan-theme.js';
 import { planVars } from '../plan-tokens.css.js';
 
+/** @typedef {{ ink: number[], card: number[], ground: number[], accent: number[] }} View3dBase */
+
 /** A CSS colour as numbers, whatever its notation (a theme may use `oklch`): one painted pixel. */
 function rgbOf(color, context) {
   if (context && typeof context.getImageData === 'function') {
@@ -20,7 +22,7 @@ function rgbOf(color, context) {
 /**
  * The four colours at an element inside the plan's host, read from the form theme.
  * @param {HTMLElement | null} element
- * @returns {import('./view-3d-paint.js').View3dBase}
+ * @returns {View3dBase}
  */
 export function view3dBase(element) {
   const { symbol, room, ground, accent } = planVars;

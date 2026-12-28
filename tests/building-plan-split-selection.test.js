@@ -18,6 +18,7 @@ function canvas() {
     gridSize: 100,
     selection: { collection: 'doors', id: 'd' },
     front: { on: false },
+    in3d: { on: false },
     insertionMark: { kind: 'wall', wallId: 'w', roomId: 'a', point: { x: 0, y: 0 } },
     controller: {
       scope: { roomId: 'a' },
