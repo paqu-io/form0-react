@@ -7379,7 +7379,7 @@ half-minute part of it in `npm test`.
 2. *A changed result fails the run* and is listed with before and now, new refusals first, then what looks wrong in itself (the wider check's flags), then the rest. If it is meant, `npm run test:geometry -- --update` rewrites the stored results, and the commit shows them. Refusals are a file of their own
    (`refused.txt`), so a new one is a line in the commit.
 3. *Quick part in `npm test`:* the 13 plans at 0.3 m with their ways back.
-4. *CI:* the full run in a job of its own, four lanes, Node 24, when `src/building-plan/` or the suite changes, and by hand; `release:check` keeps only the quick part. How long GitHub takes isn't measured.
+4. *CI:* the full run in a job of its own, four lanes, Node 24, when `src/building-plan/` or the suite changes, and by hand; `release:check` keeps only the quick part. How long GitHub takes isn't measured. *(Changed with the user 2026-12-26: after a merge into `main` and by hand, never on pull requests; see unit 5.)*
 5. *Where:* `tests/geometry/`, results as text, floors and recorded drags as Brotli files; none of it is in the npm package. `room-layouts.js` and the harness's `plans.mjs` become one helper.
 6. *Added to what ran until now:* the plan with outside walls 0.3 and inside 0.2, the usual case, which no sweep runs (about 1 min). *Left out:* the way back in pairs (an option), and typed lengths, which come with the typed rise and angle (queue, 3).
 
@@ -7405,6 +7405,76 @@ fault put in on purpose, to see it fail. No product code changes.
   refused, with a step 1 mm off 120. After `--update` on that fault, 0 changes and only the changed lines rewritten. Core 1,509 plan tests, the other scripts, format, lint, package.
 - *Found in today's engine, not fixed (small):* c1 (Room 2's top-right corner raised 0.6), W5 pushed into Room 2 by 0.1 and saved; the point where the shared wall ends on the right, dragged down 0.1 and back in the same entry: the door ends 9.9 mm off. The same point is refused for 0.02 (`binding_thickness_mismatch`) and 0.05
   (`uncovered_edge`), and returns for 0.2. `geometry-suite/unit2/two-not-back.mjs`.
+
+**The geometry test suite, unit 3: Splits, answers, long drags (built 2026-12-25, tried by the user and committed 2026-12-26, core `99feb0c`).** In one sentence: the suite now also divides every wall and drags what is left, gives the walls where two rooms meet answers of their own, and drags everything from 2 cm to 1.9 m: 13,100 long drags and 17,315 from divided walls. A whole run is now 105,443 drags, 3,033 of them refused, about 40 minutes (it was 21).
+
+- *Built in core (`tests/geometry/`):* `splits.js` (every wall divided 0.5 m from each end and in the middle, Rejoin, then every drag of 0.1 and back; nine plans), `longDrags` in `singles.js` (ten other distances and back, a shared wall in two goes too; 20 plans). New plans, the example's two rooms: `answers` (W3, W3.1 and W5 each with
+  a material, two sides with a finish), `concrete` (W3.1 only), `finishes` (two sides only), `whole` (the setting that moves a shared wall whole both ways, which the CLI preview offers). They are in the single drags too, `answers` in the pairs. `--part singles|long|splits|pairs`.
+- *Counts as a change now:* a wall's own answer (material, a side's finish), and a Split point that is gone. An answer that is on no wall any more looks wrong. Inherited answers aren't written, so the older files stay as they were.
+- *A wall dragged far parts into two; dragged back, the one that stands where it was dropped is grabbed,* as a person does. Two single drags stored as "gone" (`thick-c1`, `thick-up0.1`) turned out to return.
+- *One reader and writer for every part* (`stored-results.js`; `stored-pairs.js` is gone): the 73 files of units 1 and 2, read and written again, keep the same lines (`unit3/rewrite.mjs`).
+- *A Save between the Split and the drag changes nothing:* 0 of 3,768 drags on two plans, so the suite drags from the saved plan, a quarter faster. Splits then 0.3 m found nothing that 0.1 doesn't: left out.
+- *Checked (harness `geometry-suite/`, `unit3.sh`, `port-3.mjs`, `fails3.sh`, `unit3-final.sh`):* 3,688 wall drags as the old sweeps made them (the example plan, `move_wall` at plan level) end the same. On the code merged with the mobile chat's first part (`a714fe3`), stored on Node 24 and run on Node 22: 0 changes in all four parts (singles 10,372, long 13,100, Splits 17,315,
+  pairs 64,656 with the second drags dragged back too: one doesn't return, the door unit 2 lists). Core's `npm test` (1,516 plan tests), format, lint; the package has 391 files, none from `tests/`; 0 product files changed.
+  Committed on `744ff0b`: the commits between touch the plan's canvas, commands and refusal texts, no wall engine file; the suite's tests passed again there.
+- *Each new part fails when it should:* on the core from just before a fix of its own kind, Splits on `df7c668^` 334 changes, 26 newly refused; answers on `ebe4e59^` 54 and 7; long drags on `668b69e^` 142 and 6. With a step 1 mm off on today's core: 92, 8 and 20. After `--update` on that fault, 0 changes and only
+  the changed lines rewritten.
+- *The way back grabbed the wrong wall beside a tiny step (found by the last run, put right the same day).* `--back` listed 7 pairs that don't return, where unit 2 listed 1. Six were steps of 2 to 12 mm: the step slides a few millimetres along the slanted wall as it is dragged, and the wall nearest to where it was
+  dropped was then the slanted one. The suite now takes only a wall that runs the same way: the six return (`unit3/six-not-back.mjs`, `unit3-again.sh`, a test in `building-plan-geometry-quick.test.js`). The three parts that store ways back, run again: no stored line was wrong.
+  The same for corners (the nearest within 2 cm, not the first) was tried and left out: a corner slides too, and an older one can be nearer (`unit3/two-corners.mjs`).
+- *Stored:* 21 MB of text in 116 files (1.5 MB compressed), `refused.txt` 3,433 lines.
+- *Found in today's engine, not fixed:*
+  1. **With any answer on W3.1 or W5 (plaster on W5 is enough), the top-left Bedroom's right wall dragged 0.1 to the right and saved, that room's bottom-right corner can't be dragged up or down any more.** The engine breaks inside and says `invalid_operation`, "Cannot read properties of undefined (reading 'edges')":
+     `meetsExistingWall` (`run-edits.js`) looks for an edge the edit took out. The same from Room 2's side (its left wall to the left). 28 pairs on `answers`; as old as `76a3b54`, before this chunk. `unit3/found.mjs`, `found-stack.mjs`. Proposed: right after the suite, before the rest of the queue.
+  2. Small: `own` (Room 2's left wall 0.3 thick), that wall divided 0.5 m from its top: the top part pushed out 0.1 goes through and changes nothing. One other wall in all the stored results does that (`corner`, after a first drag).
+
+**The geometry test suite, unit 4: saved floors, recorded drags (2026-12-26, tried by the user and committed the same day, core `10b31f9`).** In one sentence: the suite now also works out 800 saved floors again and replays 351 recorded drags, each back at once, in 12 seconds, and `npm test` runs all of them.
+
+- *Built in core (`tests/geometry/`):* `saved-plans.js` (parts `floors` and `recorded`), `saved/floors.json.br` and `saved/drags.json.br` (323 KB together; 247 saved plans hold the 351 drags). The older parts' helper opens a saved plan too (`openSnapshot` in `room-layouts.js`). A saved plan stands where a first drag does in the stored files:
+  no new format. `expected/floors.txt` and `recorded.txt`, 424 KB.
+- *Decided with the user:* all of both in `npm test` (10 s more, beyond the 13 plans agreed at first); each drag with the shared wall setting it was recorded with (the old tool moved it whole always: 36 results differ, and the plan `whole` tries that); each drag back at once too.
+- *New in what is written and compared:* free walls, windows, columns, a cleared thickness (`W3 none`), and the answers a drag asks to choose from first (`asks apply/preserve`; 65 drags or ways back ask). The 115 older files read and written again: the same text.
+- *The names mapped once, everywhere in the floors.* The mapping used until now left out a room's own default thickness: three floors came out at 0.22 for the 0.25 they were saved with. 795 of the 800 end as in the survey's separate run, the other two but for spaces in an answer.
+- *Not faults:* two floors are refused, a wall would divide across a door (`opening_crosses_split`); 277 look different from how the old engine saved them, mostly names and which stretch is whose. What is stored is today's result.
+- *What a floor checks:* the plan worked out again as its first edit does. Opening a plan alone doesn't do that.
+- *Fails when it should (harness `geometry-suite/fails4.sh`), floors / drags that change:* `76a3b54` 9 / 271, before `ebe4e59` 4 / 228, before `df7c668` 4 / 215, before `668b69e` 0 / 150, a step 1 mm off 0 / 38 (33 refused; that fault is in the drags' code, which the floors don't run). After `--update` on it, 0.
+- *Checked (`unit4-final.sh`):* both parts and the four older ones on Node 22, stored on 24: 105,794 drags and 800 floors, 3,035 refused, 0 changes. Core's `npm test` (1,617 plan tests), format, lint; the package has 452 files, none from `tests/`; 0 product files changed. `unit4/try-fault.sh`: the fault on a throwaway copy, for the user's try.
+
+**The geometry test suite, unit 5: GitHub runs it, and the docs (agreed, built and committed 2026-12-26, core `5c3c9fe`).** In one sentence: after a merge into `main` that touches the plan, GitHub runs the whole suite by itself, and pull requests don't wait for it.
+
+- *Decided with the user, in place of the job on pull requests agreed 2026-12-25:* they merge every few days and CI takes 32 s today, so 35 minutes of suite on each was too much. Now after a merge into `main` (`src/building-plan/`, `src/schema/building-plan-*`, the example, the suite and its helpers), and by hand. Publishing starts from a GitHub release, so the result is there before it; it doesn't block one.
+  The repository is public, so GitHub's standard runners cost nothing.
+- *Built in core:* `.github/workflows/geometry.yml`, four jobs on Node 24 (singles; long with the saved plans; Splits; pairs), no new option in the runner; about 13 minutes here for the longest. A file of its own: `paths` then does the choosing. A test fails when a part of the suite is in no job.
+- *The plan's tests, several files at once on CI only* (`scripts/test-building-plan.mjs`, by `CI`, which GitHub sets; one at a time elsewhere). Without it the ordinary CI would go from 32 s to about 7 minutes once the plan is in a pull request: the plan tests take 6.3 minutes here, one at a time; two at once, 3.2, all 1,618 passing (`unit5/checks.sh`), so none depends on running alone.
+- *Docs in core:* `CLAUDE.md` (and its two copies, `AGENTS.md`, `GEMINI.md`), `CONTRIBUTING.md`, the suite's README.
+- *Not tried on GitHub:* nothing is pushed. The button to run it by hand appears once the file is on `main`. To look at after the first merge: how long the four jobs and the ordinary CI take.
+
+**The crash with answers (surveyed and agreed 2026-12-26, both faults in one unit; built and committed the same day: core `ae594c1`, all checks run; the hand test waits, `building-plan-hand-tests.md`).** In one sentence: when the wall two rooms share has become two walls because of an answer (W3.1 and W5.1), a corner at its end can't be dragged up or down, and dragged sideways it can take the door along and swallow the short wall.
+
+- *What a person sees, both driven on the page (plaster on W5, `state=state-square-w5.json`):*
+  1. The top-left Bedroom's right wall 0.3 to the right, saved or not, then its bottom-right corner up or down: nothing moves, the status line says "Cannot read properties of undefined (reading 'edges')". The same at every distance tried from 0.02 to 1 m, from Room 2's side too, and on slanted plans.
+  2. **New, and silent:** the same wall 0.3 to the right, then that corner 0.18 to the left with Alt: the door on W3.1 goes from x 4.05 to 4.17, W5.1 is gone and W5's plaster is on Room 2's whole side of W3.1. It happens whenever W5.1 ends up shorter than the wall is thick. Without answers the door stays.
+- *Why, two causes:*
+  1. `cornerNeighbourRuns` gives Room 2 a run per wall, W5.1's and W3.1's, though they are one straight line that turns as one. The first run puts a step between them, the second takes it out again, and `meetsExistingWall` looks for that step. Skipping the lookup hides it: the drag goes, and the second fault shows instead (the door 0.1 m off, W5.1 gone).
+  2. `snapStations` moves the point where a shared wall ended to its new end. The point between W3.1 and W5.1 is no such end, but W5.1's far end within a wall's width is taken for it.
+- *Tried on a copy (`answers-crash/proto.patch`):* walls that follow each other on one line turn as one run (as `mergeStretches` does for thicknesses), and a point between two shared walls stays when two met there before the drag and still do. Holding it whenever two meet there after the drag was too broad: 76 pairs that go today asked a question.
+  Measured: the suite's pairs on `answers` 58 changes, 24 refused `invalid_operation` and 2 `invalid_room_geometry` go now, 30 no longer ask about W5.1, 2 keep W3.2 (brick) where it became concrete; none newly refused or asking. Single drags and Splits on the plans with and without answers (13,052), 800 floors, 351 recorded drags: 0 changes. 114 corner and diagonal tests pass.
+  Against the same drags without answers (200, five slants): the outlines are the same; 12 doors stand up to 13 cm elsewhere, closer to where they were. Why, and why it is left: the next entry.
+- *Not affected:* typed thicknesses, alone or both walls at once.
+- *Built in core:* `corner-neighbours.js` (walls shared one after another on the same two lines turn as one), `corner-stations.js` (`stationsBetweenShared`), `corner-commands.js`. Five tests in `building-plan-derived-corridor-door.test.js`, all failing before.
+- *Checked on the finished code (2026-12-26, `answers-crash/checks-final/`):* the whole geometry suite, 105,794 drags and 800 floors: the 58 pairs above and nothing else. Stored: 56 lines gone from `refused.txt`, none new; every pair on `answers` that goes still returns when dragged back.
+  Core 1,623 plan tests and 37 other scripts, format, lint; the 14 sweeps, the five plans' pairs and the 3D view as the last unit's; web 780, CLI 388, mobile 205.
+  The wider check's own drags weren't run apart: the suite holds them.
+- *Driven on the page with the fix:* the corner up 0.3 and back, down 0.5 and back, saved first or not: it goes, returns exactly and asks nothing. Then 0.18 to the left with Alt: the door stays at x 4.05, W5.1 stays (0.12 m) and W3.1 gets no plaster. Down 0.3 stops at 0.2, in line with W5: the snap, not the fix.
+- *Beside the other chats (checked 2026-12-26, before building):* the plan's commands and form0-cli's form filling touch none of these files. The mobile chat's `feat/building-plan-faster-drags` (uncommitted, 39 core files, `derive/pieces.js` and `derived-edit.js` among them) touches none either: the fix applies on it and four probes end the same.
+  It adds two test files to `npm test`'s one long line in `package.json`, so this unit adds no test file. **Whoever merges second runs `npm run test:geometry -- --part pairs --plan answers` again:** this unit changes those stored results.
+
+**A door slides with a turned corner (found 2026-12-26 by the crash's check, older than it, not surveyed; its place in the queue is the user's).** In one sentence: a corner dragged sideways takes the door on its wall along as soon as it also goes a few millimetres up or down.
+
+- *On the example, no answers (`answers-crash/door-slides.mjs`; the same before the crash's fix):* the top-left Bedroom's bottom-right corner 0.3 to the right leaves W3.1's door at x 4.05. With 5 mm up as well, the door is at 4.293, 24 cm to the right; 0.6 to the right, 49 cm. To the left the same.
+- *Why (read, not surveyed):* `moveCorner` keeps the points of a side whose line stays (`keepsLine`). On a side that turns, every point between is stretched in proportion (`turnMap`) and the door keeps its share of W3.1; then the end of the shared wall snaps back to Room 2's corner, and the door doesn't.
+- *The 12 doors above are this:* without answers the door slides along with the corner. With one, the point between W3.1 and W5.1 slides too; once it has passed the shared wall's end, W5.1 is gone and the door is nearer its place, until it jumps (pushed 0.05 first: 4.057 at 0.22, 4.292 at 0.30; `door-jump.mjs`).
+  A rule for those 12 alone would only make one slide like the other. If the door and that point keep their distance from the end that stays, both go away.
 
 ### G37: a typed length never moves the bend where a shared wall ends (2026-12-21, hand-tested, committed)
 
