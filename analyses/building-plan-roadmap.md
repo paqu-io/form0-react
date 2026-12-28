@@ -231,10 +231,13 @@ canvas's message stepping, the plan's problems with the floor's Save held, door 
 diagonals once done; "+ Add" settled (open question 4).
 
 In a chat of its own for all of mobile (the user, 2026-12-24), which also takes:
-- **3D on mobile** (3D-5): core gives the solids, camera and names already (`building-plan-3d.md`); left are the
-  renderer to choose, the gestures and the colours.
-- **The web canvas at a phone's width**: the status line is squeezed into a narrow column over the plan, Front and 3D
-  (`plan-status.css.js`, `maxWidth: calc(100% - 220px)`); a name near the 3D view's edge is cut off.
+- **3D on mobile** (3D-5): done 2026-12-28, `building-plan-3d.md`. What is left on the phone: the end of
+  `building-plan-mobile.md`.
+- **Not the web canvas at a phone's width** (the user, 2026-12-28: "since we have form0-react-native I don't think we
+  want to make form0-react mobile responsive for now"): the web's plan editor is for computer and tablet screens, and
+  form0-react's README says so. A plain form opened in a phone's browser goes on working as it does. Known there, and
+  left: the status line in a narrow column over the plan, Front and 3D (`plan-status.css.js`,
+  `maxWidth: calc(100% - 220px)`); a name near the 3D view's edge cut off.
 
 ## 13. The full docs review
 

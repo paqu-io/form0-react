@@ -241,3 +241,38 @@ The old canvas's class has 159 methods, 4,909 lines (harness `mobile/move/dom-us
 
 A release needs form0-react's `form0-core` range raised to the version with this entry (0.12), as the other plan
 work already does.
+
+### An element's entry, and 3D (2026-12-28, done, hand-tested on the Pixel 8a)
+
+- **An element's entry** (a wall, an opening, a band, a column, a beam) opens on its fields as before. Pulled down, they
+  leave the whole plan, on Plan and Front, with all its lengths, to look at only, over a low bar: the name, "View only",
+  the measures, Details. Android's back brings the fields back first, then leaves. In core the `panel` report names the
+  entry's own element, whatever is selected, and has nothing to let go of.
+- **3D**: `building-plan-3d.md`, "3D-5". The preview names added to core: `setScene`, `show3d`, `set3dMargin`, the report
+  `view3d`, `planScene`.
+- **First hand test**: "everything works", with three things to put right first. "View only" was cut below (a phone gives a
+  text less than its line in a row that is too low; a browser doesn't). The low bar didn't come up when pulled. And in 3D
+  on 5 floors of 12 rooms, closing Details after a change was "not very smooth at all".
+- **A value typed, on several floors**: it goes to the plan when its field is left, and that was just as the sheet set
+  out. Now the edit waits until the sheet and the plan are at rest, two seconds at most (`when-still.js`, core's
+  `isMoving()`), and costs its own floor: the other floors' rows are kept, not copied, read, written or drawn in 3D again
+  (core: `currentRecord`, `view-3d/kept-views.js`, `evaluated-record.js`). Measured in a browser without a compiler, 5
+  floors of 12 rooms: 1,302 ms, 854 of it at a stretch, while the sheet moved; now 407, 201 at a stretch, after it. What
+  is left is mostly the edit's own floor, its undo and the form's evaluation of the whole record.
+- **Second hand test, 2026-12-28**: "the rest works ok"; the keyboard over the fields didn't. The sheet with the fields
+  was laid out higher once Android said that the keyboard was there, and lower once it said that it had gone, in the
+  middle of its slide; the keyboard's bar (previous, next, Done) was on the sheet and moved with it; and a sheet put
+  away with the keyboard open left the bar there, at the bottom of the fields, the next time they were opened. Now the
+  sheet keeps one size and glides over the strip and back (`use-raised-sheet.js`, `rise`), the bar stands on the
+  keyboard (`fields-keyboard-bar.jsx`), and the fields are a list of their own (`sheet-list.jsx`) that glides back as
+  the keyboard leaves. Everything of ours leaves as typing is ended (`onEndTyping`), not when Android says so. The
+  ordinary form's list and bar are as they were. Android from version 16 draws an app under the phone's bars: the
+  keyboard's top is read from `screenY` there (`keyboardTopInWindow`), its height would put the bar 24 points too low.
+- **A number typed quickly** stays as typed, in every number field of the phone: the field took the form's first answer
+  for the last one, and dropped a comma just typed (`field-components/numeric-text.js`).
+- **Third hand test, 2026-12-28**: "Everything works".
+
+Left on the phone, in the order proposed on 2026-12-28: a wall that follows the finger at once, or holds on to its line
+as now; faster wall drags on 12-room floors, which is core's geometry; the public docs (Skia, `buildingPlanGLView`);
+before the release, the app's bundle (core's `index.js` exports everything) and Reform's app, which needs Skia and
+`expo-gl`; an iPhone.

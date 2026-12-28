@@ -88,7 +88,8 @@ core gives a floor and a room the same way.
 
 - The switch always shows three options, each disabled on its own with why (Front's reason used to cover the pair).
 - `src/building-plan/view-3d/`: `use-view-3d.js` (state, camera), `use-view-3d-gestures.js`, `view-3d.jsx` (names over
-  the view), `view-3d-paint.js` (tones to colours, from the plan's own four, so it follows the form theme),
+  the view), `view-3d-paint.js` (tones to colours, from the plan's own four, so it follows the form theme; in core
+  since 2026-12-28),
   `view-3d-scene.js`, the only file that imports Three.js.
 - Three.js 0.187 is a dependency, loaded on first use: its own chunk in the ESM build (4.5 KB of ours), a `require`
   run then in the CJS one.
@@ -164,7 +165,7 @@ Agreed on 2026-12-24 after a trial of two looks (closed or faded floors below, o
 - Entries (a floor's, a room's, an element's) are as before, without other floors.
 
 Core: `view-3d/storeys.js` (`controller.view3d({ floorsBelow })`), `buildingPlanFloorsBelow` in `floor-below.js`, now also what the plan's
-floor below comes from. Web: `plan-show-items.js` (moved out of `floor-tabs.jsx`), `view-3d-note.js`. Tests: core
+floor below comes from. Web: `plan-show-items.js` (moved out of `floor-tabs.jsx`), `view-3d-note.js` (in core since 2026-12-28). Tests: core
 `building-plan-3d-storeys` (5), web `building-plan-view-3d-storeys` (2) and the status line's words. Headless on the test page: three
 floors, turned, Show, off and on, the basement without an elevation.
 
@@ -183,3 +184,30 @@ throws, every room's walls go once round it. In 22 one wall's outline is off by 
 slivers 2 mm apart (3 to 5 mm missing at its tip in three); in two, at a slant of 1 m, a strip of 1 to 1.5 cm at the joint. Left as they are.
 
 Still to do: the docs site (Plan, Front, 3D; four languages), and 3D on mobile, in the chat for all mobile work.
+
+## 3D-5: the phone (2026-12-28, done, hand-tested on a Pixel 8a)
+
+**In one sentence.** Plan | Front | 3D on the phone too, in every entry the web has it in: the plan tilts up into 3D, one
+finger turns it, two move and zoom it.
+
+Agreed with the user (2026-12-27 and 28):
+
+- Our own renderer, in core. On a Pixel 8a it held 59 to 60 frames a second with 4 rooms, 12 rooms and 5 floors of 12;
+  Three.js 30, 20 and 12. The web stays on Three.js.
+- form0-react-native names no Expo package: the app hands in a view with a WebGL 2 context (`buildingPlanGLView`,
+  `expo-gl`'s `GLView`). Without one the switch has no "3D". The Expo template has both.
+- The tilt is a trial ("let's try this and see how it looks"): `rises` in `view-3d-motion.js` is all there is to take out.
+- A flick goes on turning a little. An entry opened from 3D opens on Plan.
+
+How it is made:
+
+- Core, `canvas/view-3d/`: `plan-scene.js` (`planScene(gl)`, the renderer: the shapes sent once, then only the camera),
+  the motion, the names; `canvas/view/view-3d.js` and `view-3d-touch.js`, what `PlanView` does with them. 3D is something
+  the plan's view shows, as Front is, so `fit()`, `cover()` and the fingers are the same calls. The web's colours and its
+  note moved there, so both follow one rule.
+- The GL view lies right under the plan's drawing, which then shows only the names. The plan's drawing is not opaque, so
+  what 3D left under it is cleared once the plan is back.
+- Android takes the context away with its surface and gives another: `setScene` goes on from the same camera.
+- The GL view is made when 3D is first pressed, kept while its screen is on top, and gone on screens under another one.
+- Of two rooms' names one over the other, only the nearer room's is drawn (12 rooms on a phone). The web still draws all.
+- In 3D "Show" offers the floors below; where there are none, and in a room, it is grey.
