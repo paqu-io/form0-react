@@ -393,6 +393,9 @@ validation, submitted records or evaluation counts.
 
 ## BuildingPlan presentation
 
+The building plan editor is designed for computer and tablet screens. For phones, use
+[form0-react-native](https://github.com/paqu-io/form0-react-native).
+
 `<FormRenderer schema={schema} locale={applicationLanguage} />` accepts a dynamic EN/FR/IT/ES
 locale, including regional variants and English fallback. Updating the prop translates system
 labels, descriptions and choice display labels while preserving active engines, open drafts and
