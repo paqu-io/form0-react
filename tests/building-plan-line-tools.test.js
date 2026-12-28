@@ -14,6 +14,7 @@ import {
 function canvas(mode) {
   return Object.assign(Object.create(BuildingPlanCanvas.prototype), {
     mode,
+    front: { on: false },
     hintOverride: null,
     lengthsShown: false,
     controller: { canEdit: () => true, edits: {} },

@@ -190,6 +190,7 @@ describe("a column's corner handles (4f)", () => {
 
   it('while a corner is dragged, the status line names its keys', () => {
     const canvas = Object.assign(Object.create(BuildingPlanCanvas.prototype), {
+      front: { on: false },
       lengthsShown: true,
       columnCornerState: { moved: true },
       presentation: { unitFor: () => 'm' },

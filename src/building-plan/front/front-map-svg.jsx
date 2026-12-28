@@ -1,6 +1,6 @@
 import React from 'react';
 import { planText } from 'form0-core/building-plan/canvas';
-import { FRONT_MAP, frontMapLayout } from './front-map.js';
+import { FRONT_MAP, frontMapLayout } from 'form0-core/building-plan/canvas/internals';
 import * as styles from './front-view.css.js';
 
 /**

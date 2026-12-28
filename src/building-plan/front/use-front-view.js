@@ -1,23 +1,37 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  FRONT_FIT,
+  FRONT_ZOOM,
+  frontAbout,
+  frontNext,
+  frontShows,
+  frontStart,
+  frontWalls,
+  frontZoomed,
+  opensOnFront,
+} from 'form0-core/building-plan/canvas/internals';
 import { pickMetaEntry } from '../canvas-adapters.js';
 import { isPlanShortcutEvent } from '../plan-shortcuts.js';
 import { ownsPlanKeyboard } from '../plan-keyboard.js';
-import { FRONT_FIT, FRONT_ZOOM, frontZoomed } from './front-camera.js';
-import { isAtPath } from './front-shapes.js';
+
+/** The element's snapshot entry: its row (`wallId`) and its name. */
+const entryOf = (snapshot, element) =>
+  snapshot?.[element.collection]?.find?.((entry) => entry.id === element.id) || null;
 
 /**
  * The Plan | Front switch's state for one canvas (A2, decided 2026-11-26). Front shows the wall
  * row of a wall's entry (its `focus`), or, in a room's entry (A3), one of the room's rows at a
- * time: at first the wall selected on the plan if it is the room's, else its Walls list's first
- * row; the wall line's arrows and Alt+Shift+←/→ step through the list's rows (free walls
- * included), round from the last to the first, and a click on a wall on the mini-map shows it.
- * Showing a wall selects it on the plan, as a click there does, so its row is marked in the Walls
- * list; the zoom is kept and the view re-centred. An element's entry (A4: a door's, a window's, a
- * wall beam's or a band's) shows its wall row, the element its `subject`. Elsewhere the switch
- * stays on Plan, disabled. Per dialog: wall beams and bands open on Front, every other entry on
- * Plan. While on, the view follows every canvas update (the entry's unsaved values included), from
- * core (`controller.frontView`). Its zoom and pan are its own and kept while the dialog is open, so
- * the plan keeps its zoom too.
+ * time: at first the wall selected on the plan, or the one what is selected is on, if it is the
+ * room's, else its Walls list's first row; the wall line's arrows and Alt+Shift+←/→ step through
+ * the room's rows (free walls included), round from the last to the first, and a click on a wall on
+ * the mini-map shows it. Showing a wall selects it on the plan, as a click there does, so its row
+ * is marked in the Walls list; the zoom is kept and the view re-centred. An element's entry (A4: a
+ * door's, a window's, a wall beam's or a band's) shows its wall row, the element its `subject`.
+ * Elsewhere the switch stays on Plan, disabled. Per dialog: wall beams and bands open on Front,
+ * every other entry on Plan. While on, the view follows every canvas update (the entry's unsaved
+ * values included), from core (`controller.frontView`); which wall it is about is core's rule too
+ * (`frontAbout`). Its zoom and pan are its own and kept while the dialog is open, so the plan keeps
+ * its zoom too.
  * @param {{
  *   controllerRef: { current: object | null },
  *   canvasRef: { current: object | null },
@@ -36,13 +50,6 @@ import { isAtPath } from './front-shapes.js';
  *   Select); `initialView`: 'front' for a dialog opened by a double-click in Front (2026-11-26),
  *   which opens on Front where it has it
  */
-// Entries about an element on a wall (A4): its row from the canvas snapshot's entry.
-const ELEMENTS = new Set(['doors', 'windows', 'wallBeams']);
-
-/** The element's snapshot entry: its row (`wallId`) and its name. */
-const entryOf = (snapshot, element) =>
-  snapshot?.[element.collection]?.find?.((entry) => entry.id === element.id) || null;
-
 export function useFrontView({
   controllerRef,
   canvasRef,
@@ -59,10 +66,8 @@ export function useFrontView({
     () => pickMetaEntry(buildingPlanMeta, section?.data_name)?.version === 2,
     [buildingPlanMeta, section]
   );
-  const wallFace = derived && focus?.collection === 'walls' ? focus.id : null;
-  const element = derived && ELEMENTS.has(focus?.collection) ? focus : null;
-  const roomEntry = !focus || focus.collection === 'rooms';
-  const roomId = derived && roomEntry ? scope?.roomId || null : null;
+  const about = (derived && frontAbout(focus, scope)) || {};
+  const { wallId: wallFace = null, element = null, roomId = null } = about;
   const [stepped, setStepped] = useState(null);
   const faceId = wallFace || (roomId ? stepped : null);
   const [chosen, setChosen] = useState(false);
@@ -70,12 +75,6 @@ export function useFrontView({
   const [view, setView] = useState(null);
   const [subjectName, setSubjectName] = useState('');
   const [camera, setCamera] = useState(FRONT_FIT);
-
-  /** The room's rows in its Walls list's order, from the canvas snapshot. */
-  const roomRows = useCallback(() => {
-    const walls = controllerRef.current?.getSnapshot?.()?.walls || [];
-    return walls.filter((wall) => wall.roomId === roomId).sort((a, b) => a.index - b.index);
-  }, [roomId]);
 
   useEffect(() => {
     const controller = controllerRef.current;
@@ -89,34 +88,31 @@ export function useFrontView({
       const face = element ? entry?.wallId : faceId;
       const next = face ? controller.frontView(face) : null;
       // A row gone (undone, removed): back to the list's first.
-      if (!next && roomId) setStepped(roomRows()[0]?.id || null);
+      if (!next && roomId) setStepped(frontWalls(snapshot?.walls, roomId)[0]?.id || null);
       else setView(next);
     });
-  }, [on, faceId, roomId, roomRows, element?.collection, element?.id]);
+  }, [on, faceId, roomId, element?.collection, element?.id]);
 
   const setOn = useCallback(
     (next) => {
-      if (next && roomId) {
-        const rows = roomRows();
-        const own = selected?.collection === 'walls' && rows.some((row) => row.id === selected.id);
-        setStepped(own ? selected.id : rows[0]?.id || null);
-      }
+      if (next && roomId)
+        setStepped(frontStart(controllerRef.current?.getSnapshot?.(), roomId, selected));
       if (next) onEnter();
       setChosen(next);
     },
-    [roomId, roomRows, selected, onEnter]
+    [roomId, selected, onEnter]
   );
 
   // Opened by a double-click in Front, or a wall beam's or band's entry (A4): on Front at once,
   // where this canvas has it.
   const started = useRef(false);
   const available = Boolean(wallFace || roomId || element);
-  const opensOnFront = initialView === 'front' || element?.collection === 'wallBeams';
+  const startsOnFront = initialView === 'front' || opensOnFront(element);
   useEffect(() => {
-    if (started.current || !opensOnFront || !available) return;
+    if (started.current || !startsOnFront || !available) return;
     started.current = true;
     setOn(true);
-  }, [available, opensOnFront, setOn]);
+  }, [available, startsOnFront, setOn]);
 
   const shown = on ? view : null;
   const rows = roomId && shown?.rows?.length ? shown.rows : null;
@@ -129,7 +125,7 @@ export function useFrontView({
     },
     [canvasRef]
   );
-  const step = rows ? (by) => show(rows[(index + by + rows.length) % rows.length].faceId) : null;
+  const step = rows ? (by) => show(frontNext(rows, shown.faceId, by)) : null;
 
   // Alt+Shift+← / → step through the rows, in the top dialog's plan only.
   const stepRef = useRef(step);
@@ -170,17 +166,6 @@ export function useFrontView({
     /** Shows one of the room's rows (a click on the mini-map); null where Front doesn't step. */
     show: rows ? show : null,
     /** Whether the view shows the element at an index path (an issue's). */
-    shows: (path) =>
-      Boolean(
-        shown &&
-        [
-          ...shown.pieces,
-          ...shown.openings,
-          ...shown.beams,
-          ...(shown.columns || []),
-          ...(shown.roomBeams || []),
-          ...(shown.freeWalls || []),
-        ].some((part) => isAtPath(part, path))
-      ),
+    shows: (path) => Boolean(shown && frontShows(shown, path)),
   };
 }

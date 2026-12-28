@@ -124,6 +124,7 @@ it('paints every name over the elements: a door does not cover the name of the w
     drawWallBeams: after('wall beam'),
     columns: [{}],
     beams: [{}],
+    front: { on: false },
     planLengths: () => ({}),
     drawLengths: after('lengths'),
   });

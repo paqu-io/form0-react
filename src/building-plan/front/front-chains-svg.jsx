@@ -4,8 +4,8 @@ import * as styles from './front-view.css.js';
 
 /**
  * The front view's lengths, drawn (moved out of `front-svg.jsx`): the levels on the left, the
- * partial heights and the whole height on the right, the lengths along the bottom
- * (`front-chains.js` lays them out).
+ * partial heights and the whole height on the right, the lengths along the bottom (core's
+ * `front-chains.js` lays them out).
  */
 
 function Pill({ x, y, text, width }) {

@@ -4,7 +4,7 @@ import { FrontChains } from './front-chains-svg.jsx';
 import * as styles from './front-view.css.js';
 
 /**
- * The front view's drawing (A2), from its laid out shapes and lengths (`front-shapes.js`,
+ * The front view's drawing (A2), from its laid out shapes and lengths (core's `front-shapes.js` and
  * `front-chains.js`), in px. Parts that open by double-click carry `data-part` (their index in
  * `openable`); the view finds the part from it.
  */

@@ -1,10 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { planText } from 'form0-core/building-plan/canvas';
+import {
+  frontCentre,
+  frontChains,
+  frontShapes,
+  frontTransform,
+  frontZoomed,
+} from 'form0-core/building-plan/canvas/internals';
 import { useBoxSize } from '../use-box-size.js';
-import { frontTransform, frontZoomed, frontCentre } from './front-camera.js';
-import { frontShapes } from './front-shapes.js';
-import { frontChains } from './front-chains.js';
 import { FrontSvg } from './front-svg.jsx';
 import { FrontMap } from './front-map-svg.jsx';
 import { cursorStyle } from '../cursor-images.js';

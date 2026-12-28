@@ -9,6 +9,7 @@ import { draftRoomLengths, planText } from 'form0-core/building-plan/canvas/inte
 function canvas(fields = {}) {
   return Object.assign(Object.create(BuildingPlanCanvas.prototype), {
     mode: 'draw-room',
+    front: { on: false },
     hintOverride: null,
     lengthsShown: false,
     controller: { canEdit: () => true, edits: {} },
