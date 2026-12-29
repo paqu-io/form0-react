@@ -9208,6 +9208,24 @@ at the opening, as in the IFC export, or whether the editor needs separate band 
 a door crossing the band, a window overlapping it, and a window resting on its top. Use the
 same rule for core validation, the editor preview and exchange geometry.
 
+*Surveyed 2026-12-29* (core `8b9f80e`, no code changed; harness `sill-bands/today.mjs`, `drawn.mjs`). The rule is
+decided (the user, 2026-12-29): one for doors and windows, the band stays one row and is cut at the opening. What
+windows do today, W1 with the floor's band at 0.75 to 0.90 and a window on it, 0.9 to 2.1:
+
+| Edit | Today | With the rule (proposed, waiting for the user) |
+|---|---|---|
+| The window's sill lowered to 0.6 | the whole wall's band goes down to 0.45-0.60, as its own value | the band stays, cut at the window |
+| Its sill lowered to the floor | the band goes to -0.15-0: a problem, Save blocked | the same: cut, no problem |
+| A vent under the band raised into it | the band goes up | the same |
+| A window added with a sill typed inside or under the band | a problem, Save blocked | no problem |
+| The band raised into a window (floor or wall row), or answered Yes over a low window | "Openings in the way" asks: Fit, Keep, Cancel | no question for a sill band, so no Fit |
+
+Unchanged: a new window's sill starts at the band's top; lintel bands and the ring beam (push, question, problem);
+beams added by hand; the record's shape (one row, the wall's whole length); the IFC export (cuts any beam at any
+opening already, `wallBeamGeometry`). Already cut in the drawing: Front in a wall's or room's view (the opening is
+painted over the band) and 3D (0.60 of 0.75 m2 left at a 1 m window). Not cut yet, for doors too: Front in the
+band's own entry (the band is painted last, whole) and the plan's dashes, which cross the gap.
+
 **Keep the wall-beam band kind on submit and reload** (added 2026-11-27; done 2026-12-10, option
 A, the kind in the beam row's model: see "Step 6, 1"). The editor's
 `wall_beam_band` identifies ring, lintel and sill bands; the structured serializer strips it as
