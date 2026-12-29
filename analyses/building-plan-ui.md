@@ -9226,6 +9226,14 @@ opening already, `wallBeamGeometry`). Already cut in the drawing: Front in a wal
 painted over the band) and 3D (0.60 of 0.75 m2 left at a 1 m window). Not cut yet, for doors too: Front in the
 band's own entry (the band is painted last, whole) and the plan's dashes, which cross the gap.
 
+*The user's answer, 2026-12-29:* the band moving with its window was agreed before and is a good feature (it was:
+"push, never pull", 2026-11-24, unit 2e; the table above should have said so). The rest is agreed. If the push stays
+(harness `sill-bands/keep-push.mjs`): the band is one row, so it goes down under the wall's other windows too (one of
+two windows lowered from 0.9 to 0.6: the other stands 30 cm over the band), and raising the window again leaves it
+down; a window lowered to 0.4 pushes where one added at 0.4 cuts; below the band's depth the push ends under the
+floor. Proposed: the push stays, but a push that would end under the floor leaves the band where it is, cut. Asked:
+whether the question (Fit), also agreed before (2026-11-25, unit 4b), stays too, its "Keep them" cutting the band.
+
 **Keep the wall-beam band kind on submit and reload** (added 2026-11-27; done 2026-12-10, option
 A, the kind in the beam row's model: see "Step 6, 1"). The editor's
 `wall_beam_band` identifies ring, lintel and sill bands; the structured serializer strips it as

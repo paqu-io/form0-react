@@ -229,6 +229,14 @@ Shift on a beam's or free wall's end; `interaction.js` split; the 700 px dialog 
 first part against Cancel (`dialog-path.jsx`); a loading state for the template modal (later,
 the user).
 
+**Agreed 2026-12-29 (the user), one commit each, in this order:** the read-only length's tooltip per reason; "Room 2
+changes too"; Split starting on the selected wall; the room's name clear of the lengths (pills avoid each other
+already); Shift on a beam's or free wall's end, level or plumb; the dialog path at 700 px. Left out: arrow-key nudges,
+the template modal's loading state, the `interaction.js` split ("no need to split for now"). None may slow a drag
+(the user; the search for a room's name did, core `9ec2b37`, `479994f`): the name looks for a place clear of the
+lengths at rest only, "Room 2 changes too" is worked out for a typed value and at the release, a length's reason on
+hover. Measure with the harness's `mobile/drag-survey/in-a-row.mjs` before and after.
+
 ## 9. 3D view
 
 Agreed (`building-plan-ui.md`, "3D view: approach and units"): view only, a room and a floor,
