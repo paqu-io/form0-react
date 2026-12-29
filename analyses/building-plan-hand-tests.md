@@ -23,6 +23,25 @@ The phone's and the touch work's list is the one named above. Nothing waits from
 
 Units before 2026-12-26 were tested before their commits. The steps are kept, to repeat them after a change nearby.
 
+### The spike at the bend (core `4be5d95`; passed 2026-12-29)
+
+In one sentence: when the point where two walls with different answers meet is dragged, the room on the other side bends in one clean corner; before, a short wall W9 stood there, a spike on longer drags.
+
+Open <http://127.0.0.1:4181/?form=plan&locale=en&state=state-corner-crash.json> (the page started on 2026-12-29 after the change). Press View, then double-click the room on the plan, and zoom out twice.
+
+**A. The top-left Bedroom.**
+
+1. Drag its right wall about 0.3 m to the right. The bottom wall now has a point where W3.1 ends and W5.1 begins.
+2. Drag that point down about 0.75 m, as in the spike's picture. Look at the bend from below: the two slanted walls meet in one corner, with no gray triangle and no W9.
+3. Drag the point back up until it catches: everything as after step 1.
+4. Drag it up about 0.3 m, then back down: one corner again, then as after step 1.
+5. Drag it down again, press Save, open the Bedroom again and drag it back up: as after step 1.
+
+**B. The bottom-right Bedroom** (reload first).
+
+1. Drag its left wall about 0.3 m to the left, then the point left behind on its top wall up about 0.75 m: one clean corner on the top-left room's side.
+2. Drag it back down: as before.
+
 ### The corner crash (core `ff64775`; passed 2026-12-29)
 
 In one sentence: the point where two walls with different answers meet can be dragged again after its room was made wider; before, the drag was refused with "Cannot read properties of undefined (reading 'edges')".
@@ -33,7 +52,7 @@ Open <http://127.0.0.1:4181/?form=plan&locale=en&state=state-corner-crash.json> 
 
 1. Drag its right wall about 0.3 m to the right. The bottom wall now has a point 0.3 m before its new corner, where W3.1 ends and W5.1 begins.
 2. Drag that point down: it catches 0.2 m lower. The bottom wall tilts and the door stays on it. Before: the message above, and nothing moved.
-3. Look at the bend from below, on the other room's side: a short wall W9 of about 4 cm stands there, with no material. The user: it shouldn't be there, and dragged further it is a spike (roadmap, "Before the release", 3).
+3. Look at the bend from below, on the other room's side: a short wall W9 of about 4 cm stands there, with no material. The user: it shouldn't be there, and dragged further it is a spike. Gone since core `4be5d95` (above).
 4. Drag the point back up until it catches: everything as after step 1, and no W9.
 
 **B. The bottom-right Bedroom** (reload first).

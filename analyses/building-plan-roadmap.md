@@ -35,7 +35,7 @@ In the order agreed with the user on 2026-12-29 (the spike, 3, was found that da
 
 1. The sliding door: done 2026-12-28, core `3404458`.
 2. The rare corner crash (`anchorNewEdges`): done 2026-12-29, core `ff64775`.
-3. The spike that crash hid (the user, at its hand test): the point between two walls with different answers, dragged after its room was made wider, leaves a wall W9 at the bend on the other room's side, 3.9 cm at 0.2 m and 33 cm at 0.76 m. The two slanted sides should meet in one corner. Harness `corner-crash/spike.mjs`, `meet.mjs`.
+3. The spike that crash hid (the user, at its hand test): the point between two walls with different answers, dragged after its room was made wider, leaves a wall W9 at the bend on the other room's side, 3.9 cm at 0.2 m and 33 cm at 0.76 m. The two slanted sides should meet in one corner. Harness `corner-crash/spike.mjs`, `meet.mjs`. Done 2026-12-29, core `4be5d95`: the point has its counterpart in the other room, as a Split point does.
 4. Edits that say "applied" and change nothing: note 3's Rejoin, the top part of a divided wall pushed out.
 5. The typed rise or angle refused in 24 of 288 cases.
 6. A split free wall with one part removed can't be lengthened or turned (core `analyses/building-plan-commands.md`, "Known gaps").
