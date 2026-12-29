@@ -3,6 +3,8 @@
 What is built but not yet tried by hand, committed or not (each unit says which). The user asked for this list on 2026-12-26, when they couldn't test. A unit leaves it once the user says it passes (its section in
 `building-plan-ui.md` then says "hand-tested"); if it fails, the commit named here is the one to fix or revert. Nothing here is pushed.
 
+From 2026-12-29 what waits is on the local branch `feat/building-plan-to-test` in form0-core and form0-react (the user can't test for two or three days). The branches they tested, `experiment/building-plan-model` and `feat/ui-refresh`, stay as they were. Test from the top: the order is that of the commits.
+
 The phone's and the web's touch work has a list of its own, kept by its chat: harness `form0-building-plan-20261102/mobile/to-test-by-hand.md`.
 
 ## The page
@@ -17,7 +19,53 @@ It takes form0-core as it is when it starts: start it again after a change there
 
 ## Waiting
 
-The phone's and the touch work's list is the one named above. Nothing waits from the geometry work.
+The phone's and the touch work's list is the one named above.
+
+### The edits that go wrong, 1 to 3 (core `fa66441`, `894295a`, `2320bf1`, `0657c84`; committed 2026-12-29, not tried)
+
+In one sentence: four edits that were refused, or said nothing and changed nothing, now do what was asked.
+
+The page: <http://127.0.0.1:4181/?form=plan&locale=en> (to start again first: "The page", with port 4181). Press View, then double-click the room on the plan, and zoom out twice. Reload before each part.
+
+**A. Rejoin** (`fa66441`). Open the page with `&state=state-corner-crash.json`, the top-left Bedroom.
+
+1. Drag its right wall about 0.3 m to the right. The bottom wall now has a point where W3.1 ends and W5.1 begins.
+2. Rejoin (J), click that point: it asks which material to keep. Before: nothing happened, and nothing said so.
+3. Choose "W3.1: concrete": W5.1 is gone, W3.1 reaches the corner. Undo: as after step 1.
+
+**B. A short part pushed out** (`894295a`). The page without a state, the bottom-right Bedroom.
+
+1. Split (P): double-click its top wall about 0.5 m right of where the other room's right wall meets it.
+2. Select (S), drag that short part (W5.1) up about 0.5 m. Before: "The wall would run into Bedroom (room 1)".
+3. Drag it back down: as after step 1. (Up to about 0.3 m it stays where it is: the pull of its own line, as for the whole wall.)
+
+**C. A typed rise** (`2320bf1`). `&state=state-slanted-c1-w5.json`, the top-left Bedroom.
+
+1. Drag its bottom-left corner down about 0.4 m.
+2. Click the length of the slanted wall that starts there (W3, about 3.00), Tab twice to the rise, type 0.1, Enter. Before: "This length can't be reached by moving this end".
+3. The same with 0: that wall is level again.
+
+**D. A free wall split, one part removed** (`0657c84`). The page without a state, the top-left Bedroom.
+
+1. Wall (W): click left of the room's middle, then right of it. Split (P): double-click the new wall's middle.
+2. In the Walls list, remove W9.1. Then drag the free end of W9 to the right and down. Before: "Keep this split portion parallel while moving it".
+
+### The edits that go wrong, 4 and 5 (core `a47d020`, `e0009c9`; committed 2026-12-29, not tried)
+
+In one sentence: a wall that ends beside another has its dot, and a corner at the end of a slanted wall slides along that wall, so the room beside gets no step.
+
+**E. The dot** (`a47d020`). `&state=state-three-rooms.json`, the Kitchen (bottom left).
+
+1. Drag its top-right corner up about 0.5 m. On its right wall a dot stands where the short W5.1 ends, in line with the top of the wall that comes in from the right. Before: no dot.
+2. Rejoin (J), click it: "Another wall ends between these portions, so they can't be rejoined." Before: "These portions no longer meet".
+
+**F. The corner** (`e0009c9`). `&state=state-slanted-c0-w5.json`, the top-left Bedroom.
+
+1. Drag its bottom-right corner to the right, along the slanted wall, about 0.6 m: it stays on that wall's line, and the wall below has no step.
+2. Undo. Drag it level to the right, about 0.9 m: it follows the wall at first, then goes level and stays level.
+3. Drag it back: it lands where it was, and the plan is as at the start.
+
+On the Pixel, E and F again on plans drawn there: the steps come with the phone's test.
 
 ## Passed
 

@@ -36,15 +36,17 @@ In the order agreed with the user on 2026-12-29 (the spike, 3, was found that da
 1. The sliding door: done 2026-12-28, core `3404458`.
 2. The rare corner crash (`anchorNewEdges`): done 2026-12-29, core `ff64775`.
 3. The spike that crash hid (the user, at its hand test): the point between two walls with different answers, dragged after its room was made wider, leaves a wall W9 at the bend on the other room's side, 3.9 cm at 0.2 m and 33 cm at 0.76 m. The two slanted sides should meet in one corner. Harness `corner-crash/spike.mjs`, `meet.mjs`. Done 2026-12-29, core `4be5d95`: the point has its counterpart in the other room, as a Split point does.
-4. Edits that say "applied" and change nothing: note 3's Rejoin, the top part of a divided wall pushed out.
-5. The typed rise or angle refused in 24 of 288 cases.
-6. A split free wall with one part removed can't be lengthened or turned (core `analyses/building-plan-commands.md`, "Known gaps").
-7. No dot where W5.1 meets W5.
-8. Note 4's step on slants.
+4. Edits that say "applied" and change nothing: note 3's Rejoin, the top part of a divided wall pushed out. Built 2026-12-29, core `fa66441`, `894295a`, not hand-tested yet.
+5. The typed rise or angle refused in 24 of 288 cases. Built 2026-12-29, core `2320bf1`, not hand-tested yet.
+6. A split free wall with one part removed can't be lengthened or turned (core `analyses/building-plan-commands.md`, "Known gaps"). Built 2026-12-29, core `0657c84`, not hand-tested yet.
+7. No dot where W5.1 meets W5. Built 2026-12-29, core `a47d020`, not hand-tested yet.
+8. Note 4's step on slants. Built 2026-12-29, core `e0009c9`, not hand-tested yet.
 9. Sill bands (chunk 5): may change what a record holds, so before the release. Note 1: the user decides, with numbers.
 10. A3, grid rounding (chunk 8): to discuss first, maybe after the release; it made slanted plans refuse edits when tried (2026-12-07, "S3").
 11. The small web items (chunk 7), and the rest of mobile.
 12. The docs: 3D view, canvas gestures, upgrade notes; the full review (chunk 13). Then versions and the release.
+
+**2026-12-29, the user can't test for two or three days:** the work goes on on a local branch, `feat/building-plan-to-test`, in form0-core and form0-react, one commit per unit, not pushed. `experiment/building-plan-model` and `feat/ui-refresh` stay at the last state the user tried. When they are back they test in the order of the commits (`building-plan-hand-tests.md`); what fails is fixed or taken out, then the two branches move forward.
 
 Checks for each: selected tests and suite parts, then the hand test; the full geometry suite only on specific occasions (the user, 2026-12-28).
 

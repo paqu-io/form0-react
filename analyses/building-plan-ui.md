@@ -7186,6 +7186,8 @@ fraction of a millimetre, a leftover strip can't be put back into the wall it ca
    its line. The page causes it: the pull holds the corner level with where it was, even when the hand follows the slant (`corner-pull.mjs`). Proposal: a corner is also pulled along its own slanted wall's line, and that pull goes
    before the level one while the hand follows the slant; moved level on purpose, the step is right.
 
+*Notes 3 and 4 built 2026-12-29 (core `fa66441`, `e0009c9`, on `feat/building-plan-to-test`, waiting for the hand test): "The edits that go wrong, built", below. Note 1 is still the user's to decide.*
+
 **Note 2, surveyed (2026-12-24, on core `9a98c1b`; harness `leftover/note2/`; prototype `proto.patch`, nothing built, to decide).** In one sentence: after a room's corner is dragged a few centimetres so that a wall shared part-way
 slants a little, the floor refuses almost every later edit, or loses its shared wall without saying so.
 
@@ -7426,7 +7428,7 @@ fault put in on purpose, to see it fail. No product code changes.
 - *Found in today's engine, not fixed:*
   1. **With any answer on W3.1 or W5 (plaster on W5 is enough), the top-left Bedroom's right wall dragged 0.1 to the right and saved, that room's bottom-right corner can't be dragged up or down any more.** The engine breaks inside and says `invalid_operation`, "Cannot read properties of undefined (reading 'edges')":
      `meetsExistingWall` (`run-edits.js`) looks for an edge the edit took out. The same from Room 2's side (its left wall to the left). 28 pairs on `answers`; as old as `76a3b54`, before this chunk. `unit3/found.mjs`, `found-stack.mjs`. Proposed: right after the suite, before the rest of the queue.
-  2. Small: `own` (Room 2's left wall 0.3 thick), that wall divided 0.5 m from its top: the top part pushed out 0.1 goes through and changes nothing. One other wall in all the stored results does that (`corner`, after a first drag).
+  2. Small: `own` (Room 2's left wall 0.3 thick), that wall divided 0.5 m from its top: the top part pushed out 0.1 goes through and changes nothing. One other wall in all the stored results does that (`corner`, after a first drag). *Built 2026-12-29, core `894295a`, not hand-tested yet.*
 
 **The geometry test suite, unit 4: saved floors, recorded drags (2026-12-26, tried by the user and committed the same day, core `10b31f9`).** In one sentence: the suite now also works out 800 saved floors again and replays 351 recorded drags, each back at once, in 12 seconds, and `npm test` runs all of them.
 
@@ -7514,6 +7516,21 @@ fault put in on purpose, to see it fail. No product code changes.
 - *Seen:* the three-room plan (`state-three-rooms.json`), the Kitchen's top-right corner up 0.5. W5.1 runs from (3, 2.7) to (3, 3.0), then 20 cm are W5's own end piece (W3 joins there from the right), then W5 from (3, 3.2). Nothing marks (3, 3.0) or (3, 3.2).
 - *Why:* `canvas-snapshot.js` draws a corner's handle only where the outline turns, and the small dot of an automatic point only where both sides of it are wall faces. A point beside a wall's end in a straight line gets neither (`hasHandle` in the suite's `plan-state.js` follows the same rule).
 - *Proposal:* the small dot, not a handle, where a wall face ends in line with a wall's end piece, as where two faces meet; one dot for the pair of points, at the end of the shorter wall. To check: strips of a few millimetres on slants must stay without one, and mobile and the CLI draw the same list.
+
+*Built 2026-12-29, core `a47d020`, not hand-tested yet (below).*
+
+**The edits that go wrong, built (2026-12-29, agreed with the user the same day; core branch `feat/building-plan-to-test`, not hand-tested yet; harness `edits-go-wrong/`).** In one sentence: edits that were refused, or said "applied" and changed nothing, now do what was asked, a wall that ends beside another has its dot, and a corner slides along its slanted wall.
+
+1. *Rejoin of two walls that were never one* (`fa66441`, `cut-rejoin.js`): neither came from a Split of the other, so none was chosen to stay and the write-back, which keeps different answers apart, was left to join them. The longer stays now, then the lower label; values that differ are asked.
+2. *A short part of a divided wall pushed out* (`894295a`, `jog-retreat.js`): the other room's wall past the part's far end counted as in the way, and the step was pulled back over the whole part. 17 stored `splits` results changed: 15 refusals that go now, and the push that changed nothing with its way back.
+3. *A typed rise, run or angle beside a kept bend* (`2320bf1`, `slope-commands.js`, `session.js`): the bend slides by millimetres as the side turns, so the value aimed from its old place missed. It is aimed again, four times at most; the second reaches it.
+4. *A split free wall with one part removed* (`0657c84`, `partition-leftovers.js`): a Split point stays only where two parts still meet.
+5. *The dot* (`a47d020`, `wall-joints.js`): a wall's face beside another wall's end has it too, on the web, the phone and the CLI. Rejoin there says "Another wall ends between these portions, so they can't be rejoined."
+6. *The corner's pull* (`e0009c9`, `corner-slant-pull.js`): the corner follows its own slanted wall until the hand is 5 px nearer to level or plumb. Found on the page: at 62 % zoom a corner dragged back landed 8 cm above its start, because the corner above was as near; within 8 px the start comes first now.
+
+*Found with it, not surveyed:* on a slight slant (the shared wall's right end 0.1 up, or 0.6), a room's corner dragged 0.1 along it leaves a 10 cm piece of wall that can't be pushed out at any distance, "The wall would run into Bedroom (room 2)". The same before, with "This edit would break the room outline". Harness `edits-go-wrong/other-reason.mjs`.
+
+Checks: plan tests 1,943, web 421, phone 243 and 92 screens; the whole geometry suite, with 23 results stored again (the 17 above, and 6 `pairs` refused before and now for another reason). The steps, each driven on the page: `building-plan-hand-tests.md`.
 
 **A door slides with a turned corner (found 2026-12-26 by the crash's check, older than it, not surveyed; its place in the queue is the user's).** In one sentence: a corner dragged sideways takes the door on its wall along as soon as it also goes a few millimetres up or down.
 
