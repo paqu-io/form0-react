@@ -7186,7 +7186,7 @@ fraction of a millimetre, a leftover strip can't be put back into the wall it ca
    its line. The page causes it: the pull holds the corner level with where it was, even when the hand follows the slant (`corner-pull.mjs`). Proposal: a corner is also pulled along its own slanted wall's line, and that pull goes
    before the level one while the hand follows the slant; moved level on purpose, the step is right.
 
-*Notes 3 and 4 built 2026-12-29 (core `fa66441`, `e0009c9`, on `feat/building-plan-to-test`, waiting for the hand test): "The edits that go wrong, built", below. Note 1 is still the user's to decide.*
+*Notes 3 and 4 built 2026-12-29 (core `fa66441`, `e0009c9`, on `feat/building-plan-to-test`, waiting for the hand test): "The edits that go wrong, built", below. Note 1: kept as it is (the user, 2026-12-29).*
 
 **Note 2, surveyed (2026-12-24, on core `9a98c1b`; harness `leftover/note2/`; prototype `proto.patch`, nothing built, to decide).** In one sentence: after a room's corner is dragged a few centimetres so that a wall shared part-way
 slants a little, the floor refuses almost every later edit, or loses its shared wall without saying so.

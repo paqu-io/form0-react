@@ -41,9 +41,9 @@ In the order agreed with the user on 2026-12-29 (the spike, 3, was found that da
 6. A split free wall with one part removed can't be lengthened or turned (core `analyses/building-plan-commands.md`, "Known gaps"). Built 2026-12-29, core `0657c84`, not hand-tested yet.
 7. No dot where W5.1 meets W5. Built 2026-12-29, core `a47d020`, not hand-tested yet.
 8. Note 4's step on slants. Built 2026-12-29, core `e0009c9`, not hand-tested yet.
-9. Sill bands (chunk 5): may change what a record holds, so before the release. Note 1: the user decides, with numbers.
-10. A3, grid rounding (chunk 8): to discuss first, maybe after the release; it made slanted plans refuse edits when tried (2026-12-07, "S3").
-11. The small web items (chunk 7), and the rest of mobile.
+9. Sill bands (chunk 5). **Decided 2026-12-29 (the user):** one rule for doors and windows, the band stays one row over the wall and is cut at the opening, as the IFC export does; so the record keeps its shape. Next to build, after a survey (what becomes of the window's clash and of the question that fits a window's sill to a band). Note 1: **decided 2026-12-29 (the user), kept as it is**: W3.1 moved parallel slides along W3 and shortens it; back restores it.
+10. A3, grid rounding (chunk 8): to discuss first, maybe after the release; it made slanted plans refuse edits when tried (2026-12-07, "S3"). Suggested 2026-12-29: leave it until something needs exactly equal coordinates; the user asked how exact and how big. Measured again that day on the suite's 800 saved floors (harness `s3/off-grid-saved-floors.mjs`): 6 % of the coordinates of rooms drawn square are off the grid, 77 % of rooms with a slanted wall.
+11. The small web items (chunk 7), and the rest of mobile. The user, 2026-12-29: the small web items come right after the three questions (9 and 10), before the phone's test and the docs.
 12. The docs: 3D view, canvas gestures, upgrade notes; the full review (chunk 13). Then versions and the release.
 
 **2026-12-29, the user can't test for two or three days:** the work goes on on a local branch, `feat/building-plan-to-test`, in form0-core and form0-react, one commit per unit, not pushed. `experiment/building-plan-model` and `feat/ui-refresh` stay at the last state the user tried. When they are back they test in the order of the commits (`building-plan-hand-tests.md`); what fails is fixed or taken out, then the two branches move forward.
