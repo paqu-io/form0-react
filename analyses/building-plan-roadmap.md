@@ -31,18 +31,20 @@ rule, `building-plan-system-fields.md`).
 
 ## Before the release (the user, 2026-12-28: everything on this list, mobile apart, which has its own chat)
 
+In the order agreed with the user on 2026-12-29 (the spike, 3, was found that day and comes first):
+
 1. The sliding door: done 2026-12-28, core `3404458`.
-2. The rare corner crash the commands chat logged (`anchorNewEdges`; core `analyses/building-plan-commands.md`, "Known gaps").
-3. No dot where W5.1 meets W5.
+2. The rare corner crash (`anchorNewEdges`): done 2026-12-29, core `ff64775`.
+3. The spike that crash hid (the user, at its hand test): the point between two walls with different answers, dragged after its room was made wider, leaves a wall W9 at the bend on the other room's side, 3.9 cm at 0.2 m and 33 cm at 0.76 m. The two slanted sides should meet in one corner. Harness `corner-crash/spike.mjs`, `meet.mjs`.
 4. Edits that say "applied" and change nothing: note 3's Rejoin, the top part of a divided wall pushed out.
-5. A split free wall with one part removed can't be lengthened or turned (same "Known gaps").
-6. Note 1: the user decides, with numbers.
-7. Sill bands (chunk 5): may change what a record holds, so before the release.
-8. The docs: 3D view, canvas gestures, upgrade notes; the full review (chunk 13).
-9. The typed rise or angle refused in 24 of 288 cases.
-10. Note 4's step on slants.
-11. The small web items (chunk 7).
-12. A3, grid rounding (chunk 8): to discuss first, it made slanted plans refuse edits when tried (2026-12-07, "S3").
+5. The typed rise or angle refused in 24 of 288 cases.
+6. A split free wall with one part removed can't be lengthened or turned (core `analyses/building-plan-commands.md`, "Known gaps").
+7. No dot where W5.1 meets W5.
+8. Note 4's step on slants.
+9. Sill bands (chunk 5): may change what a record holds, so before the release. Note 1: the user decides, with numbers.
+10. A3, grid rounding (chunk 8): to discuss first, maybe after the release; it made slanted plans refuse edits when tried (2026-12-07, "S3").
+11. The small web items (chunk 7), and the rest of mobile.
+12. The docs: 3D view, canvas gestures, upgrade notes; the full review (chunk 13). Then versions and the release.
 
 Checks for each: selected tests and suite parts, then the hand test; the full geometry suite only on specific occasions (the user, 2026-12-28).
 

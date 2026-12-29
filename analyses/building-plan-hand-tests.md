@@ -33,7 +33,7 @@ Open <http://127.0.0.1:4181/?form=plan&locale=en&state=state-corner-crash.json> 
 
 1. Drag its right wall about 0.3 m to the right. The bottom wall now has a point 0.3 m before its new corner, where W3.1 ends and W5.1 begins.
 2. Drag that point down: it catches 0.2 m lower. The bottom wall tilts and the door stays on it. Before: the message above, and nothing moved.
-3. Look at the bend from below, on the other room's side: a short wall W9 of about 4 cm stands there, with no material. The user took it as it is.
+3. Look at the bend from below, on the other room's side: a short wall W9 of about 4 cm stands there, with no material. The user: it shouldn't be there, and dragged further it is a spike (roadmap, "Before the release", 3).
 4. Drag the point back up until it catches: everything as after step 1, and no W9.
 
 **B. The bottom-right Bedroom** (reload first).
