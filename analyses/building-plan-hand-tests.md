@@ -17,11 +17,38 @@ It takes form0-core as it is when it starts: start it again after a change there
 
 ## Waiting
 
-Nothing from the geometry work. The phone's and the touch work's list is the one named above.
+The phone's and the touch work's list is the one named above. Nothing waits from the geometry work.
 
 ## Passed
 
 Units before 2026-12-26 were tested before their commits. The steps are kept, to repeat them after a change nearby.
+
+### The sliding door (core `3404458`; passed 2026-12-28)
+
+In one sentence: a corner dragged sideways and a little up or down no longer takes the door on its wall along.
+
+Open <http://127.0.0.1:4180/?form=plan&locale=en>. To open a room: press View, then double-click the room on the plan. In each room zoom out twice first. Reload the page before each set. **Hold Alt while dragging in A, C and D**: without it the page keeps a corner drag level or plumb.
+
+**A. The Bedroom's corner.** Open the top-left Bedroom.
+
+1. Hold Alt and drag its bottom-right corner about 0.5 m right and 0.3 m up. The bottom wall tilts; the door stays where it was along it. Before: it went about 0.4 m to the right.
+2. Save, open the same Bedroom again, and with Alt drag the corner back. The door is back where it began.
+
+**B. The end of the shared wall (no Alt).** The set A of the last test, whose door ended 5 cm to the right.
+
+1. In the top-left Bedroom drag the point 3 m from the left on its bottom wall down about 0.5 m. Save, open it again, drag the point back up until it catches.
+2. The door is back exactly.
+
+**C. From Room 2** (bottom right, also named "Bedroom").
+
+1. Hold Alt and drag its top-left corner about 0.4 m left and 0.4 m down: the door stays.
+2. Save, open Room 2 again, drag it back with Alt: the door is back.
+
+**D. No room for the door.** Open the top-left Bedroom.
+
+1. Hold Alt and drag its bottom-right corner about 0.6 m left and 0.4 m up. The plan asks: "Shared door no longer in the plan". Before: the door slid about 0.5 m to the left to fit (from about 0.75 m on it asked, as now). Cancel puts everything back.
+
+Not part of this test: 0.3 m or more to the right and a little *down* is refused ("The wall would run into Bedroom"), as before.
 
 ### The crash with answers (core `ae594c1`; passed 2026-12-28)
 
