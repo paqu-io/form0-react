@@ -140,6 +140,15 @@ In one sentence: the app is smaller, and nothing looks different.
 
 On the Pixel, the page as for the other phone tests: open a form and a plan, and look at the icons (Cancel and Save, a list's arrows, the plan's tools, Show, undo and redo, the bin). All are there, as before.
 
+### The example house in the templates (web template `a74301e`, Expo template `e12269d`, committed 2026-12-30, not tried)
+
+In one sentence: the Building Condition Survey opens on a house of two floors, on the phone too, where it opened empty.
+
+1. The web template: open Building Condition Survey, then Building layout. Two floors, Ground floor and Upper floor 1. Look at both in Plan and in 3D. (The longer list is in the template's `docs/starter-schema-review.md`; its steps for the plan were walked by a script on 2026-12-30.)
+2. The phone: the same. Is it quick to open, and to go from one floor to the other?
+3. The phone: fill in the required answers and submit. Then open the survey again: it starts from the house, not from what you saved.
+4. Is the house too much for someone who sees a plan for the first time? The column, the beam and the short wall in the kitchen can go.
+
 ### The docs, to read (form0-docs-zudoku `9c0917b`, `0e77277`, committed 2026-12-29)
 
 In that folder `npm run dev`, then in any of the four languages: Core, Fields, Containers ("Plan, Front and 3D", "Work on the canvas"); React Native, Install and render ("Draw building plans"); Getting started, Upgrade notes (its first entry).
