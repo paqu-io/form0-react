@@ -20,7 +20,7 @@ Claude's proposal.
 | # | What | Status |
 |---|---|---|
 | 1 | The phone app's size (chunk 14) | Built 2026-12-30, not tried on a phone yet |
-| 2 | The full docs review (chunk 13) | Next. Harness `prompt-2026-12-30-docs-review.md`, `handoff-2026-12-30-docs-review.md`. It starts from the user's own list |
+| 2 | The full docs review (chunk 13) | Reviewed and the page map agreed 2026-12-30; now the writing. Harness `prompt-2026-12-30-docs-writing.md`, `handoff-2026-12-30-docs-writing.md` |
 | 3 | The small geometry flaw (chunk 15) | To survey, then a proposal |
 | 4 | The localization (chunk 12) | After 1 to 3 |
 | 5 | When the user is back | The hand tests (`building-plan-hand-tests.md`), Reform's native build, versions and the release |
@@ -42,7 +42,7 @@ Claude's proposal.
 | 10 | The release | M | After 1 to 8 (and 9, if before mobile); form0-exporter-ifc is published once the geometry engine work is done (the user, 2026-12-17) |
 | 11 | Step 5, mobile | XL | Built before the release, 2026-12-25 to 2026-12-29, beside chunk 6 (`building-plan-mobile.md`), hand-tested on Android but for the last fixes (`building-plan-hand-tests.md` and the harness's `mobile/to-test-by-hand.md`). Left: the size of the app's bundle, Reform's native build, an iPhone |
 | 12 | The localization phase | M | Not started; the user, 2026-12-30: "definitely something I'd like to address maybe after docs". The plan and the still-English list are in `localization.md` |
-| 13 | The full docs review | M–L | Started 2026-12-30 in a chat of its own (harness `handoff-2026-12-30-docs-review.md`): the English pages read against the code (harness `docs-review-findings-2026-12-30.md`), the page map answered by the user the same day (the answers at the end of that file): the plan's pages split across Core, React and React Native, since each main section matches a package; a house on two floors for the screenshots and the templates' example, built (harness `docs-house/`) and in both templates since the same day (web `a74301e`, Expo `e12269d`, which now opens on it); React Native 0.79 as the minimum; what isn't hand-tested goes in too; the first two Core pages in a second draft, in a plainer voice and with how to start first (harness `docs-drafts/`), waiting for the user's reading, nothing in the docs yet; `form0 validate` checks the plan's own fields (cli `b7baf40`); what it covers is below (the user, 2026-12-17) |
+| 13 | The full docs review | M–L | Started 2026-12-30 in a chat of its own (harness `handoff-2026-12-30-docs-review.md`): the English pages read against the code (harness `docs-review-findings-2026-12-30.md`), the page map answered by the user the same day (the answers at the end of that file): the plan's pages split across Core, React and React Native, since each main section matches a package; a house on two floors for the screenshots and the templates' example, built (harness `docs-house/`) and in both templates since the same day (web `a74301e`, Expo `e12269d`, which now opens on it); React Native 0.79 as the minimum; what isn't hand-tested goes in too; the first two Core pages agreed by the user in their second draft, in a plainer voice and with how to start first (harness `docs-drafts/`), nothing in the docs yet; next, in a new chat, the other Core pages (harness `prompt-2026-12-30-docs-writing.md`, `handoff-2026-12-30-docs-writing.md`); a page for each event too, as for the built-ins (the user, 2026-12-30); `form0 validate` checks the plan's own fields (cli `b7baf40`); what it covers is below (the user, 2026-12-17) |
 | 14 | The phone app's size | S–M | Built 2026-12-30, not tried on a phone yet, below |
 | 15 | A short piece of wall that can't be pushed out, on a slight slant | S–M? | Found 2026-12-29, not surveyed; the user wants it done (2026-12-30), below |
 
@@ -359,6 +359,9 @@ move walls: the whole geometry suite before its commit, the user told first.
 
 ## Later, not placed
 
+- Objects in a room (a boiler): to rework, then a command that adds one (the user, 2026-12-30: "I want to
+  specify the coordinates where to add them"). Today they are rows in a room's list, with a place in
+  `object_x`, `object_y`, and no command adds one, so an AI can't either.
 - A Bluetooth laser meter feeding the length pill (typed lengths stay source-agnostic).
 - Small, any time: see `building-plan-ui.md`, "Next (queue, updated 2026-12-01)", the
   "Small, any time" and "Deferred" lines.
