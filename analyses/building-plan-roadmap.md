@@ -20,7 +20,7 @@ Claude's proposal.
 | # | What | Status |
 |---|---|---|
 | 1 | The phone app's size (chunk 14) | Built 2026-12-30, not tried on a phone yet |
-| 2 | The full docs review (chunk 13) | Reviewed and the page map agreed 2026-12-30; now the writing. Harness `prompt-2026-12-30-docs-writing.md`, `handoff-2026-12-30-docs-writing.md` |
+| 2 | The full docs review (chunk 13) | Reviewed and the page map agreed 2026-12-30; now the writing: all eight Core pages on plans are drafted in English, the last six sent the same day and waiting for the user's reading, nothing in the docs yet. Harness `prompt-2026-12-30-docs-writing.md`, `handoff-2026-12-30-docs-writing.md` |
 | 3 | The small geometry flaw (chunk 15) | To survey, then a proposal |
 | 4 | The localization (chunk 12) | After 1 to 3 |
 | 5 | When the user is back | The hand tests (`building-plan-hand-tests.md`), Reform's native build, versions and the release |
