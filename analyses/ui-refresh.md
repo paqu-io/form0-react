@@ -3467,3 +3467,11 @@ CLI preview. Web `legacy/building-plan-canvas.js`, CLI `building-plan-canvas.js`
 `paintNames`), a test each (`building-plan-canvas-names`, both failing before). Checks: web 776,
 CLI 388, and W8.1 selected on the page. Committed: web `8a3f992`, CLI `51e0b35`. Mobile shows no
 wall names, but draws room names before columns, beams and doors: for the mobile chat.
+
+### Sill bands cut at windows (2026-12-29, committed, not hand-tested yet)
+
+A window reaching into a sill band was a problem that blocked Save, while a door went through it. One rule now, agreed
+with the user: the band stays one row and is cut at the opening. A window still pushes its band down, but not under
+the floor; the question stays, with "Cut the band". On the web only `front-svg.jsx` changed: in the band's own entry
+Front draws what is left of it, core's `outline`, in place of its box. Core `9c14141`, web `c0e703b`; details in
+`building-plan-ui.md`, "Keep sill-band material clear of doors and windows".

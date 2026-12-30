@@ -67,6 +67,26 @@ In one sentence: a wall that ends beside another has its dot, and a corner at th
 
 On the Pixel, E and F again on plans drawn there: the steps come with the phone's test.
 
+### Sill bands cut at windows (core `9c14141`, web `c0e703b`; committed 2026-12-29, not tried)
+
+In one sentence: a sill band is cut at a window that reaches into it, as at a door, and no longer blocks Save.
+
+The page: <http://127.0.0.1:4181/?form=plan&locale=en&state=state-sill-bands.json> (every wall has a sill band from 0.75 to 0.90; W1 has two windows with their sills at 0.90). Press View, then Ground floor. Reload before each part.
+
+**A. The band raised into the windows.**
+
+1. In the floor's "Ring beam and bands", type 0.85 in "Sill band underside". It asks: "Openings in the way". The buttons are "Fit the openings", "Cut the band" and "Cancel". Before, the second one was "Keep them, I'll fix them".
+2. Press "Cut the band". The band is at 0.85 and Validation stays at 0. Before: two problems, and Save blocked.
+3. Open Rooms, the top-left Bedroom, Walls, W1, Beams, Sill band, and look at Front: the blue band has a notch under each window.
+4. Reload, step 1 again, "Fit the openings": both windows' sills go up to 1.00.
+
+**B. A window lowered.** Rooms, the top-left Bedroom, Walls, W1, Windows, Window 1.
+
+1. Type 0.6 in "Sill height". W1's band goes down with it, to 0.45, under Window 2 too: as before.
+2. Reload. Type 0 instead: the band stays at 0.75 and is cut at Window 1, with no problem. Before, it went under the floor and blocked Save.
+
+**C. The plan.** On the floor's plan open Show and turn Bands on. The white dashes stop at both sides of the door; before, they went across it. The thin dashed line in the middle of the door is its threshold. Under the windows the dashes go on: the band passes below them.
+
 ## Passed
 
 Units before 2026-12-26 were tested before their commits. The steps are kept, to repeat them after a change nearby.

@@ -9233,6 +9233,33 @@ two windows lowered from 0.9 to 0.6: the other stands 30 cm over the band), and 
 down; a window lowered to 0.4 pushes where one added at 0.4 cuts; below the band's depth the push ends under the
 floor. Proposed: the push stays, but a push that would end under the floor leaves the band where it is, cut. Asked:
 whether the question (Fit), also agreed before (2026-11-25, unit 4b), stays too, its "Keep them" cutting the band.
+The user, the same day: yes, build it.
+
+*Built 2026-12-29* (core `9c14141`, web `c0e703b`, on `feat/building-plan-to-test`, not hand-tested yet). In place of
+the table above, for sill bands only:
+
+| Edit | Now |
+|---|---|
+| A window's sill lowered into its band | the band goes down with it (as before), its own value; one that would end under the floor stays where it was, cut |
+| A vent under the band raised into it | the band goes up (as before) |
+| A window added with a sill inside or under the band | the band is cut, no problem |
+| The band raised into a window, or answered Yes over a low one | "Openings in the way" asks: "Fit the openings", "Cut the band" (was "Keep them, I'll fix them"), "Cancel" |
+| A lintel or sill band edit that clashes with both kinds at once | the old words, as something is left to fix |
+
+How it is made:
+
+- `band-openings.js` is the one place that says which openings reach into a band (`openingsInBands`) and whether the
+  band is cut there (`isCutAtOpenings`: sill bands). The problems, the question, the push, the plan and Front read it.
+- The plan's snapshot gives each wall beam its `cuts`, ratios along its axis line, only where an opening takes the
+  band's whole height: the dashes stop there. Where some of the band is left over or under the opening they go on.
+- Front's view gives a sill band its `cuts` (the parts taken away) and its shape an `outline`, a path
+  (`canvas/front/cut-outline.js`), drawn in place of the box: on the web in `front-svg.jsx`, on the phone by core.
+- Not touched: 3D and the IFC export (they cut already), the record, the commands, the CLI preview (it draws no bands).
+- Cost: 0.005 ms of a snapshot's 1 ms on a floor with nine bands, so nothing on a drag.
+
+Checks: core's new `building-plan-sill-band-cuts` test (nine cases) and all its plan tests, web's plan tests, the phone's
+node tests and screens; the steps on the page (harness `sill-bands/web.mjs`). Three older tests said the old rule and
+were changed. The geometry suite was not run: no wall, corner or opening can move by this.
 
 **Keep the wall-beam band kind on submit and reload** (added 2026-11-27; done 2026-12-10, option
 A, the kind in the beam row's model: see "Step 6, 1"). The editor's
