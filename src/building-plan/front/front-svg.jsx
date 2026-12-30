@@ -36,6 +36,12 @@ function Piece({ piece, part }) {
   );
 }
 
+/** A part's box, or what is left of it where doors and windows cut it (`outline`, a sill band). */
+function Body({ shape, ...props }) {
+  if (shape.outline != null) return <path d={shape.outline} {...props} />;
+  return <rect x={shape.x} y={shape.y} width={shape.w} height={shape.h} {...props} />;
+}
+
 /**
  * A part: its box, a diagonal cross (a room beam seen end on), its name. An element's entry's own
  * (A4) in the accent, not pointing (the entry's own, as on the plan); the rest at half strength.
@@ -50,12 +56,9 @@ function Element({ shape, className, labelClass, part, cross = false }) {
       data-selected={shape.selected || undefined}
       data-subject={shape.subject || undefined}
     >
-      <rect
+      <Body
+        shape={shape}
         className={shape.subject ? className : `${className} ${styles.openable}`}
-        x={x}
-        y={y}
-        width={w}
-        height={h}
         {...part}
       />
       {cross && (
@@ -77,9 +80,7 @@ function Element({ shape, className, labelClass, part, cross = false }) {
           data-door-swing={shape.swing.away ? 'away' : 'toward'}
         />
       )}
-      {(shape.selected || shape.subject) && (
-        <rect className={styles.selected} x={x} y={y} width={w} height={h} />
-      )}
+      {(shape.selected || shape.subject) && <Body shape={shape} className={styles.selected} />}
       {shape.label && (
         <text
           className={shape.subject ? `${labelClass} ${styles.subjectName}` : labelClass}

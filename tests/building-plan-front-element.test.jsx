@@ -29,8 +29,8 @@ async function open(label, row = () => true) {
 }
 
 /** W1's entry, through the floor's and the Bedroom's. */
-async function w1Entry() {
-  const f = fixture();
+async function w1Entry(options) {
+  const f = fixture(options);
   render(
     <FormRenderer
       schema={f.schema}
@@ -97,4 +97,20 @@ it("a double-click on the window in W1's Front opens its entry on Front", async 
   await waitFor(() => expect(dialogs()).toHaveLength(4));
   const opened = await top().findByRole('img', { name: 'Front view of W1' });
   expect(opened.querySelector('[data-subject]')?.dataset.name).toBe('Window A');
+});
+
+it("a sill band's entry shows it cut at the window it reaches into (2026-12-29)", async () => {
+  await w1Entry({ sillBand: true });
+  await open('Beams', (button) => /Sill band/.test(button.textContent));
+  await waitFor(() => expect(dialogs()).toHaveLength(4));
+  const svg = await top().findByRole('img', { name: 'Front view of W1' });
+  const band = svg.querySelector('[data-subject]');
+  expect(band.dataset.name).toBe('Sill band');
+  // Its body and its accent, both the band with a notch in its top at the window: eight corners.
+  expect(band.querySelectorAll('rect')).toHaveLength(0);
+  const outlines = [...band.querySelectorAll('path')].map((path) => path.getAttribute('d'));
+  expect(outlines).toHaveLength(2);
+  for (const outline of outlines) expect(outline.match(/[ML]/g)).toHaveLength(8);
+  // The lintel band, in the window's way, is a problem and keeps its box.
+  expect(svg.querySelector('[data-name="Lintel band"] rect')).toBeTruthy();
 });

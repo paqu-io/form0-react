@@ -37,9 +37,9 @@ export const answer = (value) => ({ choice: [{ value, label: value }], other: []
 
 /**
  * A Bedroom with the floor's lintel band at 1.9 m, a window up to 2.1 m on W1 and a column against
- * W1.
+ * W1. With `sillBand`, the floor's sill band too, up to 1 m: the window's sill is at 0.9 m.
  */
-export function fixture() {
+export function fixture({ sillBand = false } = {}) {
   const schema = {
     form: {
       name: 'Building',
@@ -71,6 +71,7 @@ export function fixture() {
       floor_interior_wall_thickness: 0.2,
       floor_exterior_wall_thickness: 0.2,
       floor_lintel_band_underside: 1.9,
+      ...(sillBand && { floor_sill_band_underside: 0.8, floor_sill_band_depth: 0.2 }),
     },
   }).created.id;
   session.apply({
@@ -87,6 +88,15 @@ export function fixture() {
     property: 'wall_lintel_band',
     value: answer('yes'),
   });
+  if (sillBand)
+    session.apply({
+      type: 'set_provider',
+      floorId,
+      nodeKey: 'floors',
+      fieldName: 'floor_sill_band',
+      property: 'wall_sill_band',
+      value: answer('yes'),
+    });
   session.apply({
     type: 'create_opening',
     floorId,
