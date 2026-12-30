@@ -42,7 +42,7 @@ Claude's proposal.
 | 10 | The release | M | After 1 to 8 (and 9, if before mobile); form0-exporter-ifc is published once the geometry engine work is done (the user, 2026-12-17) |
 | 11 | Step 5, mobile | XL | Built before the release, 2026-12-25 to 2026-12-29, beside chunk 6 (`building-plan-mobile.md`), hand-tested on Android but for the last fixes (`building-plan-hand-tests.md` and the harness's `mobile/to-test-by-hand.md`). Left: the size of the app's bundle, Reform's native build, an iPhone |
 | 12 | The localization phase | M | Not started; the user, 2026-12-30: "definitely something I'd like to address maybe after docs". The plan and the still-English list are in `localization.md` |
-| 13 | The full docs review | M–L | Next, in a chat of its own (the user, 2026-12-30; harness `handoff-2026-12-30-docs-review.md`); what it covers is below (the user, 2026-12-17) |
+| 13 | The full docs review | M–L | Started 2026-12-30 in a chat of its own (harness `handoff-2026-12-30-docs-review.md`): the English pages read against the code (harness `docs-review-findings-2026-12-30.md`), the page map sent, waiting for the user's answer; what it covers is below (the user, 2026-12-17) |
 | 14 | The phone app's size | S–M | Built 2026-12-30, not tried on a phone yet, below |
 | 15 | A short piece of wall that can't be pushed out, on a slight slant | S–M? | Found 2026-12-29, not surveyed; the user wants it done (2026-12-30), below |
 
