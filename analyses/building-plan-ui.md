@@ -8988,6 +8988,25 @@ every core plan test but the three files named for geometry, the web's plan test
 tests; after item 6 the 37 web test files that open a dialog. Each item tried on the test page
 (harness `small-items/two.mjs`).
 
+### A question has the keys, and a typed length makes way for it (2026-12-30, committed, not hand-tested yet)
+
+Found while writing the docs' React page, agreed with the user the same day ("for sure we don't want to save when a
+question is open").
+
+- **Keys** (web `6a2e286`). The entry's dialog and the form listen on the capture phase and took Esc before the
+  question, which listened after them: Esc did nothing, though G34 meant it to keep the previous layout. Alt+S saved the
+  entry with the question open, Alt+Q put "unsaved changes" on top of it. Now an open question or message (every managed
+  alert, not the plan's alone) takes Esc first, and the entry's and the form's shortcuts wait (`keysHeld`). The CLI's
+  preview and the phone never had it.
+- **The typed length** (core `8cf539e`). `canvas/typed-field.js`: while a question is open on the canvas, what is being
+  typed is set aside (`typedNow`), so no field is told, no end marks are drawn, and the plan shows its lengths as after a
+  drag. Kept as it was: the previous layout kept brings the field back with what was typed. Split's distance and typed
+  drawing go the same way. A question in the centred dialog (no canvas shows its floor) changes nothing.
+
+Checks: four new tests (`building-plan-canvas-frontend` in core, `building-plan-docked-question` here); core's canvas
+tests (211) and the whole web suite (734); the test page on a page and in a modal, from a drag and from a typed length
+(harness `docs-house/react-question-keys.mjs`, `react-question-example.mjs`).
+
 ### Next (queue, updated 2026-12-01)
 
 **Superseded (2026-12-17):** what is left, in order, is kept in `building-plan-roadmap.md`;

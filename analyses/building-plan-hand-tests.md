@@ -149,6 +149,17 @@ In one sentence: the Building Condition Survey opens on a house of two floors, o
 3. The phone: fill in the required answers and submit. Then open the survey again: it starts from the house, not from what you saved.
 4. Is the house too much for someone who sees a plan for the first time? The column, the beam and the short wall in the kitchen can go.
 
+### The keys while the plan asks something (core `8cf539e`, web `6a2e286`, committed 2026-12-30, not tried)
+
+In one sentence: while the plan asks something, Esc keeps the plan as it was and nothing under the question can be saved; a length you typed is no longer drawn over the question.
+
+The page: <http://127.0.0.1:4181/?form=plan&locale=en> (start it again first). Press View, then double-click the top-left Bedroom.
+
+1. Click the 5.00 at the top of the room, type 3, Enter. The plan asks: "Shared door no longer in the plan". The room is drawn 3 m wide with its lengths on it. Before: the field with your 3 stayed on top of the drawing.
+2. Alt+S, then Alt+Q: nothing happens. Before: Alt+S saved the room with the question still open, and Alt+Q asked about unsaved changes on top of it.
+3. Esc: the question goes, the room is 5 m wide again and still open, and the field is back with your 3, to change it. Before: Esc did nothing. Esc again closes the field.
+4. Once more with 3, and "Shared door removed": the room is 3 m wide, and no field flashes. Undo.
+
 ### The docs, to read (form0-docs-zudoku `9c0917b`, `0e77277`, committed 2026-12-29)
 
 In that folder `npm run dev`, then in any of the four languages: Core, Fields, Containers ("Plan, Front and 3D", "Work on the canvas"); React Native, Install and render ("Draw building plans"); Getting started, Upgrade notes (its first entry).
