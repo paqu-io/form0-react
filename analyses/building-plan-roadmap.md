@@ -340,6 +340,8 @@ part (Skia, `expo-gl`) isn't measured: it needs a native build.
   form0-react-native.
 - **The web needs no cut:** Vite leaves the unused out by itself. In the web template's app Lucide is 54 small files, 26 kB before
   minifying, and the commands and the authoring aren't there.
+- **Later, by the user** (2026-12-30): the talk with a model and commands on an open form, for Reform; its mobile app goes up to Expo, probably
+  SDK 59, before its release; its web's Vite and React are still to see.
 - **Reform's mobile app** (read, not changed): on Expo SDK 55, so it goes to 56 first, for Skia 2.6; and it imports its own icons from
   `lucide-react-native` in 16 files, which ships them all until each comes from its own file.
 - **Found:** React Native 0.78's Metro reads a package's `exports` only with `resolver.unstable_enablePackageExports: true`; from 0.79 it
