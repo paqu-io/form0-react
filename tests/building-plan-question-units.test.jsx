@@ -84,7 +84,7 @@ function imperialPlan() {
   return { schema, snapshot: { raw_values: {}, repeatable: record.repeatable } };
 }
 
-it('a shared wall question names its heights in feet, as the fields show them', async () => {
+it('a shared wall question names its heights in feet and inches, as the fields show them', async () => {
   const f = imperialPlan();
   render(
     <FormRenderer
@@ -103,13 +103,13 @@ it('a shared wall question names its heights in feet, as the fields show them', 
   fireEvent.click(within(rooms).getByRole('button', { name: 'View', exact: true }));
   fireEvent.click((await listRows('Rooms'))[0]);
   const height = (await screen.findAllByLabelText(/Structural clear height \[ft\]/)).at(-1);
-  fireEvent.change(height, { target: { value: '8.2' } });
+  fireEvent.change(height, { target: { value: `8' 2 3/8"` } });
   fireEvent.blur(height);
 
   const question = within(await screen.findByRole('alertdialog'));
   expect(question.getByText('Shared wall: choose one value')).toBeTruthy();
-  expect(question.getByRole('button', { name: 'Bedroom: 8.2 ft' })).toBeTruthy();
-  expect(question.getByRole('button', { name: 'Kitchen: 9.84 ft' })).toBeTruthy();
+  expect(question.getByRole('button', { name: `Bedroom: 8' 2 3/8"` })).toBeTruthy();
+  expect(question.getByRole('button', { name: `Kitchen: 9' 10 1/8"` })).toBeTruthy();
   fireEvent.click(question.getByRole('button', { name: 'Cancel edit' }));
   await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
 });

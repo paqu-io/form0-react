@@ -3,6 +3,8 @@ import React, { useMemo, useState } from 'react';
 import { Info, Image, AlertTriangle, Lock, Link2, RotateCcw } from 'lucide-react';
 import * as styles from './field-renderer.css.js';
 import { PlanFieldTag } from './building-plan/plan-field-tag.jsx';
+import { PlanNumberInput, usePlanNumberField } from './building-plan/plan-number-field.jsx';
+import { NumericFieldComponent } from './field-components/numeric-field.jsx';
 import {
   DescriptionDialog,
   ImageViewerDialog,
@@ -68,7 +70,17 @@ const FieldRendererBase = React.forwardRef(function FieldRenderer(
     selectorEnabled && fieldSlice && Object.prototype.hasOwnProperty.call(fieldSlice, 'error')
       ? fieldSlice.error
       : error;
-  const currentError = selectorEnabled ? resolvedError : error;
+  const storedValue = selectorEnabled ? resolvedValue : value;
+  // The plan's own lengths, thicknesses and areas keep what is typed, in feet and inches where the
+  // form is; an application's own number component is given a plain number as before.
+  const planNumber = usePlanNumberField({
+    presentation,
+    field,
+    value: storedValue,
+    enabled: FieldComponent === NumericFieldComponent && presentation.measureOf(field) !== null,
+    onChange,
+  });
+  const currentError = planNumber?.message ?? (selectorEnabled ? resolvedError : error);
 
   if (!FieldComponent) {
     return (
@@ -256,10 +268,17 @@ const FieldRendererBase = React.forwardRef(function FieldRenderer(
     !isGroupedControl &&
     (field.type === 'SingleChoiceField' || field.type === 'MultiChoiceField');
 
-  const fieldInput = (
+  const fieldInput = planNumber ? (
+    <PlanNumberInput
+      planNumber={planNumber}
+      onKeyDown={onKeyDown}
+      inputProps={inputProps}
+      className={styles.input}
+    />
+  ) : (
     <FieldComponent
       field={field}
-      value={presentation.toDisplay(field, selectorEnabled ? resolvedValue : value)}
+      value={presentation.toDisplay(field, storedValue)}
       onChange={handleChange}
       onKeyDown={onKeyDown}
       readOnly={resolvedReadOnly}
