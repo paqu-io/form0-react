@@ -45,6 +45,7 @@ In the order agreed with the user on 2026-12-29 (the spike, 3, was found that da
 10. A3, grid rounding (chunk 8): to discuss first, maybe after the release; it made slanted plans refuse edits when tried (2026-12-07, "S3"). **On hold, decided 2026-12-29 (the user)**, off the list before the release, until something needs exactly equal coordinates. A length typed as 2.63 is stored as 2.63 on a plan drawn square, and within 0.0005 mm of it where the plan has a slanted wall (`s3/typed-length-stored.mjs`). Measured that day on the suite's 800 saved floors (harness `s3/off-grid-saved-floors.mjs`): 6 % of the coordinates of rooms drawn square are off the grid, 77 % of rooms with a slanted wall.
 11. The small web items (chunk 7), and the rest of mobile. The user, 2026-12-29: the small web items come right after the three questions (9 and 10), before the phone's test and the docs.
 12. The docs: 3D view, canvas gestures, upgrade notes; the full review (chunk 13). Then versions and the release.
+    The first three, and React Native with Skia, written 2026-12-29 (form0-docs-zudoku `9c0917b`, `0e77277`, four languages, local); the full review is left.
 
 **2026-12-29, the user can't test for two or three days:** the work goes on on a local branch, `feat/building-plan-to-test`, in form0-core and form0-react, one commit per unit, not pushed. `experiment/building-plan-model` and `feat/ui-refresh` stay at the last state the user tried. When they are back they test in the order of the commits (`building-plan-hand-tests.md`); what fails is fixed or taken out, then the two branches move forward.
 
@@ -288,6 +289,18 @@ At the end of the geometry work. Noted by the user (2026-12-17):
   (opening handles: the middle moves, an end resizes, a click edits nothing) are documented
   nowhere; the IFC exporter README's line on the CLI's migration is out of date.
 - Exporters: a BOT page (`form0-exporter-bot`, `form0 export bot`) later, at the user's word.
+
+**Written before it, 2026-12-29** (form0-docs-zudoku `9c0917b`, `0e77277` on `development`, not pushed), where the
+plan's docs are now, so nothing is moved yet: in `core/fields/containers.mdx` "Plan, Front and 3D" and "Work on the
+canvas" (what each entry edits, mouse and fingers, typed lengths, shortcuts); `buildingPlanLockedSelection` and
+`buildingPlanGLView` in the two FormRenderer tables; Skia and `expo-gl` in React Native's install and troubleshooting
+pages; an upgrade note for React 19, React Native 0.78 and Skia 2.6. Only what was hand-tested is in. Left for the review:
+- The small web items and sill bands, after their hand test: why a length can't be typed, "changes too", Split on the
+  selected wall, Shift on a beam's or free wall's end.
+- The upgrade note's date and version, at the release, with the two that wait already.
+- The Italian, French and Spanish upgrade notes link to the English `/core/form-commands` (from `51d4b0e`).
+- Skia 2.6 comes with Expo SDK 56 and later (Expo's list, 2026-12-29: SDK 55 has 2.4.18, 56 and 57 have 2.6.2, 58 has
+  2.14.0). An app on an older SDK, Reform's included if it is, has to go up first.
 
 ## Later, not placed
 

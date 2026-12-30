@@ -273,6 +273,16 @@ work already does.
 - **Third hand test, 2026-12-28**: "Everything works".
 
 Left on the phone, in the order proposed on 2026-12-28: a wall that follows the finger at once, or holds on to its line
-as now; faster wall drags on 12-room floors, which is core's geometry; the public docs (Skia, `buildingPlanGLView`);
+as now; faster wall drags on 12-room floors, which is core's geometry; the public docs (Skia, `buildingPlanGLView`; done
+2026-12-29, form0-docs-zudoku `9c0917b`);
 before the release, the app's bundle (core's `index.js` exports everything) and Reform's app, which needs Skia and
 `expo-gl`; an iPhone.
+
+### What Front says, taken back (2026-12-29, form0-react-native `4932d1f`, not hand-tested)
+
+The screen test that failed about one time in six ("Native says on a floor where Front works") had found a fault in the
+app, not only in itself. A tap on Front just after a floor opens says "Front: open a room's or a wall's entry…"; a moment
+later the plan tells that 3D is available, and that cleared the words. They are cleared now when another view or wall is
+shown, not when 3D only comes to be available (`plan-top.jsx`). Traced in three failing runs; a test that taps at that
+very moment fails every time without the fix. Both tests 32 times with it, none failed (3 of 32 before). Phone: 243 and
+93 screen tests. On the local branch `feat/building-plan-to-test`, new in form0-react-native, from `feat/ui-refresh`.

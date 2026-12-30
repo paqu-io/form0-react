@@ -125,6 +125,19 @@ The page: <http://127.0.0.1:4181/?form=plan&locale=en>. Press View, then Ground 
 1. Make the window narrower slowly: the path goes from whole to "Floors › … › Walls › this entry", then "… › Walls › this entry", and no part is cut on the way (only below about 480 px).
 2. If Windows is scaled to 125% or 150%: in a wide window the path is whole. Before, it could stay at "… › Walls › this entry".
 
+### On the phone: what Front says (form0-react-native `4932d1f`, committed 2026-12-29, not tried)
+
+In one sentence: tapping Front on a floor always says where Front works.
+
+On the Pixel, the page as for the other phone tests.
+
+1. Open a floor and tap Front at once, as soon as the switch is there: "Front: open a room's or a wall's entry, or one of its doors, windows or beams" stays for about four seconds. Before, tapped in the first instant, it could vanish at once.
+2. Say it again, then tap Plan or 3D: it goes.
+
+### The docs, to read (form0-docs-zudoku `9c0917b`, `0e77277`, committed 2026-12-29)
+
+In that folder `npm run dev`, then in any of the four languages: Core, Fields, Containers ("Plan, Front and 3D", "Work on the canvas"); React Native, Install and render ("Draw building plans"); Getting started, Upgrade notes (its first entry).
+
 ## Passed
 
 Units before 2026-12-26 were tested before their commits. The steps are kept, to repeat them after a change nearby.

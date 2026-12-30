@@ -117,8 +117,7 @@ page: the plan page, a floor's, room's, wall's, door's and column's entry, light
 
 ### Left
 
-- The docs site (four languages): the switch, and that the CLI preview has no 3D. Not started: its checkout isn't one
-  of the two worktrees.
+- The docs site (four languages): written 2026-12-29 (form0-docs-zudoku `0e77277`).
 - 3D-5, mobile: in the chat that takes all of mobile (the user, 2026-12-24; roadmap, 11).
 - Nothing for the CLI preview: no 3D there, as no Front (the user, 2026-12-24).
 
@@ -183,7 +182,8 @@ A room pushed wider beside a slanted shared wall (W8, core `33db49f`) makes a be
 throws, every room's walls go once round it. In 22 one wall's outline is off by 1 to 5 cm: mostly its end hidden against the next wall, counted twice over
 slivers 2 mm apart (3 to 5 mm missing at its tip in three); in two, at a slant of 1 m, a strip of 1 to 1.5 cm at the joint. Left as they are.
 
-Still to do: the docs site (Plan, Front, 3D; four languages), and 3D on mobile, in the chat for all mobile work.
+The docs site (Plan, Front, 3D; four languages) followed on 2026-12-29 (form0-docs-zudoku `0e77277`), 3D on mobile on
+2026-12-28 (below).
 
 ## 3D-5: the phone (2026-12-28, done, hand-tested on a Pixel 8a)
 
