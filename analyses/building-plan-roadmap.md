@@ -14,14 +14,15 @@ rule, `building-plan-system-fields.md`).
 
 The user, still away from the laptop: hand tests stay on hold, Reform and the release wait until they are back. Meanwhile they want the
 full docs review (in a chat of its own), the phone app's size if there are safe ways, the localization ("maybe after docs") and the
-small geometry flaw. The order below is Claude's proposal, not confirmed yet.
+small geometry flaw. The same day they put the size first ("let's do the size cuts first"), then the docs; the rest of the order is
+Claude's proposal.
 
 | # | What | Status |
 |---|---|---|
-| 1 | The full docs review (chunk 13) | Next. Harness `prompt-2026-12-30-docs-review.md`, `handoff-2026-12-30-docs-review.md`. It starts from the user's own list |
-| 2 | The phone app's size (chunk 14) | Measured 2026-12-30, two cuts proposed, waiting for the user's word |
+| 1 | The phone app's size (chunk 14) | Built 2026-12-30, not tried on a phone yet |
+| 2 | The full docs review (chunk 13) | Next. Harness `prompt-2026-12-30-docs-review.md`, `handoff-2026-12-30-docs-review.md`. It starts from the user's own list |
 | 3 | The small geometry flaw (chunk 15) | To survey, then a proposal |
-| 4 | The localization (chunk 12) | After 1 to 3: it goes through the same files as the icons of 2 |
+| 4 | The localization (chunk 12) | After 1 to 3 |
 | 5 | When the user is back | The hand tests (`building-plan-hand-tests.md`), Reform's native build, versions and the release |
 
 ## In order (confirmed by the user, 2026-12-17)
@@ -42,7 +43,7 @@ small geometry flaw. The order below is Claude's proposal, not confirmed yet.
 | 11 | Step 5, mobile | XL | Built before the release, 2026-12-25 to 2026-12-29, beside chunk 6 (`building-plan-mobile.md`), hand-tested on Android but for the last fixes (`building-plan-hand-tests.md` and the harness's `mobile/to-test-by-hand.md`). Left: the size of the app's bundle, Reform's native build, an iPhone |
 | 12 | The localization phase | M | Not started; the user, 2026-12-30: "definitely something I'd like to address maybe after docs". The plan and the still-English list are in `localization.md` |
 | 13 | The full docs review | M–L | Next, in a chat of its own (the user, 2026-12-30; harness `handoff-2026-12-30-docs-review.md`); what it covers is below (the user, 2026-12-17) |
-| 14 | The phone app's size | S–M | Measured 2026-12-30, below; what to cut is to agree |
+| 14 | The phone app's size | S–M | Built 2026-12-30, not tried on a phone yet, below |
 | 15 | A short piece of wall that can't be pushed out, on a slight slant | S–M? | Found 2026-12-29, not surveyed; the user wants it done (2026-12-30), below |
 
 ## Before the release (the user, 2026-12-28: everything on this list, mobile apart, which has its own chat)
@@ -325,10 +326,25 @@ table): 8.13 MB compiled, 3.21 MB gzipped. The 13.4 to 14 MB noted before was th
 part (Skia, `expo-gl`) isn't measured: it needs a native build.
 
 - **The icons:** `lucide-react-native` brings all of its 1,600 files for the 35 or so icons form0-react-native uses. Without the others:
-  6.28 MB, 2.87 gzipped. No path to a single icon works in every version our peer range allows (`>=0.300.0`), so either form0-react-native
-  keeps its own few icons (the peer goes), or it asks for a version with `lucide-react-native/icons/*`.
+  6.28 MB, 2.87 gzipped. No path to a single icon works in every version our peer range allows (`>=0.300.0`), so form0-react-native keeps its
+  own 40 (`src/icons.js`), drawn the same, and no longer asks for the package. Another one is a line or two there.
 - **A smaller entry of form0-core for frontends:** the main one also exports the form's commands and session, the AI's authoring and the
   calculation editor. With the icons: 5.74 MB, 2.63 gzipped.
+- **Built 2026-12-30** (the user: "let's do the size cuts first"): form0-react-native `3d98ba2` (icons), `c5ef0f7`; form0-core `4fbf7f5`
+  (`form0-core/runtime`); the Expo template `29c1182` (its two icons from their own files), each on `feat/building-plan-to-test`. The
+  template's app: 8.13 to 5.77 MB compiled, 3.21 to 2.64 gzipped.
+- **Nothing left form0-core:** the form commands and the AI's authoring stay in the main entry with every name it had, for web and
+  mobile. The user plans to use them in Reform: importing them from `form0-core` is enough, and they need nothing of Node's. Two things
+  aren't there: the talk with a model (prompts, providers), which is form0-cli's (`src/ai/`), and commands on the form open on the screen
+  (form0-core `analyses/building-plan-commands.md`, "Left for later"), which need a small connection in form0-react and
+  form0-react-native.
+- **The web needs no cut:** Vite leaves the unused out by itself. In the web template's app Lucide is 54 small files, 26 kB before
+  minifying, and the commands and the authoring aren't there.
+- **Reform's mobile app** (read, not changed): on Expo SDK 55, so it goes to 56 first, for Skia 2.6; and it imports its own icons from
+  `lucide-react-native` in 16 files, which ships them all until each comes from its own file.
+- **Found:** React Native 0.78's Metro reads a package's `exports` only with `resolver.unstable_enablePackageExports: true`; from 0.79 it
+  does by itself (metrobundler.dev). form0-react-native imports form0-core's entries that way since the plan's canvas, so on 0.78 it needs
+  that line, or the minimum goes to 0.79: the user's decision.
 - **Not proposed:** Expo's tree shaking gets nearly the same (5.63, 2.60) with no change of ours, but Expo calls it experimental and each
   app has to turn it on.
 

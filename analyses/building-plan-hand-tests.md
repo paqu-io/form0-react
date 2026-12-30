@@ -134,6 +134,12 @@ On the Pixel, the page as for the other phone tests.
 1. Open a floor and tap Front at once, as soon as the switch is there: "Front: open a room's or a wall's entry, or one of its doors, windows or beams" stays for about four seconds. Before, tapped in the first instant, it could vanish at once.
 2. Say it again, then tap Plan or 3D: it goes.
 
+### On the phone: the icons (form0-react-native `3d98ba2`, `c5ef0f7`, form0-core `4fbf7f5`, committed 2026-12-30, not tried)
+
+In one sentence: the app is smaller, and nothing looks different.
+
+On the Pixel, the page as for the other phone tests: open a form and a plan, and look at the icons (Cancel and Save, a list's arrows, the plan's tools, Show, undo and redo, the bin). All are there, as before.
+
 ### The docs, to read (form0-docs-zudoku `9c0917b`, `0e77277`, committed 2026-12-29)
 
 In that folder `npm run dev`, then in any of the four languages: Core, Fields, Containers ("Plan, Front and 3D", "Work on the canvas"); React Native, Install and render ("Draw building plans"); Getting started, Upgrade notes (its first entry).
