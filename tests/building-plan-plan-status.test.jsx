@@ -7,7 +7,7 @@ import { PlanStatus } from '../src/building-plan/plan-status.jsx';
 // Its styles need the build's vanilla-extract step: class names stand in for them here.
 vi.mock('../src/building-plan/plan-status.css.js', () =>
   Object.fromEntries(
-    ['line', 'refusal', 'icon', 'text', 'step', 'dismiss', 'kbd', 'access'].map((name) => [
+    ['line', 'refusal', 'icon', 'text', 'step', 'dismiss', 'kbd', 'access', 'news'].map((name) => [
       name,
       name,
     ])
@@ -43,4 +43,18 @@ it('says nothing of it on a canvas that edits', () => {
   expect(screen.getByRole('status').textContent).not.toMatch(/only/);
   rerender(<PlanStatus />);
   expect(screen.getByRole('status', { hidden: true }).hidden).toBe(true);
+});
+
+it("says which other room an edit changed, after the hint, in the text's own colour (2026-12-29)", () => {
+  const note = { noteKey: 'plan.status.alsoChanges.another', noteParams: { room: 'Bedroom' } };
+  const { rerender } = render(<PlanStatus hintKey={hint} {...note} />);
+  const line = screen.getByRole('status');
+  expect(line.textContent).toMatch(/ · another Bedroom changes too$/);
+  expect(line.querySelector('.news').textContent).toBe('another Bedroom changes too');
+  rerender(<PlanStatus {...note} />);
+  expect(line.textContent).toBe('Another Bedroom changes too');
+  // The lengths' unit stays muted.
+  rerender(<PlanStatus hintKey={hint} noteKey="plan.status.lengthsNote.m" />);
+  expect(line.textContent).toMatch(/ · lengths in metres$/);
+  expect(line.querySelector('.news')).toBeNull();
 });

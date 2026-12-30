@@ -78,6 +78,7 @@ export function PlanStage({
         hintParams: status.hintParams,
         // A hint naming elements stands alone, as the canvas drops its note under a hint.
         noteKey: view && !status.hintParams ? lengthsNote : status.noteKey,
+        noteParams: view ? null : status.noteParams,
       };
   return (
     <>

@@ -8,6 +8,7 @@ import * as styles from './plan-status.css.js';
 export const NO_STATUS = Object.freeze({
   hintKey: null,
   noteKey: null,
+  noteParams: null,
   messages: [],
   index: 0,
   codes: [],
@@ -18,12 +19,14 @@ export const NO_STATUS = Object.freeze({
  * refused an edit, why. A refusal is red, with "1 of 2" to step through several messages and ×
  * to dismiss them; the canvas draws its ghost and outline meanwhile. One live region throughout,
  * so a screen reader hears each change. A note follows the hint (step 2: the room's lengths'
- * unit, or that they show when zoomed in; `note`: one already in words, 3D's). A canvas that edits
+ * unit, or that they show when zoomed in; `note`: one already in words, 3D's), in the text's own
+ * colour when it is news, with params: another room an edit changed. A canvas that edits
  * nothing says so first, "View only" or "Read only" (2026-11-26, in place of the floor row's badge).
  * @param {{
  *   access?: 'view' | 'read' | null,
  *   hintKey?: string | null,
  *   noteKey?: string | null,
+ *   noteParams?: object | null,
  *   note?: string | null,
  *   messages?: string[],
  *   index?: number,
@@ -37,6 +40,7 @@ export function PlanStatus({
   hintKey = null,
   hintParams = null,
   noteKey = null,
+  noteParams = null,
   note: worded = null,
   messages = [],
   index = 0,
@@ -87,7 +91,8 @@ export function PlanStatus({
       tab: 'Tab',
       esc: 'Esc',
     };
-    const note = worded || (noteKey ? planText(noteKey) : '');
+    const said = worded || (noteKey ? planText(noteKey, noteParams || {}) : '');
+    const note = hintKey ? said : said.charAt(0).toUpperCase() + said.slice(1);
     content = (
       <>
         {hintKey &&
@@ -103,7 +108,8 @@ export function PlanStatus({
               <React.Fragment key={i}>{part.text}</React.Fragment>
             )
           )}
-        {note && (hintKey ? ` · ${note}` : note.charAt(0).toUpperCase() + note.slice(1))}
+        {note && hintKey && ' · '}
+        {noteParams ? <strong className={styles.news}>{note}</strong> : note}
       </>
     );
   }

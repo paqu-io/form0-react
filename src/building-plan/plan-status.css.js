@@ -37,6 +37,9 @@ export const refusal = style({
 
 export const icon = style({ flex: 'none' });
 
+// Another room an edit changed: not lost in the muted hint.
+export const news = style({ color: vars.color.foreground, fontWeight: 600 });
+
 export const text = style({ minWidth: 0, overflowWrap: 'anywhere' });
 
 // "View only" / "Read only" first in the line: a chip in the text colour, so it isn't lost in
