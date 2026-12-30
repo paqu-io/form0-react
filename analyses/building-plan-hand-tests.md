@@ -160,6 +160,25 @@ The page: <http://127.0.0.1:4181/?form=plan&locale=en> (start it again first). P
 3. Esc: the question goes, the room is 5 m wide again and still open, and the field is back with your 3, to change it. Before: Esc did nothing. Esc again closes the field.
 4. Once more with 3, and "Shared door removed": the room is 3 m wide, and no field flashes. Undo.
 
+### A plan's fields in feet and inches, and typing in them (core `5d21934`, `1a9d28f`, web `8dcf917`, form0-react-native `bd22dfa`, CLI `998d272`; committed 2026-12-30, not tried)
+
+In one sentence: a number typed in a plan's field is no longer rewritten under your fingers, and in a form in feet and inches the fields take and show `8' 10"` and `4 7/8"`, as the drawing does.
+
+Start the test page again first. The CLI's commit is on a local `feat/building-plan-to-test` of its own.
+
+**A. In feet and inches.** <http://127.0.0.1:4181/?form=building-condition-survey&state=state-house.json&units=imperial&locale=en>. Press View, double-click the Living Room, then double-click its top wall (W1), to the right of its middle.
+
+1. Height is `8' 10 5/16"` and Thickness `11 13/16"`. Before: 8.86 and 11.8.
+2. Height: type `8' 10"`, Tab: it stays `8' 10"`. Before: 810.
+3. Thickness: type `4 7/8`, Tab: `4 7/8"`. `4.875` gives the same. Before: 5.
+4. Thickness: type `abc`, Tab: "Not a length: type it like 4 1/2"" under the field, and the wall doesn't change. Type `12"`, Tab: the message goes.
+
+**B. In metres.** The same page with `&units=si`, the same wall. Thickness: type `62.55`, Tab: each digit stays as you type it, then `62.5`. Before: 635. Then 300 again.
+
+**C. On the phone**, a form with `measurement_system: 'imperial'`: the same texts in a floor's fields, on the whole keyboard; the iPhone's curly quotes are read too.
+
+**D. Any other number field** of the form is as it was.
+
 ### The docs, to read (form0-docs-zudoku `9c0917b`, `0e77277`, committed 2026-12-29; `57716d1`, `e473a17`, 2026-12-30)
 
 In that folder `npm run dev`, then in any of the four languages: Core, Fields, Containers ("Plan, Front and 3D", "Work on the canvas"); React Native, Install and render ("Draw building plans"); Getting started, Upgrade notes (its first entry); Core, Building plans (eight pages); React, Building plans.

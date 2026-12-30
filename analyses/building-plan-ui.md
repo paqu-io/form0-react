@@ -9007,6 +9007,32 @@ Checks: four new tests (`building-plan-canvas-frontend` in core, `building-plan-
 tests (211) and the whole web suite (734); the test page on a page and in a modal, from a drag and from a typed length
 (harness `docs-house/react-question-keys.mjs`, `react-question-example.mjs`).
 
+### A plan's fields in feet and inches, and typing in them (2026-12-30, committed, not hand-tested yet)
+
+Found while looking at the units for the docs, and agreed by the user the same day: "Yes to both but this should apply
+only to plan's field". Two things: the web rewrote a number while it was typed (`toDisplay` rounds, the number box is
+controlled: a thickness typed 62.55 ended as 635, in metres too), and in a form in feet and inches the drawing says
+`8' 10"` where the field said 8.83 and made 810 of what was typed. The schema stays `NumericField`, the value metres.
+
+- **Core** (`1a9d28f`): `field-text.js` writes and reads a measure (a length in feet and inches, a thickness in inches, where
+  a number alone is inches; an area and everything in metres stay plain numbers); `field-draft.js` keeps what is typed until
+  the field is left, as the phone's number field did. By the presentation: `measureOf`, `readsFeet`, `fieldText`,
+  `readField`, `unreadField`. The questions and refusals write values the same way ("7 7/8"" for "7.9 in").
+  Millimetres show their tenth: 12.5 read 13.
+- **A bug in the drawing's parser**, found by the tests (`5d21934`): `15/16"` was read as 1 5/16", and 11/16 and 13/16 likewise.
+- **Web** (`8dcf917`, `plan-number-field.jsx`), **phone** (`bd22dfa`, `plan-feet-field.jsx`), **CLI preview** (`998d272`,
+  `building-plan-number-fields.js`). Only with the built-in number component: an application's own `NumericField` component is
+  still given the decimal number. In the preview, the server's answer to one key was written over the next: it is not now.
+- A text that is no length keeps its place when the field is left, with "Not a length: type it like …" under it. The field's
+  value is then the last one that could be read. Save isn't stopped by it.
+- **Different, on purpose or for now**: the terminal (`form0 fill`) still shows decimal ft and in, though its questions have feet and
+  inches; the preview doesn't tidy a number in metres when it is left (62.55 stays, the web shows 62.5).
+
+Tests: core `building-plan-field-text`, web `building-plan-number-field`, phone `building-plan-question-units.fixture`, CLI
+`building-plan-number-fields`. Runs: web 742, phone 245 and 94, CLI 523, core 1910 of the plan's and the commands' tests; the geometry suite
+not run, no geometry changed. Typed key by key in a browser on all three (harness `docs-house/react-feet-fields.mjs`,
+`phone-feet-fields.mjs`, `cli-feet-fields.mjs`, the last also with late answers).
+
 ### Next (queue, updated 2026-12-01)
 
 **Superseded (2026-12-17):** what is left, in order, is kept in `building-plan-roadmap.md`;

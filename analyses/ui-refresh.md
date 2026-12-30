@@ -3483,3 +3483,10 @@ another room an edit changes; Split starts on the selected wall; a room's name k
 beam's or free wall's end level; the dialog path is never cut (it was measured in whole pixels, and on a screen scaled
 to 125% could stay collapsed with room to spare). Core `680194a`, `cb7da91`, `b4a0647`, `8ecdf78`, `0f31fbd`; web
 `a93d4ac`, `9400009`. Details in `building-plan-ui.md`, "The small web items".
+
+### A plan's fields in feet and inches, and typing in them (2026-12-30, committed, not hand-tested yet)
+
+The plan's own number fields keep what is typed until they are left (a thickness typed 62.55 ended as 635), and in a form in
+feet and inches they take and show `8' 10"` and `4 7/8"`. `plan-number-field.jsx` does it, in place of the built-in number
+component only for a plan's length, thickness or area; every other number field is as it was. Core `1a9d28f`, web `8dcf917`;
+details in `building-plan-ui.md`, under the same title.
