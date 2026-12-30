@@ -9,7 +9,10 @@ import { openFloor } from './fixtures/plan-window-band.jsx';
 
 const BOX = { left: 100, top: 50, width: 600, height: 400 };
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
     () =>
@@ -66,5 +69,37 @@ it('with no canvas showing its floor on screen, the centred dialog as before', a
   expect(centred.style.left).toBe('');
   expect(document.querySelector('[data-question]')).toBeNull();
   fireEvent.click(within(centred).getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+});
+
+// Found 2026-12-30: the entry's dialog under the question took the keys first, so Esc did nothing
+// and the entry's own shortcuts still acted on it.
+const askAboutOpenings = async () => {
+  const dialog = await openFloor(2.4);
+  const underside = await dialog.findByLabelText(/Lintel band underside/);
+  fireEvent.change(underside, { target: { value: '2.2' } });
+  fireEvent.blur(underside);
+  const card = await screen.findByRole('alertdialog', { name: 'Openings in the way' });
+  return { underside, card };
+};
+
+it('Esc keeps the previous layout, and the entry under the question stays open', async () => {
+  const { underside, card } = await askAboutOpenings();
+  fireEvent.keyDown(within(card).getAllByRole('button')[0], { key: 'Escape', code: 'Escape' });
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+  await waitFor(() => expect(underside.value).toBe('2.4'));
+  expect(underside.isConnected).toBe(true);
+});
+
+it.each([
+  ['Save', 'KeyS', 's'],
+  ['Cancel', 'KeyQ', 'q'],
+])("the entry's own %s shortcut waits for the answer", async (name, code, key) => {
+  const { underside, card } = await askAboutOpenings();
+  fireEvent.keyDown(within(card).getAllByRole('button')[0], { key, code, altKey: true });
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(screen.getAllByRole('alertdialog')).toEqual([card]);
+  expect(underside.isConnected).toBe(true);
+  fireEvent.click(within(card).getByRole('button', { name: 'Cancel' }));
   await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
 });

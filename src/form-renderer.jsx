@@ -2201,15 +2201,17 @@ function FormRendererContent({
     if (!activeAlert) {
       return undefined;
     }
+    // Taken before what is under it: an entry, the form, the host's dialog around it.
     const handler = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
+        event.stopPropagation();
         closeAlert();
       }
     };
-    document.addEventListener('keydown', handler);
+    window.addEventListener('keydown', handler, true);
     return () => {
-      document.removeEventListener('keydown', handler);
+      window.removeEventListener('keydown', handler, true);
     };
   }, [activeAlert, closeAlert]);
 
@@ -3728,6 +3730,8 @@ function FormRendererContent({
     };
 
     const handleKeyDown = (event) => {
+      // A question or message over the form has the keys: Escape closes it, nothing under it saves.
+      if (activeAlert) return;
       // An open dropdown handles its own keys (Escape closes it, not the form).
       if (event.defaultPrevented || isRemoveEntryDialogEvent(event) || isOpenDropdownEvent(event)) {
         return;
@@ -3837,6 +3841,7 @@ function FormRendererContent({
       window.removeEventListener('keydown', handleKeyDown, true);
     };
   }, [
+    activeAlert,
     closeDiscardDialog,
     confirmDiscard,
     currentLeftAction,
@@ -4745,6 +4750,7 @@ function FormRendererContent({
                   diagnosticsActive: modal.diagnosticGeneration === diagnosticGeneration,
                 }}
                 isTopModal={index === repeatableModals.length - 1}
+                keysHeld={Boolean(activeAlert)}
                 // The dialogs under this one, for its header path (2026-11-22).
                 pathAbove={repeatableModals.slice(0, index).map((below) => ({
                   list: below.label,
@@ -4874,6 +4880,8 @@ function RepeatableSectionList({
 function RepeatableEntryModal({
   modal,
   isTopModal = true,
+  // A question or message of the form is open over this entry, and has the keys.
+  keysHeld = false,
   themeClass,
   labelPosition,
   labelWidthPercent,
@@ -6591,7 +6599,7 @@ function RepeatableEntryModal({
     typeof window !== 'undefined' && window.document ? window.document : undefined;
 
   useLayoutEffect(() => {
-    if (!ownerDocument || !isTopModal) {
+    if (!ownerDocument || !isTopModal || keysHeld) {
       return undefined;
     }
 
@@ -6723,6 +6731,7 @@ function RepeatableEntryModal({
     nestedListActive,
     modalDrilldownActive,
     isTopModal,
+    keysHeld,
     modalRightAction,
     modalSecondaryRightAction,
   ]);
