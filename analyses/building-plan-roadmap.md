@@ -42,7 +42,7 @@ Claude's proposal.
 | 10 | The release | M | After 1 to 8 (and 9, if before mobile); form0-exporter-ifc is published once the geometry engine work is done (the user, 2026-12-17) |
 | 11 | Step 5, mobile | XL | Built before the release, 2026-12-25 to 2026-12-29, beside chunk 6 (`building-plan-mobile.md`), hand-tested on Android but for the last fixes (`building-plan-hand-tests.md` and the harness's `mobile/to-test-by-hand.md`). Left: the size of the app's bundle, Reform's native build, an iPhone |
 | 12 | The localization phase | M | Not started; the user, 2026-12-30: "definitely something I'd like to address maybe after docs". The plan and the still-English list are in `localization.md` |
-| 13 | The full docs review | M–L | Started 2026-12-30 in a chat of its own (harness `handoff-2026-12-30-docs-review.md`): the English pages read against the code (harness `docs-review-findings-2026-12-30.md`), the page map sent, waiting for the user's answer; what it covers is below (the user, 2026-12-17) |
+| 13 | The full docs review | M–L | Started 2026-12-30 in a chat of its own (harness `handoff-2026-12-30-docs-review.md`): the English pages read against the code (harness `docs-review-findings-2026-12-30.md`), the page map answered by the user the same day (the answers at the end of that file): the plan's pages split across Core, React and React Native, since each main section matches a package; a house on several floors for the screenshots and the templates' example, its layout to agree; React Native 0.79 as the minimum; what isn't hand-tested goes in too; no page written yet; what it covers is below (the user, 2026-12-17) |
 | 14 | The phone app's size | S–M | Built 2026-12-30, not tried on a phone yet, below |
 | 15 | A short piece of wall that can't be pushed out, on a slight slant | S–M? | Found 2026-12-29, not surveyed; the user wants it done (2026-12-30), below |
 
@@ -312,7 +312,7 @@ plan's docs are now, so nothing is moved yet: in `core/fields/containers.mdx` "P
 canvas" (what each entry edits, mouse and fingers, typed lengths, shortcuts); `buildingPlanLockedSelection` and
 `buildingPlanGLView` in the two FormRenderer tables; Skia and `expo-gl` in React Native's install and troubleshooting
 pages; an upgrade note for React 19, React Native 0.78 and Skia 2.6. Only what was hand-tested is in. Left for the review:
-- The small web items and sill bands, after their hand test: why a length can't be typed, "changes too", Split on the
+- The small web items and sill bands, now without waiting for their hand test (the user, 2026-12-30): why a length can't be typed, "changes too", Split on the
   selected wall, Shift on a beam's or free wall's end.
 - The upgrade note's date and version, at the release, with the two that wait already.
 - The Italian, French and Spanish upgrade notes link to the English `/core/form-commands` (from `51d4b0e`).
