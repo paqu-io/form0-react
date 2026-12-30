@@ -3,6 +3,19 @@ import { collapsedPathParts, pathTitle } from './dialog-path-parts.js';
 import { DialogPathMenu } from './dialog-path-menu.jsx';
 import * as styles from './dialog-path.css.js';
 
+/**
+ * Whether a part is cut: its text wider than its box. To the fraction of a pixel: `scrollWidth` and
+ * `clientWidth` are whole pixels, and a path that fitted exactly read as a pixel too wide, or one cut
+ * as fitting (2026-12-29).
+ */
+function isCut(part) {
+  const text = document.createRange();
+  text.selectNodeContents(part);
+  // No layout (jsdom): nothing is cut.
+  const width = text.getBoundingClientRect?.().width ?? 0;
+  return width > part.getBoundingClientRect().width + 0.05;
+}
+
 /** A part's class for its kind: rows in the title's colour, lists muted (2026-11-26). */
 const kindClass = (part) => (part?.kind === 'row' ? styles.row : '');
 
@@ -35,12 +48,8 @@ export function DialogPath({ parts, className = '', onSelect }) {
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node || level >= 2 || parts.length <= 1) return;
-    // The parts' own widths (they shrink with an ellipsis, so the box itself rarely overflows).
-    const gap = parseFloat(getComputedStyle(node).columnGap) || 0;
-    const children = [...node.children];
-    const natural = children.reduce((sum, child) => sum + child.scrollWidth, 0);
-    if (natural + gap * (children.length - 1) > node.clientWidth)
-      setLevel(parts.length > 3 ? level + 1 : 2);
+    // The parts shrink with an ellipsis before the box overflows.
+    if ([...node.children].some(isCut)) setLevel(parts.length > 3 ? level + 1 : 2);
   });
   // The title's box takes the header's free width whatever it holds, so watching it (not the
   // path, which shrinks when it collapses) can't loop.
@@ -48,10 +57,11 @@ export function DialogPath({ parts, className = '', onSelect }) {
   useEffect(() => {
     const box = rootRef.current?.parentElement;
     if (!box || typeof ResizeObserver === 'undefined') return undefined;
-    let width = box.clientWidth;
+    const widthOf = () => box.getBoundingClientRect().width;
+    let width = widthOf();
     const observer = new ResizeObserver(() => {
-      if (box.clientWidth === width) return;
-      width = box.clientWidth;
+      if (widthOf() === width) return;
+      width = widthOf();
       setLevel(0);
       remeasure();
     });

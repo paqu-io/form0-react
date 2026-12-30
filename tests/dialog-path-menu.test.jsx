@@ -27,23 +27,24 @@ vi.mock('../src/dialog-path.css.js', () =>
 // A collapsed dialog path's "…" (2026-11-26): a menu of the parts it hides, in order, lists and
 // rows told apart; picking one steps up to it as pressing that part does. Esc closes it and goes
 // no further (the dialog stays open), as a press elsewhere closes it. jsdom lays nothing out: every
-// element 80 px wide in a 200 px path, so W3's path collapses to "… › Walls › this entry".
+// part's text is 80 px wide in a 200 px path, each part cut when they don't all fit, so W3's path
+// collapses to "… › Walls › this entry".
 
+const TEXT = 80;
 let width = 200;
 beforeEach(() => {
   width = 200;
-  Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
-    configurable: true,
-    get: () => width,
-  });
-  Object.defineProperty(HTMLElement.prototype, 'scrollWidth', {
-    configurable: true,
-    get: () => 80,
+  Range.prototype.getBoundingClientRect = () => ({ width: TEXT });
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
+    const path = this.parentElement;
+    const isPart = path?.classList.contains('path');
+    const own = isPart ? Math.min(TEXT, width / path.children.length) : width;
+    return { width: own, left: 0, right: 0, top: 0, bottom: 0 };
   });
 });
 afterEach(() => {
-  delete HTMLElement.prototype.clientWidth;
-  delete HTMLElement.prototype.scrollWidth;
+  delete Range.prototype.getBoundingClientRect;
+  vi.restoreAllMocks();
   cleanup();
 });
 
@@ -140,4 +141,16 @@ it('a path that fitted collapses when its box narrows', () => {
   } finally {
     globalThis.ResizeObserver = original;
   }
+});
+
+it('a path that just fits stays whole; short by a fraction of a pixel, it collapses', () => {
+  // Its widths were taken in whole pixels: cut by less than one it stayed (2026-12-29).
+  const shown = () => screen.getByTitle(/Floors/).textContent;
+  width = 11 * TEXT;
+  render(<DialogPath parts={parts} onSelect={() => {}} />);
+  expect(shown()).toBe('Floors›Ground floor›Rooms›Bedroom›Walls›this entry');
+  cleanup();
+  width = 11 * TEXT - 3;
+  render(<DialogPath parts={parts} onSelect={() => {}} />);
+  expect(shown()).toBe('Floors›…›Walls›this entry');
 });
