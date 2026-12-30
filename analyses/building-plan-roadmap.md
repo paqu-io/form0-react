@@ -10,6 +10,20 @@ everything before step 5 (mobile) is done. Before the release a new plan field c
 record was published with the plan); after it, every addition bumps the plan's version (unit 7's
 rule, `building-plan-system-fields.md`).
 
+## Direction, 2026-12-30
+
+The user, still away from the laptop: hand tests stay on hold, Reform and the release wait until they are back. Meanwhile they want the
+full docs review (in a chat of its own), the phone app's size if there are safe ways, the localization ("maybe after docs") and the
+small geometry flaw. The order below is Claude's proposal, not confirmed yet.
+
+| # | What | Status |
+|---|---|---|
+| 1 | The full docs review (chunk 13) | Next. Harness `prompt-2026-12-30-docs-review.md`, `handoff-2026-12-30-docs-review.md`. It starts from the user's own list |
+| 2 | The phone app's size (chunk 14) | Measured 2026-12-30, two cuts proposed, waiting for the user's word |
+| 3 | The small geometry flaw (chunk 15) | To survey, then a proposal |
+| 4 | The localization (chunk 12) | After 1 to 3: it goes through the same files as the icons of 2 |
+| 5 | When the user is back | The hand tests (`building-plan-hand-tests.md`), Reform's native build, versions and the release |
+
 ## In order (confirmed by the user, 2026-12-17)
 
 | # | Chunk | Size | Status |
@@ -26,8 +40,10 @@ rule, `building-plan-system-fields.md`).
 | 9 | 3D view (Plan, Front, 3D) | L | Approach agreed (2026-12-13); what it waited for is done; in a chat of its own beside chunk 6 (the user, 2026-12-24), probably in the release. 3D-1 to 3D-4 done 2026-12-24 on the local branches `feat/building-plan-3d`: core `d2f04a4`, web `f8e822c` (`building-plan-3d.md`); several storeys (3D-6) done, merged back 2026-12-24 (local); mobile's (3D-5) with chunk 11; not in the CLI preview, as Front |
 | 10 | The release | M | After 1 to 8 (and 9, if before mobile); form0-exporter-ifc is published once the geometry engine work is done (the user, 2026-12-17) |
 | 11 | Step 5, mobile | XL | Built before the release, 2026-12-25 to 2026-12-29, beside chunk 6 (`building-plan-mobile.md`), hand-tested on Android but for the last fixes (`building-plan-hand-tests.md` and the harness's `mobile/to-test-by-hand.md`). Left: the size of the app's bundle, Reform's native build, an iPhone |
-| 12 | The localization phase | M | Not started; whether it comes before or after the release isn't decided. The plan and the still-English list are in `localization.md` |
-| 13 | The full docs review | M–L | At the end of the geometry work; what it covers is below (the user, 2026-12-17) |
+| 12 | The localization phase | M | Not started; the user, 2026-12-30: "definitely something I'd like to address maybe after docs". The plan and the still-English list are in `localization.md` |
+| 13 | The full docs review | M–L | Next, in a chat of its own (the user, 2026-12-30; harness `handoff-2026-12-30-docs-review.md`); what it covers is below (the user, 2026-12-17) |
+| 14 | The phone app's size | S–M | Measured 2026-12-30, below; what to cut is to agree |
+| 15 | A short piece of wall that can't be pushed out, on a slight slant | S–M? | Found 2026-12-29, not surveyed; the user wants it done (2026-12-30), below |
 
 ## Before the release (the user, 2026-12-28: everything on this list, mobile apart, which has its own chat)
 
@@ -301,6 +317,27 @@ pages; an upgrade note for React 19, React Native 0.78 and Skia 2.6. Only what w
 - The Italian, French and Spanish upgrade notes link to the English `/core/form-commands` (from `51d4b0e`).
 - Skia 2.6 comes with Expo SDK 56 and later (Expo's list, 2026-12-29: SDK 55 has 2.4.18, 56 and 57 have 2.6.2, 58 has
   2.14.0). An app on an older SDK, Reform's included if it is, has to go up first.
+
+## 14. The phone app's size
+
+Measured 2026-12-30 on the Expo template's own app, exported for Android as it ships (harness `mobile/bundle-size/`, its README has the
+table): 8.13 MB compiled, 3.21 MB gzipped. The 13.4 to 14 MB noted before was the test page, with its test plans and tools. The native
+part (Skia, `expo-gl`) isn't measured: it needs a native build.
+
+- **The icons:** `lucide-react-native` brings all of its 1,600 files for the 35 or so icons form0-react-native uses. Without the others:
+  6.28 MB, 2.87 gzipped. No path to a single icon works in every version our peer range allows (`>=0.300.0`), so either form0-react-native
+  keeps its own few icons (the peer goes), or it asks for a version with `lucide-react-native/icons/*`.
+- **A smaller entry of form0-core for frontends:** the main one also exports the form's commands and session, the AI's authoring and the
+  calculation editor. With the icons: 5.74 MB, 2.63 gzipped.
+- **Not proposed:** Expo's tree shaking gets nearly the same (5.63, 2.60) with no change of ours, but Expo calls it experimental and each
+  app has to turn it on.
+
+## 15. A short piece of wall that can't be pushed out
+
+Found 2026-12-29 beside "The edits that go wrong" (`building-plan-ui.md`, "Found with it, not surveyed"): on a slight slant (the shared
+wall's right end 0.1 up, or 0.6), a room's corner dragged 0.1 along it leaves a 10 cm piece of wall that can't be pushed out at any
+distance, "The wall would run into Bedroom (room 2)". Older than that unit. Harness `edits-go-wrong/other-reason.mjs`. A change here can
+move walls: the whole geometry suite before its commit, the user told first.
 
 ## Later, not placed
 

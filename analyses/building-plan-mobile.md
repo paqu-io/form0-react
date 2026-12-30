@@ -275,7 +275,7 @@ work already does.
 Left on the phone, in the order proposed on 2026-12-28: a wall that follows the finger at once, or holds on to its line
 as now; faster wall drags on 12-room floors, which is core's geometry; the public docs (Skia, `buildingPlanGLView`; done
 2026-12-29, form0-docs-zudoku `9c0917b`);
-before the release, the app's bundle (core's `index.js` exports everything) and Reform's app, which needs Skia and
+before the release, the app's bundle (core's `index.js` exports everything; measured 2026-12-30, roadmap chunk 14) and Reform's app, which needs Skia and
 `expo-gl`; an iPhone.
 
 ### What Front says, taken back (2026-12-29, form0-react-native `4932d1f`, not hand-tested)
