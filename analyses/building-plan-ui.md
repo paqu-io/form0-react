@@ -8919,6 +8919,75 @@ Units (proposed; each hand-tested and committed on its own):
 - *3D-4, web*: the floor's 3D on the plan page and in a floor's entry.
 - *3D-5, mobile*: the same, after step 5's geometry engine work, with the renderer chosen then.
 
+### The small web items (agreed and built 2026-12-29, committed, not hand-tested yet)
+
+Six items of the queue below, agreed 2026-12-29 ("Yes let proceed and keep track of the approach and progress in
+internal docs"), one commit each. The user's condition: none may slow a drag, since the search for a room's name did
+(core `9ec2b37`, `479994f`). So whatever has to be worked out is worked out at rest, on hover or at a release. Nearly
+all of it is in core's canvas, so the phone has it too. The CLI preview has no typed lengths, no Shift and no status
+line of this kind; nothing changes there.
+
+| # | What | Commits |
+|---|---|---|
+| 1 | A length that can't be typed says why | core `680194a`, web `03363aa` (a test's comment) |
+| 2 | "Kitchen changes too" | core `cb7da91`, web `a93d4ac` |
+| 3 | Split starts on the selected wall | core `b4a0647` |
+| 4 | The room's name keeps clear of the lengths | core `8ecdf78`, web `c2bc5a2` (a test) |
+| 5 | Shift keeps a beam's or free wall's end level | core `0f31fbd` |
+| 6 | The dialog path is never cut | web `9400009` |
+
+Left out, the user: arrow-key nudges, the template modal's loading state, the split of `interaction.js`.
+
+**1. Why a length can't be typed.** One text said "it follows from the rest of the plan" for every case. Core now
+says which: `canvas/length-reasons.js` (`lengthReasonKey`), from what the length already carries (`held`: 'bent',
+'resting' or 'standing'; the pins; the split points; the beam or band of a room length). Ten texts,
+`plan.length.*`. Asked for on hover only.
+
+**2. "Changes too".** An edit in one room can move a wall another room shares. `changed-rooms.js`
+(`otherRoomsChanged`) compares the rooms' outlines before and after, split points ignored; the controller does it for a
+typed value's preview and after an edit is applied, never at a drag's step (`changedRooms`). The status line says it in
+place of "lengths in metres", in the text's own colour; the phone in its panel's line. It goes at the next press, an
+undo, or when another room is opened. "another Bedroom changes too" when the other room has the open room's name (the
+example's two Bedrooms); two rooms are both named, three or more counted. A host that hands back its record and a new
+scope object after each edit doesn't clear it.
+
+**3. Split on the selected wall.** The phone's Split did it already (`actions.js`); it moved into the tool
+(`setTool`, `split-typing.js`), so the web has the same: select, Split, type, Enter. The mark starts in the middle, or
+at the nearest side of a door or window there. The wall isn't left selected (4e hand test, 2026-12-01), except on a
+phone, whose panel is about it. After Enter the web keeps the tool, as after any Split.
+
+**4. The room's name and the lengths.** `canvas/room-name.js`. The name stays in its own place unless a length's value
+or line covers it. Then, in order: the place nearest the room's middle clear of lengths, columns, beams and other names,
+in full size, then smaller (0.85, 0.7); a place off the values with a line through it; the place the values cover least,
+as the values do among themselves (S11). It stays where it was put while that is clear, so it doesn't jump as other
+walls are selected, and goes home once home is clear. At rest only: during a drag, a pinch, a typed length or a move of
+the view it keeps its offset. The lengths are now laid out before the names are painted (`layLengths`,
+`layDimensions`) and drawn after, the same work in another order.
+
+**5. Shift on an end.** An end of a room beam or free wall locks horizontal or vertical with the other end when close
+(8 px); with Shift however far, the nearer of the two (`level`, in `snapFreeWallEnd` and `snapBeamEnd`). The pulls along
+its line go on; with Alt too there are none, and it is still level. Out of the room it stops where its line meets the
+face, not back towards where it last fitted off the line. Pressed or let go of during the drag it takes effect at once
+(`freeEndRunning`, as SM2). It holds for an end a drag is drawing too; not for a wall or beam drawn by clicks, where
+Shift and a click pan. Status line: "Lengths in metres · ⇧ horizontal or vertical · ⌥ no snapping". Without Shift the
+code's path is the same, so the geometry suite wasn't run.
+
+**6. The dialog path.** Noted at 700 px as "keeps its first part, cut, against Cancel". It was measured with
+`scrollWidth` and `clientWidth`, whole pixels. Two faults: at some widths it read as fitting while cut by less than a
+pixel (reproduced at 652 px); on a screen scaled to 125% one that fitted could read a pixel too wide, and stayed
+"… › Walls › this entry" at every width. Each part's text is now compared with its box to the fraction
+(`isCut`, `dialog-path.jsx`).
+
+**Drag speed, before (core `9c14141`) and after item 4**, `mobile/drag-survey/in-a-row.mjs`, no JIT, three runs in
+turn, 21 drags each: a floor of 18 walls 11.5 and 11.8 ms a step, one of 48 walls 21.3 and 21.9 ms, single runs from 19
+to 26; of it drawing 1.8 and 1.8, 2.05 and 1.97 ms. Within the noise.
+
+**Checks.** Tests of their own: `building-plan-length-reasons` (8), `-also-changes` (7), `-split-on-wall` (4),
+`-room-name-clear` (7), `-level-ends` (8), `dialog-path-menu` (one more, five failing on the old measuring). After item 5
+every core plan test but the three files named for geometry, the web's plan tests, the phone's 243 and its 92 screen
+tests; after item 6 the 37 web test files that open a dialog. Each item tried on the test page
+(harness `small-items/two.mjs`).
+
 ### Next (queue, updated 2026-12-01)
 
 **Superseded (2026-12-17):** what is left, in order, is kept in `building-plan-roadmap.md`;

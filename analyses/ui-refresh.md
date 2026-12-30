@@ -3475,3 +3475,11 @@ with the user: the band stays one row and is cut at the opening. A window still 
 the floor; the question stays, with "Cut the band". On the web only `front-svg.jsx` changed: in the band's own entry
 Front draws what is left of it, core's `outline`, in place of its box. Core `9c14141`, web `c0e703b`; details in
 `building-plan-ui.md`, "Keep sill-band material clear of doors and windows".
+
+### The small web items (2026-12-29, committed, not hand-tested yet)
+
+Six small changes agreed with the user, one commit each: a length that can't be typed says why; the status line names
+another room an edit changes; Split starts on the selected wall; a room's name keeps clear of the lengths; Shift keeps a
+beam's or free wall's end level; the dialog path is never cut (it was measured in whole pixels, and on a screen scaled
+to 125% could stay collapsed with room to spare). Core `680194a`, `cb7da91`, `b4a0647`, `8ecdf78`, `0f31fbd`; web
+`a93d4ac`, `9400009`. Details in `building-plan-ui.md`, "The small web items".

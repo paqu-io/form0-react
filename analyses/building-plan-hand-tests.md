@@ -87,6 +87,44 @@ The page: <http://127.0.0.1:4181/?form=plan&locale=en&state=state-sill-bands.jso
 
 **C. The plan.** On the floor's plan open Show and turn Bands on. The white dashes stop at both sides of the door; before, they went across it. The thin dashed line in the middle of the door is its threshold. Under the windows the dashes go on: the band passes below them.
 
+### The small web items (committed 2026-12-29, not tried)
+
+In one sentence: six small things on the plan, each on its own.
+
+The page: <http://127.0.0.1:4181/?form=plan&locale=en>. Press View, then Ground floor, then View, and open the top-left Bedroom. Reload before each part.
+
+**A. Why a length can't be typed** (core `680194a`).
+
+1. Split (P), double-click the top wall about 2 m from its left end, then Select (S).
+2. Click the left part of that wall and put the pointer on its value, 2.00 or near it: "Can't be typed: it ends at a split point, which stays where it is". Before, every such length said the same sentence, "this length follows from the rest of the plan".
+
+**B. Another room changes** (core `cb7da91`, web `a93d4ac`).
+
+1. Drag the bottom wall down about 0.4 m from its part on the right, the one shared with the room below. While dragging the status line is as usual; let go: "… · another Bedroom changes too". Press anywhere: it is gone.
+2. Undo. Click the 3.00 on the right side, type 3.5: it is said already while you type. Before: nothing said so.
+
+**C. Split on the selected wall** (core `b4a0647`).
+
+1. Click the top wall, then Split: the mark is in its middle and the field open on 2.50.
+2. Type 1.2, Enter: split there. Before: Split only waited for a click.
+3. The same on the bottom wall's part with the door: the mark starts beside the door.
+
+**D. The room's name** (core `8ecdf78`).
+
+1. Zoom out four times, to about 40%. Click the bottom wall's left part: the name "Bedroom" goes to the top left, a little smaller. Before: "5.00" stood on it.
+2. Drag that wall: the name stays where it is until you let go. Press on nothing: it is in the middle again.
+3. On the Pixel, in a small room, select its walls one by one: the name is readable, and a drag is as quick as before.
+
+**E. Shift on an end** (core `0f31fbd`).
+
+1. Beam: drag from left to right and a little down, then hold Shift: it goes level at once, and lets go with the key. The status line says "Shift horizontal or vertical".
+2. Select it, drag its right end down with Shift: it stays level. The same with a free wall (W).
+
+**F. The dialog's path** (web `9400009`). Open Walls, W1.
+
+1. Make the window narrower slowly: the path goes from whole to "Floors › … › Walls › this entry", then "… › Walls › this entry", and no part is cut on the way (only below about 480 px).
+2. If Windows is scaled to 125% or 150%: in a wide window the path is whole. Before, it could stay at "… › Walls › this entry".
+
 ## Passed
 
 Units before 2026-12-26 were tested before their commits. The steps are kept, to repeat them after a change nearby.
