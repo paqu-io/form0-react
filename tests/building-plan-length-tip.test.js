@@ -5,8 +5,9 @@ import { tellPage } from './fixtures/tell-page.js';
 
 // 4d-4, asked at its hand test (2026-12-01): a length that can't be typed, drawn without its pill,
 // says so in the plan's tooltip when the pointer is on its value, with the Select tool on a
-// canvas that types lengths; one text whatever the reason. As a pinned wall's badge, the canvas
-// raises `plan-tooltip` with the text and the value's box in client coordinates.
+// canvas that types lengths. Why it can't be typed (2026-12-29) is in core's
+// `building-plan-length-reasons` test; here, the words for every reason. As a pinned wall's badge,
+// the canvas raises `plan-tooltip` with the text and the value's box in client coordinates.
 
 const pill = (id, centre, { key = null, angle = 0 } = {}) => ({
   centre,
