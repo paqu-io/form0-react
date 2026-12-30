@@ -127,6 +127,7 @@ it('paints every name over the elements: a door does not cover the name of the w
     front: { on: false },
     in3d: { on: false },
     planLengths: () => ({}),
+    layLengths: () => null,
     drawLengths: after('lengths'),
   });
   for (const name of [
