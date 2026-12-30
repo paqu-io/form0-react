@@ -160,9 +160,9 @@ The page: <http://127.0.0.1:4181/?form=plan&locale=en> (start it again first). P
 3. Esc: the question goes, the room is 5 m wide again and still open, and the field is back with your 3, to change it. Before: Esc did nothing. Esc again closes the field.
 4. Once more with 3, and "Shared door removed": the room is 3 m wide, and no field flashes. Undo.
 
-### The docs, to read (form0-docs-zudoku `9c0917b`, `0e77277`, committed 2026-12-29)
+### The docs, to read (form0-docs-zudoku `9c0917b`, `0e77277`, committed 2026-12-29; `57716d1`, `e473a17`, 2026-12-30)
 
-In that folder `npm run dev`, then in any of the four languages: Core, Fields, Containers ("Plan, Front and 3D", "Work on the canvas"); React Native, Install and render ("Draw building plans"); Getting started, Upgrade notes (its first entry).
+In that folder `npm run dev`, then in any of the four languages: Core, Fields, Containers ("Plan, Front and 3D", "Work on the canvas"); React Native, Install and render ("Draw building plans"); Getting started, Upgrade notes (its first entry); Core, Building plans (eight pages); React, Building plans.
 
 ## Passed
 

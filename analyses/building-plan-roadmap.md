@@ -20,7 +20,7 @@ Claude's proposal.
 | # | What | Status |
 |---|---|---|
 | 1 | The phone app's size (chunk 14) | Built 2026-12-30, not tried on a phone yet |
-| 2 | The full docs review (chunk 13) | Reviewed and the page map agreed 2026-12-30; Core's part is in the docs in four languages (docs `57716d1`, local, not pushed): eight pages on plans, agreed by the user, with tables, callouts and diagrams. The plan's page in React is drafted in English and waits for the user's reading (2026-12-30); then the one in React Native. Found while writing it: Esc doesn't answer a plan question, the entry dialog takes the key first (harness `docs-review-findings-2026-12-30.md`, the end; not fixed). Harness `prompt-2026-12-30-docs-writing.md`, `handoff-2026-12-30-docs-writing.md` |
+| 2 | The full docs review (chunk 13) | Reviewed and the page map agreed 2026-12-30; Core's part is in the docs in four languages (docs `57716d1`, local, not pushed): eight pages on plans, agreed by the user, with tables, callouts and diagrams. The plan's page in React is agreed and in too, with the buttons' icons (docs `e473a17`). Found while writing it and fixed, not hand-tested yet: the keys during a plan question (web `6a2e286`) and a typed length's field over it (core `8cf539e`). Next: the page in React Native. Harness `prompt-2026-12-30-docs-react-native.md`, `handoff-2026-12-30-docs-writing.md` |
 | 3 | The small geometry flaw (chunk 15) | To survey, then a proposal |
 | 4 | The localization (chunk 12) | After 1 to 3 |
 | 5 | When the user is back | The hand tests (`building-plan-hand-tests.md`), Reform's native build, versions and the release |
