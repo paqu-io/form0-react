@@ -93,6 +93,7 @@ import {
 } from 'lucide-react';
 import { uuidv7 } from './utils/uuid.js';
 import { useRepeatableInstanceEngine } from './use-repeatable-instance.js';
+import { useSameContents } from './use-same-contents.js';
 import {
   buildDatasetDescriptors,
   createStructuredRecord,
@@ -922,9 +923,13 @@ function useRecordTimestamps({ initialValues, overrideValues, values, mode = 'ed
       return;
     }
     sourcesRef.current = { initialValues, overrideValues };
-    cancelScheduledUpdate();
-    const next = deriveInitialTimestamps(initialValues, overrideValues, mode);
-    setTimestamps((prev) => (areTimestampValuesEqual(prev, next) ? prev : next));
+    // Other override values alone don't start the record over: it keeps the dates they don't give.
+    const startsOver = prevSources.initialValues !== initialValues;
+    if (startsOver) cancelScheduledUpdate();
+    setTimestamps((prev) => {
+      const next = deriveInitialTimestamps(startsOver ? initialValues : prev, overrideValues, mode);
+      return areTimestampValuesEqual(prev, next) ? prev : next;
+    });
   }, [initialValues, overrideValues, cancelScheduledUpdate]);
 
   useEffect(() => {
@@ -1206,7 +1211,7 @@ function FormRendererContent({
   engineOptions: consumerEngineOptions,
   initialValues,
   initialSnapshot,
-  overrideValues,
+  overrideValues: givenOverrideValues,
   recordMetadataFields = [],
   headerAccessory = null,
   externalDirty = false,
@@ -1257,6 +1262,7 @@ function FormRendererContent({
   buildingPlanWindowSwing = false,
   ...rest
 }) {
+  const overrideValues = useSameContents(givenOverrideValues);
   // Automatic names of new plan rows (Room 1, Door 1) follow the renderer's language; the plan's
   // questions are worded in it, their values in the form's measurement system (G33).
   const buildingPlanPresentation = useBuildingPlanPresentation();
@@ -1516,19 +1522,11 @@ function FormRendererContent({
     }
   }, []);
 
+  // The form starts over with these. Other override values don't: what people changed stays changed.
   useEffect(() => {
     resetRootChanges();
-  }, [
-    appliedInitialRepeatableSeed,
-    appliedRendererInitialValues,
-    overrideValues,
-    schema,
-    resetRootChanges,
-  ]);
-
-  useEffect(() => {
     snapshotBaselineRef.current = null;
-  }, [appliedInitialRepeatableSeed, appliedRendererInitialValues, overrideValues, schema]);
+  }, [appliedInitialRepeatableSeed, appliedRendererInitialValues, schema, resetRootChanges]);
 
   useEffect(() => {
     const nextInitialValues = cloneDeepSafe(rendererInitialValues || {});
