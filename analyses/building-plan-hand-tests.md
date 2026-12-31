@@ -185,6 +185,16 @@ Start the test page again first. The CLI's commit is on a local `feat/building-p
 `7 7/8" → 4 7/8"`. Before: 12.5 × 10 ft, and 4 7/8 refused. In a form in metres `set #3 wall_thickness 12.5` is 12.5 mm, before 13.
 `set #3 wall_thickness 12.5mm` and `1.25cm` give the same.
 
+### Override values written in place (web `acc4414`, form0-react-native `8f1fcf1`; committed 2026-12-31, not tried)
+
+In one sentence: an application that writes `overrideValues={{ … }}` in its JSX no longer makes the form forget what people changed.
+
+The test page has no override values, so this needs an application, such as the web template. The automated tests cover all of it; by hand, the one worth a look is the lost row:
+
+1. Give `FormRenderer` `overrideValues={{ some_field: 'x' }}`, written in place, and have the application render again after a change, for instance with a counter set in `onSnapshotChange`.
+2. Add a row to a repeatable section, then close the form.
+3. Before: it closed and the row was gone. Now: it asks first.
+
 ### The docs, to read (form0-docs-zudoku `9c0917b`, `0e77277`, committed 2026-12-29; `57716d1`, `e473a17`, 2026-12-30)
 
 In that folder `npm run dev`, then in any of the four languages: Core, Fields, Containers ("Plan, Front and 3D", "Work on the canvas"); React Native, Install and render ("Draw building plans"); Getting started, Upgrade notes (its first entry); Core, Building plans (eight pages); React, Building plans.
