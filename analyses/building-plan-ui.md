@@ -9025,11 +9025,17 @@ controlled: a thickness typed 62.55 ended as 635, in metres too), and in a form 
   still given the decimal number. In the preview, the server's answer to one key was written over the next: it is not now.
 - A text that is no length keeps its place when the field is left, with "Not a length: type it like …" under it. The field's
   value is then the last one that could be read. Save isn't stopped by it.
-- **Different, on purpose or for now**: the terminal (`form0 fill`) still shows decimal ft and in, though its questions have feet and
-  inches; the preview doesn't tidy a number in metres when it is left (62.55 stays, the web shows 62.5).
+- **The terminal** (core `8ba207f`, CLI `126af0e`, 2026-12-31, the user: "if we need to align terminal as well I'm ok"): it showed
+  decimal ft and in; now it writes sizes, places and changes as the fields do (`plan.shown`, `plan.inWords`), and `set` reads an
+  answer as the field reads it (`plan.read`): `4 7/8` and `8 10` need no marks, and 12.5 mm is not kept as 13. In a command's own
+  arguments feet and inches need their marks (`--width 12' 6"`), since a space parts two numbers there. An AI's commands are
+  still written in metres with their unit, as they run.
+- **Left as it is**: the preview doesn't tidy a number in metres when it is left (62.55 stays, the web shows 62.5). A length given as
+  text with a metric unit (`12.5 mm`, from code, an AI or the terminal) is rounded to the millimetre by core's `readLength`, so it
+  is 13 mm where a bare `12.5` is 12.5: to raise with the user.
 
-Tests: core `building-plan-field-text`, web `building-plan-number-field`, phone `building-plan-question-units.fixture`, CLI
-`building-plan-number-fields`. Runs: web 742, phone 245 and 94, CLI 523, core 1910 of the plan's and the commands' tests; the geometry suite
+Tests: core `building-plan-field-text`, `form-commands-plan`, web `building-plan-number-field`, phone `building-plan-question-units.fixture`, CLI
+`building-plan-number-fields`. Runs: web 742, phone 245 and 94, CLI 523 (524 with the terminal's), core 1910 of the plan's and the commands' tests; the geometry suite
 not run, no geometry changed. Typed key by key in a browser on all three (harness `docs-house/react-feet-fields.mjs`,
 `phone-feet-fields.mjs`, `cli-feet-fields.mjs`, the last also with late answers).
 
