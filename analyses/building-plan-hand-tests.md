@@ -160,7 +160,7 @@ The page: <http://127.0.0.1:4181/?form=plan&locale=en> (start it again first). P
 3. Esc: the question goes, the room is 5 m wide again and still open, and the field is back with your 3, to change it. Before: Esc did nothing. Esc again closes the field.
 4. Once more with 3, and "Shared door removed": the room is 3 m wide, and no field flashes. Undo.
 
-### A plan's fields in feet and inches, and typing in them (core `5d21934`, `1a9d28f`, `8ba207f`, web `8dcf917`, form0-react-native `bd22dfa`, CLI `998d272`, `126af0e`; committed 2026-12-30 and 31, not tried)
+### A plan's fields in feet and inches, and typing in them (core `5d21934`, `1a9d28f`, `8ba207f`, `6f2d083`, web `8dcf917`, form0-react-native `bd22dfa`, CLI `998d272`, `126af0e`; committed 2026-12-30 and 31, not tried)
 
 In one sentence: a number typed in a plan's field is no longer rewritten under your fingers, and in a form in feet and inches the fields take and show `8' 10"` and `4 7/8"`, as the drawing does.
 
@@ -183,6 +183,7 @@ Start the test page again first. The CLI's commit is on a local `feat/building-p
 `NODE_OPTIONS="--import <harness>/s4/local-core.mjs" node bin/form0.js form fill <form>`. Then `add floor floor_name=ground_floor`,
 `add room --rectangle 0 0 12' 6" 10' 0"`, `inspect #2`: `12' 6" × 10' 0", 125 ft²`. `set #3 wall_thickness 4 7/8`:
 `7 7/8" → 4 7/8"`. Before: 12.5 × 10 ft, and 4 7/8 refused. In a form in metres `set #3 wall_thickness 12.5` is 12.5 mm, before 13.
+`set #3 wall_thickness 12.5mm` and `1.25cm` give the same.
 
 ### The docs, to read (form0-docs-zudoku `9c0917b`, `0e77277`, committed 2026-12-29; `57716d1`, `e473a17`, 2026-12-30)
 

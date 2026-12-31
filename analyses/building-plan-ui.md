@@ -9030,9 +9030,11 @@ controlled: a thickness typed 62.55 ended as 635, in metres too), and in a form 
   answer as the field reads it (`plan.read`): `4 7/8` and `8 10` need no marks, and 12.5 mm is not kept as 13. In a command's own
   arguments feet and inches need their marks (`--width 12' 6"`), since a space parts two numbers there. An AI's commands are
   still written in metres with their unit, as they run.
-- **Left as it is**: the preview doesn't tidy a number in metres when it is left (62.55 stays, the web shows 62.5). A length given as
-  text with a metric unit (`12.5 mm`, from code, an AI or the terminal) is rounded to the millimetre by core's `readLength`, so it
-  is 13 mm where a bare `12.5` is 12.5: to raise with the user.
+- **A length given as text with a metric unit** (core `6f2d083`, 2026-12-31, the user: "we should fix the 12.5 mm that becomes 13"):
+  `12.5 mm`, from code, an AI or the terminal, was kept as 13 mm where a bare `12.5` was 12.5. `readLength` rounds to the tenth of
+  a millimetre now, the plan's grid, for every metric unit (`1.25 cm`, `0.0125 m`). What is typed on the drawing still rounds to the
+  millimetre, the finest its lengths show.
+- **Left as it is**: the preview doesn't tidy a number in metres when it is left (62.55 stays, the web shows 62.5).
 
 Tests: core `building-plan-field-text`, `form-commands-plan`, web `building-plan-number-field`, phone `building-plan-question-units.fixture`, CLI
 `building-plan-number-fields`. Runs: web 742, phone 245 and 94, CLI 523 (524 with the terminal's), core 1910 of the plan's and the commands' tests; the geometry suite
