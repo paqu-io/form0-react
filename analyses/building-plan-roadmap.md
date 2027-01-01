@@ -22,8 +22,8 @@ Claude's proposal.
 | 1 | The phone app's size (chunk 14) | Built 2026-12-30, not tried on a phone yet |
 | 2 | The full docs review (chunk 13) | **Done 2026-12-31**, local and not pushed; row 13 has the commits. Before that: reviewed and the page map agreed 2026-12-30; Core's part is in the docs in four languages (docs `57716d1`, local, not pushed): eight pages on plans, agreed by the user, with tables, callouts and diagrams. The plan's page in React is agreed and in too, with the buttons' icons (docs `e473a17`). Found while writing it and fixed, not hand-tested yet: the keys during a plan question (web `6a2e286`) and a typed length's field over it (core `8cf539e`). What it found in the code and isn't fixed: harness `docs-review-findings-2026-12-30.md`, "Found on the way, not fixed" |
 | 3 | The small geometry flaw (chunk 15) | Built 2027-01-01, not hand-tested yet: core `5f80d0a`, `b8bde4f` |
-| 4 | Event code that shares functions (chunk 16) | Surveyed 2027-01-01, proposal waiting for the user's answer (section 16). Its place, before the localization, is Claude's proposal |
-| 5 | The localization (chunk 12) | After 1 to 4 |
+| 4 | Event code that shares functions (chunk 16) | Surveyed and designed 2027-01-01; the user the same day: "let's write this implementation in a dedicated MD file and I'll address it in another chat in the near future". The file: form0-core `analyses/event-code-shared-functions.md` (core `81bbe5b`) |
+| 5 | The localization (chunk 12) | Not started; 4 doesn't hold it back, so either can go first |
 | 6 | When the user is back | The hand tests (`building-plan-hand-tests.md`), Reform's native build, versions and the release |
 
 ## In order (confirmed by the user, 2026-12-17)
@@ -46,7 +46,7 @@ Claude's proposal.
 | 13 | The full docs review | M–L | Started 2026-12-30 in a chat of its own (harness `handoff-2026-12-30-docs-review.md`): the English pages read against the code (harness `docs-review-findings-2026-12-30.md`), the page map answered by the user the same day (the answers at the end of that file): the plan's pages split across Core, React and React Native, since each main section matches a package; a house on two floors for the screenshots and the templates' example, built (harness `docs-house/`) and in both templates since the same day (web `a74301e`, Expo `e12269d`, which now opens on it); React Native 0.79 as the minimum; what isn't hand-tested goes in too; the first two Core pages agreed by the user in their second draft, in a plainer voice and with how to start first (harness `docs-drafts/`), the other six the same day, and all eight committed in the docs in four languages (docs `57716d1`); React's page on plans in too (docs `e473a17`), and React Native's (docs `beb6eab`); then the measurement units, si and imperial (the user, 2026-12-30: harness findings, last section): the plan's fields take feet and inches since the same day (core `1a9d28f`, web `8dcf917`, waiting for a hand test); the terminal too (core `8ba207f`, CLI `126af0e`), and their own docs page is in (docs `a970f73`); the events page is in (docs `8ce0295`, 2026-12-31), React Native's minimum is 0.79, the three shared pages in Bindings are in (docs `bc4fb76`) and the page of `FORM()` is gone (docs `b0fa0de`, 2026-12-31); what's left is in the harness's `handoff-2026-12-31-docs-fixes.md`: its part 1 (what was wrong) is in (docs `ef5d951`), parts 2 and 3 (the functions, what was missing) are in (docs `175d9b5`, `03a5eb4`), part 4 (what's repeated) is in (docs `ad0f873`) with shorter READMEs (core `48c2a86`, web `2bafe23`, React Native `66f02ca`), `OFF` works as in Fulcrum (core `6170bbc`, docs `5c13d07`, the user, 2026-12-31), parts 5 and 6 (the BOT page, two pictures, the guide "Survey a house with a building plan") are in too (docs `c263de9`, `1cc6749`), so the whole map is done, in four languages, local and not pushed, and the two problems found on the way are fixed (`overrideValues` written in place, web `acc4414`, form0-react-native `8f1fcf1`; pages that scrolled sideways, docs `f57eb37`; 2026-12-31) (harness `prompt-2026-12-31-docs-events.md`, `handoff-2026-12-30-docs-writing.md`); the event functions keep a page each and all 19 events go in one table on their overview (the user, 2026-12-30); `form0 validate` checks the plan's own fields (cli `b7baf40`); what it covers is below (the user, 2026-12-17) |
 | 14 | The phone app's size | S–M | Built 2026-12-30, not tried on a phone yet, below |
 | 15 | A short piece of wall that can't be pushed out, on a slight slant | M | Built 2027-01-01 on the user's OK, not hand-tested yet: core `5f80d0a`, `b8bde4f`, below |
-| 16 | Event code that shares functions | S–M? | Agreed 2026-12-31, not surveyed; form0-core, below |
+| 16 | Event code that shares functions | S–M | Surveyed and designed 2027-01-01, to build in a chat of its own (section 16) |
 
 ## Before the release (the user, 2026-12-28: everything on this list, mobile apart, which has its own chat)
 
@@ -375,28 +375,10 @@ such a function can be given to `ON`, `OFF` and `MESSAGEBOX`, and calling it thr
 they are (an open row has its own copy of the code, as it can only write its own answers): the user agreed to that too. Harness
 `prompt-2026-12-31-shared-event-functions.md`.
 
-Surveyed 2027-01-01 (harness `shared-functions/`, with a trial on a copy of core; no code changed yet):
-
-- **Today.** The code runs once, when the form opens, and keeps each handler's source. An event compiles that source alone, with the
-  fields as they are then. The same in the three security modes, which check the whole code when the form opens.
-- **Fulcrum** (`runtime.coffee` in their public `fulcrum-expressions`): the script runs once per open record and its handlers are the real
-  functions, so they share everything; `$field` stays current through `with` and `eval`. Hermes refuses `with`, and its `eval` can't
-  see the code around it, so form0 can't do it that way.
-- **Proposed.** The same result another way: when the code is read, `$field`, `event`, `SETVALUE` and the like are rewritten to look up the
-  event being run, and the handler itself is called. Functions and constants at the top, a handler made by another function and
-  a question's function then see what is around them, as in JavaScript. The stand-ins of `6170bbc` go away.
-- **A variable at the top** keeps its value while the form is open, as in Fulcrum. Not saved with the record; an open row has its own; an
-  event that fails doesn't take its change back. On Save the record and its rows are checked by a fresh copy of the code, so there it
-  has its first value (today an `OFF` in a handler is lost there too). To say in the docs, with a warning for a validation that reads
-  a variable changed elsewhere.
-- **Mistakes.** At the top: no handler runs and each event says why, as today. In a function: only the events that call it fail. A const
-  that is changed: "Assignment to constant variable." A row's field read from the main form by a shared function: refused when it is
-  read, as `$amount is not defined`; to be given the same words as in a handler.
-- **Changes for an existing form.** A function at the top wins over one of the same name in `helpers`, where today the helper wins
-  inside a handler. Every event of the starter forms answers the same (3,408, of which 688 do something).
-- **Found on the way**, to fix with it: a function named in capitals (`function VAT(x)`) stops all the form's events ("Unknown
-  builtin function: VAT"), in the trusted and safe modes; event code with several statements on one line doesn't run.
-- **Not checked**: on a phone. Hermes' compiler takes the rewritten code.
+Surveyed and designed 2027-01-01, with a trial on a copy of core (harness `shared-functions/`); no code changed. **What to build, step by
+step, is in form0-core `analyses/event-code-shared-functions.md`**, which a new chat can start from: the code runs once and its handlers are
+the real functions, as in Fulcrum, with the fields looked up at each event; a variable at the top keeps its value while the form is open.
+With it, two faults: a function named in capitals stops all the form's events, and several statements on one line don't run.
 
 ## Later, not placed
 
@@ -406,3 +388,7 @@ Surveyed 2027-01-01 (harness `shared-functions/`, with a trial on a copy of core
 - A Bluetooth laser meter feeding the length pill (typed lengths stay source-agnostic).
 - Small, any time: see `building-plan-ui.md`, "Next (queue, updated 2026-12-01)", the
   "Small, any time" and "Deferred" lines.
+- **On the phone, how a window opens isn't drawn, and its side can't be flipped** (`buildingPlanWindowSwing` on the web, off by default;
+  "Window swings" in the CLI preview). Row 2 left it to mobile's canvas work, which ended without it (found in the docs review).
+- **Five more small faults the docs review found and left** (harness `docs-review-findings-2026-12-30.md`, "Found on the way, not fixed"): among them,
+  `form0 validate` doesn't check the form's event code, and `add_room` refuses an answer that is passed down to walls.
