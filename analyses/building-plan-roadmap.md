@@ -22,8 +22,9 @@ Claude's proposal.
 | 1 | The phone app's size (chunk 14) | Built 2026-12-30, not tried on a phone yet |
 | 2 | The full docs review (chunk 13) | **Done 2026-12-31**, local and not pushed; row 13 has the commits. Before that: reviewed and the page map agreed 2026-12-30; Core's part is in the docs in four languages (docs `57716d1`, local, not pushed): eight pages on plans, agreed by the user, with tables, callouts and diagrams. The plan's page in React is agreed and in too, with the buttons' icons (docs `e473a17`). Found while writing it and fixed, not hand-tested yet: the keys during a plan question (web `6a2e286`) and a typed length's field over it (core `8cf539e`). What it found in the code and isn't fixed: harness `docs-review-findings-2026-12-30.md`, "Found on the way, not fixed" |
 | 3 | The small geometry flaw (chunk 15) | Next, in a chat of its own: to survey, then a proposal (harness `prompt-2026-12-31-short-wall-piece.md`) |
-| 4 | The localization (chunk 12) | After 1 to 3 |
-| 5 | When the user is back | The hand tests (`building-plan-hand-tests.md`), Reform's native build, versions and the release |
+| 4 | Event code that shares functions (chunk 16) | Agreed 2026-12-31: to survey, then a proposal. Its place, before the localization, is Claude's proposal |
+| 5 | The localization (chunk 12) | After 1 to 4 |
+| 6 | When the user is back | The hand tests (`building-plan-hand-tests.md`), Reform's native build, versions and the release |
 
 ## In order (confirmed by the user, 2026-12-17)
 
@@ -45,6 +46,7 @@ Claude's proposal.
 | 13 | The full docs review | M–L | Started 2026-12-30 in a chat of its own (harness `handoff-2026-12-30-docs-review.md`): the English pages read against the code (harness `docs-review-findings-2026-12-30.md`), the page map answered by the user the same day (the answers at the end of that file): the plan's pages split across Core, React and React Native, since each main section matches a package; a house on two floors for the screenshots and the templates' example, built (harness `docs-house/`) and in both templates since the same day (web `a74301e`, Expo `e12269d`, which now opens on it); React Native 0.79 as the minimum; what isn't hand-tested goes in too; the first two Core pages agreed by the user in their second draft, in a plainer voice and with how to start first (harness `docs-drafts/`), the other six the same day, and all eight committed in the docs in four languages (docs `57716d1`); React's page on plans in too (docs `e473a17`), and React Native's (docs `beb6eab`); then the measurement units, si and imperial (the user, 2026-12-30: harness findings, last section): the plan's fields take feet and inches since the same day (core `1a9d28f`, web `8dcf917`, waiting for a hand test); the terminal too (core `8ba207f`, CLI `126af0e`), and their own docs page is in (docs `a970f73`); the events page is in (docs `8ce0295`, 2026-12-31), React Native's minimum is 0.79, the three shared pages in Bindings are in (docs `bc4fb76`) and the page of `FORM()` is gone (docs `b0fa0de`, 2026-12-31); what's left is in the harness's `handoff-2026-12-31-docs-fixes.md`: its part 1 (what was wrong) is in (docs `ef5d951`), parts 2 and 3 (the functions, what was missing) are in (docs `175d9b5`, `03a5eb4`), part 4 (what's repeated) is in (docs `ad0f873`) with shorter READMEs (core `48c2a86`, web `2bafe23`, React Native `66f02ca`), `OFF` works as in Fulcrum (core `6170bbc`, docs `5c13d07`, the user, 2026-12-31), parts 5 and 6 (the BOT page, two pictures, the guide "Survey a house with a building plan") are in too (docs `c263de9`, `1cc6749`), so the whole map is done, in four languages, local and not pushed, and the two problems found on the way are fixed (`overrideValues` written in place, web `acc4414`, form0-react-native `8f1fcf1`; pages that scrolled sideways, docs `f57eb37`; 2026-12-31) (harness `prompt-2026-12-31-docs-events.md`, `handoff-2026-12-30-docs-writing.md`); the event functions keep a page each and all 19 events go in one table on their overview (the user, 2026-12-30); `form0 validate` checks the plan's own fields (cli `b7baf40`); what it covers is below (the user, 2026-12-17) |
 | 14 | The phone app's size | S–M | Built 2026-12-30, not tried on a phone yet, below |
 | 15 | A short piece of wall that can't be pushed out, on a slight slant | S–M? | Found 2026-12-29, not surveyed; the user wants it done (2026-12-30), below |
+| 16 | Event code that shares functions | S–M? | Agreed 2026-12-31, not surveyed; form0-core, below |
 
 ## Before the release (the user, 2026-12-28: everything on this list, mobile apart, which has its own chat)
 
@@ -357,14 +359,17 @@ wall's right end 0.1 up, or 0.6), a room's corner dragged 0.1 along it leaves a 
 distance, "The wall would run into Bedroom (room 2)". Older than that unit. Harness `edits-go-wrong/other-reason.mjs`. A change here can
 move walls: the whole geometry suite before its commit, the user told first.
 
+## 16. Event code that shares functions
+
+Agreed by the user 2026-12-31, as a piece of work of its own in form0-core; came up with `OFF` (core `6170bbc`). In Fulcrum the whole
+script runs once, so a handler can call a function written at the top, and read a `const` there. form0 compiles each handler alone:
+such a function can be given to `ON`, `OFF` and `MESSAGEBOX`, and calling it throws "can't be called here" (`src/engine/event-source.js`,
+`standInFor`). To survey, then a proposal: what a handler sees from the top, in the three security modes and on Hermes. Rows stay as
+they are (an open row has its own copy of the code, as it can only write its own answers): the user agreed to that too. Harness
+`prompt-2026-12-31-shared-event-functions.md`.
+
 ## Later, not placed
 
-- Event code that shares functions (form0-core; came up with `OFF`, 2026-12-31, the user asked whether to align the last
-  differences with Fulcrum). In Fulcrum the whole script runs once, so a handler can call a function written at the top, and read
-  a `const` there. form0 compiles each handler alone: since core `6170bbc` such a function can be given to `ON`, `OFF` and
-  `MESSAGEBOX`, and calling it throws "can't be called here" (`src/engine/event-source.js`, `standInFor`). Claude's proposal,
-  waiting for the user's answer: let a handler call it, and read the top's constants, as a change of its own; leave rows as they
-  are (an open row has its own copy of the code, as it can only write its own answers).
 - Objects in a room (a boiler): to rework, then a command that adds one (the user, 2026-12-30: "I want to
   specify the coordinates where to add them"). Today they are rows in a room's list, with a place in
   `object_x`, `object_y`, and no command adds one, so an AI can't either.
