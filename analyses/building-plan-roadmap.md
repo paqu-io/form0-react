@@ -22,7 +22,7 @@ Claude's proposal.
 | 1 | The phone app's size (chunk 14) | Built 2026-12-30, not tried on a phone yet |
 | 2 | The full docs review (chunk 13) | **Done 2026-12-31**, local and not pushed; row 13 has the commits. Before that: reviewed and the page map agreed 2026-12-30; Core's part is in the docs in four languages (docs `57716d1`, local, not pushed): eight pages on plans, agreed by the user, with tables, callouts and diagrams. The plan's page in React is agreed and in too, with the buttons' icons (docs `e473a17`). Found while writing it and fixed, not hand-tested yet: the keys during a plan question (web `6a2e286`) and a typed length's field over it (core `8cf539e`). What it found in the code and isn't fixed: harness `docs-review-findings-2026-12-30.md`, "Found on the way, not fixed" |
 | 3 | The small geometry flaw (chunk 15) | Built 2027-01-01, not hand-tested yet: core `5f80d0a`, `b8bde4f` |
-| 4 | Event code that shares functions (chunk 16) | Agreed 2026-12-31: to survey, then a proposal. Its place, before the localization, is Claude's proposal |
+| 4 | Event code that shares functions (chunk 16) | Surveyed 2027-01-01, proposal waiting for the user's answer (section 16). Its place, before the localization, is Claude's proposal |
 | 5 | The localization (chunk 12) | After 1 to 4 |
 | 6 | When the user is back | The hand tests (`building-plan-hand-tests.md`), Reform's native build, versions and the release |
 
@@ -374,6 +374,29 @@ such a function can be given to `ON`, `OFF` and `MESSAGEBOX`, and calling it thr
 `standInFor`). To survey, then a proposal: what a handler sees from the top, in the three security modes and on Hermes. Rows stay as
 they are (an open row has its own copy of the code, as it can only write its own answers): the user agreed to that too. Harness
 `prompt-2026-12-31-shared-event-functions.md`.
+
+Surveyed 2027-01-01 (harness `shared-functions/`, with a trial on a copy of core; no code changed yet):
+
+- **Today.** The code runs once, when the form opens, and keeps each handler's source. An event compiles that source alone, with the
+  fields as they are then. The same in the three security modes, which check the whole code when the form opens.
+- **Fulcrum** (`runtime.coffee` in their public `fulcrum-expressions`): the script runs once per open record and its handlers are the real
+  functions, so they share everything; `$field` stays current through `with` and `eval`. Hermes refuses `with`, and its `eval` can't
+  see the code around it, so form0 can't do it that way.
+- **Proposed.** The same result another way: when the code is read, `$field`, `event`, `SETVALUE` and the like are rewritten to look up the
+  event being run, and the handler itself is called. Functions and constants at the top, a handler made by another function and
+  a question's function then see what is around them, as in JavaScript. The stand-ins of `6170bbc` go away.
+- **A variable at the top** keeps its value while the form is open, as in Fulcrum. Not saved with the record; an open row has its own; an
+  event that fails doesn't take its change back. On Save the record and its rows are checked by a fresh copy of the code, so there it
+  has its first value (today an `OFF` in a handler is lost there too). To say in the docs, with a warning for a validation that reads
+  a variable changed elsewhere.
+- **Mistakes.** At the top: no handler runs and each event says why, as today. In a function: only the events that call it fail. A const
+  that is changed: "Assignment to constant variable." A row's field read from the main form by a shared function: refused when it is
+  read, as `$amount is not defined`; to be given the same words as in a handler.
+- **Changes for an existing form.** A function at the top wins over one of the same name in `helpers`, where today the helper wins
+  inside a handler. Every event of the starter forms answers the same (3,408, of which 688 do something).
+- **Found on the way**, to fix with it: a function named in capitals (`function VAT(x)`) stops all the form's events ("Unknown
+  builtin function: VAT"), in the trusted and safe modes; event code with several statements on one line doesn't run.
+- **Not checked**: on a phone. Hermes' compiler takes the rewritten code.
 
 ## Later, not placed
 
