@@ -23,7 +23,7 @@ Claude's proposal.
 | 2 | The full docs review (chunk 13) | **Done 2026-12-31**, local and not pushed; row 13 has the commits. Before that: reviewed and the page map agreed 2026-12-30; Core's part is in the docs in four languages (docs `57716d1`, local, not pushed): eight pages on plans, agreed by the user, with tables, callouts and diagrams. The plan's page in React is agreed and in too, with the buttons' icons (docs `e473a17`). Found while writing it and fixed, not hand-tested yet: the keys during a plan question (web `6a2e286`) and a typed length's field over it (core `8cf539e`). What it found in the code and isn't fixed: harness `docs-review-findings-2026-12-30.md`, "Found on the way, not fixed" |
 | 3 | The small geometry flaw (chunk 15) | Built 2027-01-01, not hand-tested yet: core `5f80d0a`, `b8bde4f` |
 | 4 | Event code that shares functions (chunk 16) | Surveyed and designed 2027-01-01; the user the same day: "let's write this implementation in a dedicated MD file and I'll address it in another chat in the near future". The file: form0-core `analyses/event-code-shared-functions.md` (core `81bbe5b`) |
-| 5 | The localization (chunk 12) | Not started; 4 doesn't hold it back, so either can go first |
+| 5 | Three pieces in one chat, in the user's order (2027-01-01): how a window opens on the phone, the five small faults (both in "Later, not placed"), then the localization (chunk 12), its first phase there and the others in chats of their own | To start: harness `prompt-2027-01-01-windows-faults-localization.md`. It doesn't wait for 4, nor 4 for it |
 | 6 | When the user is back | The hand tests (`building-plan-hand-tests.md`), Reform's native build, versions and the release |
 
 ## In order (confirmed by the user, 2026-12-17)
