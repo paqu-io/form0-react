@@ -7530,6 +7530,17 @@ fault put in on purpose, to see it fail. No product code changes.
 
 *Found with it, not surveyed:* on a slight slant (the shared wall's right end 0.1 up, or 0.6), a room's corner dragged 0.1 along it leaves a 10 cm piece of wall that can't be pushed out at any distance, "The wall would run into Bedroom (room 2)". The same before, with "This edit would break the room outline". Harness `edits-go-wrong/other-reason.mjs`.
 
+**A piece of wall beside another room's that can't be pushed out (chunk 15, surveyed 2026-12-31 on core `48c2a86`; harness `short-piece/`; nothing built, waits for the user's answer).** In one sentence: where a slanted wall between two rooms carries on past its bend, the piece past the bend can be pulled in but never pushed out, because the other room doesn't give way as it does for a shared wall.
+
+- *Seen:* the example with the shared wall's right end 0.1 up. Room 2's left wall 0.1 out: its top side grows by W9, 10 cm, beside the Bedroom's W3. W9 pushed up is refused at any distance, "The wall would run into Bedroom (room 2). Try a smaller drag...". Not only short ones: the left wall 1 m out leaves a W9 of 1 m, stuck the same way.
+- *Why:* W9 goes on along the slant and W3 is level, so they aren't parallel (1.1° there, 6.8° at 0.6 up) and aren't one shared wall. Pushed, W9 moves alone into W3. With the slant the other way Room 2's side bends and keeps to W3, shared, and the push goes.
+- *How often:* every corner and wall of the suite's plans dragged 0.1, 0.3, 0.5, 15,096 plans: 244 such walls stuck, in 220 of them (1 in 69), none on a plan drawn square. 44 of 2 to 20 cm, 189 longer, 11 under 2 cm.
+- *Proposal:* when such a push is refused, try it again with the other room's stretch across moving too, as far as it must to stay clear, with a step at each end: what the square plan leaves with a Split there (`square-split.mjs`). Same pattern as `edgesOnly` in `session.js`; refused both ways, the first refusal.
+- *Tried on a throwaway copy (`trial.patch`):* 149 of the 244 go, 444 of 454 pushes come back to the start when pushed back at once (10: the script found no wall to push back). No push that goes today changed. Four pairs groups of the suite (`two-up0.1`, `two-c1`, `own-square`, `ell-square`, 15,246 drags): 4 changed, all refused before. Of the 95 left, 47 are where three or more rooms meet (`corridor`, `corner`).
+- *Risks:* the other room gets a notch; a push by a door there may still be refused; a refused push is worked out twice in the preview. Not run: the core tests, long drags, Splits, the canvas.
+- *Not proposed:* bending Room 2's side so it keeps to W3 from the first drag. It would change drags that go today and give the room a corner nobody drew.
+- *Seen with it, not surveyed:* after one drag of 0.1, 576 other walls can't be pushed out either, for other reasons: 366 shared ones over 1 m, 210 with no other room near. 114 are on `thick-c0`, 162 on `corner-down` and `corner-down0.1`. How many are right to refuse isn't known.
+
 Checks: plan tests 1,943, web 421, phone 243 and 92 screens; the whole geometry suite, with 23 results stored again (the 17 above, and 6 `pairs` refused before and now for another reason). The steps, each driven on the page: `building-plan-hand-tests.md`.
 
 **A door slides with a turned corner (found 2026-12-26 by the crash's check, older than it, not surveyed; its place in the queue is the user's).** In one sentence: a corner dragged sideways takes the door on its wall along as soon as it also goes a few millimetres up or down.
