@@ -195,6 +195,20 @@ The test page has no override values, so this needs an application, such as the 
 2. Add a row to a repeatable section, then close the form.
 3. Before: it closed and the row was gone. Now: it asks first.
 
+### A wall beside another room's gives way (core `5f80d0a`, `b8bde4f`; committed 2027-01-01, not tried)
+
+In one sentence: a wall that runs along another room's, a few degrees off, can be pushed out: the other room steps back.
+
+The page: <http://127.0.0.1:4180/?form=plan&locale=en&state=state-slanted-c1-w5.json> (start it again first: "The page"). Press View, then double-click the bottom-right Bedroom, and zoom out twice.
+
+1. Drag its left wall (W8) about 1 m to the left. Its top side is now W3.1, the shared slanted wall, and W9, 1 m, on the same line, beside the other Bedroom's level wall W3.
+2. Drag W9 up about 0.5 m. Before: "The rooms would overlap." Now: W9 goes up, and the top Bedroom gets a notch of the same depth, a wall's thickness away. The line at the bottom says "another Bedroom changes too".
+3. Drag W9 back down to where it was: everything returns.
+4. Hold Alt and drag W9 up about 0.1 m: it goes too. Without Alt, up to about 0.4 m it stays where it is: the pull of the shared wall's line, as before.
+5. Undo, then step 2 again, and Save. Open the same Bedroom again and drag W9 back down: W9 returns, the top Bedroom keeps its notch. To close it, open the top Bedroom and drag the notch's top (W3.3) down: it lands in line, and the plan is as after step 1.
+
+Worth your judgement: step 5. Once saved they are two rooms' walls, not one shared wall, so pulling one in leaves the other.
+
 ### The docs, to read (form0-docs-zudoku `9c0917b`, `0e77277`, committed 2026-12-29; `57716d1`, `e473a17`, 2026-12-30)
 
 In that folder `npm run dev`, then in any of the four languages: Core, Fields, Containers ("Plan, Front and 3D", "Work on the canvas"); React Native, Install and render ("Draw building plans"); Getting started, Upgrade notes (its first entry); Core, Building plans (eight pages); React, Building plans.
